@@ -1,6 +1,6 @@
 ---
 issue: 176
-status: todo
+status: to-test
 wiki: [[features/0060-list-cover-flow]]
 note: "quand je grossis un petit peu la typo, les boutons vont sur 2 lignes ici (barre « Ajouter un livre » d'une liste : Scanner / Rechercher), peux-tu limiter le libellé des boutons à 1 ligne ? Ellipsize à la fin"
 created: 2026-12-08
@@ -23,8 +23,15 @@ created: 2026-12-08
 
 ## Implementation
 
+- `LargeButtonStyle.makeBody`: `.lineLimit(1)` + `.truncationMode(.tail)` on `configuration.label`, before the padding. Every `.primary()`, `.secondary()`, `.destructive()` button gets it.
+- Dynamic Type not capped.
+- No call site sets `lineLimit` / `fixedSize` / `multilineTextAlignment` on a large button: none changed. `ListAddBar` unchanged.
+- Build: `** BUILD SUCCEEDED **` (ReCIT_iOS, iPhone 17, SwiftLint clean).
+
 ## Review
 
 ## Verification
+
+manual validation — not run by agent
 
 ## Feedback

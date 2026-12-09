@@ -103,6 +103,11 @@ aside.
   `keyboardWillShowNotification`.
 - **The comment field has `fixedSize(vertical:)`**: laid out while the block faded in under a title on two lines, it
   kept a clipped height.
+- **« Scanner » and « Rechercher » stay on one line** (#176). At a slightly larger text size « Rechercher » wrapped to
+  « Recherche / r » beside « Scanner ». The fix sits in `LargeButtonStyle.makeBody` (`lineLimit(1)`,
+  `truncationMode(.tail)`), so every `.primary()`, `.secondary()` and `.destructive()` button holds one line and ends
+  with « … » when its label is too wide; Dynamic Type is not capped. Accepted: « Publier et ajouter à mes livres » and
+  « Garder le brouillon et revenir » in `CreateBookPublishFooter`, the longest labels, lose their end at large sizes.
 
 ## Not done, not verified
 

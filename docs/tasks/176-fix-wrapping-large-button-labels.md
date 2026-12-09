@@ -1,6 +1,6 @@
 ---
 issue: 176
-status: to-test
+status: to-close
 wiki: [[features/0060-list-cover-flow]]
 note: "quand je grossis un petit peu la typo, les boutons vont sur 2 lignes ici (barre « Ajouter un livre » d'une liste : Scanner / Rechercher), peux-tu limiter le libellé des boutons à 1 ligne ? Ellipsize à la fin"
 created: 2026-12-08
@@ -29,6 +29,12 @@ created: 2026-12-08
 - Build: `** BUILD SUCCEEDED **` (ReCIT_iOS, iPhone 17, SwiftLint clean).
 
 ## Review
+
+Round validation · LENSES: style ✓ · elegance ✓ · structure ✓ · correctness ✓
+
+- 🟡 [correctness] `CreateBookPublishFooter.swift:30,42`: « Publier et ajouter à mes livres » and « Garder le brouillon et revenir » lose their end at large text sizes. Accepted by the user: the one-line rule applies to every large button.
+- 54 large-button uses checked: none stacks two lines or sets `lineLimit` / `fixedSize` / `multilineTextAlignment`. VoiceOver still reads the full label.
+- Autofix: nothing changed.
 
 ## Verification
 

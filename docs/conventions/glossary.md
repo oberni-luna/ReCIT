@@ -57,6 +57,7 @@ One precise screen. Team names, in the discussion language. UI projects only.
 | Ranger mes livres | sort, tri | `SortFlowView` | file books into shelves, by hand → [[features/0010-grid-shelf-sorting]] |
 | Modifier l'édition | edit edition | `EditEditionView` | every property of an edition → [[features/0050-every-bibliographic-datum]] |
 | Échange | transaction detail | `TransactionDetailView` | one request and its messages |
+| Page de téléchargement | landing page, landing | `scripts/deeplinks/preview` | web page of an Ex-libris link opened without the app: the object, store badges, « Continuer sur inventaire.io » → #178 |
 
 
 ## Parts

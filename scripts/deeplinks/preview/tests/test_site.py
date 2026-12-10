@@ -1,7 +1,8 @@
+import re
 import unittest
 from pathlib import Path
 
-from app.cover import CoverUnavailable
+from app.cover import CoverImage, CoverUnavailable
 from app.site import PAGE_MAX_AGE, RETRY_MAX_AGE, Response, Site
 from tests.support import EDITION_ISBN, LIST_ID, RecordedInventaire
 
@@ -14,6 +15,7 @@ class StubCovers:
     def __init__(self, available: bool = True, allowed: bool = True) -> None:
         self.available: bool = available
         self.allowed: bool = allowed
+        self.served: list[CoverImage] = []
 
     def compose(self, cover_url: str) -> str | None:
         if not self.allowed:
@@ -22,8 +24,9 @@ class StubCovers:
             raise CoverUnavailable(cover_url)
         return KEY
 
-    def file(self, key: str) -> Path | None:
-        return ASSETS / "favicon.png" if key == KEY else None
+    def file(self, key: str, kind: CoverImage = CoverImage.PREVIEW) -> Path | None:
+        self.served.append(kind)
+        return ASSETS / "ex-libris.jpg" if key == KEY else None
 
 
 class SiteTests(unittest.TestCase):
@@ -47,12 +50,28 @@ class SiteTests(unittest.TestCase):
         self.assertIn(f'href="https://inventaire.io/entity/{EDITION_ISBN}"', html)
         self.assertEqual(response.max_age, PAGE_MAX_AGE)
 
+    def test_a_book_page_shows_its_cover_alone_its_title_and_byline(self) -> None:
+        html: str
+        _, html = self.page(f"/entity/{EDITION_ISBN}")
+
+        self.assertIn(f'<img class="cover" src="{BASE_URL}/og/book/{KEY}.jpg"', html)
+        self.assertIn("<h1>L&#x27;Étranger</h1>", html)
+        self.assertIn('<p class="detail">Albert Camus · Éditions Gallimard</p>', html)
+        self.assertIn(
+            f'<meta name="apple-itunes-app" content="app-id=6795534325, app-argument={BASE_URL}/entity/{EDITION_ISBN}">',
+            html
+        )
+        self.assertIn(f'<link rel="stylesheet" href="{BASE_URL}/og/landing.css">', html)
+
     def test_a_list_page_shows_the_static_image(self) -> None:
         html: str
         _, html = self.page(f"/lists/{LIST_ID}")
 
         self.assertIn('property="og:title" content="Pour changer le monde"', html)
         self.assertIn(f'property="og:image" content="{BASE_URL}/og/ex-libris.jpg"', html)
+        self.assertIn('<p class="kicker">Une liste de remi · 8\u00a0œuvres</p>', html)
+        self.assertIn("<h1>Pour changer le monde</h1>", html)
+        self.assertNotIn("/og/book/", html)
 
     def test_a_link_that_does_not_parse_gets_the_generic_page_without_a_read(self) -> None:
         inventaire: RecordedInventaire = RecordedInventaire()
@@ -64,6 +83,7 @@ class SiteTests(unittest.TestCase):
         self.assertIn('property="og:title" content="Ex-libris"', html)
         self.assertIn('property="og:description" content="Vos livres, et ceux qui circulent"', html)
         self.assertIn('href="https://inventaire.io/entity/wd:Q1%7Cwd:Q2"', html)
+        self.assertIn('<main class="landing landing--generic">', html)
         self.assertEqual(inventaire.requests, [])
 
     def test_an_unreachable_inventaire_gets_the_generic_page_for_a_minute(self) -> None:
@@ -73,6 +93,8 @@ class SiteTests(unittest.TestCase):
             response, html = self.page(f"/entity/{EDITION_ISBN}", self.site(RecordedInventaire(reachable=False)))
 
         self.assertIn('property="og:title" content="Ex-libris"', html)
+        self.assertIn('<main class="landing landing--generic">', html)
+        self.assertNotIn("Étranger", html)
         self.assertEqual(response.max_age, RETRY_MAX_AGE)
 
     def test_a_cover_it_cannot_have_falls_back_to_the_static_image(self) -> None:
@@ -83,6 +105,8 @@ class SiteTests(unittest.TestCase):
 
         self.assertIn('content="L&#x27;Étranger"', html)
         self.assertIn(f'content="{BASE_URL}/og/ex-libris.jpg"', html)
+        self.assertIn("<h1>L&#x27;Étranger</h1>", html)
+        self.assertNotIn("/og/book/", html)
         self.assertEqual(response.max_age, RETRY_MAX_AGE)
 
     def test_a_cover_on_a_refused_host_gets_the_static_image_for_the_hour(self) -> None:
@@ -100,6 +124,43 @@ class SiteTests(unittest.TestCase):
         self.assertEqual(site.respond("/og/apple-touch-icon.png").content_type, "image/png")
         self.assertEqual(site.respond(f"/og/cover/{KEY}.jpg").content_type, "image/jpeg")
         self.assertEqual(site.respond("/og/cover/nope.jpg").status, 404)
+        self.assertEqual(site.respond(f"/og/book/{KEY}.jpg").content_type, "image/jpeg")
+        self.assertEqual(site.respond("/og/book/nope.jpg").status, 404)
         self.assertEqual(site.respond("/og/background.png").status, 404)
         self.assertEqual(site.respond("/og/ex-libris.png").status, 404)
         self.assertEqual(site.respond("/og/../server.py").status, 404)
+
+    def test_serves_a_cover_alone_and_a_preview_from_their_own_folders(self) -> None:
+        covers: StubCovers = StubCovers()
+        site: Site = self.site(covers=covers)
+
+        site.respond(f"/og/cover/{KEY}.jpg")
+        site.respond(f"/og/book/{KEY}.jpg")
+
+        self.assertEqual(covers.served, [CoverImage.PREVIEW, CoverImage.BOOK])
+
+    def test_serves_the_landing_page_s_stylesheet_fonts_badges_and_background(self) -> None:
+        site: Site = self.site()
+
+        for name, content_type in (
+            ("landing.css", "text/css; charset=utf-8"),
+            ("landing-background.jpg", "image/jpeg"),
+            ("app-store-badge.svg", "image/svg+xml"),
+            ("google-play-badge.png", "image/png"),
+            ("Alegreya-Bold.ttf", "font/ttf"),
+            ("OpenSans-Regular.ttf", "font/ttf"),
+            ("OpenSans-Semibold.ttf", "font/ttf")
+        ):
+            with self.subTest(name=name):
+                response: Response = site.respond(f"/og/{name}")
+                self.assertEqual((response.status, response.content_type), (200, content_type))
+                self.assertEqual(response.body, (ASSETS / name).read_bytes())
+        self.assertEqual(site.respond("/og/OpenSans-Bold.ttf").status, 404)
+
+    def test_the_stylesheet_names_only_files_the_site_serves(self) -> None:
+        site: Site = self.site()
+        stylesheet: str = site.respond("/og/landing.css").body.decode()
+
+        for name in re.findall(r'url\("([^"]+)"\)', stylesheet):
+            with self.subTest(name=name):
+                self.assertEqual(site.respond(f"/og/{name}").status, 200)

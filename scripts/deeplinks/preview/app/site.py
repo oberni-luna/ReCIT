@@ -1,11 +1,11 @@
-"""What the service answers for a path: a link's page, or one of the images its pages name."""
+"""What the service answers for a path: a link's page, or one of the files its pages name."""
 
 import logging
 from dataclasses import dataclass
 from pathlib import Path
 
 from . import tags
-from .cover import Covers, CoverUnavailable
+from .cover import CoverImage, Covers, CoverUnavailable
 from .inventaire import Inventaire, Unreachable
 from .page import PageURLs, render
 from .paths import Link, parse
@@ -17,9 +17,26 @@ ASSET_MAX_AGE: int = 24 * 60 * 60
 COVER_MAX_AGE: int = 365 * 24 * 60 * 60
 
 STATIC_IMAGE: str = "ex-libris.jpg"
-_ASSETS: tuple[str, ...] = (STATIC_IMAGE, "favicon.png", "apple-touch-icon.png")
-_CONTENT_TYPES: dict[str, str] = {".jpg": "image/jpeg", ".png": "image/png"}
-_COVER_PREFIX: str = "/og/cover/"
+_ASSETS: tuple[str, ...] = (
+    STATIC_IMAGE,
+    "favicon.png",
+    "apple-touch-icon.png",
+    "landing.css",
+    "landing-background.jpg",
+    "app-store-badge.svg",
+    "google-play-badge.png",
+    "Alegreya-Bold.ttf",
+    "OpenSans-Regular.ttf",
+    "OpenSans-Semibold.ttf"
+)
+_CONTENT_TYPES: dict[str, str] = {
+    ".jpg": "image/jpeg",
+    ".png": "image/png",
+    ".svg": "image/svg+xml",
+    ".css": "text/css; charset=utf-8",
+    ".ttf": "font/ttf"
+}
+_COVER_PREFIXES: dict[CoverImage, str] = {CoverImage.PREVIEW: "/og/cover/", CoverImage.BOOK: "/og/book/"}
 _ASSET_PREFIX: str = "/og/"
 
 _logger: logging.Logger = logging.getLogger(__name__)
@@ -36,7 +53,7 @@ class Response:
 
 
 class Site:
-    """The pages of `base_url`'s links, read from inventaire.io, and their images."""
+    """The pages of `base_url`'s links, read from inventaire.io, and the files they name."""
 
     def __init__(self, base_url: str, inventaire: Inventaire, covers: Covers, assets: Path) -> None:
         self._base_url: str = base_url
@@ -51,8 +68,9 @@ class Site:
             raw_path: The request's path and query, percent-encoded.
         """
         path: str = raw_path.partition("?")[0]
-        if path.startswith(_COVER_PREFIX):
-            return self._cover(path.removeprefix(_COVER_PREFIX).removesuffix(".jpg"))
+        for kind, prefix in _COVER_PREFIXES.items():
+            if path.startswith(prefix):
+                return self._cover(path.removeprefix(prefix).removesuffix(".jpg"), kind)
         if path.startswith(_ASSET_PREFIX):
             return self._asset(path.removeprefix(_ASSET_PREFIX))
         return self._page(raw_path)
@@ -67,26 +85,29 @@ class Site:
             except Unreachable as error:
                 _logger.warning("%s: inventaire.io unreachable (%s)", raw_path, error)
                 max_age = RETRY_MAX_AGE
-        image: str = f"/og/{STATIC_IMAGE}"
+        key: str | None = None
         if preview.cover_url:
             try:
-                key: str | None = self._covers.compose(preview.cover_url)
-                if key is not None:
-                    image = f"{_COVER_PREFIX}{key}.jpg"
+                key = self._covers.compose(preview.cover_url)
             except CoverUnavailable as error:
                 _logger.warning("%s: no cover (%s)", raw_path, error.__cause__ or error)
                 max_age = RETRY_MAX_AGE
         urls: PageURLs = PageURLs(
             page=f"{self._base_url}{link.path if link else raw_path}",
-            image=f"{self._base_url}{image}",
+            image=self._cover_url(CoverImage.PREVIEW, key) if key else f"{self._base_url}/og/{STATIC_IMAGE}",
             favicon=f"{self._base_url}/og/favicon.png",
             apple_touch_icon=f"{self._base_url}/og/apple-touch-icon.png",
-            inventaire=f"{self._inventaire.base_url}{raw_path}"
+            inventaire=f"{self._inventaire.base_url}{raw_path}",
+            assets=f"{self._base_url}/og/",
+            book_cover=self._cover_url(CoverImage.BOOK, key) if key else None
         )
         return Response(200, "text/html; charset=utf-8", render(preview, urls).encode(), max_age)
 
-    def _cover(self, key: str) -> Response:
-        path: Path | None = self._covers.file(key)
+    def _cover_url(self, kind: CoverImage, key: str) -> str:
+        return f"{self._base_url}{_COVER_PREFIXES[kind]}{key}.jpg"
+
+    def _cover(self, key: str, kind: CoverImage) -> Response:
+        path: Path | None = self._covers.file(key, kind)
         if path is None:
             return _not_found()
         return Response(200, "image/jpeg", path.read_bytes(), COVER_MAX_AGE)

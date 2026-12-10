@@ -7,7 +7,7 @@ from pathlib import Path
 
 from PIL import Image
 
-from app.cover import ORIGIN, SIZE, Covers, CoverUnavailable, compose_image
+from app.cover import BOOK_SIZE, ORIGIN, SIZE, CoverImage, Covers, CoverUnavailable, compose_image
 from app.inventaire import Refused, Unreachable
 
 ASSETS: Path = Path(__file__).resolve().parent.parent / "assets"
@@ -144,8 +144,11 @@ class CoversTests(unittest.TestCase):
         covers.compose(f"/img/entities/{newest}")
 
         self.assertIsNone(covers.file(oldest))
+        self.assertIsNone(covers.file(oldest, CoverImage.BOOK))
         self.assertIsNotNone(covers.file(middle))
+        self.assertIsNotNone(covers.file(middle, CoverImage.BOOK))
         self.assertIsNotNone(covers.file(newest))
+        self.assertIsNotNone(covers.file(newest, CoverImage.BOOK))
 
     def test_deletes_the_least_recently_used_rather_than_the_oldest_written(self) -> None:
         covers: Covers = self.covers(StubInventaire(png((40, 60), RED)), max_covers=2)
@@ -180,3 +183,34 @@ class CoversTests(unittest.TestCase):
 
         self.assertIsNone(covers.file(HASH))
         self.assertIsNone(covers.file("../../etc/passwd"))
+        self.assertIsNone(covers.file(HASH, CoverImage.BOOK))
+        self.assertIsNone(covers.file("../../etc/passwd", CoverImage.BOOK))
+
+    def test_makes_the_cover_alone_from_the_same_download(self) -> None:
+        inventaire: StubInventaire = StubInventaire(png((600, 900), RED))
+        covers: Covers = self.covers(inventaire)
+
+        covers.compose(f"/img/entities/{HASH}")
+
+        path: Path | None = covers.file(HASH, CoverImage.BOOK)
+        self.assertEqual(path, Path(self.directory.name) / "book" / f"{HASH}.jpg")
+        self.assertEqual(len(inventaire.downloads), 1)
+        with Image.open(path) as image:
+            self.assertEqual((image.format, image.mode, image.size), ("JPEG", "RGB", BOOK_SIZE))
+            self.assertTrue(image.info.get("progressive"))
+            self.assertEqual(image.getpixel((0, 0)), RED)
+
+    def test_gives_a_cover_made_before_it_had_one_its_cover_alone(self) -> None:
+        inventaire: StubInventaire = StubInventaire(png((600, 900), RED))
+        covers: Covers = self.covers(inventaire)
+        covers.compose(f"/img/entities/{HASH}")
+        preview: Path = Path(self.directory.name) / f"{HASH}.jpg"
+        written: bytes = preview.read_bytes()
+        (Path(self.directory.name) / "book" / f"{HASH}.jpg").unlink()
+
+        key: str | None = covers.compose(f"/img/entities/{HASH}")
+
+        self.assertEqual(key, HASH)
+        self.assertEqual(len(inventaire.downloads), 2)
+        self.assertIsNotNone(covers.file(HASH, CoverImage.BOOK))
+        self.assertEqual(preview.read_bytes(), written)

@@ -1,12 +1,17 @@
-"""The HTML page a link-preview robot reads: Open Graph and Twitter tags, and a way to inventaire.io."""
+"""The page of a link opened without the app: the object it names and the way to the app or to
+inventaire.io for people, Open Graph and Twitter tags for link-preview robots."""
 
 from dataclasses import dataclass
 from html import escape
 
-from .tags import SITE_NAME, Preview
+from .tags import NO_BREAK_SPACE, SITE_NAME, Preview
 
 IMAGE_WIDTH: int = 1200
 IMAGE_HEIGHT: int = 630
+APP_STORE_ID: str = "6795534325"
+APP_STORE_URL: str = f"https://apps.apple.com/app/id{APP_STORE_ID}"
+GOOGLE_PLAY_URL: str = "https://play.google.com/store/apps/details?id=studio.lunabee.exlibris.android"
+THEME_COLOR: str = "#344E41"
 
 
 @dataclass(frozen=True)
@@ -18,25 +23,33 @@ class PageURLs:
     favicon: str
     apple_touch_icon: str
     inventaire: str
+    assets: str
+    """Where the page's stylesheet, fonts and badges are, ending in `/`."""
+    book_cover: str | None = None
+    """The book's cover alone, `None` when the page shows none."""
 
 
 def render(preview: Preview, urls: PageURLs) -> str:
     """The page of `preview`, every value HTML-escaped."""
     title: str = escape(preview.title)
     description: str = escape(preview.description)
+    page: str = escape(urls.page)
     return f"""<!doctype html>
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
 <meta name="robots" content="noindex">
 <meta name="description" content="{description}">
+<meta name="theme-color" content="{THEME_COLOR}">
+<meta name="apple-itunes-app" content="app-id={APP_STORE_ID}, app-argument={page}">
 <meta property="og:site_name" content="{SITE_NAME}">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{description}">
-<meta property="og:url" content="{escape(urls.page)}">
+<meta property="og:url" content="{page}">
 <meta property="og:image" content="{escape(urls.image)}">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="{IMAGE_WIDTH}">
@@ -44,11 +57,68 @@ def render(preview: Preview, urls: PageURLs) -> str:
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="{escape(urls.favicon)}">
 <link rel="apple-touch-icon" href="{escape(urls.apple_touch_icon)}">
+<link rel="stylesheet" href="{escape(urls.assets)}landing.css">
 </head>
 <body>
-<h1>{title}</h1>
-<p>{description}</p>
-<p><a href="{escape(urls.inventaire)}">Ouvrir sur inventaire.io</a></p>
+{_landing(preview, urls)}
 </body>
 </html>
 """
+
+
+def _landing(preview: Preview, urls: PageURLs) -> str:
+    """The brand, then the object or, when there is none, the brand again in large, then the way
+    to the app and to inventaire.io."""
+    icon: str = escape(urls.apple_touch_icon)
+    if preview.heading is None:
+        return f"""<main class="landing landing--generic">
+<div class="content">
+<h1 class="brand brand--alone"><img src="{icon}" alt="" width="60" height="60">{SITE_NAME}</h1>
+{_download(urls)}
+</div>
+</main>"""
+    modifier: str = " landing--book" if urls.book_cover else ""
+    return f"""<main class="landing{modifier}">
+<p class="brand"><img src="{icon}" alt="" width="36" height="36">{SITE_NAME}</p>
+<div class="content">
+{_object(preview, preview.heading, urls.book_cover)}
+{_download(urls)}
+</div>
+</main>"""
+
+
+def _object(preview: Preview, heading: str, book_cover: str | None) -> str:
+    cover: str = (
+        f'<img class="cover" src="{escape(book_cover)}" alt="" width="168" height="252">\n'
+        if book_cover
+        else ""
+    )
+    kicker: str = f'<p class="kicker">{escape(preview.kicker)}</p>\n' if preview.kicker else ""
+    detail: str = f'\n<p class="detail">{escape(preview.detail)}</p>' if preview.detail else ""
+    return f"""<section class="object">
+{cover}<div class="about">
+{kicker}<h1>{escape(heading)}</h1>{detail}
+</div>
+</section>"""
+
+
+def _download(urls: PageURLs) -> str:
+    assets: str = escape(urls.assets)
+    return f"""<section class="download">
+<div class="pitch">
+<h2>Vos livres, et ceux qui circulent</h2>
+<p>Rangez votre bibliothèque, partagez vos listes, prêtez et donnez vos livres à vos ami·es.</p>
+</div>
+<div class="badges">
+<a class="badge badge--app-store" href="{escape(APP_STORE_URL)}"><img src="{assets}app-store-badge.svg" \
+alt="Télécharger dans l'App Store" width="152" height="48"></a>
+<a class="badge badge--google-play" href="{escape(GOOGLE_PLAY_URL)}"><img src="{assets}google-play-badge.png" \
+alt="Disponible sur Google Play" width="162" height="63"></a>
+</div>
+<hr>
+<div class="elsewhere">
+<a href="{escape(urls.inventaire)}">Continuer sur inventaire.io{NO_BREAK_SPACE}→</a>
+<p class="note">Ex-libris s'appuie sur inventaire.io, une base de livres libre et ouverte. \
+Votre compte inventaire.io fonctionne dans l'app.</p>
+</div>
+</section>"""

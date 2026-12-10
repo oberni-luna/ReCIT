@@ -1,6 +1,6 @@
 ---
 issue: 178
-status: todo
+status: to-test
 wiki: [[0092-entity-deep-links]], [[0099-link-previews]], [[figma-library]]
 note: Sur la partie backend des deeplinks, sans l'app on est redirigé vers inventaire.io. Je veux une petite landing page pour télécharger Ex-libris (badges App Store) avec en dessous « Continuer sur inventaire.io ».
 created: 2026-12-10
@@ -43,8 +43,21 @@ Server only: `scripts/deeplinks/` (nginx site + the `preview/` Python service). 
 
 ## Implementation
 
+- **Service** (`scripts/deeplinks/preview/`):
+  - `tags.py`: `Preview` gains page-only fields `heading`, `kicker`, `detail` (`compare=False, kw_only`), filled by every builder. `heading=None` = no object → generic layout. og texts byte-identical.
+  - `cover.py`: one download makes both the 1200 × 630 OG image and a 480 × 720 plain cover (`CoverImage.PREVIEW` / `.BOOK`, folder `book/`). A cached book without its plain cover gets it on next compose. `MAX_COVERS` counts books (≤ 2 files each, ~1 GB); prune removes the pair.
+  - `page.py`: the landing HTML. Viewport, theme-color `#344E41`, `apple-itunes-app` with `app-argument` = page URL, og/twitter tags unchanged, every value escaped. Constants `APP_STORE_URL`, `GOOGLE_PLAY_URL`.
+  - `site.py`: route `/og/book/<key>.jpg`; serves css, ttf, svg with their types.
+  - `assets/`: `landing.css` (phone column, two columns ≥ 900 px for a book), Alegreya Bold + Open Sans Regular/Semibold TTF (`font-display: swap`), `landing-background.jpg` (32 KB copy of `background.png`), official badges `app-store-badge.svg` (Apple, FR) and `google-play-badge.png` (Google, FR, its transparent bands cropped by CSS).
+- **nginx**: the seven app paths proxy to the service for everyone. Robot `map`, 418 trick, `@preview` and `recursive_error_pages` removed. Rate limit, cache key, 429/5xx → `302` inventaire.io fallback unchanged; other paths still `302`.
+- **deploy.sh**: the old redirect check becomes: iPhone Safari request on a book (status, both store URLs, `apple-itunes-app`), `/about` → `302`, `/og/landing.css` → 200 `text/css`.
+- **Proof**: 91 unittest cases green in `python:3.13-slim`. `bash -n deploy.sh`. Local Docker nginx + real service image: `nginx -t` ok; person and robot get the same 200 page on a book; `/about` → `302`; service stopped → app paths `302` with query kept. Not deployed.
+- **Not in the brief**: kicker words « Lecteur·ice », « Un groupe · N membres », « Auteur·ice »; copy keeps « vous » as validated in the grill.
+
 ## Review
 
 ## Verification
+
+manual validation — not run by agent (server not deployed: `scripts/deeplinks/deploy.sh` is yours to run).
 
 ## Feedback

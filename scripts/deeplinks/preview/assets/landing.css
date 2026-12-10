@@ -1,0 +1,298 @@
+/* The page of a link opened without the app. Figma `Social Preview`, section
+   « Lien sans l'app · page de téléchargement ». */
+
+@font-face {
+    font-family: "Alegreya";
+    src: url("Alegreya-Bold.ttf") format("truetype");
+    font-weight: 700;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Open Sans";
+    src: url("OpenSans-Regular.ttf") format("truetype");
+    font-weight: 400;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Open Sans";
+    src: url("OpenSans-Semibold.ttf") format("truetype");
+    font-weight: 600;
+    font-display: swap;
+}
+
+:root {
+    --green: #344E41;
+    --cream: #F4EEE1;
+    --hairline: rgb(244 238 225 / 0.2);
+    --serif: "Alegreya", Georgia, "Times New Roman", serif;
+    color-scheme: dark;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+}
+
+html {
+    min-height: 100%;
+    background: var(--green) url("landing-background.jpg") center / cover no-repeat;
+    -webkit-text-size-adjust: 100%;
+}
+
+body {
+    display: flex;
+    justify-content: center;
+    color: var(--cream);
+    font: 400 15px / 22px "Open Sans", "Helvetica Neue", Arial, sans-serif;
+}
+
+.landing {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 40px;
+    width: 100%;
+    max-width: 393px;
+    min-height: 100vh;
+    min-height: 100svh;
+    padding: 64px 24px 40px;
+    text-align: center;
+}
+
+.content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    gap: 40px;
+    width: 100%;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font: 700 30px / 36px var(--serif);
+}
+
+.brand img {
+    border-radius: 8px;
+}
+
+.brand--alone {
+    margin-block: auto;
+    gap: 14px;
+    font-size: 40px;
+    line-height: 48px;
+}
+
+.brand--alone img {
+    border-radius: 13px;
+}
+
+.object {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+}
+
+.cover {
+    width: 168px;
+    height: 252px;
+    object-fit: cover;
+    border-radius: 8px;
+    box-shadow: 0 1.5px 1.5px rgb(0 0 0 / 0.16), 0 16px 32px rgb(0 0 0 / 0.3);
+}
+
+.about {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow-wrap: anywhere;
+}
+
+.kicker {
+    font-weight: 600;
+    font-size: 12px;
+    line-height: 17px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    opacity: 0.7;
+}
+
+h1 {
+    font: 700 34px / 40px var(--serif);
+}
+
+.landing--book h1 {
+    font-size: 30px;
+    line-height: 36px;
+}
+
+.detail {
+    opacity: 0.75;
+}
+
+.download {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+    width: 100%;
+    margin-top: auto;
+}
+
+.brand--alone + .download {
+    margin-top: 0;
+}
+
+.pitch {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+h2 {
+    font: 700 24px / 30px var(--serif);
+}
+
+.pitch p {
+    opacity: 0.8;
+}
+
+.badges {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+}
+
+.badge {
+    display: block;
+    height: 48px;
+    overflow: hidden;
+}
+
+.badge img {
+    display: block;
+    width: auto;
+    height: 48px;
+}
+
+/* Google's file is its badge with a transparent band above and below: rows 29 to 221 of 250.
+   Drawn 62.5 high, its visible part is 48, the same as Apple's. */
+.badge--google-play img {
+    height: 62.5px;
+    margin-top: -7.25px;
+}
+
+hr {
+    width: 100%;
+    border: 0;
+    border-top: 1px solid var(--hairline);
+}
+
+.elsewhere {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+.elsewhere a {
+    color: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.note {
+    font-size: 12px;
+    line-height: 17px;
+    opacity: 0.6;
+}
+
+@media (min-width: 900px) {
+    .landing {
+        max-width: none;
+        padding: 56px 48px;
+    }
+
+    .content {
+        justify-content: center;
+        max-width: 440px;
+    }
+
+    .download {
+        margin-top: 0;
+    }
+
+    h2 {
+        font-size: 26px;
+        line-height: 32px;
+    }
+
+    .pitch p {
+        font-size: 16px;
+        line-height: 24px;
+    }
+
+    .landing--book .content {
+        display: grid;
+        grid-template-columns: 240px 440px;
+        grid-template-areas: "cover about" "cover download";
+        align-content: center;
+        justify-content: center;
+        gap: 32px 72px;
+        max-width: none;
+        text-align: left;
+    }
+
+    .landing--book .object {
+        display: contents;
+    }
+
+    .landing--book .cover {
+        grid-area: cover;
+        align-self: center;
+        width: 240px;
+        height: 360px;
+    }
+
+    .landing--book .about {
+        grid-area: about;
+        align-self: end;
+    }
+
+    .landing--book h1 {
+        font-size: 48px;
+        line-height: 56px;
+    }
+
+    .landing--book .detail {
+        font-size: 18px;
+        line-height: 26px;
+    }
+
+    .landing--book .download {
+        grid-area: download;
+        align-items: flex-start;
+        padding-top: 32px;
+        border-top: 1px solid var(--hairline);
+    }
+
+    .landing--book .badges {
+        justify-content: flex-start;
+    }
+
+    .landing--book hr {
+        display: none;
+    }
+
+    .landing--book .elsewhere {
+        align-items: flex-start;
+    }
+}

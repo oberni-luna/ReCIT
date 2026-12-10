@@ -48,7 +48,7 @@ if ! sudo test -d "/etc/letsencrypt/live/$HOST"; then
     sudo certbot certonly --nginx --non-interactive --keep-until-expiring -d "$HOST"
 fi
 
-# The service first, so that the site never sends a robot to a port nobody listens on for long.
+# The service first, so that the site never sends a link to a port nobody listens on for long.
 # Its covers live in the project's `covers` volume, not in $APP, which is replaced whole.
 sudo mkdir -p "$APP"
 sudo find "$APP" -mindepth 1 -delete
@@ -58,7 +58,7 @@ sudo docker compose -p exlibris-preview -f "$APP/docker-compose.yml" up -d --bui
 # The site's page cache; nginx gives it to its workers' user when it starts.
 sudo mkdir -p /var/cache/nginx/exlibris-preview
 
-# The site file holds global directives (a cache, a zone, maps): on a shared server, one that fails
+# The site file holds global directives (a cache, a zone, a map): on a shared server, one that fails
 # `nginx -t` is put back as it was, or taken out when there was none, so that the next reload of
 # another project still works.
 if sudo test -f "$SITE"; then
@@ -85,7 +85,20 @@ sleep 3
 
 curl -fsS -o /dev/null -w "AASA %{http_code} %{content_type}\n" "https://$HOST/.well-known/apple-app-site-association"
 curl -fsS -o /dev/null -w "assetlinks %{http_code} %{content_type}\n" "https://$HOST/.well-known/assetlinks.json"
-curl -sS -o /dev/null -w "redirect %{http_code} -> %{redirect_url}\n" "https://$HOST/entity/isbn:9782070360024"
+
+# What a person without the app gets: the download page on an app path (expect 200, and yes three
+# times), inventaire.io on any other (expect 302), and the page's stylesheet (expect text/css).
+PERSON="Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1"
+status="$(curl -sS -A "$PERSON" -o "$BUILD/landing.html" -w "%{http_code}" "https://$HOST/entity/isbn:9782070360024")"
+holds() {
+    if grep -qF "$1" "$BUILD/landing.html"; then echo yes; else echo NO; fi
+}
+echo "person $status /entity/isbn:9782070360024:" \
+    "App Store $(holds "https://apps.apple.com/app/id6795534325")," \
+    "Google Play $(holds "https://play.google.com/store/apps/details?id=studio.lunabee.exlibris.android")," \
+    "banner $(holds '<meta name="apple-itunes-app" content="app-id=6795534325')"
+curl -sS -A "$PERSON" -o /dev/null -w "other path %{http_code} -> %{redirect_url}\n" "https://$HOST/about"
+curl -fsS -A "$PERSON" -o /dev/null -w "stylesheet %{http_code} %{content_type}\n" "https://$HOST/og/landing.css"
 
 # What a link-preview robot reads, one page per kind of link: two fixed entities, a missing list
 # and a uri the apps refuse (both « Ex-libris »), then public objects inventaire.io shows at the

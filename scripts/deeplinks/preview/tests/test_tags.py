@@ -179,3 +179,109 @@ class TagsTests(unittest.TestCase):
         user: dict[str, Any] = {"username": "Léa", "bio": "Lectrice.\n\nPolars   et BD"}
 
         self.assertEqual(tags.of_user(user, 0).description, "Lectrice. Polars et BD")
+
+
+class PageTextsTests(unittest.TestCase):
+    def test_a_book_shows_its_title_then_its_authors_and_publisher(self) -> None:
+        preview: Preview | None = tags.of_entity(fixture("entities_edition"), EDITION_ISBN)
+
+        self.assertEqual(
+            (preview.heading, preview.kicker, preview.detail),
+            ("L'Étranger", None, "Albert Camus · Éditions Gallimard")
+        )
+
+    def test_an_author_is_said_to_be_one_and_shows_their_description(self) -> None:
+        preview: Preview | None = tags.of_entity(fixture("entities_author"), AUTHOR_URI)
+
+        self.assertEqual(
+            (preview.heading, preview.kicker, preview.detail),
+            ("Albert Camus", "Auteur·ice", "écrivain, philosophe et journaliste français")
+        )
+
+    def test_another_entity_shows_its_name_alone(self) -> None:
+        payload: dict[str, Any] = {"entities": {"wd:Q1": {"type": "publisher", "labels": {"fr": "Gallimard"}}}}
+
+        preview: Preview | None = tags.of_entity(payload, "wd:Q1")
+
+        self.assertEqual((preview.heading, preview.kicker, preview.detail), ("Gallimard", None, None))
+
+    def test_an_item_shows_whose_it_is_without_the_site(self) -> None:
+        preview: Preview | None = tags.of_item(fixture("items_by_ids")["items"][0], "lea")
+
+        self.assertEqual(preview.heading, "Les contraceptés - Enquête sur le dernier tabou")
+        self.assertEqual(preview.detail, "Guillaume Daudin, Stéphane Jourdain · chez lea")
+
+    def test_a_list_element_shows_its_list_without_the_site(self) -> None:
+        entity_list: dict[str, Any] = fixture("lists_by_element_id")["list"]
+
+        preview: Preview | None = tags.of_list_element(entity_list, "remi", fixture("entities_work"), WORK_URI)
+
+        self.assertEqual(preview.heading, "L'Étranger")
+        self.assertEqual(preview.detail, f"Dans la liste «{NNBSP}Pour changer le monde{NNBSP}» de remi")
+
+    def test_a_list_says_whose_it_is_and_shows_its_description(self) -> None:
+        entity_list: dict[str, Any] = fixture("lists_by_ids")["lists"][LIST_ID]
+        described: dict[str, Any] = {**entity_list, "description": "Des livres qui donnent envie d'agir"}
+
+        bare: Preview | None = tags.of_list(entity_list, "remi")
+
+        self.assertEqual(
+            (bare.heading, bare.kicker, bare.detail),
+            ("Pour changer le monde", f"Une liste de remi · 8{NBSP}œuvres", None)
+        )
+        self.assertEqual(tags.of_list(described, "remi").detail, "Des livres qui donnent envie d'agir")
+        self.assertEqual(tags.of_list({"name": "Vide"}, "Léa").kicker, "Une liste de Léa")
+
+    def test_a_shelf_says_whose_it_is_and_shows_its_description(self) -> None:
+        shelf: dict[str, Any] = fixture("shelves_by_ids")["shelves"][SHELF_ID]
+
+        bare: Preview | None = tags.of_shelf(shelf, "remi")
+        described: Preview | None = tags.of_shelf({**shelf, "description": "Pour la plage"}, "remi")
+
+        self.assertEqual(
+            (bare.heading, bare.kicker, bare.detail),
+            ("À lire cet été", f"Une étagère de remi · 14{NBSP}livres", None)
+        )
+        self.assertEqual(described.detail, "Pour la plage")
+
+    def test_a_reader_shows_their_bio_else_their_counts_beside_what_they_are(self) -> None:
+        lea: dict[str, Any] = fixture("users_by_usernames_lea")["users"]["lea"]
+        remi: dict[str, Any] = fixture("users_by_usernames_remi")["users"]["remi"]
+
+        with_bio: Preview | None = tags.of_user(lea, list_count=None)
+        without_bio: Preview | None = tags.of_user(remi, list_count=2)
+
+        self.assertEqual(
+            (with_bio.heading, with_bio.kicker, with_bio.detail),
+            ("lea", "Lecteur·ice", "Lectrice de polars, prête volontiers ses livres")
+        )
+        self.assertEqual(
+            (without_bio.heading, without_bio.kicker, without_bio.detail),
+            ("remi", f"Lecteur·ice · 125{NBSP}livres · 2{NBSP}listes", None)
+        )
+
+    def test_a_group_counts_its_members_and_shows_its_description(self) -> None:
+        described: Preview | None = tags.of_group(fixture("groups_by_slug")["group"])
+        bare: Preview | None = tags.of_group(fixture("groups_by_slug_no_description")["group"])
+
+        self.assertEqual(
+            (described.heading, described.kicker, described.detail),
+            (
+                "Polar & noir",
+                f"Un groupe · 4{NBSP}membres",
+                f"On échange nos polars préférés, et on en parle le jeudi{NNBSP}!"
+            )
+        )
+        self.assertEqual((bare.kicker, bare.detail), (f"Un groupe · 1{NBSP}membre", None))
+
+    def test_the_generic_preview_shows_no_object(self) -> None:
+        self.assertEqual((tags.GENERIC.heading, tags.GENERIC.kicker, tags.GENERIC.detail), (None, None, None))
+
+    def test_typesets_and_shortens_the_page_texts(self) -> None:
+        user: dict[str, Any] = {"username": "Qui ?", "bio": "mot " * 100}
+
+        preview: Preview | None = tags.of_user(user, 0)
+
+        self.assertEqual(preview.heading, f"Qui{NNBSP}?")
+        self.assertTrue(preview.detail.endswith("mot…"))
+        self.assertLessEqual(len(preview.detail), 200)

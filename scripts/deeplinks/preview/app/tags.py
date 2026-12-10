@@ -1,11 +1,12 @@
-"""What a link's preview says — title, description, cover — from inventaire.io's answers, in French.
+"""What a link's preview says — title, description, cover — and what its page shows, from
+inventaire.io's answers, in French.
 
 Every builder here is pure: the reads live in `previews`.
 """
 
 import re
 import unicodedata
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 from . import entities
@@ -27,15 +28,26 @@ _LIST_ELEMENTS: dict[str, tuple[str, str]] = {
 
 @dataclass(frozen=True)
 class Preview:
-    """The title and description of a link's page, and the cover its image is made of, if any."""
+    """The title and description of a link's page, and the cover its image is made of, if any;
+    then what the page itself shows of the object, which the tags never say.
+
+    Two previews are equal when their tags are: the page's texts are left out of the comparison.
+    """
 
     title: str
     description: str
     cover_url: str | None = None
+    heading: str | None = field(default=None, compare=False, kw_only=True)
+    """The object's name on the page, without « sur Ex-libris »; `None` when the page shows no object."""
+    kicker: str | None = field(default=None, compare=False, kw_only=True)
+    """What the object is, above its name: « Une liste de Léa · 8 œuvres »; `None` for a book."""
+    detail: str | None = field(default=None, compare=False, kw_only=True)
+    """The line under the name: a book's authors and publisher, else the object's own description."""
 
 
 GENERIC: Preview = Preview(SITE_NAME, "Vos livres, et ceux qui circulent")
-"""What a link says when it names nothing that may be shown: private, missing, unreadable."""
+"""What a link says when it names nothing that may be shown: private, missing, unreadable. Its
+page shows no object, only the brand."""
 
 
 @dataclass(frozen=True)
@@ -59,10 +71,16 @@ def of_entity(payload: dict[str, Any], uri: str) -> Preview | None:
     if book := _book(payload, found):
         byline: str = " · ".join(book.byline)
         description: str = f"{byline}, sur {SITE_NAME}" if byline else f"Sur {SITE_NAME}"
-        return _preview(book.title, description, book.cover_url)
+        return _preview(book.title, description, book.cover_url, heading=book.title, detail=byline)
     if name := entities.label(found):
-        about: str = entities.description(found) or GENERIC.description
-        return _preview(f"{name} sur {SITE_NAME}", about)
+        about: str | None = entities.description(found)
+        return _preview(
+            f"{name} sur {SITE_NAME}",
+            about or GENERIC.description,
+            heading=name,
+            kicker="Auteur·ice" if found.get("type") == "human" else None,
+            detail=about
+        )
     return None
 
 
@@ -74,7 +92,13 @@ def of_item(item: dict[str, Any], owner: str) -> Preview | None:
         return None
     authors: str | None = snapshot.get("entity:authors")
     whose: str = f"{authors} · chez {owner}" if authors else f"Chez {owner}"
-    return _preview(title, f"{whose}, sur {SITE_NAME}", snapshot.get("entity:image"))
+    return _preview(
+        title,
+        f"{whose}, sur {SITE_NAME}",
+        snapshot.get("entity:image"),
+        heading=title,
+        detail=whose
+    )
 
 
 def of_list_element(
@@ -91,9 +115,14 @@ def of_list_element(
     title: str | None = book.title if book else entities.label(found)
     if title is None:
         return None
-    list_name: str = _in_guillemets(entity_list.get("name") or "")
-    description: str = f"Dans la liste {list_name} {_of(creator)}, sur {SITE_NAME}"
-    return _preview(title, description, book.cover_url if book else None)
+    where: str = f"Dans la liste {_in_guillemets(entity_list.get('name') or '')} {_of(creator)}"
+    return _preview(
+        title,
+        f"{where}, sur {SITE_NAME}",
+        book.cover_url if book else None,
+        heading=title,
+        detail=where
+    )
 
 
 def of_list(entity_list: dict[str, Any], creator: str) -> Preview | None:
@@ -103,10 +132,14 @@ def of_list(entity_list: dict[str, Any], creator: str) -> Preview | None:
         return None
     nouns: tuple[str, str] | None = _LIST_ELEMENTS.get(entity_list.get("type") or "")
     count: int = entity_list.get("totalElements") or 0
-    description: str = f"Une liste {_of(creator)} sur {SITE_NAME}"
-    if nouns and count:
-        description += f" · {_count(count, *nouns)}"
-    return _preview(name, description)
+    counted: list[str] = [_count(count, *nouns)] if nouns and count else []
+    return _preview(
+        name,
+        " · ".join((f"Une liste {_of(creator)} sur {SITE_NAME}", *counted)),
+        heading=name,
+        kicker=" · ".join((f"Une liste {_of(creator)}", *counted)),
+        detail=entity_list.get("description")
+    )
 
 
 def of_shelf(shelf: dict[str, Any], owner: str) -> Preview | None:
@@ -115,14 +148,19 @@ def of_shelf(shelf: dict[str, Any], owner: str) -> Preview | None:
     if not name:
         return None
     count: int = len(shelf.get("items") or [])
-    description: str = f"Une étagère {_of(owner)} sur {SITE_NAME}"
-    if count:
-        description += f" · {_count(count, 'livre', 'livres')}"
-    return _preview(name, description)
+    counted: list[str] = [_count(count, "livre", "livres")] if count else []
+    return _preview(
+        name,
+        " · ".join((f"Une étagère {_of(owner)} sur {SITE_NAME}", *counted)),
+        heading=name,
+        kicker=" · ".join((f"Une étagère {_of(owner)}", *counted)),
+        detail=shelf.get("description")
+    )
 
 
 def of_user(user: dict[str, Any], list_count: int | None) -> Preview | None:
-    """A reader: their bio, else how many books and lists they show.
+    """A reader: their bio, else how many books and lists they show — on the page, the counts
+    beside « Lecteur·ice » and the bio under the name.
 
     Args:
         user: The reader as `users/by-usernames` answers it.
@@ -140,18 +178,32 @@ def of_user(user: dict[str, Any], list_count: int | None) -> Preview | None:
         )
         if count
     ]
-    description: str = user.get("bio") or " · ".join(counts) or GENERIC.description
-    return _preview(f"{username} sur {SITE_NAME}", description)
+    bio: str | None = user.get("bio")
+    return _preview(
+        f"{username} sur {SITE_NAME}",
+        bio or " · ".join(counts) or GENERIC.description,
+        heading=username,
+        kicker=" · ".join(("Lecteur·ice", *([] if bio else counts))),
+        detail=bio
+    )
 
 
 def of_group(group: dict[str, Any]) -> Preview | None:
-    """A group: its description, else how many members it has, admins included."""
+    """A group: its description, else how many members it has, admins included — on the page,
+    both."""
     name: str | None = group.get("name")
     if not name:
         return None
     count: int = len(group.get("admins") or []) + len(group.get("members") or [])
-    description: str = group.get("description") or _count(count, "membre", "membres")
-    return _preview(f"{name} sur {SITE_NAME}", description)
+    members: str = _count(count, "membre", "membres")
+    description: str | None = group.get("description")
+    return _preview(
+        f"{name} sur {SITE_NAME}",
+        description or members,
+        heading=name,
+        kicker=f"Un groupe · {members}",
+        detail=description
+    )
 
 
 def _book(payload: dict[str, Any], entity: entities.EntityDocument) -> _Book | None:
@@ -184,8 +236,24 @@ def _better_cased(title: str, work_titles: list[str]) -> str:
     return next((work_title for work_title in work_titles if work_title.casefold() == folded), title)
 
 
-def _preview(title: str, description: str, cover_url: str | None = None) -> Preview:
-    return Preview(_typeset(title), _shorten(_typeset(description)), cover_url or None)
+def _preview(
+    title: str,
+    description: str,
+    cover_url: str | None = None,
+    *,
+    heading: str,
+    kicker: str | None = None,
+    detail: str | None = None
+) -> Preview:
+    """Typeset, and the descriptions shortened; an empty kicker or detail is none."""
+    return Preview(
+        _typeset(title),
+        _shorten(_typeset(description)),
+        cover_url or None,
+        heading=_typeset(heading),
+        kicker=_typeset(kicker) if kicker else None,
+        detail=_shorten(_typeset(detail)) if detail else None
+    )
 
 
 def _typeset(text: str) -> str:

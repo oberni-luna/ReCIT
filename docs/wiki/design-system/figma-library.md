@@ -26,6 +26,16 @@ Miroir Figma du design system iOS. **Le code Swift est la source de vérité** ;
   (`1108:924`, `color/green/900`, mur de couvertures de l'Accueil flouté, voile dégradé aux valeurs du vert nuit écrites
   en dur, une variable ne se lie pas à un arrêt de dégradé) et `Social Preview / Brand` (`1108:927`, l'icône claire et
   « Ex-libris »). Proposition, rien d'implémenté.
+- **Proposition du 2026-12-10 — `Lien sans l'app` · page de téléchargement** (section `1245:9`, page `Social Preview`
+  `1106:15270`, sous `1110:2`, tâche #178) : un lien `link.exlibris.lunabee.ovh` ouvert sans l'app montre l'objet, puis
+  « Vos livres, et ceux qui circulent », les badges App Store et Google Play, et « Continuer sur inventaire.io ».
+  `L1 · Livre · iPhone` (`1245:14`, couverture, titre, auteur·ices), `L2 · Liste · iPhone` (`1245:55`, nom et une ligne,
+  aussi étagère, lecteur·ice, groupe, auteur·ice), `L3 · Privé ou introuvable · iPhone` (`1245:95`, la marque seule),
+  `L4 · Livre · Ordinateur` (`1245:131`, 1 280 × 800, deux colonnes) et `Spec · Lien sans l'app` (`1245:172`).
+  **Deux composants nouveaux** sur `Screens · Components`, section `Landing · composants` (`1244:868`) :
+  `Landing / Background` (`1244:869`, le fond de `Social Preview / Background` étirable à toute taille, voile aux
+  valeurs du vert nuit en dur) et `Landing / Store Badge` (`1244:887`, `Store` = App Store | Google Play, maquette des
+  badges officiels, remplacés par les fichiers d'Apple et de Google à l'implémentation). Proposition, rien d'implémenté.
 - **Proposition du 2026-11-18 — `Screens iPad` · revue iPad, Avant / Après** (page `Screens iPad` `548:17852`, vide
   depuis la suppression des passes du 2026-10-06, clair seul) : les dix points marqués « Corriger » de la revue faite
   sur le simulateur iPad Air 11" (M4), iOS 26.5. Un en-tête de page, puis une `SECTION` par point, empilées :

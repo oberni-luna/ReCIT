@@ -11,6 +11,7 @@ the robots; real shares in the apps left to Olivier. Mock-ups: Figma page `Socia
 - **Who sees it.** Only link-preview robots, picked by user agent (`facebookexternalhit`, which iMessage also sends,
   `WhatsApp`, `Slackbot`, `Discordbot`, `TelegramBot`, `Twitterbot`, `LinkedInBot`, `Mastodon`, `bot|crawler|spider`).
   A person still gets the `302` to the same page on inventaire.io, and the app still opens the link when installed.
+  Since [0101](0101-app-download-page.md) people and robots get the same page, the download page, with these tags.
 - **Which links.** The seven the apps open: `/entity/<uri>`, `/items/<id>`, `/lists/<id>`,
   `/lists/<id>/element/<id>`, `/shelves/<id>`, `/users/<username>`, `/groups/<slug>`, whole-matched on the apps' rules
   (`DeepLink`) before any request.
@@ -48,7 +49,8 @@ the robots; real shares in the apps left to Olivier. Mock-ups: Figma page `Socia
     quality 85, progressive, written once as `/og/cover/<key>.jpg` and served `max-age` one year. Images past
     40 M pixels are refused before decoding. At most 10 000 covers (about 0.5 GB) are kept; past that the least
     recently used go, and are made again when a page names them.
-- **nginx** — `scripts/deeplinks/link.exlibris.lunabee.ovh.conf`. It sits in the server's `http` block beside other
+- **nginx** — `scripts/deeplinks/link.exlibris.lunabee.ovh.conf`. Since [0101](0101-app-download-page.md) the user-agent
+  `map` and the `418` location are gone: everyone on the seven paths goes to the service. What follows is as shipped here. It sits in the server's `http` block beside other
   projects, so its global names carry a prefix: `proxy_cache_path … keys_zone=exlibris_preview`,
   `map $http_user_agent $exlibris_preview_robot`. A robot on the seven paths goes to the service through a `418`
   named location, cached 1 h (60 s for a fallback page) under the path as sent, without its query

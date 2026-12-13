@@ -17,7 +17,8 @@ an emulator.
 - **Where.** Pushed on the Recherche tab, alone above its root; the profile sheet closes.
 - **Signed out.** The link is dropped, on both platforms.
 - **Without the app.** The server answers every other path with a `302` to the same path on `https://inventaire.io`,
-  so the link still lands on the book.
+  so the link still lands on the book. Since [0101](0101-app-download-page.md) the app's own paths show a download page
+  instead, which links the same path on inventaire.io.
 
 ## Technical surface
 

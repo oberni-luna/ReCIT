@@ -30,18 +30,16 @@ _LIST_ELEMENTS: dict[str, tuple[str, str]] = {
 class Preview:
     """The title and description of a link's page, and the cover its image is made of, if any;
     then what the page itself shows of the object, which the tags never say.
-
-    Two previews are equal when their tags are: the page's texts are left out of the comparison.
     """
 
     title: str
     description: str
     cover_url: str | None = None
-    heading: str | None = field(default=None, compare=False, kw_only=True)
+    heading: str | None = field(default=None, kw_only=True)
     """The object's name on the page, without « sur Ex-libris »; `None` when the page shows no object."""
-    kicker: str | None = field(default=None, compare=False, kw_only=True)
+    kicker: str | None = field(default=None, kw_only=True)
     """What the object is, above its name: « Une liste de Léa · 8 œuvres »; `None` for a book."""
-    detail: str | None = field(default=None, compare=False, kw_only=True)
+    detail: str | None = field(default=None, kw_only=True)
     """The line under the name: a book's authors and publisher, else the object's own description."""
 
 
@@ -133,11 +131,12 @@ def of_list(entity_list: dict[str, Any], creator: str) -> Preview | None:
     nouns: tuple[str, str] | None = _LIST_ELEMENTS.get(entity_list.get("type") or "")
     count: int = entity_list.get("totalElements") or 0
     counted: list[str] = [_count(count, *nouns)] if nouns and count else []
+    whose: str = f"Une liste {_of(creator)}"
     return _preview(
         name,
-        " · ".join((f"Une liste {_of(creator)} sur {SITE_NAME}", *counted)),
+        " · ".join((f"{whose} sur {SITE_NAME}", *counted)),
         heading=name,
-        kicker=" · ".join((f"Une liste {_of(creator)}", *counted)),
+        kicker=" · ".join((whose, *counted)),
         detail=entity_list.get("description")
     )
 
@@ -149,11 +148,12 @@ def of_shelf(shelf: dict[str, Any], owner: str) -> Preview | None:
         return None
     count: int = len(shelf.get("items") or [])
     counted: list[str] = [_count(count, "livre", "livres")] if count else []
+    whose: str = f"Une étagère {_of(owner)}"
     return _preview(
         name,
-        " · ".join((f"Une étagère {_of(owner)} sur {SITE_NAME}", *counted)),
+        " · ".join((f"{whose} sur {SITE_NAME}", *counted)),
         heading=name,
-        kicker=" · ".join((f"Une étagère {_of(owner)}", *counted)),
+        kicker=" · ".join((whose, *counted)),
         detail=shelf.get("description")
     )
 

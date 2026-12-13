@@ -1,6 +1,6 @@
 ---
 issue: 178
-status: to-test
+status: to-close
 wiki: [[0092-entity-deep-links]], [[0099-link-previews]], [[figma-library]]
 note: Sur la partie backend des deeplinks, sans l'app on est redirigé vers inventaire.io. Je veux une petite landing page pour télécharger Ex-libris (badges App Store) avec en dessous « Continuer sur inventaire.io ».
 created: 2026-12-10
@@ -56,8 +56,20 @@ Server only: `scripts/deeplinks/` (nginx site + the `preview/` Python service). 
 
 ## Review
 
+### Round validation — 2026-12-13
+
+Scope: cumulative diff `0f3699bf..HEAD` + tree. LENSES: style ✓ · elegance ✓ · structure ✓ · correctness ✓.
+
+- 🟡 `deploy.sh` — nginx page cache never emptied; people now read it → purge after `nginx -t`, before reload. **fixed**
+- 🟡 `tags.py` — kicker « Lecteur·ice » not a glossary term → glossary row `Lecteur·ice` added (user yes), dropped from Ami·e's Also. **fixed**
+- 🟡 `tags.py` — `compare=False` on page fields hid heading regressions → full equality; og tests compare `(title, description, cover_url)`. **fixed**
+- 🟡 `tags.py` — `of_list` / `of_shelf` built the owner phrase twice → `whose` bound once, strings unchanged. **fixed**
+
+Autofix 1 round → clean. 91 tests OK, `bash -n deploy.sh` OK. Code changed since deploy: refactor + deploy-time purge only, no page output change.
+
 ## Verification
 
-manual validation — not run by agent (server not deployed: `scripts/deeplinks/deploy.sh` is yours to run).
+- Deployed 2026-12-13 with `scripts/deeplinks/deploy.sh` (before the review round): person page 200 with both store links and `apple-itunes-app`, `/about` 302, assets 200 with their types, robot og tags unchanged.
+- Phone checks (iPhone with/without the app, badge, « Continuer sur inventaire.io », iMessage share): Olivier's.
 
 ## Feedback

@@ -76,6 +76,9 @@ if ! sudo nginx -t; then
     fi
     exit 1
 fi
+# People read the cached pages too: a page changed by this deploy must not wait an hour behind
+# the old one.
+sudo find /var/cache/nginx/exlibris-preview -mindepth 1 -delete
 sudo systemctl reload nginx
 sudo rm -f "$SITE.previous"
 REMOTE

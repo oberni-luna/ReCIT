@@ -22,8 +22,8 @@ class TagsTests(unittest.TestCase):
         preview: Preview | None = tags.of_entity(fixture("entities_edition"), EDITION_ISBN)
 
         self.assertEqual(
-            preview,
-            tags.Preview("L'Étranger", "Albert Camus · Éditions Gallimard, sur Ex-libris", ETRANGER_COVER)
+            (preview.title, preview.description, preview.cover_url),
+            ("L'Étranger", "Albert Camus · Éditions Gallimard, sur Ex-libris", ETRANGER_COVER)
         )
 
     def test_a_work_names_its_authors(self) -> None:
@@ -37,8 +37,8 @@ class TagsTests(unittest.TestCase):
         preview: Preview | None = tags.of_entity(fixture("entities_author"), AUTHOR_URI)
 
         self.assertEqual(
-            preview,
-            tags.Preview("Albert Camus sur Ex-libris", "écrivain, philosophe et journaliste français")
+            (preview.title, preview.description, preview.cover_url),
+            ("Albert Camus sur Ex-libris", "écrivain, philosophe et journaliste français", None)
         )
 
     def test_a_missing_entity_has_no_preview(self) -> None:
@@ -86,8 +86,8 @@ class TagsTests(unittest.TestCase):
         preview: Preview | None = tags.of_list(entity_list, "remi")
 
         self.assertEqual(
-            preview,
-            tags.Preview("Pour changer le monde", f"Une liste de remi sur Ex-libris · 8{NBSP}œuvres")
+            (preview.title, preview.description, preview.cover_url),
+            ("Pour changer le monde", f"Une liste de remi sur Ex-libris · 8{NBSP}œuvres", None)
         )
 
     def test_counts_agree_in_number(self) -> None:
@@ -108,8 +108,8 @@ class TagsTests(unittest.TestCase):
         preview: Preview | None = tags.of_shelf(shelf, "remi")
 
         self.assertEqual(
-            preview,
-            tags.Preview("À lire cet été", f"Une étagère de remi sur Ex-libris · 14{NBSP}livres")
+            (preview.title, preview.description, preview.cover_url),
+            ("À lire cet été", f"Une étagère de remi sur Ex-libris · 14{NBSP}livres", None)
         )
 
     def test_a_reader_shows_their_bio(self) -> None:
@@ -118,8 +118,8 @@ class TagsTests(unittest.TestCase):
         preview: Preview | None = tags.of_user(user, list_count=0)
 
         self.assertEqual(
-            preview,
-            tags.Preview("lea sur Ex-libris", "Lectrice de polars, prête volontiers ses livres")
+            (preview.title, preview.description, preview.cover_url),
+            ("lea sur Ex-libris", "Lectrice de polars, prête volontiers ses livres", None)
         )
 
     def test_a_reader_without_a_bio_shows_their_counts(self) -> None:
@@ -140,7 +140,10 @@ class TagsTests(unittest.TestCase):
             described.description,
             f"On échange nos polars préférés, et on en parle le jeudi{NNBSP}!"
         )
-        self.assertEqual(bare, tags.Preview("Club de lecture sur Ex-libris", f"1{NBSP}membre"))
+        self.assertEqual(
+            (bare.title, bare.description, bare.cover_url),
+            ("Club de lecture sur Ex-libris", f"1{NBSP}membre", None)
+        )
 
     def test_elides_de_before_a_vowel(self) -> None:
         shelf: dict[str, Any] = fixture("shelves_by_ids")["shelves"][SHELF_ID]

@@ -1,6 +1,6 @@
 ---
 issue: 181
-status: todo
+status: to-test
 wiki: [[lists]], [[network]], [[0068-lists-in-my-network]], [[0028-network-tab-and-groups]]
 note: Split from #180 (Réseau Activité). Grilled with it on 2026-12-18.
 created: 2026-12-18
@@ -18,13 +18,11 @@ Today « Dans mon réseau » (Listes tab, feature 0068) shows my friends' lists 
   - Stamped with `creatorId` and pruned per creator, as friends' lists already are (feature 0068).
 - **Label.**
   - A list made by a friend still shows the friend, even when they are also a member of one of my groups.
-  - Otherwise the list belongs to a group:
-    - its `group:<id>` visibility key names that group;
-    - without that key, it is the first group, by name, that I share with the creator.
+  - Otherwise the list belongs to the first group, by name, that I share with the creator. (Amended while coding: inventaire.io sends a list seen through a group without its `group:<id>` key, and `VisibilityAttributes` drops such keys on decode, so no key can name the group.)
   - The rule lives next to `friendCreator`, in `Model/UserData/EntityList+Group.swift`, as a pure function tested without SwiftData.
 - **Row.** In « Dans mon réseau », a group list's line above the name reads « <group> • N œuvres » with the `person.2` glyph where a friend's list has the friend's picture. Order is unchanged: most recently changed first, friends' and groups' lists mixed.
 - **Opening.** A group list opens read-only, like a friend's list.
-- **Leaving a group.** Once I am no longer a member, the next sync prunes the lists that only that group gave me.
+- **Leaving a group.** Once I am no longer a member, the lists that only that group gave me leave « Dans mon réseau » with the group. They stay in the store, like a stranger's opened on their profile: an ex-member cannot be told apart from one.
 
 ## Acceptance criteria
 
@@ -33,17 +31,27 @@ Today « Dans mon réseau » (Listes tab, feature 0068) shows my friends' lists 
 - Tapping that list opens it read-only.
 - A list made by a friend who is also in one of my groups shows the friend's picture and name, not the group.
 - Group-label tests:
-  - a `group:<id>` key names that group;
   - with no key and two shared groups, the first by name is used;
   - a friend creator never gets a group label;
   - my own list gets no label.
 - With 120 friends and group members together, the sync sends 3 `by-creators` requests, and a reader in both sets counts once.
-- After I leave the group, the next sync removes that member's lists from « Dans mon réseau ». A friend's lists stay.
+- After I leave the group, that member's lists leave « Dans mon réseau ». A friend's lists stay.
 
 ## Implementation
+
+- Sync: `ListModel.syncNetworkLists(of:groups:myUserId:modelContext:)`. Creators = friends ∪ admins and members of my groups, minus me, deduped and sorted, 50 per `by-creators` request, each batch pruning only its creators. `UserDataSync` passes the groups I belong to (`groupModel.myGroups(from:).mine`) through a private helper, after the groups sync.
+- Label: `EntityList.sharedGroup(myUserId:friendsById:groups:)` in `Model/UserData/EntityList+Group.swift`, pure. `nil` for my lists, friends' lists (friend wins) and strangers'.
+- Owner: `NetworkListOwner` (`.friend(User)` / `.group(ReaderGroup)`) replaces `User` in `NetworkListEntry`, `ListRowView`, `ListRowMetaLine`, `ListSearchMatch`. A group row draws `person.2` at the avatar's size, hidden from VoiceOver.
+- `ListsTabSections` takes `groups:` (default empty): Listes passes my groups, Recherche passes none, so search is unchanged.
+- Read-only unchanged: group members' lists are stamped with their creator, so `isCreated(byMe:)` is false.
+- `ReaderGroup.mock`, `GroupMembership.mock` added; `ListRowMetaLine` gained previews.
+- Files: new `Model/UserData/EntityList+Group.swift`, `Features/Lists/NetworkListOwner.swift`, `Tests/EntityListGroupTests.swift`; changed `ListModel`, `UserDataSync`, `ListsTabSections`, `NetworkListEntry`, `ListRowMetaLine`, `ListRowView`, `ListsTabList`, `EntityListView`, `BookListsSection`, `ListSearchMatch`, `ReaderGroup`, `GroupMembership`, and three test files.
+- Build: `** BUILD SUCCEEDED **`, SwiftLint green, baseline untouched. Tests: 1466 passed; `RequestPacerTests/runsInOrder()` failed once under load, passes alone (not touched).
 
 ## Review
 
 ## Verification
+
+manual validation — not run by agent. Smoke launch on the iPhone 17 simulator: the app starts on the signed-out welcome screen, no crash. « Dans mon réseau » with a group list needs a signed-in account with groups.
 
 ## Feedback

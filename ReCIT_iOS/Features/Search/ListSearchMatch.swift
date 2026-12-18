@@ -12,7 +12,7 @@ import SwiftData
 struct ListSearchMatch: Identifiable {
     let list: EntityList
     /// The friend who made the list, `nil` for one of mine.
-    let owner: User?
+    let owner: NetworkListOwner?
 
     var id: PersistentIdentifier { list.id }
 }

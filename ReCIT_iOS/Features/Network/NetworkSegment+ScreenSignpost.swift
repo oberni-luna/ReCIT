@@ -8,6 +8,8 @@
 extension NetworkSegment {
     var screenSignpost: ScreenSignpost {
         switch self {
+        case .activity:
+            .networkActivity
         case .friends:
             .networkFriends
         case .groups:

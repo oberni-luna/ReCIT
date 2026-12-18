@@ -11,6 +11,7 @@ import OSLog
 /// down to a screen (`docs/wiki/performance.md`). One event per appearance, under `asso.recits` /
 /// `screen`; the message is the screen's name, never a reader's.
 enum ScreenSignpost: String {
+    case networkActivity
     case networkFriends
     case networkGroups
     case lists

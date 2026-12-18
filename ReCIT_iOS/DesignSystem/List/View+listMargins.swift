@@ -45,4 +45,16 @@ extension View {
             self
         }
     }
+
+    /// The margin a section set edge to edge by `listSectionHorizontalMargins(0)` gave up, given
+    /// back to its header so the title lines up with the headers of the inset sections around it.
+    /// From iOS 26 only, as the margins themselves: on iOS 18 the header already lines up.
+    @ViewBuilder
+    func listSectionHeaderMarginGivenBack() -> some View {
+        if #available(iOS 26.0, *) {
+            padding(.horizontal, .medium)
+        } else {
+            self
+        }
+    }
 }

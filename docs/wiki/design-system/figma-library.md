@@ -26,6 +26,14 @@ Miroir Figma du design system iOS. **Le code Swift est la source de vérité** ;
   (`1108:924`, `color/green/900`, mur de couvertures de l'Accueil flouté, voile dégradé aux valeurs du vert nuit écrites
   en dur, une variable ne se lie pas à un arrêt de dégradé) et `Social Preview / Brand` (`1108:927`, l'icône claire et
   « Ex-libris »). Proposition, rien d'implémenté.
+- **Proposition du 2026-12-18 — `Réseau · Activité`** (section `1276:5921`, page `Réseau`, à droite de
+  `Détail d'un amis`, clair seul, données fictives, tâche #180) : un premier segment « Activité » dans Réseau, avant
+  Ami·es et Groupes. Quatre pistes côte à côte : `X1 · « La Une »` (`1276:5922`, gazette), `X2 · « La table du
+  libraire »` (`1276:6016`, couvertures en vrac sur `shelf/parchment`, piles, fiches papier), `X3 · « Le palmarès en
+  dos »` (`1276:6090`, dos sur la planche, fil chronologique) et **`X4 · Blanc`** (`1281:6158`, **retenue**) : fond
+  `background/default`, À la une centrée, « Nouveautés » en `Card / Cover`, le palmarès en dos de X3 (couleurs unies,
+  titre sur le dos), « Listes récentes » sur deux colonnes. Chrome : `Chrome / Tab Bar · Messages` Active=Réseau, onglet
+  Messages masqué ; `Chrome / Segmented Control · 3`. Aucun composant ni token nouveau. Proposition, rien d'implémenté.
 - **Proposition du 2026-12-10 — `Lien sans l'app` · page de téléchargement** (section `1245:9`, page `Social Preview`
   `1106:15270`, sous `1110:2`, tâche #178) : un lien `link.exlibris.lunabee.ovh` ouvert sans l'app montre l'objet, puis
   « Vos livres, et ceux qui circulent », les badges App Store et Google Play, et « Continuer sur inventaire.io ».

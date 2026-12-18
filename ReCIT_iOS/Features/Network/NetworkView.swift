@@ -18,7 +18,7 @@ import SwiftUI
 
 struct NetworkView: View {
     @State private var path: NavigationPath = .init()
-    @State private var segment: NetworkSegment = .friends
+    @State private var segment: NetworkSegment = .activity
     @State private var isCreatingGroup: Bool = false
 
     var body: some View {
@@ -39,6 +39,9 @@ struct NetworkView: View {
                 .listRowInsets()
 
                 switch segment {
+                case .activity:
+                    NetworkActivityView(path: $path)
+                        .textCase(nil)
                 case .friends:
                     FriendsSegmentView(path: $path)
                         .textCase(nil)
@@ -49,7 +52,7 @@ struct NetworkView: View {
                     .textCase(nil)
                 }
             }
-            .applyListBackground(.backgroundGrouped)
+            .applyListBackground(segment.listBackground)
             .onAppear { segment.screenSignpost.emit() }
             .onChange(of: segment) { segment.screenSignpost.emit() }
             .navigationTitle("nav.network")
@@ -67,19 +70,21 @@ struct NetworkView: View {
         .opensPendingLink(on: .community, path: $path)
     }
 
-    /// The « + » follows the segment: a friend to find on one side, a group on the other.
-    /// Placed as a confirmation action, as on the Lists tab, which draws it prominent.
+    /// The « + » follows the segment: a friend to find on one side, a group on the other, and
+    /// nothing on Activité, which only shows. Placed as a confirmation action, as on the Lists
+    /// tab, which draws it prominent.
     @ToolbarContentBuilder
     private var toolbarContent: some ToolbarContent {
         ProfileToolbarItem()
-        ToolbarItem(placement: .confirmationAction) {
-            switch segment {
-            case .friends:
+        if segment == .friends {
+            ToolbarItem(placement: .confirmationAction) {
                 Button("network.add_friends", systemImage: "plus") {
                     path.append(NavigationDestination.addFriends)
                 }
                 .accessibilityIdentifier("e2e.network.add")
-            case .groups:
+            }
+        } else if segment == .groups {
+            ToolbarItem(placement: .confirmationAction) {
                 Button("groups.create", systemImage: "plus") {
                     isCreatingGroup = true
                 }

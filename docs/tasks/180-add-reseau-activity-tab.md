@@ -1,6 +1,6 @@
 ---
 issue: 180
-status: todo
+status: to-test
 wiki: [[network]], [[lists]], [[figma-library]], [[0037-search-tab]], [[0068-lists-in-my-network]]
 note: Un 3e onglet « Activité » dans Réseau, une forme de home du réseau : derniers livres, dernières listes des ami·es et groupes, œuvres et auteur·ices populaires. Maquettes Figma voulues, hors du classique section + cards.
 created: 2026-12-18
@@ -54,8 +54,22 @@ iOS only. Android catches up later. Sprint « Réseau Activité », with #181.
 
 ## Implementation
 
+stacked on: wa/181-add-group-lists-to-network @ cb75856a
+
+- Score: `NetworkPopularity` (pure, `Model/Network/`) over `NetworkCopy` (friend, work, date) and `NetworkCitation` (list, work, date); `NetworkPopularity+Store` maps items and lists to them. A copy counts for each work of its edition; only lists of works count; an author scores the sum of their works (author lists add nothing); list elements whose work the store lacks are not scored; tie → most recent, then uri. Copies from friends only.
+- Segment: `.activity` first, Réseau opens on it, no « + » on Activité, `backgroundDefault` ground on Activité only, signpost `.networkActivity`.
+- `Features/Network/Activity/`: `NetworkActivityView` + `NetworkActivityFeed` / `ActivitySections`; À la une (30-day entry, caption « Le livre qui circule en ce moment »), Nouveautés (`FriendsCarouselCover`, « Tout voir » past 10), Palmarès (8 spines painted from covers on the plank, height by score, rank above, title along the spine, Œuvres | Auteur·ices, selection row), Listes récentes (two columns, `ListCoverFan` + `ListRowMetaLine`, « Tout voir » past 4); empty → `SearchFriendsInvitationTag` → `.addFriends`.
+- `TabRouter.openNetworkLists()` + `NetworkListsRequestModifier`: Listes scrolls to « Dans mon réseau ».
+- `listSectionHeaderMarginGivenBack()` shared with « Chez mes amis ».
+- e2e: no step depends on Réseau opening on Ami·es (code read); scenario unchanged.
+- Deviations from X4: spines from cover art (parchment without edition), title read bottom to top as on étagères, equal widths; the « Plus un dos est haut… » caption dropped; smaller list covers.
+- Glossary: the palmarès row writes « X exemplaires » (friends holding it), as the spec says, though the glossary avoids « exemplaire ».
+- Build green, SwiftLint green; 1483 tests pass (10 `NetworkPopularity`, 4 `NetworkActivityFeed`, 2 `TabRouterNetworkLists`).
+
 ## Review
 
 ## Verification
+
+manual validation — not run by agent. Smoke launch on the iPhone 17 simulator, signed out: no crash. Activité rendered from in-memory mock data in light and dark (spines, rows, group list label readable); taps, toggle and pushes not exercised on a running app.
 
 ## Feedback

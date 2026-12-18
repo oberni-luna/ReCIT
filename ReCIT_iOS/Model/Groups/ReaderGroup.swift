@@ -191,3 +191,35 @@ struct ReaderGroup: Identifiable, Equatable, Sendable {
         self[keyPath: source].remove(at: index)
     }
 }
+
+extension ReaderGroup {
+    static func mock(
+        id: String = "group-1",
+        name: String = "Club de lecture",
+        slug: String? = nil,
+        description: String = "",
+        pictureURL: String? = nil,
+        searchable: Bool = true,
+        open: Bool = false,
+        admins: [GroupMembership] = [],
+        members: [GroupMembership] = [],
+        invited: [GroupMembership] = [],
+        declined: [GroupMembership] = [],
+        requested: [GroupMembership] = []
+    ) -> ReaderGroup {
+        .init(
+            id: id,
+            name: name,
+            slug: slug,
+            description: description,
+            pictureURL: pictureURL,
+            searchable: searchable,
+            open: open,
+            admins: admins,
+            members: members,
+            invited: invited,
+            declined: declined,
+            requested: requested
+        )
+    }
+}

@@ -32,7 +32,7 @@ struct ListsTabSectionsTests {
 
         #expect(sections.mine.map(\._id) == ["a", "b"])
         #expect(sections.network.map(\.list._id) == ["ines-new", "lea-new", "lea-old"])
-        #expect(sections.network.map(\.owner._id) == ["ines", "lea", "lea"])
+        #expect(sections.network.map(\.owner.name) == ["ines", "lea", "lea"])
     }
 
     @Test
@@ -114,5 +114,40 @@ struct ListsTabSectionsTests {
         #expect(sections.mine.isEmpty)
         #expect(sections.network.count == 1)
         #expect(sections.network.first?.list === kept)
+    }
+
+    @Test
+    func `mixes my friends' lists with my groups' members', the most recently changed first`() throws {
+        let context: ModelContext = try TestStore.makeContext()
+        let lea: User = Fixture.user(id: "lea", username: "lea", relation: .friend)
+        let polars: ReaderGroup = .mock(name: "Polars", members: ["me", "zoe", "lea"].map { .mock(user: $0) })
+        let lists: [EntityList] = [
+            .mock(id: "lea-old", updated: .init(timeIntervalSince1970: 100), creatorId: "lea"),
+            .mock(id: "zoe-new", updated: .init(timeIntervalSince1970: 300), creatorId: "zoe"),
+            .mock(id: "lea-new", updated: .init(timeIntervalSince1970: 200), creatorId: "lea"),
+            .mock(id: "stranger", updated: .init(timeIntervalSince1970: 400), creatorId: "stranger")
+        ]
+        lists.forEach(context.insert)
+
+        let sections: ListsTabSections = .init(lists: lists, myUserId: "me", friends: [lea], groups: [polars])
+
+        #expect(sections.network.map(\.list._id) == ["zoe-new", "lea-new", "lea-old"])
+        #expect(sections.network.map(\.owner.name) == ["Polars", "lea", "lea"])
+        #expect(sections.network.allSatisfy { $0.list.isCreated(byMe: "me") == false })
+    }
+
+    @Test
+    func `drops a member's lists once I have left their group, and keeps my friends'`() throws {
+        let context: ModelContext = try TestStore.makeContext()
+        let lea: User = Fixture.user(id: "lea", username: "lea", relation: .friend)
+        let lists: [EntityList] = [
+            .mock(id: "lea-1", creatorId: "lea"),
+            .mock(id: "zoe-1", creatorId: "zoe")
+        ]
+        lists.forEach(context.insert)
+
+        let sections: ListsTabSections = .init(lists: lists, myUserId: "me", friends: [lea], groups: [])
+
+        #expect(sections.network.map(\.list._id) == ["lea-1"])
     }
 }

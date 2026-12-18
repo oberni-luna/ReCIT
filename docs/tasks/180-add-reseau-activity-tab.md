@@ -10,7 +10,7 @@ created: 2026-12-18
 
 > je veux ajouter un 3e tab dans l'écran "Réseau" : un tab "Activité" qui serait une forme de "home" du réseau. Avec les derniers livres ajoutés dans le réseau, les dernières listes créées par ses amis et groupes, les oeuvres et/ou auteurs les plus populaires (un score basé sur le nombre d'exemplaires dans le réseau et le nombre de fois qu'une oeuvre apparait dans des listes).
 
-iOS only. Android catches up later.
+iOS only. Android catches up later. Sprint « Réseau Activité », with #181.
 
 **Design.** Figma, page `Réseau`, section `Réseau · Activité (proposition #180)` (`1276:5921`). The chosen frame is **`X4 · Blanc`** (`1281:6158`): X1's structure with X3's spine palmarès, on a white background. X1 to X3 are the rejected directions. Entry in `docs/wiki/design-system/figma-library.md`.
 
@@ -22,16 +22,11 @@ iOS only. Android catches up later.
   3. **Palmarès**: all-time ranking, up to 8 spines standing on the shelf plank. Spine height grows with the score, and the rank sits above each spine. Spine colour = the work's colour (`ShelfPalette`), with the title written along the spine. An « Œuvres | Auteur·ices » text toggle switches what is ranked. Tapping a spine selects it, and a row under the plank shows « N° k · X exemplaires · Y listes » with the title. Tapping that row opens the work or the author. N° 1 is selected at rest. Shown only from 3 ranked entries.
   4. **Listes récentes**: network lists, the most recently created first, two columns. Each shows overlapping covers, then a line « avatar • N œuvres » as on the Lists tab (a group list gets the `person.2` glyph and the group's name), then the name and the start of the description. Tap → Liste. « Tout voir » → Listes tab, « Dans mon réseau », through `TabRouter`.
 - **Score** = friends who hold the work (one per friend, whatever their number of copies or editions) + network lists citing the work (one per list). Equal weight. My copies and my lists never count. Editions are grouped by work. An author's score is the sum of their works' scores. A tie goes to the most recently added. À la une counts only copies and list elements whose `created` falls within the last 30 days. The palmarès counts everything. The calculation is a pure value type, `NetworkPopularity`, in `Model/Network/`, tested without network or SwiftData.
-- **Groups.** The lists of my groups' members come in: Activité and Listes › « Dans mon réseau » both show them. Their books do not, in this task.
-  - Synced with the friends' lists in `ListModel.syncNetworkLists`, one `/api/lists/by-creators` per 50 creators, members who are already friends counted once. inventaire.io returns only the lists I may see.
-  - A group list is labelled with its group. A `group:<id>` visibility key names that group; otherwise it is the first group I share with the creator, by name.
-  - A creator who is both a friend and a group member shows as a friend.
-  - `EntityList.friendCreator` stays; « Dans mon réseau » learns about group creators.
+- **Groups.** Blocked by #181, which syncs the lists of my groups' members and labels each with its group (`EntityList+Group.swift`). Activité reads those lists from the store. Group members' books are out of scope.
 - **Empty.** Each empty section is hidden. With no friend and no group, Activité shows the paper tag of « Chez mes amis » (`SearchFriendsInvitationTag`), which leads to « Ajouter des ami·es lecteur·ices ».
 - **Where it lives.**
   - `Features/Network/Activity/`: `NetworkActivityView`, `ActivityFeaturedSection`, `ActivityLatestBooksSection`, `ActivityPodiumSection`, `ActivityRecentListsSection`.
   - `Model/Network/NetworkPopularity.swift` for the score.
-  - `AppModels/List/ListModel.swift` for the group lists sync.
   - Views read the store through `@Query` (ADR 0001); nothing is fetched just to draw Activité.
 - **Copy** follows `wording.md` (tu, inclusive). New strings in `Localizable.xcstrings`, fr and en.
 - **e2e.** `UITests/E2EScenarioTests.swift` relies on `e2e.network.segment` and on Réseau opening on Amis. The scenario must pick Ami·es explicitly. Don't run it unasked.
@@ -53,7 +48,6 @@ iOS only. Android catches up later.
   - A tie goes to the most recently added.
   - A copy added 31 days ago counts in the palmarès, not in À la une.
 - Listes récentes shows the network's lists, newest first, two columns. A list made by a group member who is not a friend reads « <group> • N œuvres » with the group glyph. Tapping opens the Liste. « Tout voir » opens Listes on « Dans mon réseau ».
-- Listes › « Dans mon réseau » shows that same group list, labelled with the group.
 - A reader with no friend and no group sees only the invitation paper tag on Activité. Tapping it opens « Ajouter des ami·es lecteur·ices ».
 - Activité in dark mode: every text readable on `background/default`.
 - The e2e scenario's Réseau steps select Ami·es explicitly (code read; not run).

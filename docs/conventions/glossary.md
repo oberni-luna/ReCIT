@@ -28,6 +28,7 @@ Product objects and notions, their states, roles, plans. Users see these: one co
 | Lecteur·ice | Reader | membre, utilisateur·ice | — | `User`, `of_user` | any inventaire.io member, friend or not |
 | Ami·e | Friend | contact | Follower, Ami | `UserRelation`, `User` | reader linked both ways → [[features/0018-reader-network]] |
 | Groupe | Group | — | Communauté | `StoredGroup` | readers sharing their books → [[features/0028-network-tab-and-groups]] |
+| Score | Score | popularité | — | `NetworkPopularity` | friends who have the work + network lists citing it → #180 |
 | Invitation par e-mail | Email invitation | inviter hors de l'app | — | `EmailInvitation` | inventaire.io email asking an address to befriend me or join a group |
 | Échange | Transaction | demande, prêt | Order | `UserTransaction` | give, lend or sell request on a copy → [[features/0071-a-request-names-what-it-asks-for]] |
 | Données bibliographiques | Bibliographic data | métadonnées | — | `EditionBibliographicClaims` | an edition's claims on inventaire.io → [[features/0050-every-bibliographic-datum]] |
@@ -44,9 +45,9 @@ One precise screen. Team names, in the discussion language. UI projects only.
 |---|---|---|---|
 | Accueil | welcome, onboarding | `WelcomeView` | pre-login screen, wall of covers → [[features/0011-ex-libris-pre-login-onboarding]] |
 | Inventaire | Étagères tab | `ShelvesView` | shelf carousel + « Tous les livres » |
-| Listes | — | `EntityListView` | my lists, then « Dans mon réseau » |
+| Listes | — | `EntityListView` | my lists, then « Dans mon réseau » (friends and groups) |
 | Liste | list detail | `EntityListDetail` | one list as a cover flow, Livres / Présentation |
-| Réseau | Community | `NetworkView` | Amis / Groupes |
+| Réseau | Community | `NetworkView` | Activité / Ami·es / Groupes |
 | Réglages du groupe | group settings | `GroupSettingsView` | what an admin changes about a group |
 | Inviter par e-mail | invite by email | `EmailInvitationSheet` | sheet of addresses and a message, from the two reader searches |
 | Recherche | — | `SearchTabView` | unified search: mine, friends, inventaire.io |
@@ -73,6 +74,9 @@ A named piece of UI, reused or talked about on its own. UI projects only.
 | Dans les listes | in lists | `BookListsSection` | Fiche livre | the lists, mine and friends', holding the book's work → [[features/0079-the-lists-a-book-is-in]] |
 | Où trouver ce livre ? | where to find | `ListWhereToFindSection` | Liste | friends' copies of the work, then Recyclivre and Chez mon libraire |
 | Lien extérieur | external link | `ExternalLinkRow` | Liste | site logo, title, subtitle, arrow; opens Safari |
+| Activité | home, accueil du réseau | `NetworkActivityView` | Réseau | first segment: what moves among my friends and groups → #180 |
+| À la une | featured | `ActivityFeaturedSection` | Réseau | the work with the best score over the last 30 days |
+| Palmarès | podium, classement | `ActivityPodiumSection` | Réseau | works or authors ranked by score, drawn as spines on a plank |
 
 
 ## Flows

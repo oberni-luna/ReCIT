@@ -19,7 +19,7 @@
 
 import Foundation
 
-struct ReaderGroup: Identifiable, Equatable, Sendable {
+nonisolated struct ReaderGroup: Identifiable, Equatable, Sendable {
     let id: String
     var name: String
     var slug: String?

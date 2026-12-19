@@ -7,6 +7,7 @@ How the iOS app is measured, the baseline it started from, and what each perf ta
 - `AppModels/Common/UserDataSync.swift` — one signpost interval per sync phase
 - `AppModels/Inventory/InventoryModel.swift` — one signpost interval per `syncInventory` call, mine and each friend's
 - `AppModels/Common/ScreenSignpost.swift` — one « Screen » event each time Réseau › Amis, Réseau › Groupes or Listes comes on display (`NetworkView`, `EntityListView`), so that a hitch can be put down to a screen
+- `AppModels/Network/NetworkActivityBuilder.swift` — one « Activity digest » interval, category `screen`, per build of Réseau › Activité
 
 Subsystem `asso.recits`, categories `sync` and `screen`. No signpost names a reader: `syncInventory` only reports whether it was a first sync and how many items it announced, « Screen » only the screen's name.
 
@@ -83,3 +84,16 @@ One row per task, measured with the protocol above, on the scenario it targets.
 | #129 Speed up cover loading | | | | |
 | #130 Narrow inventory item queries | | | | |
 | #131 Cache text style fonts | | | | |
+
+## Réseau › Activité, worked out off the main actor
+
+Found on 2026-12-19, after 1.13.0 (25): Activité froze on opening Réseau with a cold store. `NetworkList` held a `@Query` of every copy, list and work in the store, and built `NetworkActivityFeed` in its `body`: every copy's edition and works, every work's authors, every list's elements, faulted one row at a time on the main context. The body ran again at each refetch, so once a second while a first sync saved (ADR 0009, decision 4), and on each start and end of a scrub along the palmarès.
+
+Now `NetworkActivityModel`, owned by `NetworkList` and alive while it is on screen, has `NetworkActivityBuilder` work the feed out on a context of its own off the main actor, each relationship it walks loaded in one fetch (`relationshipKeyPathsForPrefetching`). The builder returns a `NetworkActivityDigest` of ids. The main context then reads back only the models it names (`NetworkActivityContent`). A burst of saves (`ModelContext.didSave`) is counted once, then the model waits a second before building again. Until the first build ends, Activité shows the syncing row.
+
+Measured by a throwaway benchmark on the iOS 27.2 simulator, Debug build: 22 friends, 9 200 copies, 6 000 works, 80 lists. The device trace under the protocol above is still owed.
+
+| | Before | After |
+|---|---|---|
+| Main thread, per build | 2.6 s (`NetworkActivityFeed.init` faulting), plus 0.27 s of `@Query` fetches | 2–4 ms (`NetworkActivityContent`) |
+| Off the main thread, per build | — | 1.3 s |

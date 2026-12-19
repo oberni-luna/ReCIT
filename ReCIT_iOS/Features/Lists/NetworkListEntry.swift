@@ -8,7 +8,7 @@
 
 import SwiftData
 
-struct NetworkListEntry: Identifiable {
+nonisolated struct NetworkListEntry: Identifiable {
     let list: EntityList
     let owner: NetworkListOwner
 

@@ -123,6 +123,29 @@ struct ActivityPreviewStore: PreviewModifier {
         }
     }
 
+    /// Activité worked out on the main context, as `NetworkActivityModel` would off it.
+    static func state(in context: ModelContext) -> NetworkActivityModel.State {
+        guard
+            let users = try? context.fetch(FetchDescriptor<User>()),
+            let items = try? context.fetch(FetchDescriptor<InventoryItem>(sortBy: [.init(\.created, order: .reverse)])),
+            let lists = try? context.fetch(FetchDescriptor<EntityList>()),
+            let works = try? context.fetch(FetchDescriptor<Work>())
+        else {
+            return .loading
+        }
+        let digest: NetworkActivityDigest = NetworkActivityFeed(
+            friends: users.filter { $0.relation == .friend },
+            groups: [],
+            items: items,
+            lists: lists,
+            works: works,
+            myUserId: myUserId
+        )
+        .digest(at: .now)
+        guard let content = try? NetworkActivityContent(digest: digest, groups: [], in: context) else { return .loading }
+        return .ready(content)
+    }
+
     func body(
         content: Content,
         context: ModelContainer

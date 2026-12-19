@@ -14,19 +14,26 @@ data class SearchResult(
     val image: String?,
     val score: Double,
 ) {
-    enum class Type(val raw: String) {
-        Works("works"),
+    /**
+     * [raw] is the plural the request sends; [singular] what `/api/search` stamps on each result since inventaire.io
+     * renamed its types to the singular in December 2026 (`human`, `work`…), answering the plurals with a deprecation
+     * warning. Only the plurals were read, every result was dropped, and Recherche showed nothing from inventaire.io.
+     * Both are read, so a server that answers either way still fills the screen — as iOS's
+     * `SearchResultType+ServerValue.swift`.
+     */
+    enum class Type(val raw: String, val singular: String) {
+        Works("works", "work"),
 
         /**
          * Never asked of `/api/search`, which cannot return one: an edition comes back only from an ISBN
          * typed in Recherche — see `IsbnQuery`.
          */
-        Editions("editions"),
-        Humans("humans"),
+        Editions("editions", "edition"),
+        Humans("humans", "human"),
         ;
 
         companion object {
-            fun from(raw: String): Type? = entries.firstOrNull { it.raw == raw }
+            fun from(raw: String): Type? = entries.firstOrNull { it.raw == raw || it.singular == raw }
         }
     }
 }

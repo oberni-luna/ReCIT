@@ -4,7 +4,7 @@
 #
 #   scripts/e2e-android.sh                       # asks for the password, runs on the running emulator
 #   E2E_PASSWORD=… scripts/e2e-android.sh        # non-interactive
-#   E2E_AVD=Pixel_8_API_35 scripts/e2e-android.sh  # starts this AVD if no emulator is running
+#   E2E_AVD=Pixel_8_API_35 scripts/e2e-android.sh  # the AVD to start if no emulator runs (NoGMS_API_35 by default)
 #   E2E_USERNAME=someone scripts/e2e-android.sh
 #   E2E_RESET_ACCOUNT=0 scripts/e2e-android.sh   # keep what the account holds (it is emptied first by default)
 #   E2E_SKIP_BUILD=1 scripts/e2e-android.sh      # reuse the APKs already installed
@@ -12,7 +12,8 @@
 #   E2E_BUILD=release scripts/e2e-android.sh     # plays the R8-minified `e2eRelease` build instead of debug
 #
 # What it does, in order: empties the test account on inventaire.io (every book, étagère and list of
-# E2E_USERNAME, through scripts/e2e_reset_account.py), finds (or starts) an emulator, builds and installs
+# E2E_USERNAME, through scripts/e2e_reset_account.py), finds an emulator or cold-boots one, waits for its
+# package manager and shared storage, builds and installs
 # the app — debug by default, or with E2E_BUILD=release the `e2eRelease` build type: release's R8
 # shrinking and obfuscation, signed with the debug key, same `.dev` package — and the `:e2e` runner, runs
 # `E2EScenarioTest` through `am instrument`, pulls the report the scenario wrote into the runner's
@@ -100,14 +101,19 @@ fi
 # A phone plugged in beside the emulator makes every bare `adb` call refuse to choose: name one.
 pick_emulator() { "$ADB" devices | awk '$1 ~ /^emulator-/ && $2 == "device" { print $1; exit }'; }
 
+# The AVD started when none runs: NoGMS_API_35, an AOSP image without Google Play services. The app needs none — ML Kit's
+# barcode model is bundled, and the scenario reads its barcodes through `E2EHooks` anyway — and the image is lighter
+# than a Pixel one, which saturated on 2026-12-19 and lost its package and storage services. It boots cold: a snapshot
+# can bring back an emulator that was already buckling.
+E2E_AVD="${E2E_AVD:-NoGMS_API_35}"
+
 if [[ -z "${E2E_SERIAL:-}" && -z "$(pick_emulator)" ]]; then
-  AVD="${E2E_AVD:-$("$EMULATOR" -list-avds | head -n 1)}"
-  if [[ -z "$AVD" ]]; then
-    echo "Aucun émulateur lancé et aucun AVD trouvé." >&2
+  if ! "$EMULATOR" -list-avds | grep -qxF "$E2E_AVD"; then
+    echo "Aucun émulateur lancé et pas d'AVD « $E2E_AVD » (E2E_AVD choisit l'AVD)." >&2
     exit 2
   fi
-  say "Démarrage de l'émulateur « $AVD »"
-  "$EMULATOR" -avd "$AVD" -no-snapshot-save -no-audio >/dev/null 2>&1 &
+  say "Démarrage à froid de l'émulateur « $E2E_AVD »"
+  "$EMULATOR" -avd "$E2E_AVD" -no-snapshot-load -no-snapshot-save -no-audio >/dev/null 2>&1 &
 fi
 
 say "Attente de l'émulateur"
@@ -115,6 +121,28 @@ until [[ -n "${E2E_SERIAL:-}" || -n "$(pick_emulator)" ]]; do sleep 2; done
 export ANDROID_SERIAL="${E2E_SERIAL:-$(pick_emulator)}"
 "$ADB" wait-for-device
 until [[ "$("$ADB" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" == "1" ]]; do sleep 2; done
+
+# `sys.boot_completed` does not mean the emulator can take an APK: a saturated image answered it while its package
+# service was gone (`adb install`: « Failure calling service package: Broken pipe ») and its shared storage unmounted.
+# Wait for both, for a bounded time, and say which one never came.
+E2E_SERVICES_TIMEOUT="${E2E_SERVICES_TIMEOUT:-180}"
+package_manager_answers() { "$ADB" shell pm list packages android 2>/dev/null | tr -d '\r' | grep -qx 'package:android'; }
+shared_storage_mounted() { "$ADB" shell sm list-volumes all 2>/dev/null | tr -d '\r' | grep -q '^emulated;0 mounted'; }
+wait_for() {
+  local check="$1" what="$2" waited=0
+  until "$check"; do
+    if (( waited >= E2E_SERVICES_TIMEOUT )); then
+      echo "L'émulateur $ANDROID_SERIAL $what au bout de ${E2E_SERVICES_TIMEOUT} s." >&2
+      echo "Redémarrez-le à froid (emulator -avd $E2E_AVD -no-snapshot-load), sur un Mac qui ne fait rien d'autre." >&2
+      exit 1
+    fi
+    sleep 3
+    waited=$(( waited + 3 ))
+  done
+}
+say "Attente du gestionnaire de paquets et du stockage partagé"
+wait_for package_manager_answers "ne répond toujours pas à « pm list packages »"
+wait_for shared_storage_mounted "n'a toujours pas monté son stockage partagé (« sm list-volumes all » sans « emulated;0 mounted »)"
 
 # ------------------------------------------------------------------ installation
 

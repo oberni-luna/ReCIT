@@ -23,6 +23,17 @@ public extension DesignSystem {
     }
 }
 
+public extension DesignSystem.CornerRadius {
+    /// The corners of an inset-grouped list's section on the running system, for a card drawn
+    /// outside a cell to sit among them: 10 before iOS 26, 26 from it.
+    static var listSection: CGFloat {
+        if #available(iOS 26.0, *) {
+            return 26
+        }
+        return 10
+    }
+}
+
 public extension View {
     func cornerRadius(_ radius: DesignSystem.CornerRadius) -> some View {
         cornerRadius(radius.rawValue, antialiased: true)

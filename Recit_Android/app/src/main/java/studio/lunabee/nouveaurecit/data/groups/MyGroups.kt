@@ -1,7 +1,5 @@
 package studio.lunabee.nouveaurecit.data.groups
 
-import java.text.Collator
-
 /**
  * `MyGroups`: my groups sorted by where I stand in each — what the Groupes segment lists, section
  * by section, and what the Réseau tab's badge counts.
@@ -33,10 +31,7 @@ data class MyGroups(
          * @param me The signed-in reader, or `null` before anyone is: then no group is mine.
          */
         fun of(groups: Collection<ReaderGroup>, me: String?): MyGroups {
-            val collator: Collator = Collator.getInstance()
-            val sorted: List<ReaderGroup> = groups.sortedWith { lhs, rhs ->
-                collator.compare(lhs.name, rhs.name).takeIf { it != 0 } ?: lhs.id.compareTo(rhs.id)
-            }
+            val sorted: List<ReaderGroup> = groups.sortedWith(ReaderGroup.byName)
             val mine: List<ReaderGroup> = sorted.filter { it.role(of = me)?.belongs == true }
             return MyGroups(
                 invitations = sorted.filter { it.role(of = me) == GroupRole.Invited },

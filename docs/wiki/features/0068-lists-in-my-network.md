@@ -6,6 +6,9 @@ Figma `S7IvC6GvlcUFe5IgbtvQq6`, section « Listes » (`735:22155`): `N1 · Liste
 `Spec · Listes · Dans mon réseau` panel (`892:1264`). It builds on the friends' lists of
 [0064](0064-a-friends-profile-with-tabs.md), which were stored only for a friend's profile.
 
+Widened by [0102](0102-group-lists-in-my-network.md): the lists of my groups' members join my friends',
+headed by the group when their maker is not my friend.
+
 ## What it does
 
 - **Two sections in the Lists tab.**
@@ -89,3 +92,8 @@ The whole `ReCIT_iOSTests` target passed (1,219 tests, the gated integration tes
 - **The e2e scenario** does not play this section: one account, no friend.
 - **Android**: not ported.
 - A 16 pt avatar without a picture shows its ground without initials.
+
+## Later
+
+- [0102](0102-group-lists-in-my-network.md) adds my groups' members' lists. [0104](0104-reseau-activity-tab.md) shows the four latest
+  on Réseau's Activité, whose « Tout voir » opens Listes scrolled to « Dans mon réseau » (`TabRouter.openNetworkLists()`).

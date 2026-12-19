@@ -15,3 +15,17 @@ struct GroupMembership: Codable, Equatable, Hashable, Sendable {
     let invitor: String?
     let timestamp: Double?
 }
+
+extension GroupMembership {
+    static func mock(
+        user: String = "user-1",
+        invitor: String? = nil,
+        timestamp: Double? = 0
+    ) -> GroupMembership {
+        .init(
+            user: user,
+            invitor: invitor,
+            timestamp: timestamp
+        )
+    }
+}

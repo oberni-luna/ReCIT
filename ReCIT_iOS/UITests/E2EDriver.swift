@@ -446,7 +446,7 @@ final class E2EDriver {
 
     // MARK: - Navigation
 
-    /// The three tabs the scenario visits.
+    /// The four tabs the scenario visits.
     ///
     /// **There were four until issue 0074.** `Recherche` was a `Tab(role: .search)`, and on
     /// iOS 26 that does not merely select: it dissolves the tab bar into a search field at the
@@ -461,10 +461,13 @@ final class E2EDriver {
     ///
     /// `Réglages` left at feature 0038: the profile is a sheet now, opened by the avatar at the
     /// top of the inventory (`e2e.profile.open`), and the sign-out step taps that instead.
+    ///
+    /// `Réseau` came back with its Activité segment (#180), for one step.
     enum Tab: String {
         case inventory = "Inventaire"
         case lists = "Listes"
         case search = "Recherche"
+        case network = "Réseau"
     }
 
     /// Whether one of the app's full-screen flows is over the tabs.
@@ -524,6 +527,8 @@ final class E2EDriver {
             exists("e2e.shelves.sort")
         case .lists:
             exists("e2e.lists.add")
+        case .network:
+            exists("e2e.network.segment")
         case .search:
             // Nothing on the search's root is unique to it — every tab with a list carries a
             // search field — so the marker is the tab itself, selected, with nothing pushed.
@@ -547,7 +552,25 @@ final class E2EDriver {
             holds({ button.exists }, within: 3)
         }
 
+        // A search step that failed half-way leaves the field active, and its keyboard over the
+        // tab bar: every later tab change would tap nothing, and one KO would become all of them.
+        try closeSearch()
+
         try tap(button, "l'onglet « \(tab.rawValue) »", until: { self.isShowingRoot(of: tab) })
+    }
+
+    /// Leaves an active search, if one is: iOS 26 closes it with a cross beside the field, iOS 18
+    /// with « Annuler ». Left active, its keyboard covers the tab bar and every later tab change
+    /// taps nothing — and on iOS 27 merely selecting Recherche activates its field.
+    func closeSearch() throws {
+        guard app.keyboards.count > 0 else { return }
+
+        let close: XCUIElement = app.buttons
+            .matching(NSPredicate(format: "label IN %@", ["Annuler", "Fermer", "Close", "Cancel"]))
+            .firstMatch
+        guard close.exists else { return }
+
+        try tap(close, "la fermeture de la recherche", until: { self.app.keyboards.count == 0 })
     }
 
     /// Puts the first-launch cover away by « Plus tard » if it shows up within `timeout`, and

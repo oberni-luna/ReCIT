@@ -132,11 +132,11 @@ class UserRepository(
         }
     }
 
-    /** `/api/search?types=users`, best match first, me left out, returned in the server's order. */
+    /** `/api/search?types=user`, best match first, me left out, returned in the server's order. */
     suspend fun searchReaders(query: String, limit: Int = 15): List<UserEntity> {
         val trimmed: String = query.trim()
         if (trimmed.isEmpty()) return emptyList()
-        val response: UserSearchResultsDto = api.get("/api/search", "types" to "users", "search" to trimmed, "limit" to "$limit")
+        val response: UserSearchResultsDto = api.get("/api/search", "types" to "user", "search" to trimmed, "limit" to "$limit")
         val ids: List<String> = response.results
             .sortedByDescending { it.score ?: 0.0 }
             .map { it.id }

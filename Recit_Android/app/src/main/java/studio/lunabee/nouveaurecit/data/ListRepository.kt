@@ -12,6 +12,7 @@ import studio.lunabee.nouveaurecit.data.db.ListWithElements
 import studio.lunabee.nouveaurecit.data.db.UserEntity
 import studio.lunabee.nouveaurecit.data.lists.ListCreatorBatches
 import studio.lunabee.nouveaurecit.data.lists.ListSyncPlan
+import studio.lunabee.nouveaurecit.data.lists.NetworkListCreators
 import studio.lunabee.nouveaurecit.data.model.EntityListType
 import studio.lunabee.nouveaurecit.data.model.Merges
 import studio.lunabee.nouveaurecit.data.model.Visibility
@@ -68,12 +69,13 @@ class ListRepository(
     suspend fun syncFriendLists(userId: String) = syncLists(creatorIds = setOf(userId), claimsUnstamped = false)
 
     /**
-     * `ListModel.syncNetworkLists`: every friend's lists at once, for « Dans mon réseau » in the Lists tab,
-     * [ListCreatorBatches.PER_REQUEST] friends per request. Each batch prunes only the lists of the friends
-     * it asked about, so mine, and a stranger's opened on their profile, stay.
+     * `ListModel.syncNetworkLists`: the lists of my friends and of my groups' members ([NetworkListCreators]) at
+     * once, for « Dans mon réseau » in the Lists tab, [ListCreatorBatches.PER_REQUEST] readers per request. Each
+     * batch prunes only the lists of the readers it asked about, so mine, and a stranger's opened on their
+     * profile, stay.
      */
-    suspend fun syncNetworkLists(friendIds: List<String>) {
-        ListCreatorBatches.of(friendIds).forEach { syncLists(creatorIds = it, claimsUnstamped = false) }
+    suspend fun syncNetworkLists(creatorIds: List<String>) {
+        ListCreatorBatches.of(creatorIds).forEach { syncLists(creatorIds = it, claimsUnstamped = false) }
     }
 
     /** The list [id] names, as Room holds it with its elements, or `null`. */

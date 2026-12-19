@@ -4,16 +4,18 @@
 #
 #   scripts/e2e-android.sh                       # asks for the password, runs on the running emulator
 #   E2E_PASSWORD=… scripts/e2e-android.sh        # non-interactive
-#   E2E_AVD=Pixel_8_API_35 scripts/e2e-android.sh  # starts this AVD if no emulator is running
+#   E2E_AVD=Pixel_8_API_35 scripts/e2e-android.sh  # the AVD to start if no emulator runs (NoGMS_API_35 by default)
 #   E2E_USERNAME=someone scripts/e2e-android.sh
-#   E2E_RESET_ACCOUNT=1 scripts/e2e-android.sh   # empty the account first, after a run died halfway
+#   E2E_RESET_ACCOUNT=0 scripts/e2e-android.sh   # keep what the account holds (it is emptied first by default)
 #   E2E_SKIP_BUILD=1 scripts/e2e-android.sh      # reuse the APKs already installed
 #   E2E_SERIAL=emulator-5556 scripts/e2e-android.sh  # which device, when several are connected
 #   E2E_BUILD=release scripts/e2e-android.sh     # plays the R8-minified `e2eRelease` build instead of debug
 #
-# What it does, in order: finds (or starts) an emulator, builds and installs the app — debug by
-# default, or with E2E_BUILD=release the `e2eRelease` build type: release's R8 shrinking and
-# obfuscation, signed with the debug key, same `.dev` package — and the `:e2e` runner, runs
+# What it does, in order: empties the test account on inventaire.io (every book, étagère and list of
+# E2E_USERNAME, through scripts/e2e_reset_account.py), finds an emulator or cold-boots one, waits for its
+# package manager and shared storage, builds and installs
+# the app — debug by default, or with E2E_BUILD=release the `e2eRelease` build type: release's R8
+# shrinking and obfuscation, signed with the debug key, same `.dev` package — and the `:e2e` runner, runs
 # `E2EScenarioTest` through `am instrument`, pulls the report the scenario wrote into the runner's
 # external files back to `build/e2e-android/<timestamp>/`, and renders it with the same
 # `scripts/e2e_report.py` as the iOS run.
@@ -24,7 +26,8 @@
 #
 # The scenario signs into a real inventaire.io account and writes to it — books, étagères, a list —
 # and deletes all of it again in its last steps. A run that fails halfway can leave things behind;
-# the report says which. See docs/wiki/features/0065-android-end-to-end-scenario.md.
+# the report says which, and the next run empties the account first.
+# See docs/wiki/features/0065-android-end-to-end-scenario.md.
 #
 set -euo pipefail
 
@@ -38,8 +41,12 @@ APP_PACKAGE="studio.lunabee.exlibris.android.dev"
 RUNNER_PACKAGE="studio.lunabee.nouveaurecit.e2e"
 TEST_CLASS="studio.lunabee.nouveaurecit.e2e.E2EScenarioTest"
 REMOTE_REPORT="/sdcard/Android/data/$RUNNER_PACKAGE/files/e2e-report"
+# Where the scenario writes instead when the emulator's shared storage is unmountable: the runner's internal files,
+# relative to its data directory, read through `run-as` (the runner is a debuggable test APK).
+INTERNAL_REPORT="files/e2e-report"
 
-E2E_USERNAME="${E2E_USERNAME:-OlivierB_test4}"
+E2E_DEFAULT_USERNAME="OlivierB_test4"
+E2E_USERNAME="${E2E_USERNAME:-$E2E_DEFAULT_USERNAME}"
 
 # Which build of the app is played: debug (default) or release, the R8-minified `e2eRelease` variant.
 E2E_BUILD="${E2E_BUILD:-debug}"
@@ -69,10 +76,20 @@ if [[ -z "$E2E_PASSWORD" ]]; then
   exit 2
 fi
 
-# ------------------------------------------------- optional account pre-flight
+# --------------------------------------------------------- account pre-flight
 
-if [[ "${E2E_RESET_ACCOUNT:-0}" == "1" ]]; then
+# Every run starts on an empty account: what a run that died halfway left behind — books, « E2E … »
+# étagères and lists — would otherwise sit in the way of the next one. On by default; E2E_RESET_ACCOUNT=0
+# skips it. It removes real data, and only ever from E2E_USERNAME, the account the scenario signs into: by
+# default only from the test account, any other one has to be asked for with E2E_RESET_ACCOUNT=1.
+if [[ -z "${E2E_RESET_ACCOUNT:-}" && "$E2E_USERNAME" != "$E2E_DEFAULT_USERNAME" ]]; then
+  say "Compte $E2E_USERNAME laissé tel quel : E2E_RESET_ACCOUNT=1 pour le vider aussi"
+  E2E_RESET_ACCOUNT=0
+fi
+if [[ "${E2E_RESET_ACCOUNT:-1}" == "1" ]]; then
   say "Remise à zéro du compte $E2E_USERNAME sur inventaire.io"
+  # Not fatal: inventaire.io rate-limits sign-ins, and a 429 here must not cost the run — the
+  # scenario cleans up after itself anyway, and the report will say what was left behind.
   if ! E2E_USERNAME="$E2E_USERNAME" E2E_PASSWORD="$E2E_PASSWORD" \
       python3 "$REPO_ROOT/scripts/e2e_reset_account.py"; then
     say "Remise à zéro impossible — on continue, le scénario fera le ménage lui-même"
@@ -84,14 +101,19 @@ fi
 # A phone plugged in beside the emulator makes every bare `adb` call refuse to choose: name one.
 pick_emulator() { "$ADB" devices | awk '$1 ~ /^emulator-/ && $2 == "device" { print $1; exit }'; }
 
+# The AVD started when none runs: NoGMS_API_35, an AOSP image without Google Play services. The app needs none — ML Kit's
+# barcode model is bundled, and the scenario reads its barcodes through `E2EHooks` anyway — and the image is lighter
+# than a Pixel one, which saturated on 2026-12-19 and lost its package and storage services. It boots cold: a snapshot
+# can bring back an emulator that was already buckling.
+E2E_AVD="${E2E_AVD:-NoGMS_API_35}"
+
 if [[ -z "${E2E_SERIAL:-}" && -z "$(pick_emulator)" ]]; then
-  AVD="${E2E_AVD:-$("$EMULATOR" -list-avds | head -n 1)}"
-  if [[ -z "$AVD" ]]; then
-    echo "Aucun émulateur lancé et aucun AVD trouvé." >&2
+  if ! "$EMULATOR" -list-avds | grep -qxF "$E2E_AVD"; then
+    echo "Aucun émulateur lancé et pas d'AVD « $E2E_AVD » (E2E_AVD choisit l'AVD)." >&2
     exit 2
   fi
-  say "Démarrage de l'émulateur « $AVD »"
-  "$EMULATOR" -avd "$AVD" -no-snapshot-save -no-audio >/dev/null 2>&1 &
+  say "Démarrage à froid de l'émulateur « $E2E_AVD »"
+  "$EMULATOR" -avd "$E2E_AVD" -no-snapshot-load -no-snapshot-save -no-audio >/dev/null 2>&1 &
 fi
 
 say "Attente de l'émulateur"
@@ -99,6 +121,28 @@ until [[ -n "${E2E_SERIAL:-}" || -n "$(pick_emulator)" ]]; do sleep 2; done
 export ANDROID_SERIAL="${E2E_SERIAL:-$(pick_emulator)}"
 "$ADB" wait-for-device
 until [[ "$("$ADB" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" == "1" ]]; do sleep 2; done
+
+# `sys.boot_completed` does not mean the emulator can take an APK: a saturated image answered it while its package
+# service was gone (`adb install`: « Failure calling service package: Broken pipe ») and its shared storage unmounted.
+# Wait for both, for a bounded time, and say which one never came.
+E2E_SERVICES_TIMEOUT="${E2E_SERVICES_TIMEOUT:-180}"
+package_manager_answers() { "$ADB" shell pm list packages android 2>/dev/null | tr -d '\r' | grep -qx 'package:android'; }
+shared_storage_mounted() { "$ADB" shell sm list-volumes all 2>/dev/null | tr -d '\r' | grep -q '^emulated;0 mounted'; }
+wait_for() {
+  local check="$1" what="$2" waited=0
+  until "$check"; do
+    if (( waited >= E2E_SERVICES_TIMEOUT )); then
+      echo "L'émulateur $ANDROID_SERIAL $what au bout de ${E2E_SERVICES_TIMEOUT} s." >&2
+      echo "Redémarrez-le à froid (emulator -avd $E2E_AVD -no-snapshot-load), sur un Mac qui ne fait rien d'autre." >&2
+      exit 1
+    fi
+    sleep 3
+    waited=$(( waited + 3 ))
+  done
+}
+say "Attente du gestionnaire de paquets et du stockage partagé"
+wait_for package_manager_answers "ne répond toujours pas à « pm list packages »"
+wait_for shared_storage_mounted "n'a toujours pas monté son stockage partagé (« sm list-volumes all » sans « emulated;0 mounted »)"
 
 # ------------------------------------------------------------------ installation
 
@@ -132,7 +176,17 @@ fi
 # --------------------------------------------------------------- pull the report
 
 say "Récupération du compte-rendu"
+# Shared storage first; then the runner's internal files, one file at a time, where `adb pull` cannot reach.
+pull_internal_report() {
+  local name
+  for name in $("$ADB" shell run-as "$RUNNER_PACKAGE" ls "$INTERNAL_REPORT" 2>/dev/null | tr -d '\r'); do
+    "$ADB" exec-out run-as "$RUNNER_PACKAGE" cat "$INTERNAL_REPORT/$name" > "$OUT_DIR/$name" || return 1
+  done
+}
 if ! "$ADB" pull "$REMOTE_REPORT/." "$OUT_DIR/" >/dev/null 2>&1 || [[ ! -f "$OUT_DIR/report.json" ]]; then
+  pull_internal_report || true
+fi
+if [[ ! -f "$OUT_DIR/report.json" ]]; then
   echo "Aucun compte-rendu trouvé sur l'émulateur." >&2
   echo "Log d'instrumentation : $OUT_DIR/instrument.log" >&2
   exit 1

@@ -13,8 +13,10 @@ struct EntityListView: View {
     @Environment(ListModel.self) var listModel
     @Environment(SyncStatusStore.self) private var syncStatus
     @Environment(UserModel.self) private var userModel
+    @Environment(GroupModel.self) private var groupModel: GroupModel
     @Query private var storedLists: [EntityList]
     @Query private var users: [User]
+    @Query private var storedGroups: [StoredGroup]
 
     @State private var searchText: String = ""
     @State private var path: NavigationPath = .init()
@@ -38,6 +40,7 @@ struct EntityListView: View {
             lists: storedLists,
             myUserId: userModel.myUser?._id,
             friends: users.filter { $0.relation == .friend },
+            groups: groupModel.myGroups(from: storedGroups).mine,
             searchText: text
         )
     }

@@ -191,7 +191,7 @@ private fun LazyListScope.suggestions(query: String, onSuggestion: (SearchSugges
             onClick = { onSuggestion(suggestion) },
             modifier = Modifier
                 .groupedCell(index, suggestions.size, RecitTheme.colors.backgroundGroupedCell)
-                .testTag("e2e.searchSuggestion.${suggestion.kind.name.lowercase()}"),
+                .testTag("e2e.searchSuggestion.${suggestion.kind.raw}"),
         )
     }
 }
@@ -234,8 +234,8 @@ private fun LazyListScope.remote(
             // The books — works, and the edition an ISBN names, which is a book too.
             val works: List<SearchResult> = state.results.filter { it.type != SearchResult.Type.Humans }
             val humans: List<SearchResult> = state.results.filter { it.type == SearchResult.Type.Humans }
-            resultGroup("works", R.string.inventory_search_results_works, works, onPush)
-            resultGroup("humans", R.string.inventory_search_results_humans, humans, onPush)
+            resultGroup(SearchResult.Type.Works.raw, R.string.inventory_search_results_works, works, onPush)
+            resultGroup(SearchResult.Type.Humans.raw, R.string.inventory_search_results_humans, humans, onPush)
         }
     }
 }

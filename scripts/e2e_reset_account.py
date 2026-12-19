@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Empty the end-to-end test account on inventaire.io: every book, étagère and list.
 
-The scenario deletes what it created as its last steps, so this is only needed when a run
-died halfway and left things behind. `scripts/e2e.sh` calls it when E2E_RESET_ACCOUNT=1.
+`scripts/e2e.sh` and `scripts/e2e-android.sh` call it before every run, so each one starts on an
+empty account even after a run that died halfway; E2E_RESET_ACCOUNT=0 skips it. They only call it
+on their default account, OlivierB_test4, unless E2E_RESET_ACCOUNT=1 asks for another one.
 
 With E2E_RESET_ONLY_PREFIX set (« E2E »), only the étagères and lists whose name starts with it
 go, and the books stay: what the scenario names itself, left behind by runs that died halfway.

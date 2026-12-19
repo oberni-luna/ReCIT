@@ -168,7 +168,11 @@ are windows of their own, where `testTagsAsResourceId` does not reach: those are
   only it; a step that failed with its « … » open took every later step down. Each tab change first closes what
   covers the tab bar.
 - **An ANR is said as such.** When Android shows « Ex-libris isn't responding », the KO says so, and the app is
-  force-stopped and started again on its session.
+  force-stopped and started again on its session. When it is « Process system isn't responding » — the emulator
+  starved, not the app — the KO says that instead, and the dialog is answered « Wait » (`aerr_wait`), after a failed
+  step and before every launch: left up, it hides the app from UI Automator and fails every later step. Both read the
+  focused window from `dumpsys window displays`: on API 35 `dumpsys window windows` no longer prints `mCurrentFocus`,
+  so until 2026-12-19 no ANR was ever recognised and each read as « l'app n'est plus à l'écran ».
 - **The welcome wall of covers never settles**, so UI Automator's default ten seconds of waiting for the screen to
   go idle would precede every lookup there. The runner sets `waitForIdleTimeout` to 500 ms. `uiautomator dump` fails
   on that screen for the same reason.

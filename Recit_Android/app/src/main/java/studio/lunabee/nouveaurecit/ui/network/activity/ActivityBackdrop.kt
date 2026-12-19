@@ -14,7 +14,7 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 
 /**
- * `ActivityBackdrop`: the cover of « Le livre de la semaine », blurred and faint, tinting the top of Réseau up under
+ * `ActivityBackdrop`: the cover of « Le livre du mois », blurred and faint, tinting the top of Réseau up under
  * the bar, as the Fiche livre's header does. Drawn behind the list, so it stays put while the list scrolls.
  */
 @Composable

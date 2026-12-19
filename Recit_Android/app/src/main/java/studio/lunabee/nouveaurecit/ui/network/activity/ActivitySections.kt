@@ -16,6 +16,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import studio.lunabee.nouveaurecit.R
+import studio.lunabee.nouveaurecit.data.network.NetworkFeaturedPeriod
 import studio.lunabee.nouveaurecit.designsystem.RecitTheme
 import studio.lunabee.nouveaurecit.designsystem.Spacing
 import studio.lunabee.nouveaurecit.designsystem.SyncingInlineRow
@@ -48,9 +49,16 @@ internal fun ActivitySections(activity: NetworkActivity?, isSyncing: Boolean, na
                 }
             }
             else -> {
-                activity.featured?.let { featured ->
+                val featured: ActivityEntity? = activity.featured
+                val period: NetworkFeaturedPeriod? = activity.featuredPeriod
+                if (featured != null && period != null) {
                     item(key = "featured") {
-                        ActivityFeaturedSection(work = featured, holders = activity.featuredHolders, onOpen = { navigator.push(featured.destination) })
+                        ActivityFeaturedSection(
+                            work = featured,
+                            holders = activity.featuredHolders,
+                            period = period,
+                            onOpen = { navigator.push(featured.destination) },
+                        )
                     }
                 }
                 if (activity.latestBooks.isNotEmpty()) {

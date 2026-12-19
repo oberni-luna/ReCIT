@@ -73,7 +73,7 @@ internal fun ActivityLatestBooksSection(items: List<ItemRow>, showsSeeAll: Boole
 
 /**
  * `ActivityLatestBookCard`: one book of Nouveautés — its cover, its title on two lines at most, then « chez Camille »
- * right under it, the whole card leaning a little, always the same way for the same copy.
+ * right under it, level; only the cover leans a little, always the same way for the same copy.
  */
 @Composable
 private fun LatestBookCard(row: ItemRow, metrics: FriendsCarouselMetrics, onOpen: () -> Unit) {
@@ -82,7 +82,6 @@ private fun LatestBookCard(row: ItemRow, metrics: FriendsCarouselMetrics, onOpen
     Column(
         modifier = Modifier
             .width(metrics.cardWidth.dp)
-            .rotate(DeterministicTilt.degrees(row.item.id, TILT_AMPLITUDE).toFloat())
             .clickable(onClick = onOpen)
             .clearAndSetSemantics {
                 contentDescription = spoken
@@ -95,7 +94,13 @@ private fun LatestBookCard(row: ItemRow, metrics: FriendsCarouselMetrics, onOpen
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Spacing.xSmall),
     ) {
-        Box(Modifier.fillMaxWidth().height(FriendsCarouselMetrics.ART_HEIGHT.dp), contentAlignment = Alignment.Center) {
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(FriendsCarouselMetrics.ART_HEIGHT.dp)
+                .rotate(DeterministicTilt.degrees(row.item.id, TILT_AMPLITUDE).toFloat()),
+            contentAlignment = Alignment.Center,
+        ) {
             CarouselCover(row = row, width = metrics.coverWidth.dp, height = metrics.coverHeight.dp)
         }
         Column(modifier = Modifier.padding(horizontal = Spacing.small), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -121,5 +126,5 @@ private fun LatestBookCard(row: ItemRow, metrics: FriendsCarouselMetrics, onOpen
     }
 }
 
-/** The widest a card leans, either way: twice a paper label's. */
+/** The widest a cover leans, either way: twice a paper label's. */
 private const val TILT_AMPLITUDE: Double = 2.0

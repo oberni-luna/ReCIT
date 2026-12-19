@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import studio.lunabee.nouveaurecit.R
 import studio.lunabee.nouveaurecit.data.db.UserEntity
+import studio.lunabee.nouveaurecit.data.network.NetworkFeaturedPeriod
 import studio.lunabee.nouveaurecit.data.sorting.SortBook
 import studio.lunabee.nouveaurecit.designsystem.CellThumbnail
 import studio.lunabee.nouveaurecit.designsystem.RecitTheme
@@ -32,11 +33,11 @@ import studio.lunabee.nouveaurecit.designsystem.ThumbnailSize
 import studio.lunabee.nouveaurecit.ui.sort.SortCover
 
 /**
- * `ActivityFeaturedSection`: « Le livre de la semaine » — the work with the best score over the last 30 days, its
- * cover centred, its title, then the friends who hold it and how many lists cite it. Opens the work.
+ * `ActivityFeaturedSection`: « Le livre du mois » — the work with the best score over the last 30 days, the days
+ * counted, its cover centred, its title, then the friends who hold it and how many lists cite it. Opens the work.
  */
 @Composable
-internal fun ActivityFeaturedSection(work: ActivityEntity, holders: List<UserEntity>, onOpen: () -> Unit) {
+internal fun ActivityFeaturedSection(work: ActivityEntity, holders: List<UserEntity>, period: NetworkFeaturedPeriod, onOpen: () -> Unit) {
     val shape = RoundedCornerShape(2.dp)
     Column(
         modifier = Modifier
@@ -48,11 +49,18 @@ internal fun ActivityFeaturedSection(work: ActivityEntity, holders: List<UserEnt
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Spacing.small),
     ) {
-        Text(
-            text = stringResource(R.string.activity_featured_caption),
-            style = RecitTheme.typography.title50,
-            color = RecitTheme.colors.foregroundDefault,
-        )
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Spacing.xxSmall)) {
+            Text(
+                text = stringResource(R.string.activity_featured_caption),
+                style = RecitTheme.typography.title50,
+                color = RecitTheme.colors.foregroundDefault,
+            )
+            Text(
+                text = stringResource(R.string.activity_featured_period, period.start, period.end),
+                style = RecitTheme.typography.footnote200,
+                color = RecitTheme.colors.foregroundSecondary,
+            )
+        }
         SortCover(
             book = SortBook(id = work.entry.uri, title = work.title, coverImageUrl = work.imageUrl),
             width = CoverWidth,

@@ -146,7 +146,7 @@ class NetworkViewModel(private val container: AppContainer) : ViewModel() {
 /**
  * `NetworkView`: the Réseau tab, split by a segmented control fixed under the title — Activité, what moves in my
  * network, Amis, the readers I am close to, and Groupes, inventaire.io's other way of sharing books (feature 0046).
- * The tab opens on Activité. On Android 12 and later, the blurred cover of « Le livre de la semaine » tints the top
+ * The tab opens on Activité. On Android 12 and later, the blurred cover of « Le livre du mois » tints the top
  * of all three, up under the bar, held still while the list scrolls (`NetworkList`'s backdrop).
  */
 @Composable

@@ -2,6 +2,7 @@ package studio.lunabee.nouveaurecit.ui.network.activity
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -30,11 +31,12 @@ import studio.lunabee.nouveaurecit.designsystem.RecitTheme
 import studio.lunabee.nouveaurecit.designsystem.Spacing
 import studio.lunabee.nouveaurecit.designsystem.ThumbnailShape
 import studio.lunabee.nouveaurecit.designsystem.ThumbnailSize
+import studio.lunabee.nouveaurecit.designsystem.groupedCell
 
 /**
  * `ActivityPodiumSection`: the palmarès — the works, or the authors, with the best score of all time, as spines on a
- * plank. N° 1 is selected at rest; the row under the plank names the one selected and opens it. « Œuvres |
- * Auteur·ices » shows only when some author is ranked, and the palmarès falls back to the works when none is.
+ * plank, on one card with the row under it, which names the one selected and opens it. N° 1 is selected at rest.
+ * « Œuvres | Auteur·ices » shows only when some author is ranked, and the palmarès falls back to the works when none is.
  */
 @Composable
 internal fun ActivityPodiumSection(works: List<ActivityEntity>, authors: List<ActivityEntity>, onOpen: (ActivityEntity) -> Unit) {
@@ -65,9 +67,13 @@ internal fun ActivityPodiumSection(works: List<ActivityEntity>, authors: List<Ac
                 null
             },
         )
-        ActivityPodiumShelf(entities = entities, selectedRank = rank, onSelect = { selectedRank = it }, onOpen = onOpen)
-        entities.firstOrNull { it.rank == rank }?.let { selected ->
-            PodiumSelectionRow(entity = selected, onClick = { onOpen(selected) })
+        Column(Modifier.groupedCell(index = 0, count = 1, color = RecitTheme.colors.backgroundGroupedCell)) {
+            Box(Modifier.padding(start = Spacing.medium, top = Spacing.small, end = Spacing.medium)) {
+                ActivityPodiumShelf(entities = entities, selectedRank = rank, onSelect = { selectedRank = it }, onOpen = onOpen)
+            }
+            entities.firstOrNull { it.rank == rank }?.let { selected ->
+                PodiumSelectionRow(entity = selected, onClick = { onOpen(selected) })
+            }
         }
     }
 }

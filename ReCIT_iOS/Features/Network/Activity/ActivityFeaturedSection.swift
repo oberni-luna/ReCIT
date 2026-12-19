@@ -78,8 +78,7 @@ private extension ActivityFeaturedSection {
     @Previewable @State var path: NavigationPath = .init()
     List {
         ActivityFeaturedSection(
-            work: .init(
-                kind: .works,
+            work: .mock(
                 entry: .init(
                     uri: "wd:lucioles",
                     holderIds: ["camille", "remi"],
@@ -87,11 +86,7 @@ private extension ActivityFeaturedSection {
                     listCount: 1,
                     latest: .now
                 ),
-                rank: 1,
-                title: "Lucioles",
-                subtitle: "13 fictions pour des futurs écologiques",
-                imageUrl: nil,
-                edition: nil
+                subtitle: "13 fictions pour des futurs écologiques"
             ),
             holders: [.mock(id: "camille", username: "Camille"), .mock(id: "remi", username: "Rémi")],
             path: $path

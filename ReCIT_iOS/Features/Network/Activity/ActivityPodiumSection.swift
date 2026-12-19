@@ -55,6 +55,12 @@ struct ActivityPodiumSection: View {
             .onChange(of: kind) {
                 selectedRank = 1
             }
+            .onChange(of: entities.count) { _, count in
+                selectedRank = min(selectedRank, max(count, 1))
+            }
+            .onChange(of: authors.isEmpty) { _, isEmpty in
+                if isEmpty { kind = .works }
+            }
         }
     }
 }

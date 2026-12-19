@@ -1,6 +1,6 @@
 ---
 issue: 180
-status: to-test
+status: to-close
 wiki: [[network]], [[lists]], [[figma-library]], [[0037-search-tab]], [[0068-lists-in-my-network]]
 note: Un 3e onglet « Activité » dans Réseau, une forme de home du réseau : derniers livres, dernières listes des ami·es et groupes, œuvres et auteur·ices populaires. Maquettes Figma voulues, hors du classique section + cards.
 created: 2026-12-18
@@ -34,12 +34,12 @@ iOS only. Android catches up later. Sprint « Réseau Activité », with #181.
 ## Acceptance criteria
 
 - Réseau opens on « Activité », the first of three segments « Activité | Ami·es | Groupes ». On Activité, the « + » in the bar opens a menu: « Ajouter un·e ami·e » (→ « Ajouter des ami·es lecteur·ices ») and « Créer un groupe » (→ the group creation screen). Ami·es and Groupes keep their own « + ».
-- With a friend who added a copy of a work 3 days ago and a friend's list citing it created this week, À la une shows that work with « Chez 1 ami·e · dans 1 liste ». Tapping it opens the work.
+- With a friend who added a copy of a work 3 days ago and a friend's list citing it created this week, À la une shows that work with « Chez 1 ami·e · dans 1 liste ». Tapping it opens the work's Fiche livre.
 - À la une reads « Le livre de la semaine » in `title50` over a cover 176 × 264 pt. Behind it, a copy of the cover blurred (radius 80, opacity 10 %) colours the top of the screen up under the navigation bar, as on the Fiche livre (X5, Figma `1290:15221`). The same backdrop stays behind Ami·es and Groupes, and it stays fixed at the top of the screen while the page scrolls.
 - With fewer than 2 points over the last 30 days, À la une is absent.
 - Nouveautés lists friends' copies, newest first. Each card: cover, title on 2 lines at most, « chez <name> » right under the title; cards top-aligned, a short title leaves space below. Each card leans slightly (within ±2°), always the same for the same book, like the étagères' paper labels. Tapping one opens its Fiche livre; « Tout voir » opens the friends' latest books screen.
 - The palmarès draws up to 8 spines standing on the plank as on the Inventaire's étagères, taller for a higher score, rank above, title on the spine. N° 1 is selected at rest, drawn larger, and its row reads « N° 1 · X exemplaires · Y listes ».
-- A short tap on spine 3 selects it: it grows, and the row shows N° 3. A tap on the spine already selected opens it (the work's screen, or the author's). Tapping the row opens it too. « Auteur·ices » ranks authors the same way.
+- A short tap on spine 3 selects it: it grows, and the row shows N° 3. A tap on the spine already selected opens it (the work's Fiche livre, or the author's screen). Tapping the row opens it too. « Auteur·ices » ranks authors the same way.
 - A long press, then sliding along the shelf, moves the selection book by book under the finger, the row updating live; lifting keeps the last book selected (it does not open it). A horizontal swipe that starts without the hold still scrolls the page normally.
 - With fewer than 3 ranked works, the palmarès is absent.
 - `NetworkPopularity` tests:
@@ -53,10 +53,11 @@ iOS only. Android catches up later. Sprint « Réseau Activité », with #181.
 - A reader with no friend and no group sees only the invitation paper tag on Activité. Tapping it opens « Ajouter des ami·es lecteur·ices ».
 - Activité in dark mode: every text readable on `background/default`.
 - The e2e scenario's Réseau steps select Ami·es explicitly (code read; not run).
+- The e2e scenario gains a step « Réseau › Activité »: it opens Réseau, checks it lands on Activité, and leaves a screenshot in the compte-rendu; the following Réseau steps still select Ami·es explicitly (code read and UI-test target built; scenario not run).
 
 ## Implementation
 
-stacked on: wa/181-add-group-lists-to-network @ cb75856a
+stacked on: wa/181-add-group-lists-to-network @ 8b504a72
 
 - Score: `NetworkPopularity` (pure, `Model/Network/`) over `NetworkCopy` (friend, work, date) and `NetworkCitation` (list, work, date); `NetworkPopularity+Store` maps items and lists to them. A copy counts for each work of its edition; only lists of works count; an author scores the sum of their works (author lists add nothing); list elements whose work the store lacks are not scored; tie → most recent, then uri. Copies from friends only.
 - Segment: `.activity` first, Réseau opens on it, no « + » on Activité, `backgroundDefault` ground on Activité only, signpost `.networkActivity`.
@@ -72,7 +73,22 @@ Round 1 (feedback, 2026-12-19) — files: `Features/Network/NetworkView.swift`, 
 
 Round 2 (feedback, 2026-12-19) — files: `Features/Network/NetworkView.swift`, `Activity/ActivityEntity`, `ActivityPodiumShelf`, `ActivityPodiumSection`, `ActivitySections`, `ActivityBackdrop`, `ActivityFeaturedSection`, `NetworkActivityView`, new `NetworkMembers`, `NetworkFeaturedBackdrop`, deleted `ActivityBackdropKey`, `Localizable.xcstrings`. Build green, 1482 tests pass (`RequestPacerTests/runsInOrder` flaky, passes alone).
 
+Validation round (2026-12-19) — `NetworkView` split: new `Features/Network/NetworkList.swift` owns the queries, the feed (built once), the `List` and the backdrop; `NetworkFeaturedBackdrop` and `NetworkMembers` removed. `CachedAsyncImage` waits for a non-zero size before loading (root fix; the three width gates removed). `NetworkPopularity.podium(_:keeping:)` filters then numbers, stopping at 8; `NetworkActivityFeed` keeps `bestWorkByAuthor`. E2E: `UITests/E2EScenarioTests+Network.swift` (« Réseau › Activité »), `E2EDriver.Tab.network`. `.swiftlint.baseline` −3 entries.
+
 ## Review
+
+### Validation — 2026-12-19
+- Verifier, cumulative diff from `wa/181` @ cb75856a: 1 major, 11 minor. LENSES ✓✓✓✓.
+- Autofix round 1 (implementer), all 12 fixed:
+  - [structure] backdrop rebuilt the whole feed: one owner;
+  - [correctness] a tap on the empty plank selected the last spine; podium ranks numbered before unnamed entries were dropped; selection not clamped when the ranking shrank;
+  - [elegance] toolbar if-chain → `switch`; pile `""` sentinel; width workaround → `CachedAsyncImage` root fix; `friendsById` private;
+  - [style] one identifier per kind choice; `ActivityEntity.mock`; doc rewrap; English « Owned by … ».
+- Re-verify: 4 new — A [correctness] major, the podium filter ran over every ranked entry; B [structure] queries on the tab root re-evaluated the `NavigationStack`; C [style] Activité preview only showed the invitation; D [structure] wiki 0012 still says the scenario skips Réseau.
+- Autofix round 2: A, B, C fixed; D deferred to the `/wa-close` wiki sync.
+- Re-verify: clean. LENSES style ✓ elegance ✓ structure ✓ correctness ✓.
+- Build green, 1484 tests pass, E2E target `build-for-testing` green; scenario not run.
+- Screenshots: none — every touched screen sits behind sign-in, which no agent may do (same as #181).
 
 ## Verification
 
@@ -81,6 +97,8 @@ manual validation — not run by agent. Smoke launch on the iPhone 17 simulator,
 round 1: manual validation — not run by agent. Rendered light and dark through a temporary harness; tap, long-press scrub, scroll hold, VoiceOver and pushes unseen. run: yours.
 
 round 2: manual validation — not run by agent. Rendered Activité and Ami·es light and dark through a temporary harness; Groupes, the menu, the second tap and pushes unseen. run: yours.
+
+validation: manual validation — not run by agent. Code moved after your device test (see `## Review`): Réseau's list, the palmarès taps, the image loader used app-wide. run: yours.
 
 ## Feedback
 
@@ -106,4 +124,10 @@ round 2: manual validation — not run by agent. Rendered Activité and Ami·es 
   - Activité's « + »: `Menu` « Ajouter un·e ami·e » (`.addFriends`) / « Créer un groupe », `e2e.network.addMenu`.
 - Review: deferred → /wa-validate.
 - Verify: not run by agent.
+
+### Validation request — 2026-12-19
+- Asked: « Ajoute la visite de cet écran dans les tests E2E » → Réseau › Activité.
+- Triage: adjustment, criterion added.
+- Change: e2e step « Réseau › Activité » (non-critical), after « Vérification du contenu de la liste »: opens Réseau, checks « Activité » is selected, waits for an `e2e.activity.*` marker or the invitation tag, leaves its screenshot.
+- Verify: built, not run.
 

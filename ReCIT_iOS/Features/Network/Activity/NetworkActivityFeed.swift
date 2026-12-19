@@ -14,15 +14,17 @@ struct NetworkActivityFeed {
     static let latestBooksLimit: Int = FriendsCarouselState.limit
     static let recentListsLimit: Int = 4
 
-    let friendsById: [String: User]
     /// My friends' copies, the most recently added first.
     let latestBooks: [InventoryItem]
     /// The lists of my network, the most recently created first.
     let recentLists: [NetworkListEntry]
     let popularity: NetworkPopularity
 
+    private let friendsById: [String: User]
     private let worksByUri: [String: Work]
     private let editionsByWork: [String: Edition]
+    /// Each author's best ranked work the store holds.
+    private let bestWorkByAuthor: [String: Work]
 
     /// - Parameters:
     ///   - friends: My friends.
@@ -49,20 +51,28 @@ struct NetworkActivityFeed {
             friends: friends,
             groups: groups
         ).network
-
-        self.friendsById = friendsById
-        self.latestBooks = latestBooks
-        recentLists = networkLists.sorted { $0.list.created > $1.list.created }
-        popularity = .init(
+        let popularity: NetworkPopularity = .init(
             friendItems: latestBooks,
             networkLists: networkLists.map(\.list),
             works: works,
             myUserId: myUserId
         )
-        worksByUri = .init(
+        let worksByUri: [String: Work] = .init(
             works.filter(\.isStillInTheStore).map { ($0.uri, $0) },
             uniquingKeysWith: { first, _ in first }
         )
+
+        self.friendsById = friendsById
+        self.latestBooks = latestBooks
+        recentLists = networkLists.sorted { $0.list.created > $1.list.created }
+        self.popularity = popularity
+        self.worksByUri = worksByUri
+        bestWorkByAuthor = popularity.works.reduce(into: [:]) { result, entry in
+            guard let work = worksByUri[entry.uri] else { return }
+            for author in work.authors where result[author.uri] == nil {
+                result[author.uri] = work
+            }
+        }
         editionsByWork = latestBooks.reduce(into: [:]) { result, item in
             guard let edition = item.edition else { return }
             for uri in item.workUris where result[uri] == nil {
@@ -76,20 +86,27 @@ struct NetworkActivityFeed {
         popularity.featured(at: now).flatMap { work($0, rank: 1) }
     }
 
-    /// The palmarès, named, or nothing under its minimum.
+    /// The palmarès, among what the store can name, or nothing under its minimum.
     func podium(_ kind: NetworkPopularityKind) -> [ActivityEntity] {
-        let entries: [NetworkPopularityEntry] = popularity.podium(kind)
-        return entries.enumerated().compactMap { index, entry in
-            switch kind {
-            case .works: work(entry, rank: index + 1)
-            case .authors: author(entry, rank: index + 1)
-            }
-        }
+        popularity.podium(kind) { entity($0, kind: kind, rank: 1) != nil }
+            .enumerated()
+            .compactMap { index, entry in entity(entry, kind: kind, rank: index + 1) }
     }
 
     /// The friends who hold the work, the one who added it last first.
     func holders(of entry: NetworkPopularityEntry) -> [User] {
         entry.holderIds.compactMap { friendsById[$0] }
+    }
+
+    private func entity(
+        _ entry: NetworkPopularityEntry,
+        kind: NetworkPopularityKind,
+        rank: Int
+    ) -> ActivityEntity? {
+        switch kind {
+        case .works: work(entry, rank: rank)
+        case .authors: author(entry, rank: rank)
+        }
     }
 
     private func work(
@@ -118,11 +135,12 @@ struct NetworkActivityFeed {
         _ entry: NetworkPopularityEntry,
         rank: Int
     ) -> ActivityEntity? {
-        let bestWork: Work? = popularity.works
-            .lazy
-            .compactMap { worksByUri[$0.uri] }
-            .first { $0.authors.contains { $0.uri == entry.uri } }
-        guard let bestWork, let author = bestWork.authors.first(where: { $0.uri == entry.uri }) else { return nil }
+        guard
+            let bestWork = bestWorkByAuthor[entry.uri],
+            let author = bestWork.authors.first(where: { $0.uri == entry.uri })
+        else {
+            return nil
+        }
 
         return .init(
             kind: .authors,

@@ -54,10 +54,11 @@ struct CachedAsyncImage<Content: View, Placeholder: View>: View {
         }
         .background {
             GeometryReader { proxy in
+                let isSized: Bool = proxy.size.width > 0 && proxy.size.height > 0
                 Color.clear
-                    .task(id: url) {
+                    .task(id: isSized ? url : nil) {
                         loadFailed = false
-                        guard let url else { return }
+                        guard isSized, let url else { return }
                         let targetSize: CGSize = proxy.size
                         do {
                             let uiImage: UIImage = try await ImageLoader.shared.load(

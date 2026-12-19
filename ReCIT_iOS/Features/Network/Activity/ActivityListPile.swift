@@ -34,15 +34,17 @@ struct ActivityListPile: View {
     }
 
     private var pile: SortPile {
-        let known: [String: (title: String, image: String?)] = switch type {
+        let named: [AutoSortBook] = switch type {
         case .author:
-            .init(authors.map { ($0.uri, ($0.name, $0.image)) }, uniquingKeysWith: { first, _ in first })
+            authors.map { .init(id: $0.uri, title: $0.name, coverImageUrl: $0.image) }
         case .work, .publisher:
-            .init(works.map { ($0.uri, ($0.title, $0.image)) }, uniquingKeysWith: { first, _ in first })
+            works.map { .init(id: $0.uri, title: $0.title, coverImageUrl: $0.image) }
         }
-        return .init(books: uris.map { uri in
-            .init(id: uri, title: known[uri]?.title ?? "", coverImageUrl: known[uri]?.image)
-        })
+        let booksByUri: [String: AutoSortBook] = .init(
+            named.map { ($0.id, $0) },
+            uniquingKeysWith: { first, _ in first }
+        )
+        return .init(books: uris.compactMap { booksByUri[$0] })
     }
 
     var body: some View {
@@ -55,9 +57,7 @@ struct ActivityListPile: View {
                 width = newWidth
             }
             .overlay {
-                if width > 0 {
-                    SortPileView(pile: pile, width: width, isDraggable: false)
-                }
+                SortPileView(pile: pile, width: width, isDraggable: false)
             }
             .accessibilityHidden(true)
             .task(id: uris) {

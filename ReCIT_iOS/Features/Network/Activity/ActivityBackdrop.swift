@@ -12,37 +12,23 @@ import SwiftUI
 struct ActivityBackdrop: View {
     let imageUrl: String?
 
-    /// Nothing until laid out: the cover is loaded at the size it fills, and a load started at
-    /// none would draw nothing for good.
-    @State private var width: CGFloat = 0
-
     var body: some View {
         if let url = imageUrl.flatMap(URL.init(string:)) {
-            Color.clear
-                .frame(height: Layout.height)
-                .frame(maxWidth: .infinity)
-                .onGeometryChange(for: CGFloat.self) { proxy in
-                    proxy.size.width
-                } action: { newWidth in
-                    width = newWidth
-                }
-                .overlay {
-                    if width > 0 {
-                        CachedAsyncImage(url: url) { image in
-                            image
-                                .resizable()
-                                .scaledToFill()
-                        } placeholder: {
-                            Color.clear
-                        }
-                    }
-                }
-                .clipped()
-                .blur(radius: 80)
-                .opacity(0.1)
-                .ignoresSafeArea(.all)
-                .allowsHitTesting(false)
-                .accessibilityHidden(true)
+            CachedAsyncImage(url: url) { image in
+                image
+                    .resizable()
+                    .scaledToFill()
+            } placeholder: {
+                Color.clear
+            }
+            .frame(height: Layout.height)
+            .frame(maxWidth: .infinity)
+            .clipped()
+            .blur(radius: 80)
+            .opacity(0.1)
+            .ignoresSafeArea(.all)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
         }
     }
 }

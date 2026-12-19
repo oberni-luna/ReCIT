@@ -37,3 +37,31 @@ struct ActivityEntity: Identifiable {
         }
     }
 }
+
+extension ActivityEntity {
+    static func mock(
+        kind: NetworkPopularityKind = .works,
+        entry: NetworkPopularityEntry = .init(
+            uri: "wd:lucioles",
+            holderIds: [],
+            copyCount: 1,
+            listCount: 0,
+            latest: .now
+        ),
+        rank: Int = 1,
+        title: String = "Lucioles",
+        subtitle: String? = nil,
+        imageUrl: String? = nil,
+        edition: Edition? = nil
+    ) -> ActivityEntity {
+        .init(
+            kind: kind,
+            entry: entry,
+            rank: rank,
+            title: title,
+            subtitle: subtitle,
+            imageUrl: imageUrl,
+            edition: edition
+        )
+    }
+}

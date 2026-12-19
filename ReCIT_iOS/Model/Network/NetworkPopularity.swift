@@ -122,14 +122,23 @@ struct NetworkPopularity: Sendable {
         return ids.filter { seen.insert($0).inserted }
     }
 
-    /// The palmarès: the first `podiumLimit` entries, or none under `podiumMinimumCount`.
-    func podium(_ kind: NetworkPopularityKind) -> [NetworkPopularityEntry] {
+    /// The palmarès: the first `podiumLimit` entries `isShown` keeps, or none under
+    /// `podiumMinimumCount`.
+    func podium(
+        _ kind: NetworkPopularityKind,
+        keeping isShown: (NetworkPopularityEntry) -> Bool = { _ in true }
+    ) -> [NetworkPopularityEntry] {
         let ranking: [NetworkPopularityEntry] = switch kind {
         case .works: works
         case .authors: authors
         }
-        guard ranking.count >= Self.podiumMinimumCount else { return [] }
-        return Array(ranking.prefix(Self.podiumLimit))
+        var shown: [NetworkPopularityEntry] = []
+        for entry in ranking where isShown(entry) {
+            shown.append(entry)
+            if shown.count == Self.podiumLimit { break }
+        }
+        guard shown.count >= Self.podiumMinimumCount else { return [] }
+        return shown
     }
 
     /// À la une: the best work counting only what was added in the last `featuredWindow`, or

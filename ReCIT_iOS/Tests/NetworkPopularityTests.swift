@@ -157,8 +157,16 @@ struct NetworkPopularityTests {
         ])
         let ten: NetworkPopularity = popularity(copies: (0..<10).map { copy("wd:\($0)", by: "camille") })
 
+        var asked: Int = 0
+        let kept: [NetworkPopularityEntry] = ten.podium(.works) { _ in
+            asked += 1
+            return true
+        }
+
         #expect(two.podium(.works).isEmpty)
         #expect(ten.podium(.works).count == NetworkPopularity.podiumLimit)
+        #expect(kept.count == NetworkPopularity.podiumLimit)
+        #expect(asked == NetworkPopularity.podiumLimit)
     }
 
     @Test

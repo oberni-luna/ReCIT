@@ -42,6 +42,7 @@ struct ActivityRecentListsSection: View {
                     .fixedSize(horizontal: false, vertical: true)
                 }
             }
+            .listRowInsets(.init())
             .listRowBackground(Color.clear)
             .listRowSeparator(.hidden)
         } header: {

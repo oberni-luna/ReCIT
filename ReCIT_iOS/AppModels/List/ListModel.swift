@@ -39,11 +39,25 @@ final class ListModel: OptimisticMutating {
         try await syncLists(createdBy: user._id, claimsUnstamped: false, modelContext: modelContext)
     }
 
-    /// Syncs every friend's lists at once, for « Dans mon réseau » in the Lists tab: one request
-    /// per batch of friends rather than one per profile. Each batch prunes only the lists of the
-    /// friends it asked about, so mine, and a stranger's opened on their profile, stay.
-    func syncNetworkLists(of friends: [User], modelContext: ModelContext) async throws {
-        let ids: [String] = friends.map(\._id)
+    /// Syncs every list of my network at once, for « Dans mon réseau » in the Lists tab: my
+    /// friends' and the members' of my groups, each reader asked about once, one request per
+    /// batch rather than one per profile. Each batch prunes only the lists of the readers it asked
+    /// about, so mine, and a stranger's opened on their profile, stay.
+    ///
+    /// - Parameters:
+    ///   - friends: My friends.
+    ///   - groups: The groups I belong to; their admins and members are asked about.
+    ///   - myUserId: The signed-in reader, never asked about: my lists have their own sync.
+    ///   - modelContext: The store the lists are written to.
+    /// - Throws: The first request or save that fails.
+    func syncNetworkLists(
+        of friends: [User],
+        groups: [ReaderGroup],
+        myUserId: String,
+        modelContext: ModelContext
+    ) async throws {
+        let creators: Set<String> = Set(friends.map(\._id) + groups.flatMap(\.memberIds)).subtracting([myUserId])
+        let ids: [String] = creators.sorted()
         for start in stride(from: 0, to: ids.count, by: Self.creatorsPerRequest) {
             let batch: Set<String> = .init(ids[start..<min(start + Self.creatorsPerRequest, ids.count)])
             try await syncLists(createdBy: batch, claimsUnstamped: false, modelContext: modelContext)

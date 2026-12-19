@@ -4,10 +4,11 @@
 //
 //  The Lists tab once there is something to show: « Mes listes », then « Dans mon réseau ».
 //
-//  My rows are mine to delete with a swipe; a friend's open read-only (`EntityListDetail` knows
-//  on its own) and swipe nothing. Without a list of my own while my friends have some, « Mes
-//  listes » keeps one row, « Créer une liste », rather than going: the section says where mine
-//  will go. The headers show only when there is a network to set mine apart from.
+//  My rows are mine to delete with a swipe; a friend's or a group member's open read-only
+//  (`EntityListDetail` knows on its own) and swipe nothing. Without a list of my own while my
+//  network has some, « Mes listes » keeps one row, « Créer une liste », rather than going: the
+//  section says where mine will go. The headers show only when there is a network to set mine
+//  apart from.
 //
 
 import SwiftUI

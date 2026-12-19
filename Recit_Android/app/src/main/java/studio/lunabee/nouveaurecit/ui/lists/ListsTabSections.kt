@@ -2,14 +2,16 @@ package studio.lunabee.nouveaurecit.ui.lists
 
 import studio.lunabee.nouveaurecit.data.db.ListWithElements
 import studio.lunabee.nouveaurecit.data.db.UserEntity
+import studio.lunabee.nouveaurecit.data.groups.ReaderGroup
 
 /**
  * `ListsTabSections`: what the Lists tab shows, from every list the store holds — « Mes listes », by name,
- * then « Dans mon réseau », my friends' lists, the most recently changed first (a list never changed counts
- * from the day it was made).
+ * then « Dans mon réseau », my friends' lists and those of my groups' members, mixed, the most recently changed
+ * first (a list never changed counts from the day it was made).
  *
- * A friend is one of [of]'s `friends`, read from the `.friend` relations: a stranger whose profile I opened
- * has lists in the store too, and they stay on that profile. [matching] keeps the lists whose name holds the
+ * A friend is one of [of]'s `friends`, read from the `.friend` relations, and their lists show them even when we
+ * share a group; a member's show the group (`networkOwner`). A stranger whose profile I opened, or a member of a
+ * group I left, has lists in the store too, and they stay out. [matching] keeps the lists whose name holds the
  * text, in both sections.
  */
 data class ListsTabSections(
@@ -27,13 +29,19 @@ data class ListsTabSections(
     )
 
     companion object {
-        fun of(lists: List<ListWithElements>, myUserId: String?, friends: List<UserEntity>): ListsTabSections {
+        /** @param groups The groups I belong to (`MyGroups.mine`). */
+        fun of(
+            lists: List<ListWithElements>,
+            myUserId: String?,
+            friends: List<UserEntity>,
+            groups: List<ReaderGroup> = emptyList(),
+        ): ListsTabSections {
             val friendsById: Map<String, UserEntity> = friends.associateBy { it.id }
             return ListsTabSections(
                 mine = ListsPresentation.filter(lists.filter { it.list.isCreatedByMe(myUserId) }, query = ""),
                 network = lists
                     .mapNotNull { entry ->
-                        entry.list.friendCreator(myUserId, friendsById)?.let { NetworkListEntry(entry, it) }
+                        entry.list.networkOwner(myUserId, friendsById, groups)?.let { NetworkListEntry(entry, it) }
                     }
                     .sortedByDescending { it.list.list.lastChanged },
             )

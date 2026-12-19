@@ -5,6 +5,8 @@ import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import studio.lunabee.nouveaurecit.data.groups.ReaderGroup
+import studio.lunabee.nouveaurecit.data.lists.NetworkListOwner
 import studio.lunabee.nouveaurecit.data.model.EntityListType
 import studio.lunabee.nouveaurecit.data.model.TransactionType
 import studio.lunabee.nouveaurecit.data.model.UserRelation
@@ -178,6 +180,17 @@ data class EntityListEntity(
      */
     fun friendCreator(myUserId: String?, friendsById: Map<String, UserEntity>): UserEntity? =
         creatorId?.takeIf { it != myUserId }?.let(friendsById::get)
+
+    /**
+     * `EntityList.networkOwner(myUserId:friendsById:groups:)`: whom a list of « Dans mon réseau » is shown under —
+     * the friend who made it, else the first of my [groups], by name, whose admins or members include its maker.
+     * `null` for one of mine and for a stranger's.
+     */
+    fun networkOwner(myUserId: String?, friendsById: Map<String, UserEntity>, groups: List<ReaderGroup>): NetworkListOwner? =
+        friendCreator(myUserId, friendsById)?.let(NetworkListOwner::Friend)
+            ?: creatorId?.takeIf { it != myUserId }
+                ?.let { NetworkListOwner.sharedGroup(it, groups) }
+                ?.let(NetworkListOwner::Group)
 }
 
 @Entity(

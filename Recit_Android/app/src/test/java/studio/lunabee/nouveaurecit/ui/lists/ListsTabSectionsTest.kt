@@ -6,6 +6,9 @@ import org.junit.Test
 import studio.lunabee.nouveaurecit.data.db.EntityListEntity
 import studio.lunabee.nouveaurecit.data.db.ListWithElements
 import studio.lunabee.nouveaurecit.data.db.UserEntity
+import studio.lunabee.nouveaurecit.data.groups.GroupMembership
+import studio.lunabee.nouveaurecit.data.groups.ReaderGroup
+import studio.lunabee.nouveaurecit.data.lists.NetworkListOwner
 import studio.lunabee.nouveaurecit.data.model.UserRelation
 
 /** `NetworkListsTests`: « Mes listes » by name, then « Dans mon réseau », the most recently changed first. */
@@ -30,7 +33,7 @@ class ListsTabSectionsTest {
         val sections: ListsTabSections = ListsTabSections.of(stored, "me", listOf(lea, ines))
         assertEquals(listOf("m1", "m2"), sections.mine.map { it.list.id })
         assertEquals(listOf("l2", "l1", "i1"), sections.network.map { it.list.list.id })
-        assertEquals(listOf("lea", "lea", "ines"), sections.network.map { it.owner.id })
+        assertEquals(listOf("Léa", "Léa", "Inès"), sections.network.map { it.owner.name })
     }
 
     @Test
@@ -53,6 +56,29 @@ class ListsTabSectionsTest {
         assertTrue(sections.mine.isEmpty())
         assertEquals(listOf("l1", "i1"), sections.network.map { it.list.list.id })
         assertEquals(listOf("m2"), ListsTabSections.of(stored, "me", listOf(lea, ines)).matching("ZOLA").mine.map { it.list.id })
+    }
+
+    private val polars: ReaderGroup = ReaderGroup(
+        id = "g1",
+        name = "Polars",
+        admins = listOf(GroupMembership(user = "me")),
+        members = listOf(GroupMembership(user = "lea"), GroupMembership(user = "sam")),
+    )
+
+    @Test
+    fun a_members_list_shows_the_group_and_a_friends_the_friend() {
+        val withMember: List<ListWithElements> = stored + list("s2", "Thrillers", "sam", created = 500.0)
+        val sections: ListsTabSections = ListsTabSections.of(withMember, "me", listOf(lea, ines), listOf(polars))
+        assertEquals(listOf("s2", "l2", "l1", "i1"), sections.network.map { it.list.list.id })
+        assertEquals(NetworkListOwner.Group(polars), sections.network.first().owner)
+        assertEquals(NetworkListOwner.Friend(lea), sections.network[1].owner)
+    }
+
+    @Test
+    fun once_i_leave_the_group_its_members_lists_leave_and_my_friends_stay() {
+        val withMember: List<ListWithElements> = stored + list("s2", "Thrillers", "sam", created = 500.0)
+        val sections: ListsTabSections = ListsTabSections.of(withMember, "me", listOf(lea, ines), emptyList())
+        assertEquals(listOf("l2", "l1", "i1"), sections.network.map { it.list.list.id })
     }
 
     @Test

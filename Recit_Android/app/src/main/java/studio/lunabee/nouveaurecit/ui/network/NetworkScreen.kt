@@ -1,17 +1,24 @@
 package studio.lunabee.nouveaurecit.ui.network
 
 import android.content.Context
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Groups
+import androidx.compose.material.icons.outlined.PersonAdd
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
@@ -22,16 +29,25 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import studio.lunabee.nouveaurecit.AppContainer
@@ -48,8 +64,15 @@ import studio.lunabee.nouveaurecit.ui.common.LocalMessenger
 import studio.lunabee.nouveaurecit.ui.common.Messenger
 import studio.lunabee.nouveaurecit.ui.common.RecitLargeTopBar
 import studio.lunabee.nouveaurecit.ui.common.recitViewModel
+import studio.lunabee.nouveaurecit.ui.lists.ListRowFeed
+import studio.lunabee.nouveaurecit.ui.lists.NetworkListEntry
 import studio.lunabee.nouveaurecit.ui.navigation.Destination
 import studio.lunabee.nouveaurecit.ui.navigation.Navigator
+import studio.lunabee.nouveaurecit.ui.network.activity.ActivityBackdrop
+import studio.lunabee.nouveaurecit.ui.network.activity.ActivitySections
+import studio.lunabee.nouveaurecit.ui.network.activity.NetworkActivity
+import studio.lunabee.nouveaurecit.ui.network.activity.NetworkActivityFeed
+import studio.lunabee.nouveaurecit.ui.network.activity.activityBackdropUrl
 import studio.lunabee.nouveaurecit.ui.network.groups.CreateGroupSheet
 import studio.lunabee.nouveaurecit.ui.network.groups.GroupsSegment
 import studio.lunabee.nouveaurecit.ui.profile.ProfileAvatarButton
@@ -75,78 +98,117 @@ class NetworkViewModel(private val container: AppContainer) : ViewModel() {
 
     suspend fun refresh() = container.session.refresh()
 
-    /** The segment the tab shows: the last one chosen, `null` until the preference is read. */
-    val segment: StateFlow<NetworkSegment?> = container.preferences.observeString(NetworkSegment.STORAGE_KEY)
-        .map(NetworkSegment::restored)
-        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+    private val _segment: MutableStateFlow<NetworkSegment> = MutableStateFlow(NetworkSegment.Activity)
+
+    /** The segment the tab shows: Activité each time the tab is built, as on iOS. */
+    val segment: StateFlow<NetworkSegment> = _segment.asStateFlow()
 
     fun select(segment: NetworkSegment) {
-        viewModelScope.launch { container.preferences.setString(NetworkSegment.STORAGE_KEY, segment.name) }
+        _segment.value = segment
     }
+
+    /**
+     * `NetworkList.activityFeed`: the feed, built once per store change, off the main thread — Activité's sections
+     * and the featured cover tinting every segment come from it. `null` while I have neither friends nor groups.
+     */
+    private val feed: SharedFlow<NetworkActivityFeed?> = combine(
+        // Room's own answer, not [friends]: its empty start would draw the invitation for a frame.
+        combine(
+            container.users.observeByRelation(UserRelation.Friend),
+            container.groups.myGroups.map { it.mine },
+            container.users.myUserId,
+            ::Triple,
+        ),
+        container.inventory.observeAll(),
+        container.lists.observeAllLists(),
+        container.entities.entities.observeAllWorksWithAuthors(),
+    ) { (friends, groups, myUserId), items, lists, works ->
+        if (friends.isEmpty() && groups.isEmpty()) null else NetworkActivityFeed(friends, groups, items, lists, works, myUserId)
+    }
+        .flowOn(Dispatchers.Default)
+        .shareIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), replay = 1)
+
+    /** The covers piled on Listes récentes, fetched once when the store lacks them. */
+    private val listCovers: Flow<Map<String, String?>> = ListRowFeed(container.entities, viewModelScope)
+        .images(feed.map { it?.recentLists?.take(NetworkActivityFeed.RECENT_LISTS_LIMIT)?.map(NetworkListEntry::list).orEmpty() })
+
+    /**
+     * What Activité draws: `null` without friends and groups — the invitation —, and nothing in any section until the
+     * store has answered, so the invitation never flashes in before my network does.
+     */
+    val activity: StateFlow<NetworkActivity?> = combine(feed, listCovers) { feed, covers ->
+        feed?.activity(now = System.currentTimeMillis().toDouble(), listCovers = covers)
+    }
+        .flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), NetworkActivity())
 }
 
 /**
- * `NetworkView`: the Réseau tab, split by a segmented control fixed under the title — Amis, the
- * readers I am close to, and Groupes, inventaire.io's other way of sharing books (feature 0046).
- * The tab reopens on the segment chosen last.
+ * `NetworkView`: the Réseau tab, split by a segmented control fixed under the title — Activité, what moves in my
+ * network, Amis, the readers I am close to, and Groupes, inventaire.io's other way of sharing books (feature 0046).
+ * The tab opens on Activité. On Android 12 and later, the blurred cover of « Le livre de la semaine » tints the top
+ * of all three, up under the bar, held still while the list scrolls (`NetworkList`'s backdrop).
  */
 @Composable
 fun NetworkScreen(navigator: Navigator) {
     val viewModel: NetworkViewModel = recitViewModel { NetworkViewModel(it) }
-    val segment: NetworkSegment? by viewModel.segment.collectAsStateWithLifecycle()
+    val segment: NetworkSegment by viewModel.segment.collectAsStateWithLifecycle()
+    val activity: NetworkActivity? by viewModel.activity.collectAsStateWithLifecycle()
     val scope: CoroutineScope = rememberCoroutineScope()
     var isRefreshing: Boolean by remember { mutableStateOf(false) }
     var isCreatingGroup: Boolean by rememberSaveable { mutableStateOf(false) }
     val scrollBehavior: TopAppBarScrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val backdropUrl: String? = activityBackdropUrl(activity?.featured)
+    // Clear rather than `Color.Transparent`: the bar still takes the secondary tone once the title folds.
+    val barColor: Color = if (backdropUrl != null) RecitTheme.colors.backgroundDefault.copy(alpha = 0f) else RecitTheme.colors.backgroundDefault
 
-    Scaffold(
-        topBar = {
-            Column {
-                RecitLargeTopBar(
-                    title = stringResource(R.string.network_nav_network),
-                    scrollBehavior = scrollBehavior,
-                    navigationIcon = { ProfileAvatarButton() },
-                    containerColor = RecitTheme.colors.backgroundDefault,
-                ) {
-                    // The « + » follows the segment: a friend to find on one side, a group to start on the other.
-                    when (segment) {
-                        NetworkSegment.Friends -> IconButton(onClick = { navigator.push(Destination.AddFriends) }) {
-                            Icon(Icons.Rounded.Add, contentDescription = stringResource(R.string.network_add_friends))
-                        }
-                        NetworkSegment.Groups -> IconButton(onClick = { isCreatingGroup = true }) {
-                            Icon(Icons.Rounded.Add, contentDescription = stringResource(R.string.groups_create))
-                        }
-                        null -> Unit
+    Box(Modifier.fillMaxSize().background(RecitTheme.colors.backgroundDefault)) {
+        ActivityBackdrop(imageUrl = backdropUrl)
+        Scaffold(
+            topBar = {
+                Column {
+                    RecitLargeTopBar(
+                        title = stringResource(R.string.network_nav_network),
+                        scrollBehavior = scrollBehavior,
+                        navigationIcon = { ProfileAvatarButton() },
+                        containerColor = barColor,
+                    ) {
+                        NetworkAddButton(
+                            segment = segment,
+                            onAddFriends = { navigator.push(Destination.AddFriends) },
+                            onCreateGroup = { isCreatingGroup = true },
+                        )
                     }
-                }
-                NetworkSegmentBand(
-                    selected = segment ?: NetworkSegment.Friends,
-                    onSelect = viewModel::select,
-                    collapsedFraction = scrollBehavior.state.collapsedFraction,
-                )
-            }
-        },
-        containerColor = RecitTheme.colors.backgroundDefault,
-    ) { padding ->
-        LargeTitleRefreshBox(
-            isRefreshing = isRefreshing,
-            scrollBehavior = scrollBehavior,
-            onRefresh = {
-                scope.launch {
-                    isRefreshing = true
-                    try {
-                        viewModel.refresh()
-                    } finally {
-                        isRefreshing = false
-                    }
+                    NetworkSegmentBand(
+                        selected = segment,
+                        onSelect = viewModel::select,
+                        collapsedFraction = scrollBehavior.state.collapsedFraction,
+                        containerColor = barColor,
+                    )
                 }
             },
-            modifier = Modifier.fillMaxSize().padding(padding),
-        ) {
-            when (segment) {
-                NetworkSegment.Friends -> FriendsSegment(viewModel, navigator)
-                NetworkSegment.Groups -> GroupsSegment(navigator, onCreate = { isCreatingGroup = true })
-                null -> Unit
+            containerColor = Color.Transparent,
+        ) { padding ->
+            LargeTitleRefreshBox(
+                isRefreshing = isRefreshing,
+                scrollBehavior = scrollBehavior,
+                onRefresh = {
+                    scope.launch {
+                        isRefreshing = true
+                        try {
+                            viewModel.refresh()
+                        } finally {
+                            isRefreshing = false
+                        }
+                    }
+                },
+                modifier = Modifier.fillMaxSize().padding(padding),
+            ) {
+                when (segment) {
+                    NetworkSegment.Activity -> ActivitySegment(viewModel, activity, navigator)
+                    NetworkSegment.Friends -> FriendsSegment(viewModel, navigator)
+                    NetworkSegment.Groups -> GroupsSegment(navigator, onCreate = { isCreatingGroup = true })
+                }
             }
         }
     }
@@ -157,6 +219,66 @@ fun NetworkScreen(navigator: Navigator) {
             onCreated = { groupId -> navigator.push(Destination.Group(groupId)) },
         )
     }
+}
+
+/**
+ * The « + » follows the segment: a friend to find on Amis, a group to start on Groupes, and on Activité a menu
+ * offering both.
+ */
+@Composable
+private fun NetworkAddButton(segment: NetworkSegment, onAddFriends: () -> Unit, onCreateGroup: () -> Unit) {
+    when (segment) {
+        NetworkSegment.Activity -> {
+            var expanded: Boolean by rememberSaveable { mutableStateOf(false) }
+            Box {
+                IconButton(onClick = { expanded = true }, modifier = Modifier.testTag("e2e.network.addMenu")) {
+                    Icon(Icons.Rounded.Add, contentDescription = stringResource(R.string.action_add))
+                }
+                DropdownMenu(
+                    expanded = expanded,
+                    onDismissRequest = { expanded = false },
+                    containerColor = RecitTheme.colors.backgroundDefault,
+                ) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.network_add_friend)) },
+                        leadingIcon = { Icon(Icons.Outlined.PersonAdd, contentDescription = null) },
+                        onClick = {
+                            expanded = false
+                            onAddFriends()
+                        },
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.groups_create)) },
+                        leadingIcon = { Icon(Icons.Outlined.Groups, contentDescription = null) },
+                        onClick = {
+                            expanded = false
+                            onCreateGroup()
+                        },
+                    )
+                }
+            }
+        }
+        NetworkSegment.Friends -> IconButton(onClick = onAddFriends) {
+            Icon(Icons.Rounded.Add, contentDescription = stringResource(R.string.network_add_friends))
+        }
+        NetworkSegment.Groups -> IconButton(onClick = onCreateGroup) {
+            Icon(Icons.Rounded.Add, contentDescription = stringResource(R.string.groups_create))
+        }
+    }
+}
+
+/**
+ * `NetworkActivityView` — Réseau › Activité: the syncing row while my network is first read, the invitation tag
+ * when I have neither friends nor groups, else the sections.
+ */
+@Composable
+private fun ActivitySegment(viewModel: NetworkViewModel, activity: NetworkActivity?, navigator: Navigator) {
+    val community: SyncStatus.State? by viewModel.communityState.collectAsStateWithLifecycle()
+    ActivitySections(
+        activity = activity,
+        isSyncing = activity == null && friendsSectionState(community, friendCount = 0) == FriendsSectionState.Syncing,
+        navigator = navigator,
+    )
 }
 
 /**

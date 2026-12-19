@@ -65,6 +65,16 @@ class TabRouterTest {
     }
 
     @Test
+    fun all_the_recent_lists_open_the_lists_tab_on_my_network_once() {
+        val router = TabRouter(selected = AppTab.Network, isProfilePresented = true)
+        router.openNetworkLists()
+        assertEquals(AppTab.Lists, router.selected)
+        assertFalse(router.isProfilePresented)
+        assertTrue(router.consumeNetworkLists())
+        assertFalse(router.consumeNetworkLists())
+    }
+
+    @Test
     fun a_link_opens_the_tab_it_names_with_the_field_down() {
         val router = TabRouter(selected = AppTab.Lists)
         val landing: LinkLanding? = router.openLink(LinkTarget.Screen(AppTab.Search, Destination.Author("wd:Q535")))

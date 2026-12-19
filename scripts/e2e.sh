@@ -6,13 +6,14 @@
 #   E2E_PASSWORD=… scripts/e2e.sh      # non-interactive
 #   E2E_SIMULATOR="iPhone 17 Pro" scripts/e2e.sh
 #   E2E_USERNAME=someone scripts/e2e.sh
-#   E2E_RESET_ACCOUNT=1 scripts/e2e.sh   # empty the account first, after a run died halfway
+#   E2E_RESET_ACCOUNT=0 scripts/e2e.sh   # keep what the account holds (it is emptied first by default)
 #   E2E_KEEP_RESULT_BUNDLE=1 scripts/e2e.sh  # keep run.xcresult (~130 MB) to open in Xcode
 #
-# What it does, in order: finds and boots the simulator, uninstalls both the app and the
-# test runner so the run starts from nothing, runs `ReCIT_iOSE2E`, pulls the report the
-# scenario wrote inside the runner's container back out to `build/e2e/<timestamp>/`, and
-# renders it as HTML.
+# What it does, in order: empties the test account on inventaire.io (every book, étagère and
+# list of E2E_USERNAME, through scripts/e2e_reset_account.py), finds and boots the simulator,
+# uninstalls both the app and the test runner so the run starts from nothing, runs
+# `ReCIT_iOSE2E`, pulls the report the scenario wrote inside the runner's container back out
+# to `build/e2e/<timestamp>/`, and renders it as HTML.
 #
 # The password is never written to disk and never appears on a command line: it is read
 # into the environment and handed to the test runner through `TEST_RUNNER_E2E_PASSWORD`,
@@ -20,7 +21,7 @@
 #
 # The scenario signs into a real inventaire.io account and writes to it — books, étagères,
 # a list — and deletes all of it again in its last steps. A run that fails halfway can
-# leave things behind; the report says which.
+# leave things behind; the report says which, and the next run empties the account first.
 #
 set -euo pipefail
 
@@ -33,7 +34,8 @@ APP_BUNDLE_ID="studio.lunabee.nouveau-recit"
 RUNNER_BUNDLE_ID="fr.association.ReCIT-iOSUITests.xctrunner"
 
 SIMULATOR_NAME="${E2E_SIMULATOR:-iPhone 17}"
-E2E_USERNAME="${E2E_USERNAME:-OlivierB_test4}"
+E2E_DEFAULT_USERNAME="OlivierB_test4"
+E2E_USERNAME="${E2E_USERNAME:-$E2E_DEFAULT_USERNAME}"
 
 STAMP="$(date +%Y%m%d-%H%M%S)"
 OUT_DIR="$REPO_ROOT/build/e2e/$STAMP"
@@ -57,11 +59,17 @@ fi
 export TEST_RUNNER_E2E_USERNAME="$E2E_USERNAME"
 export TEST_RUNNER_E2E_PASSWORD="$E2E_PASSWORD"
 
-# ------------------------------------------------- optional account pre-flight
+# --------------------------------------------------------- account pre-flight
 
-# The scenario deletes what it created as its last steps, so this is only for the runs that
-# died halfway and left things behind. Off by default: it removes real data.
-if [[ "${E2E_RESET_ACCOUNT:-0}" == "1" ]]; then
+# Every run starts on an empty account: what a run that died halfway left behind — books, « E2E … »
+# étagères and lists — would otherwise sit in the way of the next one. On by default; E2E_RESET_ACCOUNT=0
+# skips it. It removes real data, and only ever from E2E_USERNAME, the account the scenario signs into: by
+# default only from the test account, any other one has to be asked for with E2E_RESET_ACCOUNT=1.
+if [[ -z "${E2E_RESET_ACCOUNT:-}" && "$E2E_USERNAME" != "$E2E_DEFAULT_USERNAME" ]]; then
+  say "Compte $E2E_USERNAME laissé tel quel : E2E_RESET_ACCOUNT=1 pour le vider aussi"
+  E2E_RESET_ACCOUNT=0
+fi
+if [[ "${E2E_RESET_ACCOUNT:-1}" == "1" ]]; then
   say "Remise à zéro du compte $E2E_USERNAME sur inventaire.io"
   # Not fatal: inventaire.io rate-limits sign-ins, and a 429 here must not cost the run — the
   # scenario cleans up after itself anyway, and the report will say what was left behind.

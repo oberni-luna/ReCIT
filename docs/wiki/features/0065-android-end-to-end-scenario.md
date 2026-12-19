@@ -59,11 +59,16 @@ first-steps card in the page.
 scripts/e2e-android.sh                          # prompts for the password
 E2E_PASSWORD=… scripts/e2e-android.sh           # non-interactive
 E2E_AVD=Pixel_8_API_35 scripts/e2e-android.sh   # which AVD to start when none is running
-E2E_RESET_ACCOUNT=1 scripts/e2e-android.sh      # empty the account first (scripts/e2e_reset_account.py)
+E2E_RESET_ACCOUNT=0 scripts/e2e-android.sh      # keep what the account holds (emptied first by default)
 E2E_SKIP_BUILD=1 scripts/e2e-android.sh         # reuse the APKs already installed
 E2E_SERIAL=emulator-5556 scripts/e2e-android.sh # which device; by default the first emulator, never a phone
 E2E_BUILD=release scripts/e2e-android.sh        # the R8-minified e2eRelease build instead of debug
 ```
+
+**Every run starts on an empty account**, as on iOS: `scripts/e2e_reset_account.py` deletes every book, étagère and
+list of `E2E_USERNAME` before the emulator is even looked for, so « E2E … » étagères left by a run that died halfway
+no longer have to be swiped past. `E2E_RESET_ACCOUNT=0` skips it. With an `E2E_USERNAME` other than `OlivierB_test4`
+the account is left alone unless `E2E_RESET_ACCOUNT=1` asks for it. A `429` on that extra sign-in is not fatal.
 
 **On the release build.** R8 breaks nothing at compile time: a class it strips or renames under reflection, or a
 serializer it drops, only shows when a screen decodes the server's answer. `E2E_BUILD=release` plays the journey on
@@ -204,6 +209,6 @@ are windows of their own, where `testTagsAsResourceId` does not reach: those are
   ANR, and its `system_server` died a minute later (`INSTRUMENTATION_ABORTED: System has crashed`). A cold boot
   (`-no-snapshot-load`) brought it back. It went down twice more on 2026-10-30 while iOS simulators ran beside it and
   the Mac's load average stood above 200: run it on a machine that is not also running Xcode.
-- Runs that die halfway leave « E2E … » étagères and lists behind, which the next runs have to swipe past in the
-  carousel. `E2E_RESET_ONLY_PREFIX='E2E ' scripts/e2e_reset_account.py` removes only those, and keeps the books.
+- Runs that die halfway leave « E2E … » étagères and lists behind; the next run's reset removes them. By hand,
+  `E2E_RESET_ONLY_PREFIX='E2E ' scripts/e2e_reset_account.py` removes only those, and keeps the books.
 - inventaire.io rate-limits sign-ins: run with `e2eKeepSession` when iterating.

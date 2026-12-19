@@ -13,6 +13,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -38,7 +39,7 @@ import studio.lunabee.nouveaurecit.ui.sort.SortCover
  */
 @Composable
 internal fun ActivityFeaturedSection(work: ActivityEntity, holders: List<UserEntity>, period: NetworkFeaturedPeriod, onOpen: () -> Unit) {
-    val shape = RoundedCornerShape(2.dp)
+    val shape: Shape = RoundedCornerShape(2.dp)
     Column(
         modifier = Modifier
             .fillMaxWidth()

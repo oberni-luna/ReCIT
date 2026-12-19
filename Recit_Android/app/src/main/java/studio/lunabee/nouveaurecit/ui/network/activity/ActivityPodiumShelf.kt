@@ -85,7 +85,7 @@ internal fun ActivityPodiumShelf(
 
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val shelfWidth: Dp = maxWidth
-        val geometry = PodiumShelfGeometry(width = shelfWidth.value, count = entities.size)
+        val geometry: PodiumShelfGeometry = PodiumShelfGeometry(width = shelfWidth.value, count = entities.size)
         val topScore: Int = entities.maxOfOrNull { it.entry.score } ?: 1
         val density: Density = LocalDensity.current
         val growthRoom: Dp = (geometry.zoneHeight * (PodiumShelfGeometry.SELECTED_GROWTH - 1)).dp

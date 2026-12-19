@@ -36,8 +36,8 @@ internal fun ActivityBackdrop(imageUrl: String?, modifier: Modifier = Modifier) 
  * The backdrop's cover for [featured], or `null` when there is none to draw: below Android 12, where nothing blurs,
  * Réseau keeps its plain ground rather than a sharp cover.
  */
-internal fun activityBackdropUrl(featured: ActivityEntity?): String? =
-    featured?.imageUrl?.takeIf { it.isNotEmpty() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S }
+internal fun activityBackdropUrl(featured: ActivityFeatured?): String? =
+    featured?.entity?.imageUrl?.takeIf { it.isNotEmpty() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S }
 
 private val BackdropHeight: Dp = 560.dp
 private val BackdropBlur: Dp = 80.dp

@@ -1,5 +1,6 @@
 package studio.lunabee.nouveaurecit.ui.network.activity
 
+import android.content.Context
 import android.graphics.Bitmap
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -23,6 +24,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
@@ -49,7 +51,7 @@ import studio.lunabee.nouveaurecit.designsystem.ShelfPalette
 @Composable
 internal fun PaintedSpine(imageUrl: String?, title: String, width: Dp, height: Dp, modifier: Modifier = Modifier) {
     val strip: PaintedStrip? = rememberPaintedStrip(imageUrl)
-    val shape = RoundedCornerShape(1.dp)
+    val shape: Shape = RoundedCornerShape(1.dp)
     Box(
         modifier = modifier
             .size(width, height)
@@ -70,7 +72,7 @@ internal fun PaintedSpine(imageUrl: String?, title: String, width: Dp, height: D
         Text(
             text = title,
             style = RecitTheme.typography.footnote200Bold,
-            color = strip?.ink ?: ParchmentInk,
+            color = strip?.ink ?: ShelfPalette.ParchmentInk,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Center,
@@ -85,7 +87,7 @@ private class PaintedStrip(val image: ImageBitmap, val ink: Color)
 /** `SpineStripLoader.strip(forEditionUri:url:)`: the cover read through Coil's cache, cut to its leftmost pixels. */
 @Composable
 private fun rememberPaintedStrip(imageUrl: String?): PaintedStrip? {
-    val context = LocalContext.current
+    val context: Context = LocalContext.current
     var strip: PaintedStrip? by remember(imageUrl) { mutableStateOf(null) }
     LaunchedEffect(imageUrl) {
         if (imageUrl.isNullOrEmpty()) return@LaunchedEffect
@@ -105,12 +107,10 @@ private fun paint(cover: Bitmap): PaintedStrip {
         green = android.graphics.Color.green(average),
         blue = android.graphics.Color.blue(average),
     )
-    return PaintedStrip(sliver.asImageBitmap(), if (SpineStrip.titleIsDark(luminance)) DarkInk else Color.White)
+    return PaintedStrip(sliver.asImageBitmap(), if (SpineStrip.titleIsDark(luminance)) ShelfPalette.SpineInk else Color.White)
 }
 
 /** The longest side the cover is decoded at: a spine needs only its leftmost pixels. */
 private const val SourceSize: Int = 360
 private val TitleInset: Dp = 12.dp
 private val MinimumTitleWidth: Dp = 10.dp
-private val DarkInk: Color = Color(0xFF2A2A2A)
-private val ParchmentInk: Color = Color(0xFF3A2E24)

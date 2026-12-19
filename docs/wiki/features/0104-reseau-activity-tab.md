@@ -1,7 +1,7 @@
 # Activité, the home of Réseau
 
 Closed on 2026-12-19, task [#180](https://github.com/oberni-luna/ReCIT/issues/180), PR #183 onto
-`sprint/reseau-activite` (sprint « Réseau Activité »). iOS only; Android catches up later. Réseau gains a
+`sprint/reseau-activite` (sprint « Réseau Activité »). iOS; Android in [0105](0105-android-reseau-activity-tab.md). Réseau gains a
 first segment, « Activité | Ami·es | Groupes », and opens on it: what moves among my friends and my groups,
 read from the store. The lists of my groups' members come from [0102](0102-group-lists-in-my-network.md);
 Ami·es and Groupes are [0028](0028-network-tab-and-groups.md)'s, unchanged.
@@ -87,4 +87,4 @@ divergences are in [figma-library](../design-system/figma-library.md).
 - **The palmarès writes « exemplaires »** for the friends holding a work, as the spec asked, though the glossary
   avoids the word.
 - **Group members' books** are not in Nouveautés nor in the score: only their lists come in (0102).
-- **Android**: not in this task.
+- **Android**: ported in [0105](0105-android-reseau-activity-tab.md) (#185).

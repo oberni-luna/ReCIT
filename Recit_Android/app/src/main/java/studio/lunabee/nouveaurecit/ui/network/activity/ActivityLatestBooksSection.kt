@@ -57,7 +57,7 @@ internal fun ActivityLatestBooksSection(items: List<ItemRow>, showsSeeAll: Boole
             },
         )
         BoxWithConstraints(Modifier.fillMaxWidth()) {
-            val metrics = FriendsCarouselMetrics(maxWidth.value)
+            val metrics: FriendsCarouselMetrics = FriendsCarouselMetrics(maxWidth.value)
             LazyRow(
                 contentPadding = PaddingValues(horizontal = FriendsCarouselMetrics.MARGIN.dp, vertical = Spacing.small),
                 horizontalArrangement = Arrangement.spacedBy(FriendsCarouselMetrics.SPACING.dp),

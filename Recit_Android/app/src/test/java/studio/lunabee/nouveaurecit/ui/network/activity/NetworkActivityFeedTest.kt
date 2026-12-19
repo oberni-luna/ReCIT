@@ -154,8 +154,8 @@ class NetworkActivityFeedTest {
 
         val activity: NetworkActivity = feed(items, lists, listOf(lucioles)).activity(now)
 
-        assertEquals("wd:lucioles", activity.featured?.entry?.uri)
-        assertEquals(listOf(camille), activity.featuredHolders)
+        assertEquals("wd:lucioles", activity.featured?.entity?.entry?.uri)
+        assertEquals(listOf(camille), activity.featured?.holders)
     }
 
     private companion object {

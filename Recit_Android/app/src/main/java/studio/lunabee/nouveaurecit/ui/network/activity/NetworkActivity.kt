@@ -1,8 +1,6 @@
 package studio.lunabee.nouveaurecit.ui.network.activity
 
 import studio.lunabee.nouveaurecit.data.db.ItemRow
-import studio.lunabee.nouveaurecit.data.db.UserEntity
-import studio.lunabee.nouveaurecit.data.network.NetworkFeaturedPeriod
 
 /**
  * What Activité draws, section by section, read once per store change from [NetworkActivityFeed]; each list empty
@@ -10,11 +8,7 @@ import studio.lunabee.nouveaurecit.data.network.NetworkFeaturedPeriod
  */
 data class NetworkActivity(
     /** À la une, `null` when nothing circulates enough. */
-    val featured: ActivityEntity? = null,
-    /** The friends who hold it, the one who added it last first. */
-    val featuredHolders: List<UserEntity> = emptyList(),
-    /** The days À la une counts, with it. */
-    val featuredPeriod: NetworkFeaturedPeriod? = null,
+    val featured: ActivityFeatured? = null,
     /** Nouveautés: my friends' latest copies, as many as the row shows. */
     val latestBooks: List<ItemRow> = emptyList(),
     /** « Tout voir » after Nouveautés: there are more than the row shows. */

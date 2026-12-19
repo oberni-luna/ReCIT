@@ -122,10 +122,9 @@ class NetworkPopularity(
         }
 
         private fun rankAuthors(works: List<NetworkPopularityEntry>, authorUrisByWork: Map<String, List<String>>): List<NetworkPopularityEntry> {
-            val worksByAuthor: MutableMap<String, MutableList<NetworkPopularityEntry>> = linkedMapOf()
-            works.forEach { work ->
-                authorUrisByWork[work.uri].orEmpty().distinct().forEach { worksByAuthor.getOrPut(it) { mutableListOf() } += work }
-            }
+            val worksByAuthor: Map<String, List<NetworkPopularityEntry>> = works
+                .flatMap { work -> authorUrisByWork[work.uri].orEmpty().distinct().map { it to work } }
+                .groupBy({ it.first }, { it.second })
             return ranked(
                 worksByAuthor.map { (uri, authorWorks) ->
                     val newestFirst: List<NetworkPopularityEntry> = authorWorks.sortedByDescending { it.latest }

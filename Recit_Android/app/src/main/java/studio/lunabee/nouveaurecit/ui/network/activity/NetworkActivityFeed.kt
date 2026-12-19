@@ -74,11 +74,8 @@ class NetworkActivityFeed(
      * récentes' covers from [listCovers], by entity uri.
      */
     fun activity(now: Double, listCovers: Map<String, String?> = emptyMap(), zone: ZoneId = ZoneId.systemDefault()): NetworkActivity {
-        val featured: ActivityEntity? = featured(now)
         return NetworkActivity(
-            featured = featured,
-            featuredHolders = featured?.let { holders(it.entry) }.orEmpty(),
-            featuredPeriod = featured?.let { NetworkFeaturedPeriod.of(NetworkPopularity.featuredInterval(now), zone) },
+            featured = featured(now, zone),
             latestBooks = latestBooks.take(LATEST_BOOKS_LIMIT),
             hasMoreLatestBooks = latestBooks.size > LATEST_BOOKS_LIMIT,
             podiumWorks = podium(NetworkPopularityKind.Works),
@@ -88,8 +85,15 @@ class NetworkActivityFeed(
         )
     }
 
-    /** À la une, named, or `null` when nothing circulates enough. */
-    fun featured(now: Double): ActivityEntity? = popularity.featured(now)?.let { work(it, rank = 1) }
+    /** À la une, named, with its holders and its days in [zone], or `null` when nothing circulates enough. */
+    fun featured(now: Double, zone: ZoneId = ZoneId.systemDefault()): ActivityFeatured? {
+        val entity: ActivityEntity = popularity.featured(now)?.let { work(it, rank = 1) } ?: return null
+        return ActivityFeatured(
+            entity = entity,
+            holders = holders(entity.entry),
+            period = NetworkFeaturedPeriod.of(NetworkPopularity.featuredInterval(now), zone),
+        )
+    }
 
     /** The palmarès, among what the store can name, numbered after the unnamed are dropped, or nothing under its minimum. */
     fun podium(kind: NetworkPopularityKind): List<ActivityEntity> =

@@ -164,10 +164,11 @@ fun SortShelfCard(
 
 /**
  * `SortPileView`: the covers drawn back to front, so the front one — the one a drag takes — ends on
- * top. The fan opens both ways around it; an empty étagère is a dashed hole.
+ * top. The fan opens both ways around it; an empty étagère is a dashed hole. Without [onDrop], an
+ * illustration: nothing is dragged from it (Activité's Listes récentes).
  */
 @Composable
-private fun SortPileView(pile: SortPile, width: Dp, enabled: Boolean, onDrop: (SortBook, SortDropKey) -> Unit) {
+internal fun SortPileView(pile: SortPile, width: Dp, enabled: Boolean = false, onDrop: ((SortBook, SortDropKey) -> Unit)? = null) {
     Box(Modifier.fillMaxWidth().height(SortGridMetrics.ART_HEIGHT.dp), contentAlignment = Alignment.Center) {
         if (pile.isEmpty) {
             val hole: SortGridMetrics.CoverSize = SortGridMetrics.pileCoverSize(width.value, isSingleCover = false)
@@ -193,7 +194,7 @@ private fun SortPileView(pile: SortPile, width: Dp, enabled: Boolean, onDrop: (S
                 modifier = Modifier
                     .offset(fan.x.dp, (fan.y - inset).dp)
                     // Attached below the tilt, so what lifts is the cover as drawn, square and whole.
-                    .then(if (isFront) Modifier.sortDragSource(cover.book, enabled, onDrop) else Modifier)
+                    .then(if (isFront && onDrop != null) Modifier.sortDragSource(cover.book, enabled, onDrop) else Modifier)
                     .rotate(cover.tiltDegrees.toFloat()),
             )
         }

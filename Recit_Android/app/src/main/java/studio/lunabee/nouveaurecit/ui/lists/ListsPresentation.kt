@@ -9,7 +9,7 @@ import androidx.compose.ui.text.withStyle
 import studio.lunabee.nouveaurecit.R
 import studio.lunabee.nouveaurecit.data.db.EntityListItemEntity
 import studio.lunabee.nouveaurecit.data.db.ListWithElements
-import studio.lunabee.nouveaurecit.data.db.UserEntity
+import studio.lunabee.nouveaurecit.data.lists.NetworkListOwner
 import studio.lunabee.nouveaurecit.data.model.EntityListType
 import studio.lunabee.nouveaurecit.data.model.Merges
 
@@ -22,8 +22,8 @@ data class ListRowModel(
     val count: Int,
     /** The fanned covers, first in front; a single `null` slot for an empty list. */
     val covers: List<String?>,
-    /** Who made the list, when it is a friend's: « Dans mon réseau » heads the row with them. */
-    val owner: UserEntity? = null,
+    /** Whom the list is shown under, when it is of my network: « Dans mon réseau » heads the row with them. */
+    val owner: NetworkListOwner? = null,
 )
 
 /** One element of a list's detail screen, as `ListItemCellView` reads it off a work or an author. */
@@ -76,8 +76,8 @@ object ListsPresentation {
     fun rows(lists: List<ListWithElements>, images: Map<String, String?>): List<ListRowModel> =
         filter(lists, query = "").map { row(it, images) }
 
-    /** One list as its row reads it, headed by [owner] when it is a friend's. */
-    fun row(entry: ListWithElements, images: Map<String, String?>, owner: UserEntity? = null): ListRowModel {
+    /** One list as its row reads it, headed by [owner] when it is of my network. */
+    fun row(entry: ListWithElements, images: Map<String, String?>, owner: NetworkListOwner? = null): ListRowModel {
         val uris: List<String> = previewUris(entry.elements)
         return ListRowModel(
             id = entry.list.id,

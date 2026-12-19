@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.runningFold
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import studio.lunabee.nouveaurecit.data.EntityRepository
+import studio.lunabee.nouveaurecit.data.GroupRepository
 import studio.lunabee.nouveaurecit.data.ListRepository
 import studio.lunabee.nouveaurecit.data.SessionCoordinator
 import studio.lunabee.nouveaurecit.data.SyncStatus
@@ -19,12 +20,13 @@ import studio.lunabee.nouveaurecit.data.UserRepository
 import studio.lunabee.nouveaurecit.data.model.UserRelation
 
 /**
- * `EntityListView`'s state: every list Room holds, split into mine and my friends' ([ListsTabSections]),
+ * `EntityListView`'s state: every list Room holds, split into mine and my network's ([ListsTabSections]),
  * filtered by the search text, each with the covers of its first elements ([ListRowFeed]).
  */
 class ListsViewModel(
     private val lists: ListRepository,
     users: UserRepository,
+    groups: GroupRepository,
     entities: EntityRepository,
     private val session: SessionCoordinator,
     syncStatus: SyncStatus,
@@ -40,7 +42,8 @@ class ListsViewModel(
         lists.observeAllLists(),
         users.observeByRelation(UserRelation.Friend),
         users.myUserId,
-    ) { stored, friends, myId -> ListsTabSections.of(stored, myId, friends) }
+        groups.myGroups.map { it.mine },
+    ) { stored, friends, myId, myGroups -> ListsTabSections.of(stored, myId, friends, myGroups) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     private val _query: MutableStateFlow<String> = MutableStateFlow("")
@@ -52,7 +55,7 @@ class ListsViewModel(
         .runningFold(false) { settled, now -> settled || now }
         .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
-    /** Neither a list of mine nor one of my friends': the empty screen. */
+    /** Neither a list of mine nor one of my network's: the empty screen. */
     val hasNoList: StateFlow<Boolean> = all.map { it?.isEmpty ?: true }
         .stateIn(viewModelScope, SharingStarted.Eagerly, true)
 

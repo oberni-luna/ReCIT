@@ -42,7 +42,7 @@ struct LocalSearchMatchesListsTests {
         )
 
         #expect(matches.items.map(\.list._id) == ["mine-a", "mine-z", "lea-bel"])
-        #expect(matches.items.map(\.owner?._id) == [nil, nil, "lea"])
+        #expect(matches.items.map(\.owner?.name) == [nil, nil, "lea"])
     }
 
     @Test

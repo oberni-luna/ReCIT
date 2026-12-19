@@ -1,5 +1,6 @@
 package studio.lunabee.nouveaurecit.e2e
 
+import android.content.Context
 import android.graphics.Point
 import android.graphics.Rect
 import android.os.Build
@@ -60,10 +61,9 @@ class E2EScenarioTest {
         // waiting for the screen to settle would be spent before every single lookup.
         Configurator.getInstance().waitForIdleTimeout = 500
 
-        val directory = File(instrumentation.context.getExternalFilesDir(null), "e2e-report")
         driver = E2EDriver(
             instrumentation = instrumentation,
-            report = E2EReport(directory, "$SCENARIO · build $build", deviceDescription(), username.ifEmpty { "?" }),
+            report = E2EReport(reportDirectory(instrumentation.context), "$SCENARIO · build $build", deviceDescription(), username.ifEmpty { "?" }),
         )
         driver.barcodes = SCANNED_BOOKS.map(ScanTarget::barcode)
 
@@ -72,6 +72,17 @@ class E2EScenarioTest {
         } finally {
             driver.report.finish()
         }
+    }
+
+    /**
+     * The runner's external files, which `scripts/e2e-android.sh` pulls with `adb pull`. An emulator whose shared
+     * storage is unmountable has none — `getExternalFilesDir` answers null, and `File(null, …)` used to make a relative
+     * path that no write could open, so the run ended without a report. The report then goes to the runner's internal
+     * files, which the script reads through `run-as`.
+     */
+    private fun reportDirectory(context: Context): File {
+        val parent: File = context.getExternalFilesDir(null) ?: context.filesDir
+        return File(parent, "e2e-report")
     }
 
     private fun play(username: String, password: String, only: String?) {

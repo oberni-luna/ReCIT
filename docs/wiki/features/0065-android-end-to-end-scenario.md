@@ -88,7 +88,10 @@ adb shell am instrument -w -r -e e2eKeepSession true \
 ```
 
 The data is not wiped, « Connexion » reports « déjà connecté·e », and « Déconnexion » is skipped. The report is then
-at `/sdcard/Android/data/studio.lunabee.nouveaurecit.e2e/files/e2e-report/`, for `adb pull`.
+at `/sdcard/Android/data/studio.lunabee.nouveaurecit.e2e/files/e2e-report/`, for `adb pull` — or, on an emulator
+whose shared storage is unmountable (`sm list-volumes all` says `emulated;0 unmountable`), in the runner's internal
+`files/e2e-report/`, read with `adb exec-out run-as studio.lunabee.nouveaurecit.e2e cat files/e2e-report/<file>`, which
+`scripts/e2e-android.sh` falls back to.
 
 Two more arguments play part of the journey. `-e e2eOnly <text>` plays only the steps whose title holds it (launching
 and signing in are always played), and `-e e2eStamp <MMdd-HHmmss>` reuses a run's timestamp — together they finish

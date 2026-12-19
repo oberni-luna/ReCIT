@@ -38,6 +38,9 @@ APP_PACKAGE="studio.lunabee.exlibris.android.dev"
 RUNNER_PACKAGE="studio.lunabee.nouveaurecit.e2e"
 TEST_CLASS="studio.lunabee.nouveaurecit.e2e.E2EScenarioTest"
 REMOTE_REPORT="/sdcard/Android/data/$RUNNER_PACKAGE/files/e2e-report"
+# Where the scenario writes instead when the emulator's shared storage is unmountable: the runner's internal files,
+# relative to its data directory, read through `run-as` (the runner is a debuggable test APK).
+INTERNAL_REPORT="files/e2e-report"
 
 E2E_USERNAME="${E2E_USERNAME:-OlivierB_test4}"
 
@@ -132,7 +135,17 @@ fi
 # --------------------------------------------------------------- pull the report
 
 say "Récupération du compte-rendu"
+# Shared storage first; then the runner's internal files, one file at a time, where `adb pull` cannot reach.
+pull_internal_report() {
+  local name
+  for name in $("$ADB" shell run-as "$RUNNER_PACKAGE" ls "$INTERNAL_REPORT" 2>/dev/null | tr -d '\r'); do
+    "$ADB" exec-out run-as "$RUNNER_PACKAGE" cat "$INTERNAL_REPORT/$name" > "$OUT_DIR/$name" || return 1
+  done
+}
 if ! "$ADB" pull "$REMOTE_REPORT/." "$OUT_DIR/" >/dev/null 2>&1 || [[ ! -f "$OUT_DIR/report.json" ]]; then
+  pull_internal_report || true
+fi
+if [[ ! -f "$OUT_DIR/report.json" ]]; then
   echo "Aucun compte-rendu trouvé sur l'émulateur." >&2
   echo "Log d'instrumentation : $OUT_DIR/instrument.log" >&2
   exit 1

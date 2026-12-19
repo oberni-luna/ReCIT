@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Réseau › Activité (the Android port of iOS #180). French values of ReCIT_iOS/Localizable.xcstrings,
+  keys with '.' turned into '_'. The app is in French only, so the catalogue's English is not ported.
+-->
+<resources>
+    <string name="network_segment_activity">Activité</string>
+    <string name="network_add_friend">Ajouter un·e ami·e</string>
+
+    <!-- À la une -->
+    <string name="activity_featured_caption">Le livre de la semaine</string>
+    <plurals name="activity_featured_holders">
+        <item quantity="one">Chez %d ami·e</item>
+        <item quantity="many">Chez %d ami·es</item>
+        <item quantity="other">Chez %d ami·es</item>
+    </plurals>
+    <plurals name="activity_featured_lists">
+        <item quantity="one">dans %d liste</item>
+        <item quantity="many">dans %d listes</item>
+        <item quantity="other">dans %d listes</item>
+    </plurals>
+
+    <!-- Nouveautés -->
+    <string name="activity_latest_title">Nouveautés</string>
+    <string name="activity_latest_owner">chez %1$s</string>
+
+    <!-- Le palmarès -->
+    <string name="activity_podium_title">Le palmarès</string>
+    <string name="activity_podium_kind_works">Œuvres</string>
+    <string name="activity_podium_kind_authors">Auteur·ices</string>
+    <string name="activity_podium_rank">N° %d</string>
+    <plurals name="activity_podium_copies">
+        <item quantity="one">%d exemplaire</item>
+        <item quantity="many">%d exemplaires</item>
+        <item quantity="other">%d exemplaires</item>
+    </plurals>
+    <plurals name="activity_podium_lists">
+        <item quantity="one">%d liste</item>
+        <item quantity="many">%d listes</item>
+        <item quantity="other">%d listes</item>
+    </plurals>
+    <string name="activity_podium_spine">N° %1$d, %2$s</string>
+
+    <!-- Listes récentes -->
+    <string name="activity_lists_title">Listes récentes</string>
+</resources>

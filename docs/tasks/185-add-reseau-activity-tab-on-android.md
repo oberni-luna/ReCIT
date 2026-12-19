@@ -1,6 +1,6 @@
 ---
 issue: 185
-status: todo
+status: to-test
 wiki: [[network]], [[0046-android-groups]], [[0065-android-end-to-end-scenario]], [[0091-android-catches-up-with-1-10-0]]
 note: Android port of iOS #180, for a joint iOS + Android release. Grilled 2026-12-19.
 created: 2026-12-19
@@ -79,8 +79,23 @@ Android-specific decisions:
 
 ## Implementation
 
+stacked on: wa/184-add-group-lists-to-network-on-android @ 7f80467a
+
+- Scoring, pure: `data/network/` — `NetworkCopy`, `NetworkCitation`, `NetworkPopularityKind`, `NetworkPopularityEntry`, `NetworkPopularity` (scores, podium stopping at 8, 30-day featured, store mapping). Feed in `ui/network/activity/NetworkActivityFeed` (it builds on `ListsTabSections`/`NetworkListEntry` from `ui/lists`), built once per store change in `NetworkViewModel` on `Dispatchers.Default`, on every segment (the backdrop needs the featured cover).
+- Segment: `NetworkSegment` gains `Activity` first; Réseau always opens on it, held in memory as iOS — the saved `network.lastSegment` preference is no longer read (wiki 0046 to update at close). `NetworkAddButton`: on Activité a menu « Ajouter un·e ami·e » / « Créer un groupe ».
+- Screen: `ui/network/activity/` — `ActivitySections`, `ActivityFeaturedSection` (176×264, avatars, « Chez N ami·es · dans M listes »), `ActivityLatestBooksSection` (2 lines, « chez X », `DeterministicTilt` ±2°), `ActivityRecentListsSection` (two columns, `SortPileView` without drag, `ListRowMetaLine` from #184). `TabRouter.openNetworkLists()` scrolls Listes to « Dans mon réseau ».
+- Backdrop: `ActivityBackdrop` (blur 80 dp, alpha 0.1, behind the Scaffold, fixed); none below Android 12; bar and band clear when drawn.
+- Palmarès: `PodiumShelfGeometry` (pure hit-testing, clamp), `ActivityPodiumShelf` (tap / second tap opens / long-press scrub, `SegmentTick` haptic, drag consumed), `ActivityPodiumSection`, `PaintedSpine` + `data/shelves/SpineStrip`. TalkBack « N° k, <title> ».
+- Strings: `values/strings_activity.xml`, French only — the Android app has no `values-en`.
+- E2E: step « Réseau › Activité » (non-critical) after « Vérification du contenu de la liste »; tags `e2e.network.segment.*`, `e2e.activity.*`, `e2e.network.addMenu`.
+- Deviations from iOS: a spine falls back to `work.image` (no editions on the Room work), covers decoded at 360 px, spines stand on the plank (no `booksOffset`), a pending « Dans mon réseau » scroll waits for the section.
+- Tests: `NetworkPopularityTest` (10), `NetworkActivityFeedTest` (6), `PodiumShelfGeometryTest` (5), `SpineStripTest` (2), `TabRouterTest` (+1), `GroupsSegmentStateTest` (order).
+- Build: `./gradlew :app:assembleDebug :app:testDebugUnitTest :e2e:assembleDebug` → BUILD SUCCESSFUL, 796 tests, 0 failures. Nothing seen running.
+
 ## Review
 
 ## Verification
+
+manual validation — not run by agent (autopilot). run: yours.
 
 ## Feedback

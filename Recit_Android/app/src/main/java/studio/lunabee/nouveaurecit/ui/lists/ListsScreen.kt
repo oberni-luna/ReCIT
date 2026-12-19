@@ -10,7 +10,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -24,6 +26,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -48,7 +51,9 @@ import studio.lunabee.nouveaurecit.ui.common.Messenger
 import studio.lunabee.nouveaurecit.ui.common.RecitLargeTopBar
 import studio.lunabee.nouveaurecit.ui.common.recitViewModel
 import studio.lunabee.nouveaurecit.ui.navigation.Destination
+import studio.lunabee.nouveaurecit.ui.navigation.LocalTabRouter
 import studio.lunabee.nouveaurecit.ui.navigation.Navigator
+import studio.lunabee.nouveaurecit.ui.navigation.TabRouter
 import studio.lunabee.nouveaurecit.ui.profile.ProfileAvatarButton
 
 /**
@@ -71,6 +76,17 @@ fun ListsScreen(navigator: Navigator) {
     val scrollBehavior: TopAppBarScrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val messenger: Messenger = LocalMessenger.current
     val genericError: String = stringResource(R.string.error_generic)
+    val router: TabRouter = LocalTabRouter.current
+    val listState: LazyListState = rememberLazyListState()
+    // Without a list of mine while my friends have some, « Mes listes » keeps one row that
+    // creates the first: the section says where mine will go.
+    val showsMine: Boolean = rows.mine.isNotEmpty() || (showsHeaders && query.isEmpty())
+    val networkHeaderIndex: Int = 1 + (if (showsMine && showsHeaders) 1 else 0) + (if (showsMine && rows.mine.isEmpty()) 1 else 0) + rows.mine.size
+
+    // « Tout voir » of Activité's Listes récentes: « Dans mon réseau » brought into view, once it is drawn.
+    LaunchedEffect(router.wantsNetworkLists, rows.network.isNotEmpty()) {
+        if (rows.network.isNotEmpty() && router.consumeNetworkLists()) listState.animateScrollToItem(networkHeaderIndex)
+    }
 
     Scaffold(
         topBar = {
@@ -97,13 +113,11 @@ fun ListsScreen(navigator: Navigator) {
             when {
                 !hasSynced -> SyncingPlaceholder(message = stringResource(R.string.sync_loading))
                 hasNoList && query.isEmpty() -> ListsEmptyState(onCreate = { showsForm = true })
-                else -> LazyColumn(modifier = Modifier.fillMaxSize()) {
+                else -> LazyColumn(modifier = Modifier.fillMaxSize(), state = listState) {
                     item(key = "search") {
                         ListsSearchField(query = query, onQueryChange = viewModel::setQuery)
                     }
-                    // Without a list of mine while my friends have some, « Mes listes » keeps one row that
-                    // creates the first: the section says where mine will go.
-                    if (rows.mine.isNotEmpty() || (showsHeaders && query.isEmpty())) {
+                    if (showsMine) {
                         if (showsHeaders) {
                             item(key = "header-mine") { SectionHeader(stringResource(R.string.lists_section_mine)) }
                         }

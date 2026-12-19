@@ -85,7 +85,7 @@ internal fun ListRowDivider() {
  * groups glyph — whose the list is before what it is called.
  */
 @Composable
-private fun ListRowMetaLine(row: ListRowModel) {
+internal fun ListRowMetaLine(row: ListRowModel) {
     Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xSmall), verticalAlignment = Alignment.CenterVertically) {
         val owner: NetworkListOwner? = row.owner
         if (owner != null) {

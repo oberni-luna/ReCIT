@@ -158,7 +158,7 @@ private fun FriendsCarouselCover(row: ItemRow, metrics: FriendsCarouselMetrics, 
 
 /** A cover reserving its frame before the image lands, its title on parchment when there is none. */
 @Composable
-private fun CarouselCover(row: ItemRow, width: Dp, height: Dp) {
+internal fun CarouselCover(row: ItemRow, width: Dp, height: Dp) {
     val shape = RoundedCornerShape(2.dp)
     Box(
         modifier = Modifier
@@ -187,11 +187,11 @@ private fun CarouselCover(row: ItemRow, width: Dp, height: Dp) {
  * the empty Lists tab's paper — that takes them to Réseau, the one place a friend can be found.
  */
 @Composable
-private fun SearchFriendsInvitationTag(onClick: () -> Unit) {
+internal fun SearchFriendsInvitationTag(onClick: () -> Unit, modifier: Modifier = Modifier) {
     val title: String = stringResource(R.string.inventory_search_friends_section_invite_title)
     val detail: String = stringResource(R.string.inventory_search_friends_section_invite_detail)
     Column(
-        modifier = Modifier
+        modifier = modifier
             .shelfPaper(title)
             .clickable(onClickLabel = detail, onClick = onClick)
             .semantics(mergeDescendants = true) {}

@@ -12,28 +12,20 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import studio.lunabee.nouveaurecit.R
 import studio.lunabee.nouveaurecit.designsystem.RecitTheme
 import studio.lunabee.nouveaurecit.designsystem.Spacing
 
 /**
- * `NetworkSegment`: the parts of the Réseau tab — the readers I am close to one by one, and the
- * groups I share books with. iOS has a third, « Tout », the network as a graph, compiled in `DEBUG`
- * only; it is not ported.
+ * `NetworkSegment`: the parts of the Réseau tab — what moves in my network, the readers I am close to one by one,
+ * and the groups I share books with. The tab opens on [Activity], as iOS's does.
  */
-enum class NetworkSegment(@StringRes val title: Int) {
-    Friends(R.string.network_segment_friends),
-    Groups(R.string.network_segment_groups),
-    ;
-
-    companion object {
-        /** The preference the last segment chosen is kept under, so the tab reopens on it. */
-        const val STORAGE_KEY: String = "network.lastSegment"
-
-        /** Nothing stored, or a value this build does not know, opens on Amis — the list the tab opened on before groups. */
-        fun restored(stored: String?): NetworkSegment = entries.firstOrNull { it.name == stored } ?: Friends
-    }
+enum class NetworkSegment(@StringRes val title: Int, val testTag: String) {
+    Activity(R.string.network_segment_activity, "e2e.network.segment.activity"),
+    Friends(R.string.network_segment_friends, "e2e.network.segment.friends"),
+    Groups(R.string.network_segment_groups, "e2e.network.segment.groups"),
 }
 
 /**
@@ -59,6 +51,7 @@ fun NetworkSegmentBand(
                 selected = segment == selected,
                 onClick = { onSelect(segment) },
                 shape = SegmentedButtonDefaults.itemShape(index = index, count = NetworkSegment.entries.size),
+                modifier = Modifier.testTag(segment.testTag),
                 colors = SegmentedButtonDefaults.colors(
                     activeContainerColor = RecitTheme.colors.backgroundTinted,
                     activeContentColor = RecitTheme.colors.foregroundTinted,

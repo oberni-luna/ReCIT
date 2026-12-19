@@ -11,8 +11,8 @@ import androidx.compose.runtime.staticCompositionLocalOf
 
 /**
  * `Features/MainNavigation/TabRouter.swift`: what the shell shows, held in one place because
- * several screens ask for it — the selected tab, whether the profile sheet is up (feature 0038), and
- * what the Recherche tab has been asked for (feature 0037).
+ * several screens ask for it — the selected tab, whether the profile sheet is up (feature 0038), what
+ * the Recherche tab has been asked for (feature 0037), and the Lists tab's « Dans mon réseau » (#185).
  *
  * Plain Compose state, so it is driven by values in a JVM test. `MainScaffold` owns it and hands it
  * down through [LocalTabRouter].
@@ -38,6 +38,13 @@ class TabRouter(selected: AppTab = AppTab.Inventory, isProfilePresented: Boolean
 
     /** Bumped each time the Recherche tab is to go back to its root; the shell owns its stack. */
     var searchRootRequest: Int by mutableIntStateOf(0)
+        private set
+
+    /**
+     * The Lists tab is to bring « Dans mon réseau » into view — what « Tout voir » of Activité's Listes récentes asks
+     * for. A flag, like the field request: the tab may not be composed yet. See [consumeNetworkLists].
+     */
+    var wantsNetworkLists: Boolean by mutableStateOf(false)
         private set
 
     /** The overlays up over the tabs but the Profil — sort flow, bottom sheets, dialogs —, counted by [CoversTabs]. */
@@ -67,6 +74,13 @@ class TabRouter(selected: AppTab = AppTab.Inventory, isProfilePresented: Boolean
     /** « Trouver des lecteurs », in Recherche for a reader with no friend: finding one lives in Réseau. */
     fun openNetwork() {
         selected = AppTab.Network
+        isProfilePresented = false
+    }
+
+    /** « Tout voir » of Activité's Listes récentes: the Lists tab, on « Dans mon réseau ». */
+    fun openNetworkLists() {
+        selected = AppTab.Lists
+        wantsNetworkLists = true
         isProfilePresented = false
     }
 
@@ -105,6 +119,13 @@ class TabRouter(selected: AppTab = AppTab.Inventory, isProfilePresented: Boolean
     fun consumeSearchField(): Boolean {
         if (!wantsSearchField) return false
         wantsSearchField = false
+        return true
+    }
+
+    /** Takes the « Dans mon réseau » request, once: `true` when the Lists tab is to scroll to it now. */
+    fun consumeNetworkLists(): Boolean {
+        if (!wantsNetworkLists) return false
+        wantsNetworkLists = false
         return true
     }
 

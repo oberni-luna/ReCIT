@@ -32,6 +32,25 @@ struct SearchModelTests {
         #expect(results.last?.title == "Low")
     }
 
+    @Test
+    func `singular result types, as inventaire.io answers since December 2026, are read`() async throws {
+        let mock: MockAPIService = .init()
+        mock.stub("/api/search", json: """
+        {
+          "results": [
+            { "id": "a", "type": "work", "uri": "wd:Q1", "label": "Les Misérables", "_score": 2.0 },
+            { "id": "b", "type": "human", "uri": "wd:Q535", "label": "Victor Hugo", "_score": 9.0 },
+            { "id": "c", "type": "serie", "uri": "wd:Q3", "label": "Rougon-Macquart", "_score": 1.0 }
+          ]
+        }
+        """)
+
+        let model: SearchModel = .init(apiService: mock)
+        let results: [SearchResult] = try await model.searchEntity(query: "hugo")
+
+        #expect(results.map(\.type) == [.humans, .works, .series])
+    }
+
     @Test("A suggestion's entity types are the ones the request asks for")
     func remoteSearchAsksForTheSuggestedTypes() async throws {
         let mock: MockAPIService = .init()

@@ -53,7 +53,7 @@ final class SearchModel {
                 description: result.description,
                 imageUrl: apiService.absoluteImageUrl(result.image),
                 score: result.score ?? 0,
-                type: SearchResultType(rawValue: result.type) ?? .unknown
+                type: .init(serverValue: result.type)
             )
         }
         .sorted { $0.score > $1.score } ?? []

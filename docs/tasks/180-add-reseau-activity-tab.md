@@ -33,13 +33,13 @@ iOS only. Android catches up later. Sprint « Réseau Activité », with #181.
 
 ## Acceptance criteria
 
-- Réseau opens on « Activité », the first of three segments « Activité | Ami·es | Groupes ». Activité has no « + » in the bar; Ami·es and Groupes still have theirs.
+- Réseau opens on « Activité », the first of three segments « Activité | Ami·es | Groupes ». On Activité, the « + » in the bar opens a menu: « Ajouter un·e ami·e » (→ « Ajouter des ami·es lecteur·ices ») and « Créer un groupe » (→ the group creation screen). Ami·es and Groupes keep their own « + ».
 - With a friend who added a copy of a work 3 days ago and a friend's list citing it created this week, À la une shows that work with « Chez 1 ami·e · dans 1 liste ». Tapping it opens the work.
-- À la une reads « Le livre de la semaine » in `title50` over a cover 176 × 264 pt. Behind it, a copy of the cover blurred (radius 80, opacity 10 %) colours the top of the screen up under the navigation bar, as on the Fiche livre (X5, Figma `1290:15221`).
+- À la une reads « Le livre de la semaine » in `title50` over a cover 176 × 264 pt. Behind it, a copy of the cover blurred (radius 80, opacity 10 %) colours the top of the screen up under the navigation bar, as on the Fiche livre (X5, Figma `1290:15221`). The same backdrop stays behind Ami·es and Groupes, and it stays fixed at the top of the screen while the page scrolls.
 - With fewer than 2 points over the last 30 days, À la une is absent.
 - Nouveautés lists friends' copies, newest first. Each card: cover, title on 2 lines at most, « chez <name> » right under the title; cards top-aligned, a short title leaves space below. Each card leans slightly (within ±2°), always the same for the same book, like the étagères' paper labels. Tapping one opens its Fiche livre; « Tout voir » opens the friends' latest books screen.
 - The palmarès draws up to 8 spines standing on the plank as on the Inventaire's étagères, taller for a higher score, rank above, title on the spine. N° 1 is selected at rest, drawn larger, and its row reads « N° 1 · X exemplaires · Y listes ».
-- A short tap on spine 3 selects it: it grows, and the row shows N° 3. Tapping the row opens that work. « Auteur·ices » ranks authors the same way.
+- A short tap on spine 3 selects it: it grows, and the row shows N° 3. A tap on the spine already selected opens it (the work's screen, or the author's). Tapping the row opens it too. « Auteur·ices » ranks authors the same way.
 - A long press, then sliding along the shelf, moves the selection book by book under the finger, the row updating live; lifting keeps the last book selected (it does not open it). A horizontal swipe that starts without the hold still scrolls the page normally.
 - With fewer than 3 ranked works, the palmarès is absent.
 - `NetworkPopularity` tests:
@@ -70,6 +70,8 @@ stacked on: wa/181-add-group-lists-to-network @ cb75856a
 
 Round 1 (feedback, 2026-12-19) — files: `Features/Network/NetworkView.swift`, `Activity/ActivityFeaturedSection`, `ActivityLatestBookCard`, `ActivityLatestBooksSection`, `ActivityListCard`, `ActivityPodiumShelf`, `ActivityPodiumSpine`, new `ActivityBackdrop`, `ActivityBackdropKey`, `ActivityShelfScrubbingKey`, `ActivityListPile`, `Localizable.xcstrings`. Build green, 1482 tests pass (`RequestPacerTests/runsInOrder` flaky under load, passes alone).
 
+Round 2 (feedback, 2026-12-19) — files: `Features/Network/NetworkView.swift`, `Activity/ActivityEntity`, `ActivityPodiumShelf`, `ActivityPodiumSection`, `ActivitySections`, `ActivityBackdrop`, `ActivityFeaturedSection`, `NetworkActivityView`, new `NetworkMembers`, `NetworkFeaturedBackdrop`, deleted `ActivityBackdropKey`, `Localizable.xcstrings`. Build green, 1482 tests pass (`RequestPacerTests/runsInOrder` flaky, passes alone).
+
 ## Review
 
 ## Verification
@@ -77,6 +79,8 @@ Round 1 (feedback, 2026-12-19) — files: `Features/Network/NetworkView.swift`, 
 manual validation — not run by agent. Smoke launch on the iPhone 17 simulator, signed out: no crash. Activité rendered from in-memory mock data in light and dark (spines, rows, group list label readable); taps, toggle and pushes not exercised on a running app.
 
 round 1: manual validation — not run by agent. Rendered light and dark through a temporary harness; tap, long-press scrub, scroll hold, VoiceOver and pushes unseen. run: yours.
+
+round 2: manual validation — not run by agent. Rendered Activité and Ami·es light and dark through a temporary harness; Groupes, the menu, the second tap and pushes unseen. run: yours.
 
 ## Feedback
 
@@ -91,4 +95,15 @@ round 1: manual validation — not run by agent. Rendered light and dark through
   - Palmarès on `ShelfCardMetrics` / `ShelfBooksLayout.spacing` / `ShelfBooksView.booksOffset` / `ShelfPlank`; selected spine ×1.15 with a haptic; `ShelfPressGestureView` over the shelf: lift selects, hold arms a scrub that selects under the finger, lift opens nothing; `ActivityShelfScrubbingKey` disables the List's scroll while scrubbing. No veil.
 - Review: deferred → /wa-validate.
 - Verify: not run by agent (gestures unseen).
+
+### Round 2 — 2026-12-19
+- Asked: « pour le palmarès : un tap sur le livre sélectionné "ouvre" ce livre (navigue vers l'écran Book) » · « pour les tabs "Ami.e.s" et "Groupes", on peut garder le même background que pour le tab "activité" (avec le livre bluré et opacité 0,1) et rendre ce background sticky en haut de l'écran ? » · « on ajoute le bouton "+" dans le tab activité avec un menu pour choisir si on veut ajouter un.e ami.e ou un groupe ? »
+- Triage: three adjustments, criteria updated. No rule, no new scope.
+- Changes (implementer):
+  - A work now opens `.book(anchor: .bestEditionOfWork(...))`, the Fiche livre as from Recherche (ADR 0002), from À la une, the selection row and a second tap on the selected spine; before, `.work(uri:)` showed the edition picker. Authors open `.author(uri:)`.
+  - `ActivityPodiumShelf.tap`: selected spine → open, other spine → select; scrub still opens nothing.
+  - `NetworkFeaturedBackdrop` (same `@Query`s and `NetworkActivityFeed`, no duplicated scoring) behind the List of all three segments, fixed while it scrolls; `ActivityBackdropKey` removed; `ActivityBackdrop` waits for a width before loading (it stayed blank otherwise). `NetworkMembers` shares the friends/groups read.
+  - Activité's « + »: `Menu` « Ajouter un·e ami·e » (`.addFriends`) / « Créer un groupe », `e2e.network.addMenu`.
+- Review: deferred → /wa-validate.
+- Verify: not run by agent.
 

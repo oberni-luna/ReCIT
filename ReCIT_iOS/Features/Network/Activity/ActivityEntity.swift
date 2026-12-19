@@ -25,7 +25,14 @@ struct ActivityEntity: Identifiable {
 
     var destination: NavigationDestination {
         switch kind {
-        case .works: .work(uri: entry.uri)
+        case .works:
+            .book(
+                anchor: .bestEditionOfWork(
+                    uri: entry.uri,
+                    title: title,
+                    imageUrl: imageUrl
+                )
+            )
         case .authors: .author(uri: entry.uri)
         }
     }

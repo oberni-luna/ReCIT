@@ -12,11 +12,13 @@ import SwiftUI
 /// places, the tallest for the best score, and a tinted mark under the one selected.
 ///
 /// Touches go through the étagères' press recognizer (ADR 0006): a short tap selects the book
-/// under the finger; a hold arms a scrub, and sliding then moves the selection book by book
+/// under the finger, or opens it when it is already the one selected; a hold arms a scrub, and sliding then moves the selection book by book
 /// until the finger lifts, the page held still meanwhile. A swipe that starts without the hold
 /// still scrolls the page.
 struct ActivityPodiumShelf: View {
     let entities: [ActivityEntity]
+    /// A tap on the book already selected.
+    let onOpen: (ActivityEntity) -> Void
 
     @State private var width: CGFloat = 0
     /// The place under the finger when it landed.
@@ -50,7 +52,7 @@ struct ActivityPodiumShelf: View {
                         size: .init(width: spineWidth, height: height(of: entity)),
                         isSelected: entity.rank == selectedRank
                     ) {
-                        select(entity.rank)
+                        tap(entity.rank)
                     }
                 }
             }
@@ -92,7 +94,7 @@ struct ActivityPodiumShelf: View {
                 onEnded: { isScrubbing = false },
                 onCancelled: { reason in
                     isScrubbing = false
-                    if reason == .lifted { select(pressedRank) }
+                    if reason == .lifted { tap(pressedRank) }
                 }
             )
             .accessibilityHidden(true)
@@ -119,6 +121,14 @@ struct ActivityPodiumShelf: View {
         return min(max(Int(slot.rounded(.down)), 0), entities.count - 1) + 1
     }
 
+    private func tap(_ rank: Int?) {
+        if rank == selectedRank, let entity = entities.first(where: { $0.rank == rank }) {
+            onOpen(entity)
+        } else {
+            select(rank)
+        }
+    }
+
     private func select(_ rank: Int?) {
         guard let rank, rank != selectedRank else { return }
         withAnimation(.spring(duration: Layout.selectionDuration, bounce: Layout.selectionBounce)) {
@@ -141,6 +151,7 @@ private extension ActivityPodiumShelf {
     @Previewable @State var selectedRank: Int = 1
     ActivityPodiumShelf(
         entities: ActivityEntity.podiumPreview(.works),
+        onOpen: { _ in },
         selectedRank: $selectedRank
     )
     .padding()

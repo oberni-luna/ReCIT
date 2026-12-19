@@ -20,8 +20,6 @@ struct NetworkView: View {
     @State private var path: NavigationPath = .init()
     @State private var segment: NetworkSegment = .activity
     @State private var isCreatingGroup: Bool = false
-    /// The cover of À la une, blurred behind Activité.
-    @State private var activityBackdrop: String?
     /// A long press sliding along the palmarès holds the page still.
     @State private var isScrubbingShelf: Bool = false
 
@@ -57,13 +55,10 @@ struct NetworkView: View {
                 }
             }
             .background(alignment: .top) {
-                if segment == .activity {
-                    ActivityBackdrop(imageUrl: activityBackdrop)
-                }
+                NetworkFeaturedBackdrop()
             }
             .applyListBackground(segment.listBackground)
             .scrollDisabled(isScrubbingShelf)
-            .onPreferenceChange(ActivityBackdropKey.self) { activityBackdrop = $0 }
             .onPreferenceChange(ActivityShelfScrubbingKey.self) { isScrubbingShelf = $0 }
             .onAppear { segment.screenSignpost.emit() }
             .onChange(of: segment) { segment.screenSignpost.emit() }
@@ -83,12 +78,24 @@ struct NetworkView: View {
     }
 
     /// The « + » follows the segment: a friend to find on one side, a group on the other, and
-    /// nothing on Activité, which only shows. Placed as a confirmation action, as on the Lists
-    /// tab, which draws it prominent.
+    /// on Activité a menu offering both. Placed as a confirmation action, as on the Lists tab,
+    /// which draws it prominent.
     @ToolbarContentBuilder
     private var toolbarContent: some ToolbarContent {
         ProfileToolbarItem()
-        if segment == .friends {
+        if segment == .activity {
+            ToolbarItem(placement: .confirmationAction) {
+                Menu("action.add", systemImage: "plus") {
+                    Button("network.add_friend", systemImage: "person.badge.plus") {
+                        path.append(NavigationDestination.addFriends)
+                    }
+                    Button("groups.create", systemImage: "person.3") {
+                        isCreatingGroup = true
+                    }
+                }
+                .accessibilityIdentifier(AccessibilityID.addMenu)
+            }
+        } else if segment == .friends {
             ToolbarItem(placement: .confirmationAction) {
                 Button("network.add_friends", systemImage: "plus") {
                     path.append(NavigationDestination.addFriends)
@@ -103,5 +110,11 @@ struct NetworkView: View {
                 .accessibilityIdentifier("e2e.network.createGroup")
             }
         }
+    }
+}
+
+private extension NetworkView {
+    enum AccessibilityID {
+        static let addMenu: String = "e2e.network.addMenu"
     }
 }

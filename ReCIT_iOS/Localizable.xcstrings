@@ -14689,6 +14689,22 @@
         }
       }
     },
+    "network.add_friend" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a friend"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter un·e ami·e"
+          }
+        }
+      }
+    },
     "network.add_friends" : {
       "localizations" : {
         "en" : {

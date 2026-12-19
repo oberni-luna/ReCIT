@@ -8,11 +8,13 @@
 import SwiftUI
 
 /// The palmarès: the works, or the authors, with the best score of all time, as spines standing
-/// on a plank, the taller the better. A spine selects itself; the row under the plank names the
-/// one selected and opens it. Absent under three ranked works.
+/// on a plank, the taller the better. A spine selects itself, and opens once selected; the row
+/// under the plank names the one selected and opens it. Absent under three ranked works.
 struct ActivityPodiumSection: View {
     let works: [ActivityEntity]
     let authors: [ActivityEntity]
+
+    @Binding var path: NavigationPath
 
     @State private var kind: NetworkPopularityKind = .works
     @State private var selectedRank: Int = 1
@@ -29,6 +31,7 @@ struct ActivityPodiumSection: View {
             Section {
                 ActivityPodiumShelf(
                     entities: entities,
+                    onOpen: { path.append($0.destination) },
                     selectedRank: $selectedRank
                 )
                 .listRowBackground(Color.clear)
@@ -63,10 +66,12 @@ private extension ActivityPodiumSection {
 }
 
 #Preview {
+    @Previewable @State var path: NavigationPath = .init()
     List {
         ActivityPodiumSection(
             works: ActivityEntity.podiumPreview(.works),
-            authors: ActivityEntity.podiumPreview(.authors)
+            authors: ActivityEntity.podiumPreview(.authors),
+            path: $path
         )
     }
     .applyListBackground(.backgroundDefault)

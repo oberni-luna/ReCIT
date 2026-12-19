@@ -32,7 +32,8 @@ struct ActivitySections: View {
 
         ActivityPodiumSection(
             works: feed.podium(.works),
-            authors: feed.podium(.authors)
+            authors: feed.podium(.authors),
+            path: $path
         )
 
         if feed.recentLists.isEmpty == false {

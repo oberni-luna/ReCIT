@@ -60,7 +60,7 @@ import studio.lunabee.nouveaurecit.ui.profile.ProfileAvatarButton
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ListsScreen(navigator: Navigator) {
-    val viewModel: ListsViewModel = recitViewModel { ListsViewModel(it.lists, it.users, it.entities, it.session, it.syncStatus) }
+    val viewModel: ListsViewModel = recitViewModel { ListsViewModel(it.lists, it.users, it.groups, it.entities, it.session, it.syncStatus) }
     val hasSynced: Boolean by viewModel.hasSynced.collectAsState()
     val hasNoList: Boolean by viewModel.hasNoList.collectAsState()
     val showsHeaders: Boolean by viewModel.showsHeaders.collectAsState()

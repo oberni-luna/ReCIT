@@ -14,6 +14,9 @@ import kotlinx.coroutines.sync.withLock
 import studio.lunabee.nouveaurecit.auth.AuthRepository
 import studio.lunabee.nouveaurecit.auth.model.SessionExpiry
 import studio.lunabee.nouveaurecit.data.db.UserEntity
+import studio.lunabee.nouveaurecit.data.groups.MyGroups
+import studio.lunabee.nouveaurecit.data.groups.ReaderGroup
+import studio.lunabee.nouveaurecit.data.lists.NetworkListCreators
 import studio.lunabee.nouveaurecit.data.sorting.SortSession
 import studio.lunabee.nouveaurecit.data.user.AccountRepository
 import studio.lunabee.nouveaurecit.network.dto.UserDto
@@ -65,7 +68,11 @@ class SessionCoordinator(
         sync(SyncStatus.Domain.Groups) { groups.syncMyGroups(me.id) }
         sync(SyncStatus.Domain.Lists) { lists.syncLists(me) }
         // Outside the tracking: the Lists tab's placeholder waits on my lists alone.
-        runCatching { lists.syncNetworkLists(users.friends().map { it.id }) }.onFailure { Log.w(TAG, "network lists", it) }
+        // After the groups: their members are read from those held in memory.
+        runCatching {
+            val myGroups: List<ReaderGroup> = MyGroups.of(groups.groups.value.values, me.id).mine
+            lists.syncNetworkLists(NetworkListCreators.of(users.friends().map { it.id }, myGroups, me.id))
+        }.onFailure { Log.w(TAG, "network lists", it) }
         syncFriendsInventories()
     }
 

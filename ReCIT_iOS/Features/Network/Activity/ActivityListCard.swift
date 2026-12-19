@@ -8,8 +8,8 @@
 import SwiftData
 import SwiftUI
 
-/// One list of Listes récentes: its first covers piled, whose it is and how much it holds,
-/// its name, and the start of its description.
+/// One list of Listes récentes, on a card of a list's cell: its first covers piled, whose it is
+/// and how much it holds, its name, and the start of its description.
 struct ActivityListCard: View {
     let entry: NetworkListEntry
 
@@ -38,7 +38,12 @@ struct ActivityListCard: View {
                         .lineLimit(3)
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.all, .medium)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .background(
+                DesignSystem.Color.backgroundGroupedCell.color,
+                in: .rect(cornerRadius: DesignSystem.CornerRadius.listSection)
+            )
             .contentShape(.rect)
             .accessibilityElement(children: .combine)
         }
@@ -53,6 +58,7 @@ struct ActivityListCard: View {
         )
     )
     .padding()
+    .background(DesignSystem.Color.backgroundDefault.color)
     .modelContainer(for: [Work.self, Author.self], inMemory: true)
     .environment(EntityModel(apiService: APIService(env: .production)))
 }

@@ -39,7 +39,7 @@ struct BookListsSection: View {
                             focusURI: entry.focusURI
                         )
                     ) {
-                        ListRowView(list: entry.list, owner: entry.owner)
+                        ListRowView(list: entry.list, owner: entry.owner.map { .friend($0) })
                     }
                     .accessibilityIdentifier(AccessibilityID.listRow)
                 }

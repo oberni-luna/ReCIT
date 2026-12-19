@@ -15,7 +15,8 @@
 //     rather than after a library that can take minutes;
 //  4. my inventory;
 //  5. my lists, my transactions;
-//  6. my friends' lists, in one request — « Dans mon réseau » in the Lists tab;
+//  6. my friends' lists and those of my groups' members, one request per fifty readers —
+//     « Dans mon réseau » in the Lists tab;
 //  7. my friends' étagères and books, one friend at a time — the longest, and none of it is
 //     what the screen in front of the user waits for.
 //
@@ -117,15 +118,27 @@ struct UserDataSync {
             try await transactionModel.syncTransactions(modelContext: modelContext)
         }
 
-        // Before the friends' books: one request for every friend, where the books take minutes.
+        // Before the friends' books: one request per fifty readers, where the books take minutes.
         // Outside the domain tracking, as the Lists tab's placeholder waits on my lists alone.
         do {
-            try await signposted("Network lists") { try await listModel.syncNetworkLists(of: userModel.friends(modelContext: modelContext), modelContext: modelContext) }
+            try await signposted("Network lists") { try await syncNetworkLists(myUserId: myUser._id, modelContext: modelContext) }
         } catch {
             Self.logger.error("Network lists sync failed: \(error)")
         }
 
         await signposted("Friends inventories") { await syncFriendsInventories(modelContext: modelContext) }
+    }
+
+    /// My friends' lists and those of the members of my groups. After the groups: their members
+    /// are read from the store.
+    private func syncNetworkLists(myUserId: String, modelContext: ModelContext) async throws {
+        let storedGroups: [StoredGroup] = try modelContext.fetch(FetchDescriptor<StoredGroup>())
+        try await listModel.syncNetworkLists(
+            of: userModel.friends(modelContext: modelContext),
+            groups: groupModel.myGroups(from: storedGroups).mine,
+            myUserId: myUserId,
+            modelContext: modelContext
+        )
     }
 
     /// Friends' étagères and books, one friend at a time — last, because each is the longest

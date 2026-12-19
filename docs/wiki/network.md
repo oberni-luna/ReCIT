@@ -7,6 +7,7 @@ Readers linked both ways, inventaire.io groups, a friend's profile with their é
 - `Features/Network/` — `NetworkView`, `NetworkList`, `NetworkSegment`
 - `Features/Network/Activity/` — `NetworkActivityView`, `NetworkActivityFeed`, the four sections of Activité
 - `Model/Network/` — `NetworkPopularity`, the score of a work or an author in my network
+- Android: `Recit_Android/…/ui/network/activity/` and `data/network/` — the same Activité and score ([0105](features/0105-android-reseau-activity-tab.md))
 - `Features/Community/` — `UserDetailView`
 - `Features/Transactions/` — `TransactionDetailView`
 - `Model/Transaction/` — `TransactionStateMachine`
@@ -35,3 +36,4 @@ Readers linked both ways, inventaire.io groups, a friend's profile with their é
 - [0100 Inviting by email](features/0100-email-invitations.md) — « Pas encore sur inventaire.io ? » under both reader searches, the « Inviter par e-mail » sheet, `POST /api/invitations/by-emails`; inventaire.io turns the invitation into a request at sign-up
 - [0102 My groups' lists, in « Dans mon réseau »](features/0102-group-lists-in-my-network.md) — the lists of my groups' members join my friends', headed by the group's glyph and name unless the maker is my friend; read-only; gone once I leave the group
 - [0104 Activité, the home of Réseau](features/0104-reseau-activity-tab.md) — Réseau opens on « Activité | Ami·es | Groupes »: Le livre du mois with the days it counts, Nouveautés, the palmarès as spines on a plank, Listes récentes on white cards; the score `NetworkPopularity`, read from the store; tested on an iPhone, e2e step built, not run
+- [0105 Activité, on Android](features/0105-android-reseau-activity-tab.md) — the port of 0104 to `Recit_Android/`: same sections, score and gestures; no backdrop below Android 12; the segment no longer remembered across launches

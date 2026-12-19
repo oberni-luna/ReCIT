@@ -4,7 +4,7 @@ Closed on 2026-12-19, task [#184](https://github.com/oberni-luna/ReCIT/issues/18
 `sprint/reseau-activite` (sprint « Réseau Activité »). The Android port of iOS
 [0102](0102-group-lists-in-my-network.md) (#181), for a joint iOS + Android release. It widens Android's
 « Dans mon réseau » ([0077](0077-android-catches-up-with-1-9-0.md)), which held my friends' lists only, to the
-members of my groups ([0046](0046-android-groups.md)). #185, the Activité tab on Android, builds on it.
+members of my groups ([0046](0046-android-groups.md)). #185, the Activité tab on Android ([0105](0105-android-reseau-activity-tab.md)), builds on it.
 
 ## What it does
 

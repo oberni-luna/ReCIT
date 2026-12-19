@@ -11,8 +11,9 @@ deleted ones that feature docs still cite.
 ## What it does
 
 **Amis | Groupes.** A segmented control sits in a band fixed under Réseau's large title, the same
-for both segments; its ground follows the bar's as the title folds. The tab reopens on the segment
-chosen last, Amis the first time. The « + » follows the segment: a reader to add, or a group to
+for both segments; its ground follows the bar's as the title folds. The tab reopened on the segment
+chosen last, Amis the first time — until [0105](0105-android-reseau-activity-tab.md) put « Activité » first
+and made Réseau always open on it. The « + » follows the segment: a reader to add, or a group to
 start. Amis is the list the tab already had, unchanged.
 
 **Groupes** lists, in this order:
@@ -91,7 +92,7 @@ a refusal is said under it; a success closes the sheet onto the new group.
   them through a new `UserDao.observeMany`. No schema change.
 - **`ui/network/`** — `NetworkSegment` (the enum, `restored`, `NetworkSegmentBand`);
   `NetworkScreen` keeps the bar, the band and the refresh, its friends' list moved to a private
-  `FriendsSegment`; `UserPreferences.observeString` reads the remembered segment.
+  `FriendsSegment`; `UserPreferences.observeString` read the remembered segment (no longer, 0105).
 - **`ui/network/groups/`** — `GroupsSegment`, `GroupScreen`, `GroupMembersScreen`,
   `FindGroupsScreen`, `InviteToGroupScreen`, `CreateGroupSheet`, `GroupSettingsSheet`,
   `GroupViewModel`, the rows and tags of `GroupComponents`, and the pure `GroupLogic` and
@@ -122,8 +123,9 @@ a refusal is said under it; a success closes the sheet onto the new group.
   produite » and no English.
 - **Creating is not optimistic**: creations are rate-limited and spam-checked, the slug is the
   server's, and the screen that follows needs the id.
-- **The segment is remembered across launches**, as iOS's is; the band shows Amis for the frame
-  before the preference is read.
+- **The segment was remembered across launches**, as iOS's was; the band showed Amis for the frame
+  before the preference was read. Since [0105](0105-android-reseau-activity-tab.md) Réseau opens on
+  Activité and the preference is no longer read.
 - **No graph.** iOS's « Tout » is compiled in `DEBUG` only, pending its device review.
 - **`NetworkScreen.kt` carried uncommitted work of the owner's** (`LargeTitleRefreshBox`). Its edits
   were applied to the committed version and to the working copy alike, so the commits hold only the

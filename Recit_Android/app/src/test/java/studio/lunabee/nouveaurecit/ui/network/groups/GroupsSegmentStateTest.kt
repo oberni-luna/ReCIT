@@ -30,10 +30,7 @@ class GroupsSegmentStateTest {
     }
 
     @Test
-    fun theTabReopensOnTheSegmentChosenLastAndOnAmisOtherwise() {
-        assertEquals(NetworkSegment.Groups, NetworkSegment.restored("Groups"))
-        assertEquals(NetworkSegment.Friends, NetworkSegment.restored("Friends"))
-        assertEquals(NetworkSegment.Friends, NetworkSegment.restored(null))
-        assertEquals(NetworkSegment.Friends, NetworkSegment.restored("All"))
+    fun activiteComesFirstOfTheThreeSegments() {
+        assertEquals(listOf(NetworkSegment.Activity, NetworkSegment.Friends, NetworkSegment.Groups), NetworkSegment.entries)
     }
 }

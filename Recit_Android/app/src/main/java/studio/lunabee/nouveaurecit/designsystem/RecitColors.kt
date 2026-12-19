@@ -162,6 +162,12 @@ object ShelfPalette {
     val LabelInk: Color = Primitive.Gray900
     val LabelInkSecondary: Color = Primitive.Gray900.copy(alpha = 0.5f)
     val LabelLink: Color = Primitive.Green700
+
+    /** A painted spine's title on a light strip. */
+    val SpineInk: Color = Primitive.Gray800
+
+    /** A spine's title on the parchment, while its cover loads and for a book without one. */
+    val ParchmentInk: Color = Color(0xFF3A2E24)
 }
 
 val LocalRecitColors = staticCompositionLocalOf { RecitColors.Light }

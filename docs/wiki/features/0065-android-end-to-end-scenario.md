@@ -29,7 +29,11 @@ The iOS one, step for step, wherever Android has the screen:
 6. « Ranger mes livres »: two new étagères, a book **dragged** onto each, « Enregistrer », the cross;
 7. a list from the Listes tab's « + », two works put in it from their book screen's « … » › « Liste », its row
    checked for « 2 œuvres »;
-8. Ex-libris links ([0092](0092-entity-deep-links.md)–[0097](0097-hidden-link-opening.md)), each opened from the
+8. « Réseau › Activité » (non-critical, [0105](0105-android-reseau-activity-tab.md)): Réseau opened, « Activité »
+   checked as the segment selected, then one of its sections waited for by test tag (`e2e.activity.featured` for
+   « Le livre du mois », the Nouveautés, the palmarès, the recent lists) or the invitation tag; the step names the
+   ones it saw and leaves its screenshot;
+9. Ex-libris links ([0092](0092-entity-deep-links.md)–[0097](0097-hidden-link-opening.md)), each opened from the
    shell (`am start -a VIEW -d <url>`) from a tab's root, all non-critical:
    - « Lien ouvert sans nommer l'app »: the book link with no package named, so Android chooses — KO unless the app
      takes it; the detail quotes `pm get-app-links` for `link.exlibris.lunabee.ovh`. Every other link names the
@@ -45,7 +49,7 @@ The iOS one, step for step, wherever Android has the screen:
      preview, the sheet closed, and the link opened from another tab — the list on Listes, the étagère on Inventaire;
    - « Lien illisible » (`/users/x/inventory`): handed to the browser, which must come in front; the app is then
      brought back (`am start -n`, its task kept);
-9. delete all of it — the list by a swipe, each étagère from « Modifier » › « Supprimer l'étagère », **every** book
+10. delete all of it — the list by a swipe, each étagère from « Modifier » › « Supprimer l'étagère », **every** book
    of the inventory from its « … » — and sign out from the profile.
 
 Names carry a timestamp (`E2E Romans 1030-130831`), as on iOS. The account defaults to `OlivierB_test4`.

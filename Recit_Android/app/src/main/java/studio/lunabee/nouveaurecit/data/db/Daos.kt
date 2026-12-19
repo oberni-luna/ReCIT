@@ -85,6 +85,11 @@ interface EntityDao {
     @Query("SELECT * FROM works WHERE uri IN (:uris)")
     fun observeWorksWithAuthors(uris: List<String>): Flow<List<WorkWithAuthors>>
 
+    /** Every work the store holds, with its authors — what Réseau › Activité names and scores. */
+    @Transaction
+    @Query("SELECT * FROM works")
+    fun observeAllWorksWithAuthors(): Flow<List<WorkWithAuthors>>
+
     @Query("SELECT * FROM works WHERE uri = :uri")
     suspend fun work(uri: String): WorkEntity?
 

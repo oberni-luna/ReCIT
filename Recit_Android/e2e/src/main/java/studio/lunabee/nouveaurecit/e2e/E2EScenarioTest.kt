@@ -262,6 +262,8 @@ class E2EScenarioTest {
             count
         }
 
+        driver.step("Réseau › Activité", critical = false) { visitNetworkActivity() }
+
         playLinks(username, listName, shelfNames.first())
 
         driver.step("Suppression de la liste", critical = false) {
@@ -734,6 +736,21 @@ class E2EScenarioTest {
         }
     }
 
+    /**
+     * Réseau opens on Activité, its segment selected, with something of the network on it: a section, or the
+     * invitation tag of an account with neither friends nor groups. Left there, so the step's screenshot is Activité.
+     */
+    private fun visitNetworkActivity(): String {
+        openTab(TAB_NETWORK)
+        val segment: UiObject2 = driver.waitFor(By.res(ACTIVITY_SEGMENT), "le segment « Activité » de Réseau")
+        if (!segment.isChecked && !segment.isSelected) throw E2EFailure("Réseau ne s'est pas ouvert sur « Activité ».")
+        driver.waitUntil("le contenu d'Activité", E2EDriver.NETWORK_TIMEOUT) {
+            ACTIVITY_MARKERS.keys.any { driver.exists(By.res(it)) }
+        }
+        val shown: List<String> = ACTIVITY_MARKERS.filterKeys { driver.exists(By.res(it)) }.values.toList()
+        return "Réseau ouvert sur « Activité » : ${shown.joinToString(", ")}"
+    }
+
     /** Touches a screen's own way out, then leaves it the time to go: Navigation 3 keeps it in the tree while it exits. */
     private fun closeBy(selector: BySelector) {
         driver.find(selector)?.let { runCatching { it.click() } }
@@ -897,5 +914,15 @@ class E2EScenarioTest {
         const val SORT_NEW_SHELF: String = "e2e.sortNewShelf"
         const val SORT_BOOK: String = "e2e.sortBook"
         const val SORT_SHELF_PREFIX: String = "e2e.sortShelf."
+        const val ACTIVITY_SEGMENT: String = "e2e.network.segment.activity"
+
+        /** What says Activité is drawn, and how the report names it: its sections, or the invitation tag. */
+        val ACTIVITY_MARKERS: Map<String, String> = linkedMapOf(
+            "e2e.activity.featured" to "« Le livre du mois »",
+            "e2e.activity.latestBook" to "les nouveautés",
+            "e2e.activity.podium.selection" to "le palmarès",
+            "e2e.activity.list" to "les listes récentes",
+            "e2e.activity.invitation" to "l'invitation à ajouter des ami·es",
+        )
     }
 }

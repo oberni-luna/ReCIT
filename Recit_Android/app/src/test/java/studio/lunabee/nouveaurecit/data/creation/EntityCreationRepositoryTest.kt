@@ -189,7 +189,7 @@ class EntityCreationRepositoryTest {
         assertEquals(listOf("wd:Q336718", "wd:Q1"), hits.map { it.uri })
         assertEquals("https://inventaire.io/img/x", hits[0].image)
         val request: RecordedRequest = server.takeRequest()
-        assertEquals("publishers", request.url.queryParameter("types"))
+        assertEquals("publisher", request.url.queryParameter("types"))
         assertEquals("Gallimard", request.url.queryParameter("search"))
     }
 

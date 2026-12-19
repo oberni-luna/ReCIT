@@ -266,7 +266,9 @@ suggestion and only that one. The searches now cover all four ways:
 - **Recherche 1** types « Dans la forêt » and expects OlivierB's copy among the local results,
   found by its label (title and owner), then opens it. Nothing is added: the copy is a friend's.
 - **Recherches 2 to 4** each tap one suggestion by its identifier,
-  `e2e.searchSuggestion.<humans|everything|works>`, and then walk to a book and add it as before.
+  `e2e.searchSuggestion.<human|everything|work>`, and then walk to a book and add it as before.
+  The suffix is the singular of the `types=` the row sends — `humans` and `works` until the
+  request moved to inventaire.io's singular types in December 2026.
 
 ## The links (2026-11-17)
 

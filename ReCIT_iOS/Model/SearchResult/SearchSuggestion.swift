@@ -6,7 +6,7 @@
 //  what I typed, the people whose name does, and the raw query that asks for both at once.
 //
 //  The point of this type is that **a suggestion carries the call it will make**. A row that
-//  says « Livres contenant *mont* » and a request that asks for `types=humans|works` are the
+//  says « Livres contenant *mont* » and a request that asks for `types=human|work` are the
 //  same bug twice — one wrong label, one wrong result list — and the only way to be sure they
 //  agree is to read them from one place. So the glyph, the sentence and the entity types of the
 //  request all hang off `Kind`, and the view that draws a row and the model that builds the
@@ -30,11 +30,14 @@ import Foundation
 struct SearchSuggestion: Identifiable, Equatable, Sendable {
     /// What a suggestion asks inventaire.io for. Each case owns its glyph and its entity types,
     /// which is what keeps the row and the request from drifting apart.
+    ///
+    /// The raw value names the row in `e2e.searchSuggestion.<raw value>`, in the singular of the
+    /// `types=` it sends.
     enum Kind: String, CaseIterable, Sendable {
         /// Works only: the books whose title holds the query.
-        case works
+        case works = "work"
         /// Humans only: the people whose name holds it.
-        case humans
+        case humans = "human"
         /// Both at once — the query as typed, for when I do not know which of the two I want.
         case everything
 

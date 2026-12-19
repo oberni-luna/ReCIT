@@ -15,25 +15,25 @@ data class SearchResult(
     val score: Double,
 ) {
     /**
-     * [raw] is the plural the request sends; [singular] what `/api/search` stamps on each result since inventaire.io
-     * renamed its types to the singular in December 2026 (`human`, `work`…), answering the plurals with a deprecation
-     * warning. Only the plurals were read, every result was dropped, and Recherche showed nothing from inventaire.io.
-     * Both are read, so a server that answers either way still fills the screen — as iOS's
-     * `SearchResultType+ServerValue.swift`.
+     * [raw] is the singular inventaire.io has named its types by since December 2026 (`human`, `work`…): what the
+     * request sends, and what `/api/search` stamps on each result. The plurals it used before are answered with a
+     * deprecation warning; when results came back singular and only the plurals were read, every result was dropped
+     * and Recherche showed nothing from inventaire.io. [plural] is still read, so a server that answers the old way
+     * still fills the screen — as iOS's `SearchResultType+ServerValue.swift`.
      */
-    enum class Type(val raw: String, val singular: String) {
-        Works("works", "work"),
+    enum class Type(val raw: String, val plural: String) {
+        Works("work", "works"),
 
         /**
          * Never asked of `/api/search`, which cannot return one: an edition comes back only from an ISBN
          * typed in Recherche — see `IsbnQuery`.
          */
-        Editions("editions", "edition"),
-        Humans("humans", "human"),
+        Editions("edition", "editions"),
+        Humans("human", "humans"),
         ;
 
         companion object {
-            fun from(raw: String): Type? = entries.firstOrNull { it.raw == raw || it.singular == raw }
+            fun from(raw: String): Type? = entries.firstOrNull { it.raw == raw || it.plural == raw }
         }
     }
 }

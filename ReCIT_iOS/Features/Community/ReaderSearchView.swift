@@ -5,7 +5,7 @@
 //  Looking somebody up on inventaire.io by their username — frames `N2` (at rest) and `N3`
 //  (results) of the « Réseau » pass.
 //
-//  By username, and by nothing else: `GET /api/search?types=users` is the only reader search
+//  By username, and by nothing else: `GET /api/search?types=user` is the only reader search
 //  the server has. `/users/by-usernames` wants the name exactly, and `/users/nearby` wants a
 //  position — a permission, and a screen this feature does not have. So the screen at rest says
 //  what it searches, rather than pretending to offer discovery.

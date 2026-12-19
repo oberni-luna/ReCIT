@@ -27,22 +27,26 @@ struct NetworkActivityView: View {
 
     var body: some View {
         let myUserId: String? = userModel.myUser?._id
-        let friends: [User] = users.filter { $0._id != myUserId && $0.relation == .friend }
-        let groups: [ReaderGroup] = groupModel.myGroups(from: storedGroups).mine
+        let members: NetworkMembers = .init(
+            users: users,
+            storedGroups: storedGroups,
+            myUserId: myUserId,
+            groupModel: groupModel
+        )
 
         if syncStatus.shouldShowPlaceholder(.community) {
             Section {
                 SyncingInlineRow()
             }
-        } else if friends.isEmpty && groups.isEmpty {
+        } else if members.isEmpty {
             ActivityInvitationSection {
                 path.append(NavigationDestination.addFriends)
             }
         } else {
             ActivitySections(
                 feed: .init(
-                    friends: friends,
-                    groups: groups,
+                    friends: members.friends,
+                    groups: members.groups,
                     items: items,
                     lists: lists,
                     works: works,

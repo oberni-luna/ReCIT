@@ -61,7 +61,6 @@ struct ActivityFeaturedSection: View {
             .listRowBackground(Color.clear)
             .listRowSeparator(.hidden)
         }
-        .preference(key: ActivityBackdropKey.self, value: work.imageUrl)
     }
 }
 

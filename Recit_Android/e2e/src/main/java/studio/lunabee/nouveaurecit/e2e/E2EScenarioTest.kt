@@ -575,22 +575,29 @@ class E2EScenarioTest {
                 SystemClock.sleep(SETTLE_MILLIS)
                 continue
             }
-            // inventaire.io ranks Victor Hugo's daughter above him: for a person, the exact name first,
-            // looked for further down before settling for the others.
-            val result: UiObject2? = if (isAuthorSearch) {
-                rows.firstOrNull { rowTitle(it).equals(query, ignoreCase = true) }
-                    ?: rows.firstOrNull().takeIf { swipes == MAX_RESULT_SWIPES }
-            } else {
-                rows.firstOrNull()
+            // A row can still go stale between its reading and its touch: then the list is read again.
+            val label: String? = runCatching {
+                // inventaire.io ranks Victor Hugo's daughter above him: for a person, the exact name first,
+                // looked for further down before settling for the others.
+                val result: UiObject2 = when {
+                    isAuthorSearch -> rows.firstOrNull { rowTitle(it).equals(query, ignoreCase = true) }
+                        ?: rows.firstOrNull().takeIf { swipes == MAX_RESULT_SWIPES }
+                    else -> rows.firstOrNull()
+                } ?: return@runCatching null
+                val key: String = rowKey(result)
+                val title: String = rowTitle(result) ?: "?"
+                result.click()
+                tried += key
+                title
+            }.getOrElse {
+                SystemClock.sleep(SETTLE_MILLIS)
+                continue
             }
-            if (result == null) {
+            if (label == null) {
                 driver.swipeUp(resultsArea())
                 swipes += 1
                 continue
             }
-            val label: String = rowTitle(result) ?: "?"
-            tried += rowKey(result)
-            result.click()
             if (isAuthorSearch) {
                 walkAuthorWorks()?.let { return "$it, de $label" }
             } else if (landsOnBook()) {
@@ -610,20 +617,37 @@ class E2EScenarioTest {
         val found: Boolean = runCatching { driver.waitFor(By.res(AUTHOR_WORK), "une œuvre de l'auteur·ice", E2EDriver.NETWORK_TIMEOUT) }.isSuccess
         if (!found) return null
         repeat(MAX_RESULTS_TRIED) { index ->
-            val work: UiObject2 = driver.findAll(By.res(AUTHOR_WORK)).sortedBy { it.visibleBounds.top }.getOrNull(index) ?: return null
-            work.click()
-            val edition: UiObject2? = runCatching {
+            openRow(By.res(AUTHOR_WORK), "l'œuvre ${index + 1} de l'auteur·ice", index) ?: return null
+            val hasEdition: Boolean = runCatching {
                 driver.waitFor(By.res(WORK_EDITION), "une édition de l'œuvre", E2EDriver.NETWORK_TIMEOUT)
-            }.getOrNull()
-            if (edition != null) {
-                val title: String = rowTitle(edition) ?: "?"
-                edition.click()
-                if (landsOnBook()) return title
-                driver.back()
+            }.isSuccess
+            if (hasEdition) {
+                openRow(By.res(WORK_EDITION), "une édition de l'œuvre")?.let { title ->
+                    if (landsOnBook()) return title
+                    driver.back()
+                }
             }
             driver.back()
         }
         return null
+    }
+
+    /**
+     * Touches the [index]th of [selector]'s rows, top to bottom, and returns its title — null when there are not
+     * that many. A list filled batch by batch (an author's works, « Éditions de … ») recomposes under a row just
+     * read, which then goes stale (`StaleObjectException`): the rows are read again until one holds still.
+     */
+    private fun openRow(selector: BySelector, what: String, index: Int = 0): String? {
+        var title: String? = null
+        driver.waitUntil(what, E2EDriver.NETWORK_TIMEOUT) {
+            val row: UiObject2 = driver.findAll(selector).sortedBy { it.visibleBounds.top }.getOrNull(index)
+                ?: return@waitUntil true
+            val label: String = rowTitle(row) ?: "?"
+            row.click()
+            title = label
+            true
+        }
+        return title
     }
 
     /**

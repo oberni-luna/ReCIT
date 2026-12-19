@@ -34,7 +34,6 @@ struct ActivityPodiumSection: View {
                     onOpen: { path.append($0.destination) },
                     selectedRank: $selectedRank
                 )
-                .listRowBackground(Color.clear)
                 .listRowSeparator(.hidden)
 
                 if let selected = entities.first(where: { $0.rank == selectedRank }) ?? entities.first {
@@ -42,7 +41,6 @@ struct ActivityPodiumSection: View {
                         ActivityPodiumSelectionRow(entity: selected)
                     }
                     .accessibilityIdentifier(AccessibilityID.selection)
-                    .listRowBackground(Color.clear)
                     .listRowSeparator(.hidden)
                 }
             } header: {

@@ -20,20 +20,26 @@ struct ActivityRecentListsSection: View {
 
     var body: some View {
         Section {
-            LazyVGrid(
-                columns: Layout.columns,
-                alignment: .leading,
-                spacing: DesignSystem.Spacing.large.rawValue
-            ) {
-                // Buttons rather than `NavigationLink`s, which would each draw a chevron in the grid.
-                ForEach(entries) { entry in
-                    Button {
-                        path.append(NavigationDestination.entityList(id: entry.list._id))
-                    } label: {
-                        ActivityListCard(entry: entry)
+            VStack(spacing: .large) {
+                ForEach(Array(stride(from: 0, to: entries.count, by: Layout.columnCount)), id: \.self) { start in
+                    HStack(alignment: .top, spacing: .medium) {
+                        // Buttons rather than `NavigationLink`s, which would each draw a chevron in the grid.
+                        ForEach(entries[start..<min(start + Layout.columnCount, entries.count)]) { entry in
+                            Button {
+                                path.append(NavigationDestination.entityList(id: entry.list._id))
+                            } label: {
+                                ActivityListCard(entry: entry)
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityIdentifier(AccessibilityID.list)
+                        }
+
+                        if entries.count - start < Layout.columnCount {
+                            Color.clear
+                                .frame(maxWidth: .infinity)
+                        }
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier(AccessibilityID.list)
+                    .fixedSize(horizontal: false, vertical: true)
                 }
             }
             .listRowBackground(Color.clear)
@@ -55,12 +61,7 @@ struct ActivityRecentListsSection: View {
 
 private extension ActivityRecentListsSection {
     enum Layout {
-        static var columns: [GridItem] {
-            Array(
-                repeating: .init(.flexible(), spacing: DesignSystem.Spacing.medium.rawValue, alignment: .top),
-                count: 2
-            )
-        }
+        static let columnCount: Int = 2
     }
 
     enum AccessibilityID {

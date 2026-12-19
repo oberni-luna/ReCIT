@@ -100,6 +100,40 @@
         }
       }
     },
+    "activity.featured.period %@ %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ – %2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "du %1$@ au %2$@"
+          }
+        }
+      }
+    },
+    "activity.featured.period.month %@ %@ %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%3$@ %1$@–%2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "du %1$@ au %2$@ %3$@"
+          }
+        }
+      }
+    },
     "activity.latest.owner %@" : {
       "extractionState" : "manual",
       "localizations" : {

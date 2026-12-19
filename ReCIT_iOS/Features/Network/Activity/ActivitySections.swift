@@ -15,10 +15,12 @@ struct ActivitySections: View {
     @Binding var path: NavigationPath
 
     var body: some View {
-        if let featured = feed.featured(at: .now) {
+        let now: Date = .now
+        if let featured = feed.featured(at: now) {
             ActivityFeaturedSection(
                 work: featured,
                 holders: feed.holders(of: featured.entry),
+                interval: NetworkPopularity.featuredInterval(endingAt: now),
                 path: $path
             )
         }

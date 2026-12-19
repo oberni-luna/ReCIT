@@ -25,6 +25,7 @@ import studio.lunabee.nouveaurecit.data.db.ItemRow
 import studio.lunabee.nouveaurecit.data.db.WorkEntity
 import studio.lunabee.nouveaurecit.data.inventory.InventoryItemTextAttribute
 import studio.lunabee.nouveaurecit.data.lists.BookListEntry
+import studio.lunabee.nouveaurecit.data.lists.NetworkListOwner
 import studio.lunabee.nouveaurecit.data.model.TransactionType
 import studio.lunabee.nouveaurecit.data.model.UserRelation
 import studio.lunabee.nouveaurecit.data.transactions.TransactionRequestTarget
@@ -152,7 +153,7 @@ class BookViewModel(
         listEntries,
         ListRowFeed(container.entities, viewModelScope).images(listEntries.map { entries -> entries.map(BookListEntry::list) }),
     ) { entries, images ->
-        entries.map { BookListRow(ListsPresentation.row(it.list, images, it.owner), it.focusUri) }
+        entries.map { BookListRow(ListsPresentation.row(it.list, images, it.owner?.let(NetworkListOwner::Friend)), it.focusUri) }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     private val membership: Flow<Pair<List<MembershipEntry>, List<MembershipEntry>>> = combine(actions.myShelves, actions.myLists) { s, l -> s to l }

@@ -2,6 +2,7 @@ package studio.lunabee.nouveaurecit.data.groups
 
 import studio.lunabee.nouveaurecit.network.ImageUrl
 import studio.lunabee.nouveaurecit.network.dto.GroupDto
+import java.text.Collator
 
 /**
  * `ReaderGroup`: a group of readers on inventaire.io — a club, a family, a building — who share
@@ -152,6 +153,10 @@ data class ReaderGroup(
     }
 
     companion object {
+        /** Groups by name as the phone's language sorts it, then by id when two names are the same. */
+        val byName: Comparator<ReaderGroup>
+            get() = compareBy<ReaderGroup, String>(Collator.getInstance()) { it.name }.thenBy { it.id }
+
         /** inventaire.io leaves out what a group does not have, and older documents predate `open`. */
         fun of(dto: GroupDto): ReaderGroup = ReaderGroup(
             id = dto.id,

@@ -15,7 +15,7 @@ extension E2EScenarioTests {
     /// friend and no group yet. The test account has a friend, so a section is expected; either
     /// answers the step.
     private static let activityMarkers: [(identifier: String, name: String)] = [
-        (identifier: "e2e.activity.featured", name: "« Le livre de la semaine »"),
+        (identifier: "e2e.activity.featured", name: "« Le livre du mois »"),
         (identifier: "e2e.activity.latestBook", name: "les nouveautés"),
         (identifier: "e2e.activity.podium.selection", name: "le palmarès"),
         (identifier: "e2e.activity.list", name: "les listes récentes"),

@@ -224,12 +224,13 @@ struct UserModelRelationWritesTests {
 @Suite("UserModel.searchReaders", .serialized)
 struct UserModelReaderSearchTests {
 
-    /// The shape `/api/search?types=users` really answers with — no `uri`, and a leading
-    /// underscore on the score. Taken from a live call on 2026-09-12.
+    /// The shape `/api/search?types=user` really answers with — no `uri`, and a leading
+    /// underscore on the score. Taken from a live call on 2026-09-12, the type in the singular
+    /// inventaire.io has stamped since December 2026.
     private let searchJSON: String = """
     {"results":[
-      {"id":"b","type":"users","label":"OlivierMesnil","_score":323.8},
-      {"id":"a","type":"users","label":"Olivier","image":"/img/users/abc","_score":414.7}
+      {"id":"b","type":"user","label":"OlivierMesnil","_score":323.8},
+      {"id":"a","type":"user","label":"Olivier","image":"/img/users/abc","_score":414.7}
     ]}
     """
 
@@ -248,7 +249,7 @@ struct UserModelReaderSearchTests {
     @Test("Results come back best match first, and land in the store")
     func rankedAndPersisted() async throws {
         let (model, context, mock): (UserModel, ModelContext, MockAPIService) = try makeModel()
-        mock.stub("types=users", json: searchJSON)
+        mock.stub("types=user&", json: searchJSON)
         mock.stub("/api/users/by-ids", json: #"""
         {"users":{"a":{"_id":"a","username":"Olivier","email":null,"position":null,"picture":null,"language":null,"snapshot":null},"b":{"_id":"b","username":"OlivierMesnil","email":null,"position":null,"picture":null,"language":null,"snapshot":null}}}
         """#)
@@ -271,7 +272,7 @@ struct UserModelReaderSearchTests {
     @Test("I am never a result of my own search")
     func myselfIsFilteredOut() async throws {
         let (model, context, mock): (UserModel, ModelContext, MockAPIService) = try makeModel()
-        mock.stub("types=users", json: #"{"results":[{"id":"me","type":"users","label":"me","_score":10}]}"#)
+        mock.stub("types=user&", json: #"{"results":[{"id":"me","type":"user","label":"me","_score":10}]}"#)
 
         #expect(try await model.searchReaders(query: "me", modelContext: context).isEmpty)
         #expect(mock.recordedRequests.count == 1)

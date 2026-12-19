@@ -143,7 +143,8 @@ emulator's process list while the run lasts. The APKs go in with `adb install`, 
   for it on entry even when it reads the seam.
 
 **Test tags** — `MainActivity` sets `testTagsAsResourceId`, so a `testTag` reaches UI Automator as a resource id:
-`e2e.inventory.item`, `e2e.searchSuggestion.<works|humans|everything>`, `e2e.searchResult.<works|humans>`,
+`e2e.inventory.item`, `e2e.searchSuggestion.<work|human|everything>`, `e2e.searchResult.<work|human>` (singular, as
+the `types=` sent since December 2026; plural before),
 `e2e.authorWork`, `e2e.workEdition`, `e2e.book.otherEditions`, `e2e.sortBook`, `e2e.sortShelf.<name>`,
 `e2e.sortNewShelf`, `e2e.scan.feed`, `e2e.book`, `e2e.profile.account`. Everything else is found by the French on screen — the app has no other locale —
 or by a `contentDescription` (« Plus », « Retour », « Fermer », « Ajouter », « Profil »). Dialogs, menus and sheets

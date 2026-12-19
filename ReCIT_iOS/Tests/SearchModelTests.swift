@@ -11,8 +11,8 @@ import Testing
 @Suite("SearchModel", .serialized)
 struct SearchModelTests {
 
-    @Test("Remote search maps DTOs and sorts by descending score")
-    func remoteSearchMapsAndSorts() async throws {
+    @Test
+    func `remote search maps DTOs, the old plural types included, and sorts by descending score`() async throws {
         let mock: MockAPIService = .init()
         mock.stub("/api/search", json: """
         {
@@ -65,7 +65,7 @@ struct SearchModelTests {
             queryValue("types", in: request.endpoint) ?? ""
         }
 
-        #expect(types == ["works", "humans", "humans|works"])
+        #expect(types == ["work", "human", "human|work"])
     }
 
     @Test("A query with a space or an accent reaches the server as typed, not encoded twice")
@@ -78,7 +78,7 @@ struct SearchModelTests {
 
         let endpoint: String = try #require(mock.recordedRequests.first?.endpoint)
         #expect(queryValue("search", in: endpoint) == "Émile Zola")
-        #expect(queryValue("types", in: endpoint) == "humans|works")
+        #expect(queryValue("types", in: endpoint) == "human|work")
     }
 
     @Test("A query carrying an ampersand reaches the server whole")

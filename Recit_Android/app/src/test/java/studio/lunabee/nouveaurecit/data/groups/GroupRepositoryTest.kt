@@ -277,7 +277,7 @@ class GroupRepositoryTest {
         assertEquals(listOf("a", "b"), results.map { it.id })
         assertEquals("https://inventaire.io/img/groups/abc", results.first().pictureUrl)
         val request: RecordedRequest = server.takeRequest()
-        assertEquals("groups", request.url.queryParameter("types"))
+        assertEquals("group", request.url.queryParameter("types"))
         assertEquals("polar & co", request.url.queryParameter("search"))
         assertTrue(repository.searchGroups("   ").isEmpty())
     }

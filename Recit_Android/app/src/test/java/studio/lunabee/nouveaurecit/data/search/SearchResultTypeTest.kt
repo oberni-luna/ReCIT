@@ -22,8 +22,8 @@ class SearchResultTypeTest {
     }
 
     @Test
-    fun the_request_still_sends_the_plurals() {
-        assertEquals("works|humans", listOf(SearchResult.Type.Works, SearchResult.Type.Humans).joinToString("|") { it.raw })
+    fun the_request_sends_the_singulars() {
+        assertEquals("work|human", listOf(SearchResult.Type.Works, SearchResult.Type.Humans).joinToString("|") { it.raw })
     }
 
     @Test

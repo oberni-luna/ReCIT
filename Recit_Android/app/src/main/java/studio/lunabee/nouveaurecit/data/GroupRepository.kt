@@ -149,7 +149,7 @@ class GroupRepository(
     suspend fun searchGroups(query: String, limit: Int = 20): List<GroupSearchResult> {
         val trimmed: String = query.trim()
         if (trimmed.isEmpty()) return emptyList()
-        val answer: GroupSearchResultsDto = api.get("/api/search", "types" to "groups", "search" to trimmed, "limit" to "$limit")
+        val answer: GroupSearchResultsDto = api.get("/api/search", "types" to "group", "search" to trimmed, "limit" to "$limit")
         return answer.results
             .sortedByDescending { it.score ?: 0.0 }
             .map { GroupSearchResult(id = it.id, name = it.label, description = it.description, pictureUrl = ImageUrl.absolute(it.image)) }

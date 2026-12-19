@@ -8,10 +8,11 @@ import studio.lunabee.nouveaurecit.data.model.Merges
  * people, or both. The query is trimmed once, here.
  */
 class SearchSuggestion(val kind: Kind, query: String) {
-    enum class Kind(val types: Set<SearchResult.Type>) {
-        Works(setOf(SearchResult.Type.Works)),
-        Humans(setOf(SearchResult.Type.Humans)),
-        Everything(setOf(SearchResult.Type.Humans, SearchResult.Type.Works)),
+    /** [raw] names the row in `e2e.searchSuggestion.<raw>`, in the singular of the `types=` it sends — as iOS's `Kind`. */
+    enum class Kind(val raw: String, val types: Set<SearchResult.Type>) {
+        Works("work", setOf(SearchResult.Type.Works)),
+        Humans("human", setOf(SearchResult.Type.Humans)),
+        Everything("everything", setOf(SearchResult.Type.Humans, SearchResult.Type.Works)),
     }
 
     val query: String = query.trim()

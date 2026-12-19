@@ -33,7 +33,7 @@ final class SearchModel {
         // one by percent-encoding the whole string again — the `%` of the query included — so
         // « Virginia Woolf » reached the server as the literal text `Virginia%20Woolf`.
         let types: String = entityTypes.isEmpty
-            ? "humans%7Cworks"
+            ? "human%7Cwork"
             : entityTypes.map(\.rawValue).joined(separator: "%7C")
         // A title can hold an ampersand or a plus, both of which end a query parameter and
         // would truncate the search rather than fail it.

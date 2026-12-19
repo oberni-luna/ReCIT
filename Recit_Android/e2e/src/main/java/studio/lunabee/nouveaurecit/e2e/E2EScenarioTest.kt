@@ -869,14 +869,15 @@ class E2EScenarioTest {
 
         const val FRIEND_BOOK_QUERY: String = "Dans la forêt"
         val SEARCHES: List<Search> = listOf(
-            Search("Victor Hugo", "humans", HUMAN_RESULT),
-            Search("Virginia Woolf", "everything", "e2e.searchResult.works"),
-            Search("Des souris et des hommes", "works", "e2e.searchResult.works"),
+            Search("Victor Hugo", "human", HUMAN_RESULT),
+            Search("Virginia Woolf", "everything", WORK_RESULT),
+            Search("Des souris et des hommes", "work", WORK_RESULT),
         )
         const val LIST_WORK_COUNT: Int = 2
         const val MAX_RESULTS_TRIED: Int = 5
         const val MAX_RESULT_SWIPES: Int = 3
-        const val HUMAN_RESULT: String = "e2e.searchResult.humans"
+        const val HUMAN_RESULT: String = "e2e.searchResult.human"
+        const val WORK_RESULT: String = "e2e.searchResult.work"
         const val MAX_BOOKS_TO_REMOVE: Int = 40
         const val MAX_CAROUSEL_SWIPES: Int = 15
         const val CAROUSEL_SWIPE_STEPS: Int = 100

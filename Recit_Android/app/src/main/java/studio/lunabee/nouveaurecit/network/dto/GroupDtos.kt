@@ -38,7 +38,7 @@ data class GroupsDto(val groups: List<GroupDto> = emptyList())
 data class GroupByIdDto(val group: GroupDto, val users: List<UserDto> = emptyList())
 
 /**
- * `GET /api/search?types=groups`: an id, a name, sometimes a description and a picture. Nothing
+ * `GET /api/search?types=group`: an id, a name, sometimes a description and a picture. Nothing
  * about who is in it or whether it is open — the group's own screen reads that.
  */
 @Serializable

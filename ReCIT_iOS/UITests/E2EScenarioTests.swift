@@ -56,9 +56,9 @@ final class E2EScenarioTests: XCTestCase {
     /// a book screen and adds the copy to the inventory. `kind` is the suffix of the row's
     /// identifier, `e2e.searchSuggestion.<kind>` (`SearchSuggestion.Kind`).
     private static let suggestedSearches: [(query: String, kind: String, row: String)] = [
-        (query: "Victor Hugo", kind: "humans", row: "« Auteur·ices contenant »"),
+        (query: "Victor Hugo", kind: "human", row: "« Auteur·ices contenant »"),
         (query: "Virginia Woolf", kind: "everything", row: "« Virginia Woolf » tout court"),
-        (query: "Des souris et des hommes", kind: "works", row: "« Livres contenant »")
+        (query: "Des souris et des hommes", kind: "work", row: "« Livres contenant »")
     ]
 
     // MARK: - The run

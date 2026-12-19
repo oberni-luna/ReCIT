@@ -20,6 +20,10 @@ struct NetworkView: View {
     @State private var path: NavigationPath = .init()
     @State private var segment: NetworkSegment = .activity
     @State private var isCreatingGroup: Bool = false
+    /// The cover of À la une, blurred behind Activité.
+    @State private var activityBackdrop: String?
+    /// A long press sliding along the palmarès holds the page still.
+    @State private var isScrubbingShelf: Bool = false
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -52,7 +56,15 @@ struct NetworkView: View {
                     .textCase(nil)
                 }
             }
+            .background(alignment: .top) {
+                if segment == .activity {
+                    ActivityBackdrop(imageUrl: activityBackdrop)
+                }
+            }
             .applyListBackground(segment.listBackground)
+            .scrollDisabled(isScrubbingShelf)
+            .onPreferenceChange(ActivityBackdropKey.self) { activityBackdrop = $0 }
+            .onPreferenceChange(ActivityShelfScrubbingKey.self) { isScrubbingShelf = $0 }
             .onAppear { segment.screenSignpost.emit() }
             .onChange(of: segment) { segment.screenSignpost.emit() }
             .navigationTitle("nav.network")

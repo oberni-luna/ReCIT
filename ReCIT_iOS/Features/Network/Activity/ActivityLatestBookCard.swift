@@ -7,25 +7,59 @@
 
 import SwiftUI
 
-/// One book of Nouveautés: the card of « Chez mes amis », then « chez Camille ».
+/// One book of Nouveautés: its cover, its title on two lines at most, then « chez Camille »
+/// right under it, the whole card leaning a little, always the same way for the same book.
 struct ActivityLatestBookCard: View {
     let item: InventoryItem
     let width: CGFloat
 
     var body: some View {
-        VStack(spacing: .zero) {
-            FriendsCarouselCover(item: item, width: width)
+        if item.isStillInTheStore, let edition = item.edition {
+            VStack(spacing: .xSmall) {
+                ShelfCoverView(
+                    imageUrl: edition.image,
+                    title: edition.title,
+                    size: SortGridMetrics.bookCoverSize(width: width),
+                    contentMode: .fill
+                )
+                .frame(width: width, height: SortGridMetrics.bookArtHeight)
 
-            if item.isStillInTheStore, let owner = item.owner {
-                Text("activity.latest.owner \(owner.username)")
-                    .textStyle(.caption200)
-                    .foregroundStyle(.foregroundSecondary)
-                    .lineLimit(1)
-                    .frame(width: width)
-                    // `FriendsCarouselCover` already reads « …, chez Camille ».
-                    .accessibilityHidden(true)
+                VStack(spacing: .zero) {
+                    Text(edition.title)
+                        .textStyle(.content300)
+                        .foregroundStyle(.foregroundDefault)
+                        .lineLimit(2)
+
+                    if let owner = item.owner {
+                        Text("activity.latest.owner \(owner.username)")
+                            .textStyle(.footnote200)
+                            .foregroundStyle(.foregroundSecondary)
+                            .lineLimit(1)
+                    }
+                }
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, .small)
             }
+            .frame(width: width, alignment: .top)
+            .rotationEffect(.degrees(DeterministicTilt.degrees(for: item._id, amplitude: Layout.tiltAmplitude)))
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(accessibilityLabel(title: edition.title))
         }
+    }
+
+    private func accessibilityLabel(title: String) -> Text {
+        if let owner = item.owner {
+            Text("inventory.search.friends_section.cover \(title) \(owner.username)")
+        } else {
+            Text(title)
+        }
+    }
+}
+
+private extension ActivityLatestBookCard {
+    enum Layout {
+        /// The widest a card leans, either way: twice a paper label's.
+        static let tiltAmplitude: Double = 2
     }
 }
 

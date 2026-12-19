@@ -8,7 +8,8 @@
 import SwiftUI
 
 /// One place of the palmarès: its rank, and the spine painted from the work's cover with the
-/// title along it. A tap selects it.
+/// title along it, grown when selected. The shelf's press recognizer selects it by touch; the
+/// button is VoiceOver's way.
 struct ActivityPodiumSpine: View {
     let entity: ActivityEntity
     let size: CGSize
@@ -31,8 +32,10 @@ struct ActivityPodiumSpine: View {
                     )
                 }
             }
+            .scaleEffect(isSelected ? Layout.growth : 1, anchor: .bottom)
         }
         .buttonStyle(.plain)
+        .zIndex(isSelected ? 1 : 0)
         .accessibilityLabel(Text("activity.podium.spine \(entity.rank) \(entity.title)"))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
         .accessibilityIdentifier(AccessibilityID.spine)
@@ -40,6 +43,10 @@ struct ActivityPodiumSpine: View {
 }
 
 private extension ActivityPodiumSpine {
+    enum Layout {
+        static let growth: CGFloat = 1.15
+    }
+
     enum AccessibilityID {
         static let spine: String = "e2e.activity.podium.spine"
     }

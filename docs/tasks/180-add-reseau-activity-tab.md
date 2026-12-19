@@ -35,10 +35,12 @@ iOS only. Android catches up later. Sprint « Réseau Activité », with #181.
 
 - Réseau opens on « Activité », the first of three segments « Activité | Ami·es | Groupes ». Activité has no « + » in the bar; Ami·es and Groupes still have theirs.
 - With a friend who added a copy of a work 3 days ago and a friend's list citing it created this week, À la une shows that work with « Chez 1 ami·e · dans 1 liste ». Tapping it opens the work.
+- À la une reads « Le livre de la semaine » in `title50` over a cover 176 × 264 pt. Behind it, a copy of the cover blurred (radius 80, opacity 10 %) colours the top of the screen up under the navigation bar, as on the Fiche livre (X5, Figma `1290:15221`).
 - With fewer than 2 points over the last 30 days, À la une is absent.
-- Nouveautés lists friends' copies, newest first, each « chez <name> ». Tapping one opens its Fiche livre; « Tout voir » opens the friends' latest books screen.
-- The palmarès draws up to 8 spines, taller for a higher score, rank above, title on the spine. N° 1 is selected and its row reads « N° 1 · X exemplaires · Y listes ».
-- Tapping spine 3 moves the selection and the row to N° 3; tapping the row opens that work. « Auteur·ices » ranks authors the same way.
+- Nouveautés lists friends' copies, newest first. Each card: cover, title on 2 lines at most, « chez <name> » right under the title; cards top-aligned, a short title leaves space below. Each card leans slightly (within ±2°), always the same for the same book, like the étagères' paper labels. Tapping one opens its Fiche livre; « Tout voir » opens the friends' latest books screen.
+- The palmarès draws up to 8 spines standing on the plank as on the Inventaire's étagères, taller for a higher score, rank above, title on the spine. N° 1 is selected at rest, drawn larger, and its row reads « N° 1 · X exemplaires · Y listes ».
+- A short tap on spine 3 selects it: it grows, and the row shows N° 3. Tapping the row opens that work. « Auteur·ices » ranks authors the same way.
+- A long press, then sliding along the shelf, moves the selection book by book under the finger, the row updating live; lifting keeps the last book selected (it does not open it). A horizontal swipe that starts without the hold still scrolls the page normally.
 - With fewer than 3 ranked works, the palmarès is absent.
 - `NetworkPopularity` tests:
   - A friend holding 2 editions of a work counts 1.
@@ -47,7 +49,7 @@ iOS only. Android catches up later. Sprint « Réseau Activité », with #181.
   - An author's score is the sum of their works'.
   - A tie goes to the most recently added.
   - A copy added 31 days ago counts in the palmarès, not in À la une.
-- Listes récentes shows the network's lists, newest first, two columns. A list made by a group member who is not a friend reads « <group> • N œuvres » with the group glyph. Tapping opens the Liste. « Tout voir » opens Listes on « Dans mon réseau ».
+- Listes récentes shows the network's lists, newest first, two columns, each headed by a pile of its first covers leaning as in « Ranger mes livres ». A list made by a group member who is not a friend reads « <group> • N œuvres » with the group glyph. Tapping opens the Liste. « Tout voir » opens Listes on « Dans mon réseau ».
 - A reader with no friend and no group sees only the invitation paper tag on Activité. Tapping it opens « Ajouter des ami·es lecteur·ices ».
 - Activité in dark mode: every text readable on `background/default`.
 - The e2e scenario's Réseau steps select Ami·es explicitly (code read; not run).
@@ -66,10 +68,27 @@ stacked on: wa/181-add-group-lists-to-network @ cb75856a
 - Glossary: the palmarès row writes « X exemplaires » (friends holding it), as the spec says, though the glossary avoids « exemplaire ».
 - Build green, SwiftLint green; 1483 tests pass (10 `NetworkPopularity`, 4 `NetworkActivityFeed`, 2 `TabRouterNetworkLists`).
 
+Round 1 (feedback, 2026-12-19) — files: `Features/Network/NetworkView.swift`, `Activity/ActivityFeaturedSection`, `ActivityLatestBookCard`, `ActivityLatestBooksSection`, `ActivityListCard`, `ActivityPodiumShelf`, `ActivityPodiumSpine`, new `ActivityBackdrop`, `ActivityBackdropKey`, `ActivityShelfScrubbingKey`, `ActivityListPile`, `Localizable.xcstrings`. Build green, 1482 tests pass (`RequestPacerTests/runsInOrder` flaky under load, passes alone).
+
 ## Review
 
 ## Verification
 
 manual validation — not run by agent. Smoke launch on the iPhone 17 simulator, signed out: no crash. Activité rendered from in-memory mock data in light and dark (spines, rows, group list label readable); taps, toggle and pushes not exercised on a running app.
 
+round 1: manual validation — not run by agent. Rendered light and dark through a temporary harness; tap, long-press scrub, scroll hold, VoiceOver and pushes unseen. run: yours.
+
 ## Feedback
+
+### Round 1 — 2026-12-19
+- Asked: implement X5 (Figma `1290:15221`) — « Le livre de la semaine » bigger over a blurred copy of the cover (opacity 10 %), Nouveautés with 2-line titles, owner right under, slight random lean like the étagères' labels, Listes récentes as piles like « Ranger mes livres »; palmarès books set on the shelf like the Inventaire's étagères, short tap selects (grown, details below), long press then slide moves the selection live.
+- Triage: four adjustments, criteria updated. No rule, no new scope.
+- Changes (implementer):
+  - Backdrop: `ActivityFeaturedSection` publishes its cover through `ActivityBackdropKey`; `NetworkView` draws `ActivityBackdrop` (blur 80, opacity 0.1, 560 pt, under the bars) behind the List on Activité only. It stays fixed while the page scrolls.
+  - Caption « Le livre de la semaine » / « Book of the week » in `title50`, cover 176 × 264.
+  - `ActivityLatestBookCard`: `ShelfCoverView`, title `lineLimit(2)`, « chez X » in `footnote200` right under, top-aligned; `DeterministicTilt` ±2° by copy id.
+  - `ActivityListPile`: the list's first works or authors as `AutoSortBook`s into `SortPileView`, drag off.
+  - Palmarès on `ShelfCardMetrics` / `ShelfBooksLayout.spacing` / `ShelfBooksView.booksOffset` / `ShelfPlank`; selected spine ×1.15 with a haptic; `ShelfPressGestureView` over the shelf: lift selects, hold arms a scrub that selects under the finger, lift opens nothing; `ActivityShelfScrubbingKey` disables the List's scroll while scrubbing. No veil.
+- Review: deferred → /wa-validate.
+- Verify: not run by agent (gestures unseen).
+

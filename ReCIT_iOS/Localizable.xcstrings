@@ -7,13 +7,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The book going around right now"
+            "value" : "Book of the week"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le livre qui circule en ce moment"
+            "value" : "Le livre de la semaine"
           }
         }
       }

@@ -3,7 +3,8 @@
 //  ReCIT_iOSTests
 //
 //  « Dans mon réseau » in the Lists tab: every friend's and group member's lists synced in one
-//  request per fifty readers, which may prune only theirs. The sections the tab draws from them are `ListsTabSectionsTests`.
+//  request per fifty readers, which may prune only theirs. The sections the tab draws from them
+//  are `ListsTabSectionsTests`.
 //
 
 import Foundation

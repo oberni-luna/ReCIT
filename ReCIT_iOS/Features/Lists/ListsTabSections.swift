@@ -7,7 +7,7 @@
 //  recently changed first — what they have just done, as « Chez mes amis » in Recherche.
 //
 //  A friend is a reader whose relation is `.friend`, and their lists show them even when we share
-//  a group; a member's show the group (`sharedGroup`). A stranger whose profile I opened, or a
+//  a group; a member's show the group (`networkOwner`). A stranger whose profile I opened, or a
 //  member of a group I left, has lists in the store too, and they stay out. The search keeps the
 //  lists whose name holds the text, in both sections.
 //
@@ -42,9 +42,8 @@ struct ListsTabSections {
             .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
         network = matching
             .compactMap { list in
-                let owner: NetworkListOwner? = list.friendCreator(myUserId: myUserId, friendsById: friendsById).map { .friend($0) }
-                    ?? list.sharedGroup(myUserId: myUserId, friendsById: friendsById, groups: groups).map { .group($0) }
-                return owner.map { NetworkListEntry(list: list, owner: $0) }
+                list.networkOwner(myUserId: myUserId, friendsById: friendsById, groups: groups)
+                    .map { NetworkListEntry(list: list, owner: $0) }
             }
             .sorted { $0.list.lastChanged > $1.list.lastChanged }
     }

@@ -1,6 +1,6 @@
 ---
 issue: 181
-status: to-test
+status: to-close
 wiki: [[lists]], [[network]], [[0068-lists-in-my-network]], [[0028-network-tab-and-groups]]
 note: Split from #180 (Réseau Activité). Grilled with it on 2026-12-18.
 created: 2026-12-18
@@ -40,15 +40,26 @@ Today « Dans mon réseau » (Listes tab, feature 0068) shows my friends' lists 
 ## Implementation
 
 - Sync: `ListModel.syncNetworkLists(of:groups:myUserId:modelContext:)`. Creators = friends ∪ admins and members of my groups, minus me, deduped and sorted, 50 per `by-creators` request, each batch pruning only its creators. `UserDataSync` passes the groups I belong to (`groupModel.myGroups(from:).mine`) through a private helper, after the groups sync.
-- Label: `EntityList.sharedGroup(myUserId:friendsById:groups:)` in `Model/UserData/EntityList+Group.swift`, pure. `nil` for my lists, friends' lists (friend wins) and strangers'.
+- Owner rule: `EntityList.networkOwner(myUserId:friendsById:groups:) -> NetworkListOwner?` in `Model/UserData/EntityList+Group.swift`, pure: the friend who made it, else the first shared group by name (private `sharedGroup`, belonging by `role(of:)?.belongs`); `nil` for my lists and strangers'.
 - Owner: `NetworkListOwner` (`.friend(User)` / `.group(ReaderGroup)`) replaces `User` in `NetworkListEntry`, `ListRowView`, `ListRowMetaLine`, `ListSearchMatch`. A group row draws `person.2` at the avatar's size, hidden from VoiceOver.
 - `ListsTabSections` takes `groups:` (default empty): Listes passes my groups, Recherche passes none, so search is unchanged.
 - Read-only unchanged: group members' lists are stamped with their creator, so `isCreated(byMe:)` is false.
 - `ReaderGroup.mock`, `GroupMembership.mock` added; `ListRowMetaLine` gained previews.
-- Files: new `Model/UserData/EntityList+Group.swift`, `Features/Lists/NetworkListOwner.swift`, `Tests/EntityListGroupTests.swift`; changed `ListModel`, `UserDataSync`, `ListsTabSections`, `NetworkListEntry`, `ListRowMetaLine`, `ListRowView`, `ListsTabList`, `EntityListView`, `BookListsSection`, `ListSearchMatch`, `ReaderGroup`, `GroupMembership`, and three test files.
+- Files: new `Model/UserData/EntityList+Group.swift`, `Model/Lists/NetworkListOwner.swift` (`Equatable`), `Tests/EntityListGroupTests.swift`; changed `ListModel`, `UserDataSync`, `ListsTabSections`, `NetworkListEntry`, `ListRowMetaLine`, `ListRowView`, `ListsTabList`, `EntityListView`, `BookListsSection`, `ListSearchMatch`, `ReaderGroup`, `GroupMembership`, and three test files.
 - Build: `** BUILD SUCCEEDED **`, SwiftLint green, baseline untouched. Tests: 1466 passed; `RequestPacerTests/runsInOrder()` failed once under load, passes alone (not touched).
 
 ## Review
+
+### Validation — 2026-12-19
+- Verifier, cumulative diff from `sprint/reseau-activite`: 6 minor, no correctness finding. LENSES style ✓ elegance ✓ structure ✓ correctness ✓.
+- Autofix (1 round, implementer):
+  - fixed — friend-then-group rule in one pure `EntityList.networkOwner`, tested (was split between `ListsTabSections` and `sharedGroup`) [elegance];
+  - fixed — `sharedGroup` belongs through `role(of:)?.belongs`, no array per list × group [elegance];
+  - fixed — `NetworkListOwner` moved to `Model/Lists/` [structure];
+  - withdrawn — drop the `@Environment` type annotation in `EntityListView`: SwiftLint `explicit_type_interface` fails the build without it (CLAUDE.md and style.md disagree; out of scope) [style];
+  - fixed — `ListSearchMatch.owner` doc; two header comments rewrapped [style].
+- Re-verify: clean, no new finding.
+- Tests: 1465 pass; `WorkEditionResolverTests/resolvesTheFrenchEdition` fails on an English-first simulator, untouched by this task.
 
 ## Verification
 

@@ -23,7 +23,7 @@ struct ActivityPodiumKindPicker: View {
                 .buttonStyle(.plain)
                 .foregroundStyle(isSelected ? DesignSystem.Color.foregroundDefault : .foregroundSecondary)
                 .accessibilityAddTraits(isSelected ? .isSelected : [])
-                .accessibilityIdentifier(AccessibilityID.kind)
+                .accessibilityIdentifier(AccessibilityID.kind(kind))
             }
         }
     }
@@ -31,7 +31,15 @@ struct ActivityPodiumKindPicker: View {
 
 private extension ActivityPodiumKindPicker {
     enum AccessibilityID {
-        static let kind: String = "e2e.activity.podium.kind"
+        static let works: String = "e2e.activity.podium.kind.works"
+        static let authors: String = "e2e.activity.podium.kind.authors"
+
+        static func kind(_ kind: NetworkPopularityKind) -> String {
+            switch kind {
+            case .works: works
+            case .authors: authors
+            }
+        }
     }
 }
 

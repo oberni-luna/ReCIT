@@ -515,6 +515,14 @@ final class E2EScenarioTests: XCTestCase {
             return "\(driver.all("e2e.listItemRow").count) œuvre(s) présentes dans « \(listName) »"
         }
 
+        // MARK: Réseau › Activité
+
+        // Left on Activité for its screenshot: the next step, the first link, settles on
+        // Inventaire before anything else. See `E2EScenarioTests+Network.swift`.
+        driver.step("Réseau › Activité", critical: false) {
+            try Self.visitNetworkActivity(driver: driver, app: app)
+        }
+
         // MARK: Links
 
         // Ex-libris links (features 0092–0097), while the list and the étagères still exist:

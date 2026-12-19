@@ -12,17 +12,19 @@ import SwiftUI
 /// places, the tallest for the best score, and a tinted mark under the one selected.
 ///
 /// Touches go through the étagères' press recognizer (ADR 0006): a short tap selects the book
-/// under the finger, or opens it when it is already the one selected; a hold arms a scrub, and sliding then moves the selection book by book
-/// until the finger lifts, the page held still meanwhile. A swipe that starts without the hold
-/// still scrolls the page.
+/// under the finger, or opens it when it is already the one selected; a hold arms a scrub, and
+/// sliding then moves the selection book by book until the finger lifts, the page held still
+/// meanwhile. A swipe that starts without the hold still scrolls the page.
 struct ActivityPodiumShelf: View {
     let entities: [ActivityEntity]
     /// A tap on the book already selected.
     let onOpen: (ActivityEntity) -> Void
 
     @State private var width: CGFloat = 0
-    /// The place under the finger when it landed.
-    @State private var pressedRank: Int?
+    /// Where the finger landed.
+    @State private var pressedLocation: CGPoint?
+    /// How far down the spines stand, their ranks above them.
+    @State private var spinesHeight: CGFloat = 0
     @State private var isScrubbing: Bool = false
 
     @Binding var selectedRank: Int
@@ -59,6 +61,11 @@ struct ActivityPodiumShelf: View {
             .padding(.horizontal, ShelfCardMetrics.horizontalMargin)
             .padding(.top, metrics.topRoom)
             .frame(maxWidth: .infinity, alignment: .bottomLeading)
+            .onGeometryChange(for: CGFloat.self) { proxy in
+                proxy.size.height
+            } action: { newHeight in
+                spinesHeight = newHeight
+            }
             .offset(y: ShelfBooksView.booksOffset)
             .zIndex(1)
 
@@ -84,17 +91,17 @@ struct ActivityPodiumShelf: View {
         }
         .overlay {
             ShelfPressGestureView(
-                onPressBegan: { pressedRank = rank(at: $0) },
+                onPressBegan: { pressedLocation = $0 },
                 onFocusing: { },
                 onArmed: {
                     isScrubbing = true
-                    select(pressedRank)
+                    select(pressedLocation.flatMap(rank(at:)))
                 },
                 onMoved: { select(rank(at: $0)) },
                 onEnded: { isScrubbing = false },
                 onCancelled: { reason in
                     isScrubbing = false
-                    if reason == .lifted { tap(pressedRank) }
+                    if reason == .lifted { tap(pressedLocation.flatMap(standingRank(at:))) }
                 }
             )
             .accessibilityHidden(true)
@@ -116,9 +123,26 @@ struct ActivityPodiumShelf: View {
 
     /// The place whose slot is under `location`, the nearest end past either side.
     private func rank(at location: CGPoint) -> Int? {
+        guard let slot = slot(at: location) else { return nil }
+        return min(max(slot, 0), entities.count - 1) + 1
+    }
+
+    /// The place whose spine stands under `location`, none beside the spines or under the plank.
+    private func standingRank(at location: CGPoint) -> Int? {
+        guard
+            let slot = slot(at: location),
+            entities.indices.contains(slot),
+            location.y <= spinesHeight + ShelfBooksView.booksOffset
+        else {
+            return nil
+        }
+        return slot + 1
+    }
+
+    private func slot(at location: CGPoint) -> Int? {
         guard entities.isEmpty == false, spineWidth > 0 else { return nil }
         let slot: CGFloat = (location.x - ShelfCardMetrics.horizontalMargin) / (spineWidth + ShelfBooksLayout.spacing)
-        return min(max(Int(slot.rounded(.down)), 0), entities.count - 1) + 1
+        return Int(slot.rounded(.down))
     }
 
     private func tap(_ rank: Int?) {

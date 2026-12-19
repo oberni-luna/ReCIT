@@ -27,13 +27,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "With %lld friend"
+                  "value" : "Owned by %lld friend"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "With %lld friends"
+                  "value" : "Owned by %lld friends"
                 }
               }
             }

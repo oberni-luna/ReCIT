@@ -140,6 +140,28 @@ struct NetworkActivityFeedTests {
     }
 
     @Test
+    func `the palmarès numbers only the works the store can name, and counts its minimum after`() throws {
+        let context: ModelContext = try TestStore.makeContext()
+        let gone: Work = work("wd:gone", in: context)
+        let first: Work = work("wd:first", in: context)
+        let second: Work = work("wd:second", in: context)
+        let third: Work = work("wd:third", in: context)
+        let items: [InventoryItem] = [
+            copy(of: [gone], by: "camille", daysAgo: 1, in: context),
+            copy(of: [first], by: "camille", daysAgo: 2, in: context),
+            copy(of: [second], by: "camille", daysAgo: 3, in: context),
+            copy(of: [third], by: "camille", daysAgo: 4, in: context)
+        ]
+
+        let podium: [ActivityEntity] = feed(items: items, works: [first, second, third]).podium(.works)
+        let short: [ActivityEntity] = feed(items: items, works: [first, second]).podium(.works)
+
+        #expect(podium.map(\.entry.uri) == ["wd:first", "wd:second", "wd:third"])
+        #expect(podium.map(\.rank) == [1, 2, 3])
+        #expect(short.isEmpty)
+    }
+
+    @Test
     func `listes récentes come newest first, a group member's under the group`() throws {
         let context: ModelContext = try TestStore.makeContext()
         context.insert(camille)

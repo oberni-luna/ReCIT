@@ -17,7 +17,7 @@ extension ActivityEntity {
             ["Alain Damasio", "Annie Ernaux", "Hervé Le Tellier", "Leïla Slimani", "Virginie Despentes", "Gaël Faye"]
         }
         return titles.enumerated().map { index, title in
-            .init(
+            .mock(
                 kind: kind,
                 entry: .init(
                     uri: "wd:preview-\(index)",
@@ -27,10 +27,7 @@ extension ActivityEntity {
                     latest: .now
                 ),
                 rank: index + 1,
-                title: title,
-                subtitle: nil,
-                imageUrl: nil,
-                edition: nil
+                title: title
             )
         }
     }

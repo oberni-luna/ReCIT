@@ -20,9 +20,7 @@ struct ActivityLatestBooksSection: View {
         Section {
             ScrollView(.horizontal) {
                 HStack(alignment: .top, spacing: SortGridMetrics.bookSpacing) {
-                    // Not before the width is known: a card laid out at zero has its cover
-                    // decoded for a zero-sized frame, and `CachedAsyncImage` never asks again.
-                    ForEach(containerWidth > 0 ? items : []) { item in
+                    ForEach(items) { item in
                         NavigationLink(value: NavigationDestination.book(anchor: .item(item))) {
                             ActivityLatestBookCard(
                                 item: item,

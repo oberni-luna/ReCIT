@@ -20,46 +20,12 @@ struct NetworkView: View {
     @State private var path: NavigationPath = .init()
     @State private var segment: NetworkSegment = .activity
     @State private var isCreatingGroup: Bool = false
-    /// A long press sliding along the palmarès holds the page still.
-    @State private var isScrubbingShelf: Bool = false
 
     var body: some View {
         NavigationStack(path: $path) {
-            List {
-                Section {
-                    Picker("network.segment", selection: $segment) {
-                        ForEach(NetworkSegment.allCases, id: \.self) { segment in
-                            Text(segment.title)
-                                .tag(segment)
-                        }
-                    }
-                    .pickerStyle(.segmented)
-                    .labelsHidden()
-                    .accessibilityIdentifier("e2e.network.segment")
-                }
-                .listRowBackground(Color.clear)
-                .listRowInsets()
-
-                switch segment {
-                case .activity:
-                    NetworkActivityView(path: $path)
-                        .textCase(nil)
-                case .friends:
-                    FriendsSegmentView(path: $path)
-                        .textCase(nil)
-                case .groups:
-                    GroupsSegmentView(path: $path) {
-                        isCreatingGroup = true
-                    }
-                    .textCase(nil)
-                }
+            NetworkList(segment: $segment, path: $path) {
+                isCreatingGroup = true
             }
-            .background(alignment: .top) {
-                NetworkFeaturedBackdrop()
-            }
-            .applyListBackground(segment.listBackground)
-            .scrollDisabled(isScrubbingShelf)
-            .onPreferenceChange(ActivityShelfScrubbingKey.self) { isScrubbingShelf = $0 }
             .onAppear { segment.screenSignpost.emit() }
             .onChange(of: segment) { segment.screenSignpost.emit() }
             .navigationTitle("nav.network")
@@ -83,8 +49,9 @@ struct NetworkView: View {
     @ToolbarContentBuilder
     private var toolbarContent: some ToolbarContent {
         ProfileToolbarItem()
-        if segment == .activity {
-            ToolbarItem(placement: .confirmationAction) {
+        ToolbarItem(placement: .confirmationAction) {
+            switch segment {
+            case .activity:
                 Menu("action.add", systemImage: "plus") {
                     Button("network.add_friend", systemImage: "person.badge.plus") {
                         path.append(NavigationDestination.addFriends)
@@ -94,20 +61,16 @@ struct NetworkView: View {
                     }
                 }
                 .accessibilityIdentifier(AccessibilityID.addMenu)
-            }
-        } else if segment == .friends {
-            ToolbarItem(placement: .confirmationAction) {
+            case .friends:
                 Button("network.add_friends", systemImage: "plus") {
                     path.append(NavigationDestination.addFriends)
                 }
-                .accessibilityIdentifier("e2e.network.add")
-            }
-        } else if segment == .groups {
-            ToolbarItem(placement: .confirmationAction) {
+                .accessibilityIdentifier(AccessibilityID.add)
+            case .groups:
                 Button("groups.create", systemImage: "plus") {
                     isCreatingGroup = true
                 }
-                .accessibilityIdentifier("e2e.network.createGroup")
+                .accessibilityIdentifier(AccessibilityID.createGroup)
             }
         }
     }
@@ -116,5 +79,7 @@ struct NetworkView: View {
 private extension NetworkView {
     enum AccessibilityID {
         static let addMenu: String = "e2e.network.addMenu"
+        static let add: String = "e2e.network.add"
+        static let createGroup: String = "e2e.network.createGroup"
     }
 }

@@ -35,10 +35,10 @@ iOS only. Android catches up later. Sprint « Réseau Activité », with #181.
 
 - Réseau opens on « Activité », the first of three segments « Activité | Ami·es | Groupes ». On Activité, the « + » in the bar opens a menu: « Ajouter un·e ami·e » (→ « Ajouter des ami·es lecteur·ices ») and « Créer un groupe » (→ the group creation screen). Ami·es and Groupes keep their own « + ».
 - With a friend who added a copy of a work 3 days ago and a friend's list citing it created this week, À la une shows that work with « Chez 1 ami·e · dans 1 liste ». Tapping it opens the work's Fiche livre.
-- À la une reads « Le livre de la semaine » in `title50` over a cover 176 × 264 pt. Behind it, a copy of the cover blurred (radius 80, opacity 10 %) colours the top of the screen up under the navigation bar, as on the Fiche livre (X5, Figma `1290:15221`). The same backdrop stays behind Ami·es and Groupes, and it stays fixed at the top of the screen while the page scrolls.
+- À la une reads « Le livre du mois » in `title50`, then right under it, in `footnote200`, the days it counts (the last 30): « du 19 novembre au 19 décembre », the month written once when both ends fall in the same month (« du 1 au 31 décembre »); in English « November 19 – December 19 », « December 1–31 ». Then a cover 176 × 264 pt. Behind it, a copy of the cover blurred (radius 80, opacity 10 %) colours the top of the screen up under the navigation bar, as on the Fiche livre (X5, Figma `1290:15221`). The same backdrop stays behind Ami·es and Groupes, and it stays fixed at the top of the screen while the page scrolls.
 - With fewer than 2 points over the last 30 days, À la une is absent.
-- Nouveautés lists friends' copies, newest first. Each card: cover, title on 2 lines at most, « chez <name> » right under the title; cards top-aligned, a short title leaves space below. Each card leans slightly (within ±2°), always the same for the same book, like the étagères' paper labels. Tapping one opens its Fiche livre; « Tout voir » opens the friends' latest books screen.
-- The palmarès draws up to 8 spines standing on the plank as on the Inventaire's étagères, taller for a higher score, rank above, title on the spine. N° 1 is selected at rest, drawn larger, and its row reads « N° 1 · X exemplaires · Y listes ».
+- Nouveautés lists friends' copies, newest first. Each card: cover, title on 2 lines at most, « chez <name> » right under the title; cards top-aligned, a short title leaves space below. Only the cover leans slightly (within ±2°), always the same for the same book, like the étagères' paper labels; the title and « chez <name> » under it stay level. Tapping one opens its Fiche livre; « Tout voir » opens the friends' latest books screen.
+- The palmarès sits on a white card, the ground and corners of a `List` section's cells (`backgroundGroupedCell`, 10 pt before iOS 26, 26 pt from it), the plank and the selection row inside it. It draws up to 8 spines standing on the plank as on the Inventaire's étagères, taller for a higher score, rank above, title on the spine. N° 1 is selected at rest, drawn larger, and its row reads « N° 1 · X exemplaires · Y listes ».
 - A short tap on spine 3 selects it: it grows, and the row shows N° 3. A tap on the spine already selected opens it (the work's Fiche livre, or the author's screen). Tapping the row opens it too. « Auteur·ices » ranks authors the same way.
 - A long press, then sliding along the shelf, moves the selection book by book under the finger, the row updating live; lifting keeps the last book selected (it does not open it). A horizontal swipe that starts without the hold still scrolls the page normally.
 - With fewer than 3 ranked works, the palmarès is absent.
@@ -49,15 +49,14 @@ iOS only. Android catches up later. Sprint « Réseau Activité », with #181.
   - An author's score is the sum of their works'.
   - A tie goes to the most recently added.
   - A copy added 31 days ago counts in the palmarès, not in À la une.
-- Listes récentes shows the network's lists, newest first, two columns, each headed by a pile of its first covers leaning as in « Ranger mes livres ». A list made by a group member who is not a friend reads « <group> • N œuvres » with the group glyph. Tapping opens the Liste. « Tout voir » opens Listes on « Dans mon réseau ».
+- `ActivityFeaturedPeriod` tests: the period names the month once within a month and both months across two, in French and English; the interval is the last 30 days up to now.
+- Listes récentes shows the network's lists, newest first, two columns, each on its own white card (same ground and corners as the palmarès), headed by a pile of its first covers leaning as in « Ranger mes livres ». The two columns take the full width: the first card's left edge lines up with the palmarès card's left edge, the second card's right edge with its right edge; cards of a row share the taller one's height. A list made by a group member who is not a friend reads « <group> • N œuvres » with the group glyph. Tapping opens the Liste. « Tout voir » opens Listes on « Dans mon réseau ».
 - A reader with no friend and no group sees only the invitation paper tag on Activité. Tapping it opens « Ajouter des ami·es lecteur·ices ».
 - Activité in dark mode: every text readable on `background/default`.
 - The e2e scenario's Réseau steps select Ami·es explicitly (code read; not run).
 - The e2e scenario gains a step « Réseau › Activité »: it opens Réseau, checks it lands on Activité, and leaves a screenshot in the compte-rendu; the following Réseau steps still select Ami·es explicitly (code read and UI-test target built; scenario not run).
 
 ## Implementation
-
-stacked on: wa/181-add-group-lists-to-network @ 8b504a72
 
 - Score: `NetworkPopularity` (pure, `Model/Network/`) over `NetworkCopy` (friend, work, date) and `NetworkCitation` (list, work, date); `NetworkPopularity+Store` maps items and lists to them. A copy counts for each work of its edition; only lists of works count; an author scores the sum of their works (author lists add nothing); list elements whose work the store lacks are not scored; tie → most recent, then uri. Copies from friends only.
 - Segment: `.activity` first, Réseau opens on it, no « + » on Activité, `backgroundDefault` ground on Activité only, signpost `.networkActivity`.
@@ -75,6 +74,8 @@ Round 2 (feedback, 2026-12-19) — files: `Features/Network/NetworkView.swift`, 
 
 Validation round (2026-12-19) — `NetworkView` split: new `Features/Network/NetworkList.swift` owns the queries, the feed (built once), the `List` and the backdrop; `NetworkFeaturedBackdrop` and `NetworkMembers` removed. `CachedAsyncImage` waits for a non-zero size before loading (root fix; the three width gates removed). `NetworkPopularity.podium(_:keeping:)` filters then numbers, stopping at 8; `NetworkActivityFeed` keeps `bestWorkByAuthor`. E2E: `UITests/E2EScenarioTests+Network.swift` (« Réseau › Activité »), `E2EDriver.Tab.network`. `.swiftlint.baseline` −3 entries.
 
+Round 3 (2026-12-19, brought in at `/wa-close`) — files: `Activity/ActivityFeaturedSection`, new `ActivityFeaturedPeriod`, `ActivityLatestBookCard`, `ActivitySections`, `ActivityListCard`, `ActivityPodiumSection`, `ActivityRecentListsSection`, `NetworkList`, `Model/Network/NetworkPopularity`, `DesignSystem/Tokens/Color` (`backgroundGroupedCell`), `DesignSystem/Tokens/CornerRadius` (`listSection`), `UITests/E2EScenarioTests+Network`, `Localizable.xcstrings`, new `Tests/ActivityFeaturedPeriodTests`. Rebased onto `sprint/reseau-activite` once #181 landed; no longer stacked.
+
 ## Review
 
 ### Validation — 2026-12-19
@@ -89,6 +90,15 @@ Validation round (2026-12-19) — `NetworkView` split: new `Features/Network/Net
 - Re-verify: clean. LENSES style ✓ elegance ✓ structure ✓ correctness ✓.
 - Build green, 1484 tests pass, E2E target `build-for-testing` green; scenario not run.
 - Screenshots: none — every touched screen sits behind sign-in, which no agent may do (same as #181).
+
+### Close — delta — 2026-12-19
+- Scope: the four commits of round 3 (`23f263fb..48658c7c` after the rebase) and the wiki sync. LENSES ✓✓✓✓.
+- Verifier: 2 minor — [elegance] `ActivityRecentListsSection` rows identified by their start offset, filler right only for two columns; [structure] `backgroundGroupedCell` and `CornerRadius.listSection` missing from figma-library.
+- Autofix round 1: rows from a private `rows: [[NetworkListEntry]]` keyed by `\.first?.id`, filler `ForEach(row.count..<columnCount)` (implementer); « code seul » rows in figma-library.
+- Re-verify: 1 new — figma-library linked a 0104 not yet written → written. Round 3 over the docs: 3 minor, all fixed — lists.md said a list scores (a list citing a work adds to the work's score); the same-month period example can only be « du 1 au 31 décembre »; PR #183 still based on `wa/181` → retargeted to `sprint/reseau-activite`.
+- Build green, SwiftLint green, 1487 tests pass (`resolvesTheFrenchEdition` passed), `ReCIT_iOSE2E` build-for-testing green; scenario not run.
+- Code changed since the user's device test: only the recent lists' row grouping (same layout).
+- Screenshot: the e2e run's « Réseau › Activité » shot from `release/reseau-activite`.
 
 ## Verification
 
@@ -131,3 +141,18 @@ validation: manual validation — not run by agent. Code moved after your device
 - Change: e2e step « Réseau › Activité » (non-critical), after « Vérification du contenu de la liste »: opens Réseau, checks « Activité » is selected, waits for an `e2e.activity.*` marker or the invitation tag, leaves its screenshot.
 - Verify: built, not run.
 
+
+### Round 3 — after the validation, on the device — 2026-12-19
+- Asked:
+  - « les nouveautés : seules les couvertures doivent être penchées, le texte en dessous reste horizontal »
+  - « le livre de la semaine : indiquer les dates de la semaine qui est prises en compte dans le calcul »
+  - Choice: rename it « Le livre du mois », keeping the 30 days.
+  - « inclus les composants "palmarès" et chaque liste dans une card blanche, avec le même border radius que pour les sections des "List" SwiftUI »
+  - « Les listes peuvent être plus larges, aligne le bord de la première liste avec la card du palmarès au dessus, et le bord de la 2e colonne de liste sur le bord droit »
+- Triage: four adjustments, criteria updated. No rule, no new scope.
+- Changes (made on `release/reseau-activite`, tested there on the user's iPhone, brought here at `/wa-close`):
+  - `ActivityLatestBookCard`: the tilt moves from the card to the cover.
+  - « Le livre du mois » / « Book of the month »; under it `ActivityFeaturedPeriod` writes the days counted, from `NetworkPopularity.featuredInterval(endingAt:)`, which `featured(at:)` now reads too. Tests `ActivityFeaturedPeriodTests`. e2e marker name follows.
+  - Palmarès: its cells keep the system's cell ground. Each recent list: `ActivityListCard` padded on `DesignSystem.Color.backgroundGroupedCell` (`secondarySystemGroupedBackground`), corners `DesignSystem.CornerRadius.listSection` (10 pt before iOS 26, 26 from it).
+  - Listes récentes: rows of two `HStack`s (cards of a row share a height) instead of a `LazyVGrid`, row insets zero so the columns reach the section's edges.
+- Verify: validated by the user on their iPhone.

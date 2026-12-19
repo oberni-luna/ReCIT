@@ -34,10 +34,12 @@ The journey, in order:
    three to the inventory;
 5. open « Ranger mes livres », create two étagères, drag a book onto each, apply;
 6. create a list and put two works in it;
-7. open eight Ex-libris links (0092–0097) through the system, as a link touched in another app — see
+7. open Réseau and check it lands on Activité — the step « Réseau › Activité » (not critical), which leaves
+   Activité's screenshot in the compte-rendu; see *Réseau › Activité* below;
+8. open eight Ex-libris links (0092–0097) through the system, as a link touched in another app — see
    *The links* below;
-8. delete all of it — the list, the two étagères, every book;
-9. sign out.
+9. delete all of it — the list, the two étagères, every book;
+10. sign out.
 
 Every name the run creates carries a timestamp (`E2E Romans 0829-141207`), so a run that failed
 halfway and left an étagère behind cannot block the next one.
@@ -162,6 +164,17 @@ PRD 0019 and opened it from its sheet. It left with the graph itself
 ([feature 0048](0048-network-graph-removed.md)), and with it `E2EDriver.Tab.network` and
 `E2EDriver.identifiers(startingWith:)`: the scenario no longer visits Réseau. Commit `432a6be` has
 the step, should the graph come back.
+
+## Réseau › Activité (2026-12-19)
+
+Réseau came back into the scenario with Activité ([feature 0104](0104-reseau-activity-tab.md)). Between
+« Vérification du contenu de la liste » and the links, `E2EScenarioTests+Network.swift` plays one non-critical
+step, « Réseau › Activité »: it opens Réseau through `E2EDriver.Tab.network` (back), checks the segment
+« Activité » is selected — found by its French title, the system draws the control — and waits up to
+`E2EDriver.syncTimeout` for one of `e2e.activity.featured` (« Le livre du mois »), `e2e.activity.latestBook`,
+`e2e.activity.podium.selection`, `e2e.activity.list`, or `e2e.searchFriends.invite` for an account with no
+friend and no group. The row names what it saw. It stays on Activité, so its screenshot is Activité; the first
+link step settles on Inventaire before anything else. No other step depends on Réseau opening on Ami·es.
 
 ## What iOS 26 cost
 

@@ -97,3 +97,8 @@ involved.
 - **Figma** — D-R6 in `docs/wiki/design-system/figma-library.md`: no tab bar with the detached search
   pill, no frame for the carousel or its invitation.
 - **Android** (`Recit_Android/`) followed in [0041](0041-android-catches-up-with-ios.md).
+
+## Later
+
+- [0104](0104-reseau-activity-tab.md) reuses « Chez mes amis »' invitation tag as Activité's empty state, its
+  cards for Nouveautés, and its header margin, now `listSectionHeaderMarginGivenBack()`.

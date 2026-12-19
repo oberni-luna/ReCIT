@@ -21,10 +21,10 @@ struct ActivityRecentListsSection: View {
     var body: some View {
         Section {
             VStack(spacing: .large) {
-                ForEach(Array(stride(from: 0, to: entries.count, by: Layout.columnCount)), id: \.self) { start in
+                ForEach(rows, id: \.first?.id) { row in
                     HStack(alignment: .top, spacing: .medium) {
                         // Buttons rather than `NavigationLink`s, which would each draw a chevron in the grid.
-                        ForEach(entries[start..<min(start + Layout.columnCount, entries.count)]) { entry in
+                        ForEach(row) { entry in
                             Button {
                                 path.append(NavigationDestination.entityList(id: entry.list._id))
                             } label: {
@@ -34,7 +34,7 @@ struct ActivityRecentListsSection: View {
                             .accessibilityIdentifier(AccessibilityID.list)
                         }
 
-                        if entries.count - start < Layout.columnCount {
+                        ForEach(row.count..<Layout.columnCount, id: \.self) { _ in
                             Color.clear
                                 .frame(maxWidth: .infinity)
                         }
@@ -56,6 +56,13 @@ struct ActivityRecentListsSection: View {
                     .accessibilityIdentifier(AccessibilityID.seeAll)
                 }
             }
+        }
+    }
+
+    /// The entries in rows of `Layout.columnCount`, in their order, read left to right.
+    private var rows: [[NetworkListEntry]] {
+        stride(from: 0, to: entries.count, by: Layout.columnCount).map { start in
+            Array(entries[start..<min(start + Layout.columnCount, entries.count)])
         }
     }
 }

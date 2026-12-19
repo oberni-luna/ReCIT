@@ -74,8 +74,10 @@ A named piece of UI, reused or talked about on its own. UI projects only.
 | Dans les listes | in lists | `BookListsSection` | Fiche livre | the lists, mine and friends', holding the book's work → [[features/0079-the-lists-a-book-is-in]] |
 | Où trouver ce livre ? | where to find | `ListWhereToFindSection` | Liste | friends' copies of the work, then Recyclivre and Chez mon libraire |
 | Lien extérieur | external link | `ExternalLinkRow` | Liste | site logo, title, subtitle, arrow; opens Safari |
-| Activité | home, accueil du réseau | `NetworkActivityView` | Réseau | first segment: what moves among my friends and groups → #180 |
-| À la une | featured | `ActivityFeaturedSection` | Réseau | the work with the best score over the last 30 days |
+| Activité | home, accueil du réseau | `NetworkActivityView` | Réseau | first segment, Réseau opens on it: what moves among my friends and groups → [[features/0104-reseau-activity-tab]] |
+| À la une | featured, Le livre du mois | `ActivityFeaturedSection` | Réseau | the work with the best score over the last 30 days, captioned « Le livre du mois » with the days counted |
+| Nouveautés | latest books | `ActivityLatestBooksSection` | Réseau | my friends' copies, the most recently added first |
+| Listes récentes | recent lists | `ActivityRecentListsSection` | Réseau | my network's lists, the most recently created first, on white cards |
 | Palmarès | podium, classement | `ActivityPodiumSection` | Réseau | works or authors ranked by score, drawn as spines on a plank |
 
 

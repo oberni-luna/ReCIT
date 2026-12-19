@@ -6,14 +6,15 @@
 #   E2E_PASSWORD=… scripts/e2e-android.sh        # non-interactive
 #   E2E_AVD=Pixel_8_API_35 scripts/e2e-android.sh  # starts this AVD if no emulator is running
 #   E2E_USERNAME=someone scripts/e2e-android.sh
-#   E2E_RESET_ACCOUNT=1 scripts/e2e-android.sh   # empty the account first, after a run died halfway
+#   E2E_RESET_ACCOUNT=0 scripts/e2e-android.sh   # keep what the account holds (it is emptied first by default)
 #   E2E_SKIP_BUILD=1 scripts/e2e-android.sh      # reuse the APKs already installed
 #   E2E_SERIAL=emulator-5556 scripts/e2e-android.sh  # which device, when several are connected
 #   E2E_BUILD=release scripts/e2e-android.sh     # plays the R8-minified `e2eRelease` build instead of debug
 #
-# What it does, in order: finds (or starts) an emulator, builds and installs the app — debug by
-# default, or with E2E_BUILD=release the `e2eRelease` build type: release's R8 shrinking and
-# obfuscation, signed with the debug key, same `.dev` package — and the `:e2e` runner, runs
+# What it does, in order: empties the test account on inventaire.io (every book, étagère and list of
+# E2E_USERNAME, through scripts/e2e_reset_account.py), finds (or starts) an emulator, builds and installs
+# the app — debug by default, or with E2E_BUILD=release the `e2eRelease` build type: release's R8
+# shrinking and obfuscation, signed with the debug key, same `.dev` package — and the `:e2e` runner, runs
 # `E2EScenarioTest` through `am instrument`, pulls the report the scenario wrote into the runner's
 # external files back to `build/e2e-android/<timestamp>/`, and renders it with the same
 # `scripts/e2e_report.py` as the iOS run.
@@ -24,7 +25,8 @@
 #
 # The scenario signs into a real inventaire.io account and writes to it — books, étagères, a list —
 # and deletes all of it again in its last steps. A run that fails halfway can leave things behind;
-# the report says which. See docs/wiki/features/0065-android-end-to-end-scenario.md.
+# the report says which, and the next run empties the account first.
+# See docs/wiki/features/0065-android-end-to-end-scenario.md.
 #
 set -euo pipefail
 
@@ -42,7 +44,8 @@ REMOTE_REPORT="/sdcard/Android/data/$RUNNER_PACKAGE/files/e2e-report"
 # relative to its data directory, read through `run-as` (the runner is a debuggable test APK).
 INTERNAL_REPORT="files/e2e-report"
 
-E2E_USERNAME="${E2E_USERNAME:-OlivierB_test4}"
+E2E_DEFAULT_USERNAME="OlivierB_test4"
+E2E_USERNAME="${E2E_USERNAME:-$E2E_DEFAULT_USERNAME}"
 
 # Which build of the app is played: debug (default) or release, the R8-minified `e2eRelease` variant.
 E2E_BUILD="${E2E_BUILD:-debug}"
@@ -72,10 +75,20 @@ if [[ -z "$E2E_PASSWORD" ]]; then
   exit 2
 fi
 
-# ------------------------------------------------- optional account pre-flight
+# --------------------------------------------------------- account pre-flight
 
-if [[ "${E2E_RESET_ACCOUNT:-0}" == "1" ]]; then
+# Every run starts on an empty account: what a run that died halfway left behind — books, « E2E … »
+# étagères and lists — would otherwise sit in the way of the next one. On by default; E2E_RESET_ACCOUNT=0
+# skips it. It removes real data, and only ever from E2E_USERNAME, the account the scenario signs into: by
+# default only from the test account, any other one has to be asked for with E2E_RESET_ACCOUNT=1.
+if [[ -z "${E2E_RESET_ACCOUNT:-}" && "$E2E_USERNAME" != "$E2E_DEFAULT_USERNAME" ]]; then
+  say "Compte $E2E_USERNAME laissé tel quel : E2E_RESET_ACCOUNT=1 pour le vider aussi"
+  E2E_RESET_ACCOUNT=0
+fi
+if [[ "${E2E_RESET_ACCOUNT:-1}" == "1" ]]; then
   say "Remise à zéro du compte $E2E_USERNAME sur inventaire.io"
+  # Not fatal: inventaire.io rate-limits sign-ins, and a 429 here must not cost the run — the
+  # scenario cleans up after itself anyway, and the report will say what was left behind.
   if ! E2E_USERNAME="$E2E_USERNAME" E2E_PASSWORD="$E2E_PASSWORD" \
       python3 "$REPO_ROOT/scripts/e2e_reset_account.py"; then
     say "Remise à zéro impossible — on continue, le scénario fera le ménage lui-même"

@@ -1,23 +1,31 @@
 package studio.lunabee.nouveaurecit.ui.network.activity
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import studio.lunabee.nouveaurecit.R
+import studio.lunabee.nouveaurecit.designsystem.CornerRadius
 import studio.lunabee.nouveaurecit.designsystem.RecitTheme
 import studio.lunabee.nouveaurecit.designsystem.Spacing
 import studio.lunabee.nouveaurecit.designsystem.TintedTextButton
@@ -50,34 +58,45 @@ internal fun ActivityRecentListsSection(
                 null
             },
         )
-        Column(
-            modifier = Modifier.padding(horizontal = Spacing.medium, vertical = Spacing.small),
-            verticalArrangement = Arrangement.spacedBy(Spacing.large),
-        ) {
-            cards.chunked(COLUMNS).forEach { pair ->
-                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.medium), verticalAlignment = Alignment.Top) {
-                    pair.forEach { card ->
-                        ListCard(card = card, onClick = { onOpen(card.row.id) }, modifier = Modifier.weight(1f))
+        BoxWithConstraints(Modifier.padding(horizontal = Spacing.medium, vertical = Spacing.small)) {
+            val pileWidth: Dp = (maxWidth - Spacing.medium * (COLUMNS - 1)) / COLUMNS - Spacing.medium * 2
+            Column(verticalArrangement = Arrangement.spacedBy(Spacing.large)) {
+                cards.chunked(COLUMNS).forEach { pair ->
+                    Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(Spacing.medium)) {
+                        pair.forEach { card ->
+                            ListCard(
+                                card = card,
+                                pileWidth = pileWidth,
+                                onClick = { onOpen(card.row.id) },
+                                modifier = Modifier.weight(1f).fillMaxHeight(),
+                            )
+                        }
+                        repeat(COLUMNS - pair.size) { Spacer(Modifier.weight(1f)) }
                     }
-                    repeat(COLUMNS - pair.size) { Spacer(Modifier.weight(1f)) }
                 }
             }
         }
     }
 }
 
-/** `ActivityListCard`: one list — its first covers piled, whose it is and how much it holds, its name, the start of its description. */
+/**
+ * `ActivityListCard`: one list, on a card of a list's cell — its first covers piled, whose it is and how much it
+ * holds, its name, the start of its description.
+ */
 @Composable
-private fun ListCard(card: ActivityListCardModel, onClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun ListCard(card: ActivityListCardModel, pileWidth: Dp, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
+            .clip(RoundedCornerShape(CornerRadius.rounded))
+            .background(RecitTheme.colors.backgroundGroupedCell)
             .clickable(onClick = onClick)
             .semantics(mergeDescendants = true) {}
-            .testTag("e2e.activity.list"),
+            .testTag("e2e.activity.list")
+            .padding(Spacing.medium),
         verticalArrangement = Arrangement.spacedBy(Spacing.xSmall),
     ) {
-        BoxWithConstraints(Modifier.fillMaxWidth().clearAndSetSemantics {}) {
-            SortPileView(pile = card.pile, width = maxWidth)
+        Box(Modifier.fillMaxWidth().clearAndSetSemantics {}) {
+            SortPileView(pile = card.pile, width = pileWidth)
         }
         ListRowMetaLine(card.row)
         Text(

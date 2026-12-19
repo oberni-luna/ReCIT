@@ -45,7 +45,7 @@ class NetworkPopularity(
 
     /** À la une: the best work counting only what was added in the last [FEATURED_WINDOW_MILLIS], or `null` under [FEATURED_MINIMUM_SCORE]. */
     fun featured(now: Double): NetworkPopularityEntry? {
-        val since: Double = now - FEATURED_WINDOW_MILLIS
+        val since: Double = featuredInterval(now).start
         return rankWorks(copies.filter { it.created >= since }, citations.filter { it.created >= since })
             .firstOrNull()
             ?.takeIf { it.score >= FEATURED_MINIMUM_SCORE }
@@ -63,6 +63,9 @@ class NetworkPopularity(
 
         /** The number of spines on the plank. */
         const val PODIUM_LIMIT: Int = 8
+
+        /** The days À la une counts: the last [FEATURED_WINDOW_MILLIS], up to [now]. */
+        fun featuredInterval(now: Double): ClosedFloatingPointRange<Double> = (now - FEATURED_WINDOW_MILLIS)..now
 
         /**
          * `NetworkPopularity+Store`: the score of what the store holds of my network.

@@ -1,5 +1,6 @@
 package studio.lunabee.nouveaurecit.ui.network.activity
 
+import java.time.ZoneId
 import studio.lunabee.nouveaurecit.data.db.AuthorEntity
 import studio.lunabee.nouveaurecit.data.db.EditionEntity
 import studio.lunabee.nouveaurecit.data.db.ItemRow
@@ -7,6 +8,7 @@ import studio.lunabee.nouveaurecit.data.db.ListWithElements
 import studio.lunabee.nouveaurecit.data.db.UserEntity
 import studio.lunabee.nouveaurecit.data.db.WorkWithAuthors
 import studio.lunabee.nouveaurecit.data.groups.ReaderGroup
+import studio.lunabee.nouveaurecit.data.network.NetworkFeaturedPeriod
 import studio.lunabee.nouveaurecit.data.network.NetworkPopularity
 import studio.lunabee.nouveaurecit.data.network.NetworkPopularityEntry
 import studio.lunabee.nouveaurecit.data.network.NetworkPopularityKind
@@ -68,14 +70,15 @@ class NetworkActivityFeed(
     }
 
     /**
-     * Every section, with what is at [now] (epoch milliseconds) for À la une, and Listes récentes' covers from
-     * [listCovers], by entity uri.
+     * Every section, with what is at [now] (epoch milliseconds) for À la une and its days in [zone], and Listes
+     * récentes' covers from [listCovers], by entity uri.
      */
-    fun activity(now: Double, listCovers: Map<String, String?> = emptyMap()): NetworkActivity {
+    fun activity(now: Double, listCovers: Map<String, String?> = emptyMap(), zone: ZoneId = ZoneId.systemDefault()): NetworkActivity {
         val featured: ActivityEntity? = featured(now)
         return NetworkActivity(
             featured = featured,
             featuredHolders = featured?.let { holders(it.entry) }.orEmpty(),
+            featuredPeriod = featured?.let { NetworkFeaturedPeriod.of(NetworkPopularity.featuredInterval(now), zone) },
             latestBooks = latestBooks.take(LATEST_BOOKS_LIMIT),
             hasMoreLatestBooks = latestBooks.size > LATEST_BOOKS_LIMIT,
             podiumWorks = podium(NetworkPopularityKind.Works),

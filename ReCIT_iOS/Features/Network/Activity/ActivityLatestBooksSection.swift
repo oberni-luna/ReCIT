@@ -34,6 +34,7 @@ struct ActivityLatestBooksSection: View {
                     }
                 }
                 .padding(.horizontal, .medium)
+                .padding(.vertical, .small)
             }
             .onGeometryChange(for: CGFloat.self) { proxy in
                 proxy.size.width

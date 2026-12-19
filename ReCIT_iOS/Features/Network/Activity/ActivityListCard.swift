@@ -5,9 +5,10 @@
 //  Created by Olivier Berni on 18/12/2026.
 //
 
+import SwiftData
 import SwiftUI
 
-/// One list of Listes récentes: its first covers fanned out, whose it is and how much it holds,
+/// One list of Listes récentes: its first covers piled, whose it is and how much it holds,
 /// its name, and the start of its description.
 struct ActivityListCard: View {
     let entry: NetworkListEntry
@@ -15,7 +16,7 @@ struct ActivityListCard: View {
     var body: some View {
         if entry.list.isStillInTheStore {
             VStack(alignment: .leading, spacing: .xSmall) {
-                ListCoverFan(
+                ActivityListPile(
                     uris: ListCoverPreview.uris(of: entry.list.elements),
                     type: entry.list.type
                 )
@@ -52,4 +53,6 @@ struct ActivityListCard: View {
         )
     )
     .padding()
+    .modelContainer(for: [Work.self, Author.self], inMemory: true)
+    .environment(EntityModel(apiService: APIService(env: .production)))
 }

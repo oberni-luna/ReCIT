@@ -7,18 +7,29 @@
 
 import SwiftUI
 
-/// The palmarès' spines standing on the plank of the étagères, one slot for each of the eight
+/// The palmarès' spines standing on the plank as on the Inventaire's étagères — the same card
+/// metrics, the books sunk into the plank by the same offset —, one slot for each of the eight
 /// places, the tallest for the best score, and a tinted mark under the one selected.
+///
+/// Touches go through the étagères' press recognizer (ADR 0006): a short tap selects the book
+/// under the finger; a hold arms a scrub, and sliding then moves the selection book by book
+/// until the finger lifts, the page held still meanwhile. A swipe that starts without the hold
+/// still scrolls the page.
 struct ActivityPodiumShelf: View {
     let entities: [ActivityEntity]
 
     @State private var width: CGFloat = 0
+    /// The place under the finger when it landed.
+    @State private var pressedRank: Int?
+    @State private var isScrubbing: Bool = false
 
     @Binding var selectedRank: Int
 
+    private var metrics: ShelfCardMetrics { .init(width: width) }
+
     private var spineWidth: CGFloat {
         let slots: CGFloat = .init(NetworkPopularity.podiumLimit)
-        let available: CGFloat = width - Layout.plankInset * 2 - Layout.spacing * (slots - 1)
+        let available: CGFloat = metrics.booksWidth - ShelfBooksLayout.spacing * (slots - 1)
         return max(0, min(Layout.maxSpineWidth, available / slots))
     }
 
@@ -27,24 +38,27 @@ struct ActivityPodiumShelf: View {
     }
 
     private var markOffset: CGFloat {
-        Layout.plankInset + CGFloat(selectedRank - 1) * (spineWidth + Layout.spacing)
+        ShelfCardMetrics.horizontalMargin + CGFloat(selectedRank - 1) * (spineWidth + ShelfBooksLayout.spacing)
     }
 
     var body: some View {
         VStack(spacing: .zero) {
-            HStack(alignment: .bottom, spacing: Layout.spacing) {
+            HStack(alignment: .bottom, spacing: ShelfBooksLayout.spacing) {
                 ForEach(width > 0 ? entities : []) { entity in
                     ActivityPodiumSpine(
                         entity: entity,
                         size: .init(width: spineWidth, height: height(of: entity)),
                         isSelected: entity.rank == selectedRank
                     ) {
-                        selectedRank = entity.rank
+                        select(entity.rank)
                     }
                 }
             }
-            .padding(.horizontal, Layout.plankInset)
-            .frame(maxWidth: .infinity, minHeight: Layout.maxSpineHeight, alignment: .bottomLeading)
+            .padding(.horizontal, ShelfCardMetrics.horizontalMargin)
+            .padding(.top, metrics.topRoom)
+            .frame(maxWidth: .infinity, alignment: .bottomLeading)
+            .offset(y: ShelfBooksView.booksOffset)
+            .zIndex(1)
 
             Image("ShelfPlank")
                 .resizable()
@@ -59,7 +73,6 @@ struct ActivityPodiumShelf: View {
                 .offset(x: markOffset)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.top, .xSmall)
-                .animation(.snappy, value: selectedRank)
                 .accessibilityHidden(true)
         }
         .onGeometryChange(for: CGFloat.self) { proxy in
@@ -67,23 +80,60 @@ struct ActivityPodiumShelf: View {
         } action: { newWidth in
             width = newWidth
         }
+        .overlay {
+            ShelfPressGestureView(
+                onPressBegan: { pressedRank = rank(at: $0) },
+                onFocusing: { },
+                onArmed: {
+                    isScrubbing = true
+                    select(pressedRank)
+                },
+                onMoved: { select(rank(at: $0)) },
+                onEnded: { isScrubbing = false },
+                onCancelled: { reason in
+                    isScrubbing = false
+                    if reason == .lifted { select(pressedRank) }
+                }
+            )
+            .accessibilityHidden(true)
+        }
+        .sensoryFeedback(.selection, trigger: selectedRank)
+        .sensoryFeedback(trigger: isScrubbing) { _, isScrubbing in
+            isScrubbing ? .impact(weight: .medium) : nil
+        }
+        .preference(key: ActivityShelfScrubbingKey.self, value: isScrubbing)
     }
 
-    /// From the shortest spine for a score of nothing to the tallest for the best.
+    /// From the shortest spine for a score of nothing to the tallest for the best, the tallest
+    /// filling the band the étagère's books stand in.
     private func height(of entity: ActivityEntity) -> CGFloat {
         let share: CGFloat = .init(entity.entry.score) / .init(topScore)
-        return Layout.minSpineHeight + (Layout.maxSpineHeight - Layout.minSpineHeight) * share
+        let minimum: CGFloat = metrics.zoneHeight * Layout.minimumHeightShare
+        return minimum + (metrics.zoneHeight - minimum) * share
+    }
+
+    /// The place whose slot is under `location`, the nearest end past either side.
+    private func rank(at location: CGPoint) -> Int? {
+        guard entities.isEmpty == false, spineWidth > 0 else { return nil }
+        let slot: CGFloat = (location.x - ShelfCardMetrics.horizontalMargin) / (spineWidth + ShelfBooksLayout.spacing)
+        return min(max(Int(slot.rounded(.down)), 0), entities.count - 1) + 1
+    }
+
+    private func select(_ rank: Int?) {
+        guard let rank, rank != selectedRank else { return }
+        withAnimation(.spring(duration: Layout.selectionDuration, bounce: Layout.selectionBounce)) {
+            selectedRank = rank
+        }
     }
 }
 
 private extension ActivityPodiumShelf {
     enum Layout {
-        static let spacing: CGFloat = 4
-        static let plankInset: CGFloat = 8
-        static let maxSpineWidth: CGFloat = 48
-        static let minSpineHeight: CGFloat = 72
-        static let maxSpineHeight: CGFloat = 200
+        static let maxSpineWidth: CGFloat = 40
+        static let minimumHeightShare: CGFloat = 0.4
         static let markHeight: CGFloat = 3
+        static let selectionDuration: TimeInterval = 0.3
+        static let selectionBounce: Double = 0.35
     }
 }
 

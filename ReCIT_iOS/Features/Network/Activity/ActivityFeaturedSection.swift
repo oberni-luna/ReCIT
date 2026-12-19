@@ -23,8 +23,8 @@ struct ActivityFeaturedSection: View {
             } label: {
                 VStack(spacing: .small) {
                     Text("activity.featured.caption")
-                        .textStyle(.caption200)
-                        .foregroundStyle(.foregroundSecondary)
+                        .textStyle(.title50)
+                        .foregroundStyle(.foregroundDefault)
 
                     ShelfCoverView(
                         imageUrl: work.imageUrl,
@@ -61,12 +61,13 @@ struct ActivityFeaturedSection: View {
             .listRowBackground(Color.clear)
             .listRowSeparator(.hidden)
         }
+        .preference(key: ActivityBackdropKey.self, value: work.imageUrl)
     }
 }
 
 private extension ActivityFeaturedSection {
     enum Layout {
-        static let coverSize: CGSize = .init(width: 140, height: 210)
+        static let coverSize: CGSize = .init(width: 176, height: 264)
     }
 
     enum AccessibilityID {

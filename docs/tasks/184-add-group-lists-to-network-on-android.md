@@ -1,6 +1,6 @@
 ---
 issue: 184
-status: to-test
+status: to-close
 wiki: [[lists]], [[network]], [[0077-android-catches-up-with-1-9-0]], [[0046-android-groups]]
 note: Android port of iOS #181, for a joint iOS + Android release. Grilled 2026-12-19.
 created: 2026-12-19
@@ -47,6 +47,18 @@ Android-specific decision:
 - Build: `./gradlew :app:assembleDebug :app:testDebugUnitTest` → BUILD SUCCESSFUL, 772 tests, 0 failures.
 
 ## Review
+
+Round `validation` (2026-12-19, at /wa-close) — one verifier over the cumulative diff, lenses style ✓ · elegance ✓ · structure ✓ · correctness ✓. All acceptance criteria met in code; none seen running.
+
+Findings, all fixed by autofix (2 rounds):
+- 🟡 [elegance] `NetworkListOwner.sharedGroup` repeated `MyGroups.of`'s name-then-id `Collator` order → one `ReaderGroup.byName`, used by both.
+- 🟡 [elegance] `SessionCoordinator.refresh` rebuilt `MyGroups.of(…).mine` → reads `groups.myGroups.first().mine`.
+- 🟡 [style] `ListCreatorBatches` KDoc still said friends only → « readers ».
+- 🟡 [style] `polars` fixture between two tests in `ListsTabSectionsTest` → moved up with the others.
+- 🟡 [style] `ListRowView` KDoc line ~150 chars → rewrapped.
+- 🟡 [correctness] (round 2) `ReaderGroup.byName` held one `Collator` built at class load → a getter, fresh `Collator` per use.
+
+Verdict: clean. Build + `:app:testDebugUnitTest` green, 772 tests.
 
 ## Verification
 

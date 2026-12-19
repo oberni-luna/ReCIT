@@ -2,7 +2,6 @@ package studio.lunabee.nouveaurecit.data.lists
 
 import studio.lunabee.nouveaurecit.data.db.UserEntity
 import studio.lunabee.nouveaurecit.data.groups.ReaderGroup
-import java.text.Collator
 
 /**
  * `NetworkListOwner`: whom a list of « Dans mon réseau » is shown under — the friend who made it, or, when its
@@ -26,11 +25,7 @@ sealed interface NetworkListOwner {
          * inventaire.io sends a list seen through a group without its `group:` key, so the group is the one I
          * share with the maker.
          */
-        fun sharedGroup(creatorId: String, groups: List<ReaderGroup>): ReaderGroup? {
-            val collator: Collator = Collator.getInstance()
-            return groups
-                .filter { it.role(of = creatorId)?.belongs == true }
-                .minWithOrNull { lhs, rhs -> collator.compare(lhs.name, rhs.name).takeIf { it != 0 } ?: lhs.id.compareTo(rhs.id) }
-        }
+        fun sharedGroup(creatorId: String, groups: List<ReaderGroup>): ReaderGroup? =
+            groups.filter { it.role(of = creatorId)?.belongs == true }.minWithOrNull(ReaderGroup.byName)
     }
 }

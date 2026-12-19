@@ -6,6 +6,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -14,7 +15,6 @@ import kotlinx.coroutines.sync.withLock
 import studio.lunabee.nouveaurecit.auth.AuthRepository
 import studio.lunabee.nouveaurecit.auth.model.SessionExpiry
 import studio.lunabee.nouveaurecit.data.db.UserEntity
-import studio.lunabee.nouveaurecit.data.groups.MyGroups
 import studio.lunabee.nouveaurecit.data.groups.ReaderGroup
 import studio.lunabee.nouveaurecit.data.lists.NetworkListCreators
 import studio.lunabee.nouveaurecit.data.sorting.SortSession
@@ -70,7 +70,7 @@ class SessionCoordinator(
         // Outside the tracking: the Lists tab's placeholder waits on my lists alone.
         // After the groups: their members are read from those held in memory.
         runCatching {
-            val myGroups: List<ReaderGroup> = MyGroups.of(groups.groups.value.values, me.id).mine
+            val myGroups: List<ReaderGroup> = groups.myGroups.first().mine
             lists.syncNetworkLists(NetworkListCreators.of(users.friends().map { it.id }, myGroups, me.id))
         }.onFailure { Log.w(TAG, "network lists", it) }
         syncFriendsInventories()

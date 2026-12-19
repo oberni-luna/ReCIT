@@ -37,8 +37,8 @@ import studio.lunabee.nouveaurecit.designsystem.ThumbnailSize
 
 /**
  * `ListRowView`: the cover fan, then a line saying how much the list holds — headed, for a list of my network, by
- * a friend's picture and name or a group's glyph and name —, its name, and what it is for on up to three lines. [background] is the cell's,
- * where the row sits elsewhere than the Lists tab.
+ * a friend's picture and name or a group's glyph and name —, its name, and what it is for on up to three lines.
+ * [background] is the cell's, where the row sits elsewhere than the Lists tab.
  */
 @Composable
 internal fun ListRow(row: ListRowModel, background: Color = RecitTheme.colors.backgroundDefault, onClick: () -> Unit) {

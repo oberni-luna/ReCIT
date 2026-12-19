@@ -15,6 +15,12 @@ import studio.lunabee.nouveaurecit.data.model.UserRelation
 class ListsTabSectionsTest {
     private val lea: UserEntity = UserEntity(id = "lea", username = "Léa", relation = UserRelation.Friend)
     private val ines: UserEntity = UserEntity(id = "ines", username = "Inès", relation = UserRelation.Friend)
+    private val polars: ReaderGroup = ReaderGroup(
+        id = "g1",
+        name = "Polars",
+        admins = listOf(GroupMembership(user = "me")),
+        members = listOf(GroupMembership(user = "lea"), GroupMembership(user = "sam")),
+    )
 
     private fun list(id: String, name: String, creator: String?, created: Double = 0.0, updated: Double? = null): ListWithElements =
         ListWithElements(EntityListEntity(id = id, name = name, creatorId = creator, created = created, updated = updated), emptyList())
@@ -57,13 +63,6 @@ class ListsTabSectionsTest {
         assertEquals(listOf("l1", "i1"), sections.network.map { it.list.list.id })
         assertEquals(listOf("m2"), ListsTabSections.of(stored, "me", listOf(lea, ines)).matching("ZOLA").mine.map { it.list.id })
     }
-
-    private val polars: ReaderGroup = ReaderGroup(
-        id = "g1",
-        name = "Polars",
-        admins = listOf(GroupMembership(user = "me")),
-        members = listOf(GroupMembership(user = "lea"), GroupMembership(user = "sam")),
-    )
 
     @Test
     fun a_members_list_shows_the_group_and_a_friends_the_friend() {

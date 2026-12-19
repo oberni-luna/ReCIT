@@ -8,7 +8,7 @@
 import SwiftUI
 
 /// One book of Nouveautés: its cover, its title on two lines at most, then « chez Camille »
-/// right under it, the whole card leaning a little, always the same way for the same book.
+/// right under it, level; only the cover leans a little, always the same way for the same book.
 struct ActivityLatestBookCard: View {
     let item: InventoryItem
     let width: CGFloat
@@ -23,6 +23,7 @@ struct ActivityLatestBookCard: View {
                     contentMode: .fill
                 )
                 .frame(width: width, height: SortGridMetrics.bookArtHeight)
+                .rotationEffect(.degrees(DeterministicTilt.degrees(for: item._id, amplitude: Layout.tiltAmplitude)))
 
                 VStack(spacing: .zero) {
                     Text(edition.title)
@@ -41,7 +42,6 @@ struct ActivityLatestBookCard: View {
                 .padding(.horizontal, .small)
             }
             .frame(width: width, alignment: .top)
-            .rotationEffect(.degrees(DeterministicTilt.degrees(for: item._id, amplitude: Layout.tiltAmplitude)))
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(accessibilityLabel(title: edition.title))
         }
@@ -58,7 +58,7 @@ struct ActivityLatestBookCard: View {
 
 private extension ActivityLatestBookCard {
     enum Layout {
-        /// The widest a card leans, either way: twice a paper label's.
+        /// The widest a cover leans, either way: twice a paper label's.
         static let tiltAmplitude: Double = 2
     }
 }

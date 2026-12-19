@@ -49,6 +49,11 @@ struct NetworkPopularity: Sendable {
         authors = Self.rankAuthors(works: works, authorUrisByWork: authorUrisByWork)
     }
 
+    /// The days À la une counts: the last `featuredWindow`, up to `now`.
+    static func featuredInterval(endingAt now: Date) -> DateInterval {
+        .init(start: now.addingTimeInterval(-featuredWindow), end: now)
+    }
+
     private static func rankWorks(
         copies: [NetworkCopy],
         citations: [NetworkCitation]
@@ -144,7 +149,7 @@ struct NetworkPopularity: Sendable {
     /// À la une: the best work counting only what was added in the last `featuredWindow`, or
     /// `nil` under `featuredMinimumScore`.
     func featured(at now: Date) -> NetworkPopularityEntry? {
-        let since: Date = now.addingTimeInterval(-Self.featuredWindow)
+        let since: Date = Self.featuredInterval(endingAt: now).start
         let recent: [NetworkPopularityEntry] = Self.rankWorks(
             copies: copies.filter { $0.created >= since },
             citations: citations.filter { $0.created >= since }

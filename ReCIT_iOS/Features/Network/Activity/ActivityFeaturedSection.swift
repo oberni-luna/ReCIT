@@ -7,13 +7,16 @@
 
 import SwiftUI
 
-/// À la une: the work with the best score over the last 30 days, its cover centred, its title,
-/// then the friends who hold it and how many lists cite it. Opens the work.
+/// À la une: the work with the best score over the last 30 days, the days counted, its cover
+/// centred, its title, then the friends who hold it and how many lists cite it. Opens the work.
 struct ActivityFeaturedSection: View {
     let work: ActivityEntity
     let holders: [User]
+    let interval: DateInterval
 
     @Binding var path: NavigationPath
+
+    @Environment(\.calendar) private var calendar: Calendar
 
     var body: some View {
         Section {
@@ -22,9 +25,15 @@ struct ActivityFeaturedSection: View {
                 path.append(work.destination)
             } label: {
                 VStack(spacing: .small) {
-                    Text("activity.featured.caption")
-                        .textStyle(.title50)
-                        .foregroundStyle(.foregroundDefault)
+                    VStack(spacing: .xxSmall) {
+                        Text("activity.featured.caption")
+                            .textStyle(.title50)
+                            .foregroundStyle(.foregroundDefault)
+
+                        Text(ActivityFeaturedPeriod.label(for: interval, calendar: calendar))
+                            .textStyle(.footnote200)
+                            .foregroundStyle(.foregroundSecondary)
+                    }
 
                     ShelfCoverView(
                         imageUrl: work.imageUrl,
@@ -89,6 +98,7 @@ private extension ActivityFeaturedSection {
                 subtitle: "13 fictions pour des futurs écologiques"
             ),
             holders: [.mock(id: "camille", username: "Camille"), .mock(id: "remi", username: "Rémi")],
+            interval: NetworkPopularity.featuredInterval(endingAt: .now),
             path: $path
         )
     }

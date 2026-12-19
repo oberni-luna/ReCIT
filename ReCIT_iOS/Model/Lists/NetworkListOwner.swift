@@ -9,7 +9,7 @@ import Foundation
 
 /// Whom a list of « Dans mon réseau » is shown under: the friend who made it, or, when its maker
 /// is not my friend, the group I share with them.
-enum NetworkListOwner {
+enum NetworkListOwner: Equatable {
     case friend(User)
     case group(ReaderGroup)
 

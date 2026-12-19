@@ -11,7 +11,7 @@ import SwiftData
 /// mine — whose picture and name head the row, as in « Dans mon réseau ».
 struct ListSearchMatch: Identifiable {
     let list: EntityList
-    /// The friend who made the list, `nil` for one of mine.
+    /// Whom the list is shown under, `nil` for one of mine.
     let owner: NetworkListOwner?
 
     var id: PersistentIdentifier { list.id }

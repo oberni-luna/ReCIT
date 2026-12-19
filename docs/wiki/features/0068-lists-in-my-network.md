@@ -6,6 +6,9 @@ Figma `S7IvC6GvlcUFe5IgbtvQq6`, section « Listes » (`735:22155`): `N1 · Liste
 `Spec · Listes · Dans mon réseau` panel (`892:1264`). It builds on the friends' lists of
 [0064](0064-a-friends-profile-with-tabs.md), which were stored only for a friend's profile.
 
+Widened by [0102](0102-group-lists-in-my-network.md): the lists of my groups' members join my friends',
+headed by the group when their maker is not my friend.
+
 ## What it does
 
 - **Two sections in the Lists tab.**

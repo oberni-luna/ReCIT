@@ -31,3 +31,4 @@ Readers linked both ways, inventaire.io groups, a friend's profile with their é
 - [0093 Links to a reader or a group](features/0093-network-deep-links.md) — `link.exlibris.lunabee.ovh/users/<username>` and `/groups/<slug>` push the profile or the group on Réseau; my own name opens the Profil sheet
 - [0096 « Partager », with an Ex-libris link](features/0096-share-links.md) — first entry of a reader's (mine included) and a group's « … »
 - [0100 Inviting by email](features/0100-email-invitations.md) — « Pas encore sur inventaire.io ? » under both reader searches, the « Inviter par e-mail » sheet, `POST /api/invitations/by-emails`; inventaire.io turns the invitation into a request at sign-up
+- [0102 My groups' lists, in « Dans mon réseau »](features/0102-group-lists-in-my-network.md) — the lists of my groups' members join my friends', headed by the group's glyph and name unless the maker is my friend; read-only; gone once I leave the group

@@ -56,9 +56,9 @@ final class E2EScenarioTests: XCTestCase {
     /// a book screen and adds the copy to the inventory. `kind` is the suffix of the row's
     /// identifier, `e2e.searchSuggestion.<kind>` (`SearchSuggestion.Kind`).
     private static let suggestedSearches: [(query: String, kind: String, row: String)] = [
-        (query: "Victor Hugo", kind: "humans", row: "« Auteur·ices contenant »"),
+        (query: "Victor Hugo", kind: "human", row: "« Auteur·ices contenant »"),
         (query: "Virginia Woolf", kind: "everything", row: "« Virginia Woolf » tout court"),
-        (query: "Des souris et des hommes", kind: "works", row: "« Livres contenant »")
+        (query: "Des souris et des hommes", kind: "work", row: "« Livres contenant »")
     ]
 
     // MARK: - The run
@@ -1182,16 +1182,29 @@ final class E2EScenarioTests: XCTestCase {
         // The liste submenu is offered only behind a single work — an edition standing behind
         // several files none of them. A KO here therefore means either a broken menu or a
         // multi-work edition picked out of the inventory.
-        let entry: String = "e2e.book.addToList.\(listName)"
+        //
+        // **The line is found by its label, never by its identifier** (#24). A submenu's lines
+        // are `UIAction`s, and the `e2e.book.addToList.<name>` SwiftUI puts on them never reaches
+        // the accessibility tree: the submenu stood open on the screenshot while the driver
+        // looked for it in vain (the identifier is still accepted, should it ever arrive). A
+        // button rather than any element, matched on the whole label, so the « Dans les listes »
+        // row the add brings onto the book screen is not mistaken for the menu still open.
+        let entry: XCUIElement = driver.app.buttons
+            .matching(NSPredicate(
+                format: "label == %@ OR identifier == %@",
+                "Ajouter à \(listName)",
+                "e2e.book.addToList.\(listName)"
+            ))
+            .firstMatch
         try driver.tap(
             driver.any("e2e.book.addToList"),
             "le sous-menu « Liste »",
-            until: { driver.exists(entry) }
+            until: { entry.exists }
         )
         try driver.tap(
-            driver.any(entry),
+            entry,
             "« Ajouter à \(listName) »",
-            until: { driver.exists(entry) == false }
+            until: { entry.exists == false }
         )
 
         try driver.popBack(to: .inventory)

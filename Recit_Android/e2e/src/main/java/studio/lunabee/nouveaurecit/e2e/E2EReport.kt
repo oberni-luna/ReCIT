@@ -36,7 +36,8 @@ data class E2EStep(
  * crash halfway, and the runs that do are the ones whose report is most wanted.
  *
  * It lands in the runner's external files directory — `/sdcard/Android/data/<runner>/files/e2e-report`
- * — which `scripts/e2e-android.sh` pulls with `adb pull`.
+ * — which `scripts/e2e-android.sh` pulls with `adb pull`; on an emulator without shared storage, in its internal
+ * files — `/data/data/<runner>/files/e2e-report` — which the script reads through `run-as`.
  */
 class E2EReport(
     val directory: File,

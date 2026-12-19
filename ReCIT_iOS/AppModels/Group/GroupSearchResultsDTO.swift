@@ -2,7 +2,7 @@
 //  GroupSearchResultsDTO.swift
 //  ReCIT_iOS
 //
-//  What `GET /api/search?types=groups` answers with: an id, a name, sometimes a description and
+//  What `GET /api/search?types=group` answers with: an id, a name, sometimes a description and
 //  a picture. Nothing about who is in it or whether it is open — the group's own screen fetches
 //  that.
 //

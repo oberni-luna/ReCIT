@@ -2,7 +2,7 @@
 //  UserSearchResultsDTO.swift
 //  ReCIT_iOS
 //
-//  What `GET /api/search?types=users` answers with.
+//  What `GET /api/search?types=user` answers with.
 //
 //  Its own DTO rather than `SearchResultDTO`, because a user result has **no `uri`** — only an
 //  id, a label, a picture and a score — where `SearchResultDTO.uri` is non-optional. Making

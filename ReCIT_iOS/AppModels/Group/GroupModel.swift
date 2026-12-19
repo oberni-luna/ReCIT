@@ -174,7 +174,7 @@ final class GroupModel: OptimisticMutating {
         ) ?? trimmedQuery
 
         let answer: GroupSearchResultsDTO? = try await apiService.fetchData(
-            fromEndpoint: "/api/search?types=groups&search=\(search)&limit=\(limit)"
+            fromEndpoint: "/api/search?types=group&search=\(search)&limit=\(limit)"
         )
         return (answer?.results ?? [])
             .sorted { ($0.score ?? 0) > ($1.score ?? 0) }

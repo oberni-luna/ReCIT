@@ -51,12 +51,15 @@ scripts/e2e.sh                              # prompts for the password
 E2E_PASSWORD=… scripts/e2e.sh               # non-interactive
 E2E_SIMULATOR="iPhone 17 Pro" scripts/e2e.sh
 E2E_USERNAME=someone_else scripts/e2e.sh
-E2E_RESET_ACCOUNT=1 scripts/e2e.sh          # empty the account first
+E2E_RESET_ACCOUNT=0 scripts/e2e.sh          # keep what the account holds
 ```
 
-`E2E_RESET_ACCOUNT=1` runs `scripts/e2e_reset_account.py` before the scenario: it signs into
-the account over the API and deletes every book, étagère and list. Off by default — it removes
-real data — and only needed after a run died halfway through its own cleanup.
+Every run first empties the account: `scripts/e2e_reset_account.py` signs into it over the API and
+deletes every book, étagère and list, so what a run that died halfway left behind never sits in the
+way of the next one. `E2E_RESET_ACCOUNT=0` skips it. It only ever touches `E2E_USERNAME`, and by
+default only the test account `OlivierB_test4`: with another `E2E_USERNAME` the script leaves the
+account alone unless `E2E_RESET_ACCOUNT=1` asks for it. The reset costs one more sign-in; a `429`
+there is not fatal — the run goes on and the scenario cleans up after itself as before.
 
 The account defaults to `OlivierB_test4` (`OlivierB_test2` was deleted on 2026-10-23). **The password is never stored**: it is read into the
 environment and handed to the test runner through `TEST_RUNNER_E2E_PASSWORD`, which `xcodebuild`
@@ -276,7 +279,9 @@ suggestion and only that one. The searches now cover all four ways:
 - **Recherche 1** types « Dans la forêt » and expects OlivierB's copy among the local results,
   found by its label (title and owner), then opens it. Nothing is added: the copy is a friend's.
 - **Recherches 2 to 4** each tap one suggestion by its identifier,
-  `e2e.searchSuggestion.<humans|everything|works>`, and then walk to a book and add it as before.
+  `e2e.searchSuggestion.<human|everything|work>`, and then walk to a book and add it as before.
+  The suffix is the singular of the `types=` the row sends — `humans` and `works` until the
+  request moved to inventaire.io's singular types in December 2026.
 
 ## The links (2026-11-17)
 

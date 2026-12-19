@@ -310,7 +310,7 @@ struct GroupModelTests {
     func search() async throws {
         let mock: MockAPIService = .init()
         mock.stub(
-            "/api/search?types=groups",
+            "/api/search?types=group&",
             json: #"{"results":[{"id":"b","label":"B","_score":1},{"id":"a","label":"A","description":"d","_score":9}]}"#
         )
         let model: GroupModel = GroupFixture.makeModel(mock)

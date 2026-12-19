@@ -38,21 +38,24 @@ struct SearchResult: Identifiable, Hashable {
     }
 }
 
+/// The raw values are inventaire.io's names for its types, in the singular it has used since
+/// December 2026: what the request's `types=` sends, and what each result comes back stamped
+/// with — see `SearchResultType+ServerValue.swift`.
 enum SearchResultType: String {
-    case works = "works"
+    case works = "work"
     /// Never asked of `/api/search`, which cannot return one: an edition comes back only from
     /// an ISBN typed in Recherche — see `IsbnQuery`.
-    case editions = "editions"
-    case humans = "humans"
-    case genres = "genres"
-    case publishers = "publishers"
-    case series = "series"
-    case collections = "collections"
-    case movements = "movements"
-    case languages = "languages"
-    case users = "users"
-    case groups = "groups"
-    case shelves = "shelves"
+    case editions = "edition"
+    case humans = "human"
+    case genres = "genre"
+    case publishers = "publisher"
+    case series = "serie"
+    case collections = "collection"
+    case movements = "movement"
+    case languages = "language"
+    case users = "user"
+    case groups = "group"
+    case shelves = "shelf"
     case lists = "list"
     case inventoryItem = "inventory-item"
     case unknown = ""

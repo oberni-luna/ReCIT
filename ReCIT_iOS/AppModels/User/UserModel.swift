@@ -132,7 +132,7 @@ final class UserModel: OptimisticMutating {
     /// The readers `inventaire.io` knows by that name, best match first, as `User`s of the local
     /// store.
     ///
-    /// Two calls, and both are needed. `/api/search?types=users` answers with ids, labels and
+    /// Two calls, and both are needed. `/api/search?types=user` answers with ids, labels and
     /// pictures — no item count, and nothing about where I stand with any of them — so the ids
     /// go straight to `/api/users/by-ids`, which is also what puts them in the store. A reader
     /// has to be there to be pushed as a destination and to carry a relation at all.
@@ -155,7 +155,7 @@ final class UserModel: OptimisticMutating {
         ) ?? trimmedQuery
 
         let response: UserSearchResultsDTO? = try await apiService.fetchData(
-            fromEndpoint: "/api/search?types=users&search=\(search)&limit=\(limit)"
+            fromEndpoint: "/api/search?types=user&search=\(search)&limit=\(limit)"
         )
 
         let userIds: [String] = (response?.results ?? [])

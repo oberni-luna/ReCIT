@@ -552,7 +552,25 @@ final class E2EDriver {
             holds({ button.exists }, within: 3)
         }
 
+        // A search step that failed half-way leaves the field active, and its keyboard over the
+        // tab bar: every later tab change would tap nothing, and one KO would become all of them.
+        try closeSearch()
+
         try tap(button, "l'onglet « \(tab.rawValue) »", until: { self.isShowingRoot(of: tab) })
+    }
+
+    /// Leaves an active search, if one is: iOS 26 closes it with a cross beside the field, iOS 18
+    /// with « Annuler ». Left active, its keyboard covers the tab bar and every later tab change
+    /// taps nothing — and on iOS 27 merely selecting Recherche activates its field.
+    func closeSearch() throws {
+        guard app.keyboards.count > 0 else { return }
+
+        let close: XCUIElement = app.buttons
+            .matching(NSPredicate(format: "label IN %@", ["Annuler", "Fermer", "Close", "Cancel"]))
+            .firstMatch
+        guard close.exists else { return }
+
+        try tap(close, "la fermeture de la recherche", until: { self.app.keyboards.count == 0 })
     }
 
     /// Puts the first-launch cover away by « Plus tard » if it shows up within `timeout`, and

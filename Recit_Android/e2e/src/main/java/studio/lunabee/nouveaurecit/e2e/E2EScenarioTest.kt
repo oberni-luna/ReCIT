@@ -1,5 +1,6 @@
 package studio.lunabee.nouveaurecit.e2e
 
+import android.content.Context
 import android.graphics.Point
 import android.graphics.Rect
 import android.os.Build
@@ -60,10 +61,9 @@ class E2EScenarioTest {
         // waiting for the screen to settle would be spent before every single lookup.
         Configurator.getInstance().waitForIdleTimeout = 500
 
-        val directory = File(instrumentation.context.getExternalFilesDir(null), "e2e-report")
         driver = E2EDriver(
             instrumentation = instrumentation,
-            report = E2EReport(directory, "$SCENARIO · build $build", deviceDescription(), username.ifEmpty { "?" }),
+            report = E2EReport(reportDirectory(instrumentation.context), "$SCENARIO · build $build", deviceDescription(), username.ifEmpty { "?" }),
         )
         driver.barcodes = SCANNED_BOOKS.map(ScanTarget::barcode)
 
@@ -72,6 +72,17 @@ class E2EScenarioTest {
         } finally {
             driver.report.finish()
         }
+    }
+
+    /**
+     * The runner's external files, which `scripts/e2e-android.sh` pulls with `adb pull`. An emulator whose shared
+     * storage is unmountable has none — `getExternalFilesDir` answers null, and `File(null, …)` used to make a relative
+     * path that no write could open, so the run ended without a report. The report then goes to the runner's internal
+     * files, which the script reads through `run-as`.
+     */
+    private fun reportDirectory(context: Context): File {
+        val parent: File = context.getExternalFilesDir(null) ?: context.filesDir
+        return File(parent, "e2e-report")
     }
 
     private fun play(username: String, password: String, only: String?) {
@@ -564,22 +575,29 @@ class E2EScenarioTest {
                 SystemClock.sleep(SETTLE_MILLIS)
                 continue
             }
-            // inventaire.io ranks Victor Hugo's daughter above him: for a person, the exact name first,
-            // looked for further down before settling for the others.
-            val result: UiObject2? = if (isAuthorSearch) {
-                rows.firstOrNull { rowTitle(it).equals(query, ignoreCase = true) }
-                    ?: rows.firstOrNull().takeIf { swipes == MAX_RESULT_SWIPES }
-            } else {
-                rows.firstOrNull()
+            // A row can still go stale between its reading and its touch: then the list is read again.
+            val label: String? = runCatching {
+                // inventaire.io ranks Victor Hugo's daughter above him: for a person, the exact name first,
+                // looked for further down before settling for the others.
+                val result: UiObject2 = when {
+                    isAuthorSearch -> rows.firstOrNull { rowTitle(it).equals(query, ignoreCase = true) }
+                        ?: rows.firstOrNull().takeIf { swipes == MAX_RESULT_SWIPES }
+                    else -> rows.firstOrNull()
+                } ?: return@runCatching null
+                val key: String = rowKey(result)
+                val title: String = rowTitle(result) ?: "?"
+                result.click()
+                tried += key
+                title
+            }.getOrElse {
+                SystemClock.sleep(SETTLE_MILLIS)
+                continue
             }
-            if (result == null) {
+            if (label == null) {
                 driver.swipeUp(resultsArea())
                 swipes += 1
                 continue
             }
-            val label: String = rowTitle(result) ?: "?"
-            tried += rowKey(result)
-            result.click()
             if (isAuthorSearch) {
                 walkAuthorWorks()?.let { return "$it, de $label" }
             } else if (landsOnBook()) {
@@ -599,20 +617,37 @@ class E2EScenarioTest {
         val found: Boolean = runCatching { driver.waitFor(By.res(AUTHOR_WORK), "une œuvre de l'auteur·ice", E2EDriver.NETWORK_TIMEOUT) }.isSuccess
         if (!found) return null
         repeat(MAX_RESULTS_TRIED) { index ->
-            val work: UiObject2 = driver.findAll(By.res(AUTHOR_WORK)).sortedBy { it.visibleBounds.top }.getOrNull(index) ?: return null
-            work.click()
-            val edition: UiObject2? = runCatching {
+            openRow(By.res(AUTHOR_WORK), "l'œuvre ${index + 1} de l'auteur·ice", index) ?: return null
+            val hasEdition: Boolean = runCatching {
                 driver.waitFor(By.res(WORK_EDITION), "une édition de l'œuvre", E2EDriver.NETWORK_TIMEOUT)
-            }.getOrNull()
-            if (edition != null) {
-                val title: String = rowTitle(edition) ?: "?"
-                edition.click()
-                if (landsOnBook()) return title
-                driver.back()
+            }.isSuccess
+            if (hasEdition) {
+                openRow(By.res(WORK_EDITION), "une édition de l'œuvre")?.let { title ->
+                    if (landsOnBook()) return title
+                    driver.back()
+                }
             }
             driver.back()
         }
         return null
+    }
+
+    /**
+     * Touches the [index]th of [selector]'s rows, top to bottom, and returns its title — null when there are not
+     * that many. A list filled batch by batch (an author's works, « Éditions de … ») recomposes under a row just
+     * read, which then goes stale (`StaleObjectException`): the rows are read again until one holds still.
+     */
+    private fun openRow(selector: BySelector, what: String, index: Int = 0): String? {
+        var title: String? = null
+        driver.waitUntil(what, E2EDriver.NETWORK_TIMEOUT) {
+            val row: UiObject2 = driver.findAll(selector).sortedBy { it.visibleBounds.top }.getOrNull(index)
+                ?: return@waitUntil true
+            val label: String = rowTitle(row) ?: "?"
+            row.click()
+            title = label
+            true
+        }
+        return title
     }
 
     /**
@@ -834,14 +869,15 @@ class E2EScenarioTest {
 
         const val FRIEND_BOOK_QUERY: String = "Dans la forêt"
         val SEARCHES: List<Search> = listOf(
-            Search("Victor Hugo", "humans", HUMAN_RESULT),
-            Search("Virginia Woolf", "everything", "e2e.searchResult.works"),
-            Search("Des souris et des hommes", "works", "e2e.searchResult.works"),
+            Search("Victor Hugo", "human", HUMAN_RESULT),
+            Search("Virginia Woolf", "everything", WORK_RESULT),
+            Search("Des souris et des hommes", "work", WORK_RESULT),
         )
         const val LIST_WORK_COUNT: Int = 2
         const val MAX_RESULTS_TRIED: Int = 5
         const val MAX_RESULT_SWIPES: Int = 3
-        const val HUMAN_RESULT: String = "e2e.searchResult.humans"
+        const val HUMAN_RESULT: String = "e2e.searchResult.human"
+        const val WORK_RESULT: String = "e2e.searchResult.work"
         const val MAX_BOOKS_TO_REMOVE: Int = 40
         const val MAX_CAROUSEL_SWIPES: Int = 15
         const val CAROUSEL_SWIPE_STEPS: Int = 100

@@ -58,7 +58,7 @@ first-steps card in the page.
 ```sh
 scripts/e2e-android.sh                          # prompts for the password
 E2E_PASSWORD=… scripts/e2e-android.sh           # non-interactive
-E2E_AVD=Pixel_8_API_35 scripts/e2e-android.sh   # which AVD to start when none is running
+E2E_AVD=Pixel_8_API_35 scripts/e2e-android.sh   # which AVD to start when none is running (NoGMS_API_35 by default)
 E2E_RESET_ACCOUNT=0 scripts/e2e-android.sh      # keep what the account holds (emptied first by default)
 E2E_SKIP_BUILD=1 scripts/e2e-android.sh         # reuse the APKs already installed
 E2E_SERIAL=emulator-5556 scripts/e2e-android.sh # which device; by default the first emulator, never a phone
@@ -69,6 +69,15 @@ E2E_BUILD=release scripts/e2e-android.sh        # the R8-minified e2eRelease bui
 list of `E2E_USERNAME` before the emulator is even looked for, so « E2E … » étagères left by a run that died halfway
 no longer have to be swiped past. `E2E_RESET_ACCOUNT=0` skips it. With an `E2E_USERNAME` other than `OlivierB_test4`
 the account is left alone unless `E2E_RESET_ACCOUNT=1` asks for it. A `429` on that extra sign-in is not fatal.
+
+**The emulator.** With none running, the script cold-boots `NoGMS_API_35` (`-no-snapshot-load -no-snapshot-save
+-no-audio`), an AOSP API 35 image without Google Play services; `E2E_AVD` names another. The app needs no Play
+services: ML Kit's barcode model is bundled in the APK, the scenario reads its barcodes through `E2EHooks`, and the
+first whole run on the minified build passed on that image (2026-11-17). Booted, the script does not trust
+`sys.boot_completed` alone: it then waits until `pm list packages` answers and `sm list-volumes all` shows
+`emulated;0 mounted`, for at most `E2E_SERVICES_TIMEOUT` seconds (180 by default), and stops saying which one never
+came. On 2026-12-19 a saturated Pixel image had answered `sys.boot_completed` while it had lost both services, and
+`adb install` failed with « Failure calling service package: Broken pipe ».
 
 **On the release build.** R8 breaks nothing at compile time: a class it strips or renames under reflection, or a
 serializer it drops, only shows when a screen decodes the server's answer. `E2E_BUILD=release` plays the journey on
@@ -207,7 +216,7 @@ are windows of their own, where `testTagsAsResourceId` does not reach: those are
   with an edition leads to a book.
 - **The emulator can buckle.** A Pixel 8 API 35 AVD with 4 cores ran the app at 158 % CPU during a drag, raised an
   ANR, and its `system_server` died a minute later (`INSTRUMENTATION_ABORTED: System has crashed`). A cold boot
-  (`-no-snapshot-load`) brought it back. It went down twice more on 2026-10-30 while iOS simulators ran beside it and
+  (`-no-snapshot-load`, now how the script always starts it) brought it back. It went down twice more on 2026-10-30 while iOS simulators ran beside it and
   the Mac's load average stood above 200: run it on a machine that is not also running Xcode.
 - Runs that die halfway leave « E2E … » étagères and lists behind; the next run's reset removes them. By hand,
   `E2E_RESET_ONLY_PREFIX='E2E ' scripts/e2e_reset_account.py` removes only those, and keeps the books.

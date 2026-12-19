@@ -75,7 +75,7 @@ A named piece of UI, reused or talked about on its own. UI projects only.
 | Où trouver ce livre ? | where to find | `ListWhereToFindSection` | Liste | friends' copies of the work, then Recyclivre and Chez mon libraire |
 | Lien extérieur | external link | `ExternalLinkRow` | Liste | site logo, title, subtitle, arrow; opens Safari |
 | Activité | home, accueil du réseau | `NetworkActivityView` | Réseau | first segment: what moves among my friends and groups → #180 |
-| À la une | featured | `ActivityFeaturedSection` | Réseau | the work with the best score over the last 30 days |
+| À la une | featured | `ActivityFeaturedSection` | Réseau | the work with the best score over the last 30 days, captioned « Le livre du mois » with the dates it counts |
 | Palmarès | podium, classement | `ActivityPodiumSection` | Réseau | works or authors ranked by score, drawn as spines on a plank |
 
 

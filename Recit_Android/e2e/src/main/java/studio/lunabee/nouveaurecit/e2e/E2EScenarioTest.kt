@@ -954,7 +954,7 @@ class E2EScenarioTest {
 
         /** What says Activité is drawn, and how the report names it: its sections, or the invitation tag. */
         val ACTIVITY_MARKERS: Map<String, String> = linkedMapOf(
-            "e2e.activity.featured" to "« Le livre de la semaine »",
+            "e2e.activity.featured" to "« Le livre du mois »",
             "e2e.activity.latestBook" to "les nouveautés",
             "e2e.activity.podium.selection" to "le palmarès",
             "e2e.activity.list" to "les listes récentes",

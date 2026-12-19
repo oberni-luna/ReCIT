@@ -1,6 +1,6 @@
 ---
 issue: 184
-status: todo
+status: to-test
 wiki: [[lists]], [[network]], [[0077-android-catches-up-with-1-9-0]], [[0046-android-groups]]
 note: Android port of iOS #181, for a joint iOS + Android release. Grilled 2026-12-19.
 created: 2026-12-19
@@ -37,8 +37,19 @@ Android-specific decision:
 
 ## Implementation
 
+- Owner rule: `NetworkListOwner` (`Friend(user)` / `Group(group)`, `name`) in `data/lists/NetworkListOwner.kt`; `EntityListEntity.networkOwner(myUserId, friendsById, groups)` beside `friendCreator` in `data/db/Entities.kt`: the friend first, else the first shared group by `Collator` name then id (belonging by `role(of:)?.belongs`), else `null`.
+- Sync: `NetworkListCreators.of(friendIds, myGroups, myUserId)` (friends ∪ my groups' `memberIds`, distinct, minus me) in `data/lists/`; `SessionCoordinator.refresh` passes it, after `syncMyGroups`, from `MyGroups.of(…).mine`; `ListRepository.syncNetworkLists(creatorIds)`, batching and `ListSyncPlan` scope unchanged.
+- Lists tab: `ListsViewModel` combines `GroupRepository.myGroups` (mine); `ListsTabSections.of(…, groups)`; `NetworkListEntry.owner` and `ListRowModel.owner` are `NetworkListOwner`; `ListRow` draws the avatar for a friend, `Icons.Outlined.Groups` (as `GroupThumbnail`) for a group, then « <name> • N œuvres ». `BookViewModel` wraps its friend owner.
+- Read-only: unchanged path — `EntityListViewModel` uses `!isCreatedByMe`, a member's list carries their `creatorId`.
+- Recherche: Android has no lists section (iOS 0098 not ported), so no group list can appear there.
+- No strings added; no Room change.
+- Tests: `NetworkListOwnerTest` (5), `NetworkListCreatorsTest` (2; batches 50/50/20, each once, me excluded — counts batches, not HTTP requests), `ListsTabSectionsTest` (+2: group label and friend wins; leaving the group).
+- Build: `./gradlew :app:assembleDebug :app:testDebugUnitTest` → BUILD SUCCESSFUL, 772 tests, 0 failures.
+
 ## Review
 
 ## Verification
+
+manual validation — not run by agent (autopilot). run: yours.
 
 ## Feedback

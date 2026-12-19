@@ -40,6 +40,11 @@ final class TabRouter {
     /// `consumeSearchFieldRequest()`.
     private(set) var wantsSearchField: Bool = false
 
+    /// Whether the Lists tab should bring « Dans mon réseau » into view the next time it looks —
+    /// what « Tout voir » of Activité's Listes récentes asks for. Consumed once, by
+    /// `consumeNetworkListsRequest()`.
+    private(set) var wantsNetworkLists: Bool = false
+
     /// Bumped each time the search tab is asked to go back to its root. Its stack watches the
     /// value, not a flag: two requests in a row are two pops, and nothing has to clear it.
     private(set) var searchRootRequest: Int = 0
@@ -86,6 +91,14 @@ final class TabRouter {
     func openNetwork() {
         isProfilePresented = false
         selectedTab = .community
+    }
+
+    /// The Lists tab on « Dans mon réseau » — what « Tout voir » of Activité's Listes récentes
+    /// asks for.
+    func openNetworkLists() {
+        isProfilePresented = false
+        selectedTab = .lists
+        wantsNetworkLists = true
     }
 
     /// The profile sheet — what the avatar at the top of the three main tabs opens.
@@ -177,6 +190,13 @@ final class TabRouter {
     func consumeSearchFieldRequest() -> Bool {
         defer { wantsSearchField = false }
         return wantsSearchField
+    }
+
+    /// Whether « Dans mon réseau » was asked for, forgetting the request in the same move so it is
+    /// acted on once.
+    func consumeNetworkListsRequest() -> Bool {
+        defer { wantsNetworkLists = false }
+        return wantsNetworkLists
     }
 
     private func push(_ destination: NavigationDestination, on tab: MainTabView.TabConfig) {

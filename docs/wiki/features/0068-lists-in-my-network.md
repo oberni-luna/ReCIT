@@ -92,3 +92,8 @@ The whole `ReCIT_iOSTests` target passed (1,219 tests, the gated integration tes
 - **The e2e scenario** does not play this section: one account, no friend.
 - **Android**: not ported.
 - A 16 pt avatar without a picture shows its ground without initials.
+
+## Later
+
+- [0102](0102-group-lists-in-my-network.md) adds my groups' members' lists. [0104](0104-reseau-activity-tab.md) shows the four latest
+  on Réseau's Activité, whose « Tout voir » opens Listes scrolled to « Dans mon réseau » (`TabRouter.openNetworkLists()`).

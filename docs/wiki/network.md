@@ -4,7 +4,9 @@ Readers linked both ways, inventaire.io groups, a friend's profile with their é
 
 ## Code
 
-- `Features/Network/` — `NetworkView`
+- `Features/Network/` — `NetworkView`, `NetworkList`, `NetworkSegment`
+- `Features/Network/Activity/` — `NetworkActivityView`, `NetworkActivityFeed`, the four sections of Activité
+- `Model/Network/` — `NetworkPopularity`, the score of a work or an author in my network
 - `Features/Community/` — `UserDetailView`
 - `Features/Transactions/` — `TransactionDetailView`
 - `Model/Transaction/` — `TransactionStateMachine`
@@ -17,7 +19,7 @@ Readers linked both ways, inventaire.io groups, a friend's profile with their é
 - [0028 Un onglet Réseau, et les groupes d'inventaire.io](features/0028-network-tab-and-groups.md) — Amis | Groupes in a tab of their own with a badge; join, answer, leave, invite, run and create groups, every gesture optimistic but creation (groups persisted since 0035)
 - [0033 The group the Réseau badge is about](features/0033-group-pending-dot.md) — a red dot after the name of each group with requests to join waiting on me as its admin
 - [0035 The Réseau network as a graph](features/0035-network-graph.md) — « Tout » draws me, my groups and friends; pinch, touch, answer; DEBUG only; removed in 0048, its groups-in-store kept
-- [0048 The Réseau graph removed, Amis | Groupes as before](features/0048-network-graph-removed.md) — « Tout », the graph and its e2e step deleted; the segmented control back as the list's first row, opening on Amis; groups in the store, sync order and avatar fallback kept
+- [0048 The Réseau graph removed, Amis | Groupes as before](features/0048-network-graph-removed.md) — « Tout », the graph and its e2e step deleted; the segmented control back as the list's first row, opening on Amis (on Activité since 0104); groups in the store, sync order and avatar fallback kept
 - [0056 Supprimer un groupe, quand on en est le seul admin](features/0056-deleting-a-group.md) — the « … » menu's last entry for the sole admin: inventaire.io has no deletion, so the group is read afresh, each member kicked, then left, and the server drops it; greyed with another admin; server-first, a refusal halfway stops with the kicked members gone; never run against inventaire.io, e2e not run
 - [0064 A friend's profile: their picture at the head, their étagères, Inventaire | Listes](features/0064-a-friends-profile-with-tabs.md) — the Contacts card of Messages: a header held under the navigation bar, picture, name and glass tabs, folding as the page scrolls, never half folded; a friend's lists synced as the profile opens, `EntityList.creatorId` keeping them out of mine, opened read-only; never seen running, e2e not run
 - [0066 A friend's profile: Inventaire and Listes as pages, changed by a swipe](features/0066-a-friends-profile-tabs-as-pages.md) — each tab its own inset grouped `List` (`UserProfilePage`), side by side in a `UIPageViewController` (`UserProfilePager`) bound to the tab, as the Contacts card of Messages; each page keeps its scroll, the header folds by the page on screen and the capsule follows the finger; seen in a harness and installed on a phone, e2e not run
@@ -32,3 +34,4 @@ Readers linked both ways, inventaire.io groups, a friend's profile with their é
 - [0096 « Partager », with an Ex-libris link](features/0096-share-links.md) — first entry of a reader's (mine included) and a group's « … »
 - [0100 Inviting by email](features/0100-email-invitations.md) — « Pas encore sur inventaire.io ? » under both reader searches, the « Inviter par e-mail » sheet, `POST /api/invitations/by-emails`; inventaire.io turns the invitation into a request at sign-up
 - [0102 My groups' lists, in « Dans mon réseau »](features/0102-group-lists-in-my-network.md) — the lists of my groups' members join my friends', headed by the group's glyph and name unless the maker is my friend; read-only; gone once I leave the group
+- [0104 Activité, the home of Réseau](features/0104-reseau-activity-tab.md) — Réseau opens on « Activité | Ami·es | Groupes »: Le livre du mois with the days it counts, Nouveautés, the palmarès as spines on a plank, Listes récentes on white cards; the score `NetworkPopularity`, read from the store; tested on an iPhone, e2e step built, not run

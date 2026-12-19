@@ -26,6 +26,18 @@ Miroir Figma du design system iOS. **Le code Swift est la source de vérité** ;
   (`1108:924`, `color/green/900`, mur de couvertures de l'Accueil flouté, voile dégradé aux valeurs du vert nuit écrites
   en dur, une variable ne se lie pas à un arrêt de dégradé) et `Social Preview / Brand` (`1108:927`, l'icône claire et
   « Ex-libris »). Proposition, rien d'implémenté.
+- **Proposition du 2026-12-18 — `Réseau · Activité`** (section `1276:5921`, page `Réseau`, à droite de
+  `Détail d'un amis`, clair seul, données fictives, tâche #180) : un premier segment « Activité » dans Réseau, avant
+  Ami·es et Groupes. Quatre pistes côte à côte : `X1 · « La Une »` (`1276:5922`, gazette), `X2 · « La table du
+  libraire »` (`1276:6016`, couvertures en vrac sur `shelf/parchment`, piles, fiches papier), `X3 · « Le palmarès en
+  dos »` (`1276:6090`, dos sur la planche, fil chronologique) et **`X4 · Blanc`** (`1281:6158`, **retenue**) : fond
+  `background/default`, À la une centrée, « Nouveautés » en `Card / Cover`, le palmarès en dos de X3 (couleurs unies,
+  titre sur le dos), « Listes récentes » sur deux colonnes. Chrome : `Chrome / Tab Bar · Messages` Active=Réseau, onglet
+  Messages masqué ; `Chrome / Segmented Control · 3`. Aucun composant ni token nouveau. **Livrée** dans la
+  [feature 0104](../features/0104-reseau-activity-tab.md), avec ces écarts à X4 : la cartouche dit « Le livre du mois »
+  et les dates comptées sous elle, sur la couverture floutée de X5 (`1290:15221`) ; les dos peints d'après la
+  couverture, de largeur égale ; seules les couvertures des Nouveautés penchent ; le palmarès et chaque liste récente
+  sur une carte blanche au rayon d'une section de List (`background/grouped-cell`, `radius/list-section`, code seul).
 - **Proposition du 2026-12-10 — `Lien sans l'app` · page de téléchargement** (section `1245:9`, page `Social Preview`
   `1106:15270`, sous `1110:2`, tâche #178) : un lien `link.exlibris.lunabee.ovh` ouvert sans l'app montre l'objet, puis
   « Vos livres, et ceux qui circulent », les badges App Store et Google Play, et « Continuer sur inventaire.io ».
@@ -810,6 +822,7 @@ valeur fixe, donc pas de variable.
 | `background/secondary` | `gray/50` | `gray/800` | `.backgroundSecondary` |
 | `background/grouped` | `gray/50` | `gray/1000` | `.backgroundGrouped` — **code seul**, voir D-R8 |
 | `background/grouped-elevated` | `gray/50` | `gray/900` | `.backgroundGroupedElevated` — **code seul**, voir D-R8 |
+| `background/grouped-cell` | système (blanc) | système (gris) | `.backgroundGroupedCell` — **code seul**, `secondarySystemGroupedBackground` : le fond que le système donne aux cellules d'une List encartée, pour une carte dessinée hors cellule (les listes récentes d'Activité, #180) |
 | `background/form` | → `background/secondary` | → `background/secondary` | `.backgroundForm` — voir D-FF1, D-FF2 |
 | `background/form-cell` | → `background/default` | → `background/shade` | `.backgroundFormCell` — voir D-FF1, D-FF2 |
 | `background/shade` | `#000000` @ 0 % | → **`black-04`** | `.backgroundShade` — voir D-FF2, D-FF3 |
@@ -909,6 +922,7 @@ L'échelle saute de 32 à 64 : il n'y a rien entre les deux.
 | `radius/full` | 360 | `.full` |
 | `radius/hairline` | 1 | **hors échelle** — `.rect(cornerRadius: 1)`, `PaintedBookView.swift:56` |
 | `radius/book` | 2 | **hors échelle** — `.rect(cornerRadius: 2)`, `ShelfBooksView.swift:100` et `:109` |
+| `radius/list-section` | 10 / 26 | **code seul**, `DesignSystem.CornerRadius.listSection` : le rayon d'une section de List encartée sur le système qui tourne, 10 avant iOS 26, 26 depuis ; pour une carte dessinée hors cellule (#180) |
 
 `radius/full` vaut 360 et non une demi-hauteur calculée, pour saturer sur n'importe quelle taille de contrôle.
 

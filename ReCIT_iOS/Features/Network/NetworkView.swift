@@ -18,38 +18,14 @@ import SwiftUI
 
 struct NetworkView: View {
     @State private var path: NavigationPath = .init()
-    @State private var segment: NetworkSegment = .friends
+    @State private var segment: NetworkSegment = .activity
     @State private var isCreatingGroup: Bool = false
 
     var body: some View {
         NavigationStack(path: $path) {
-            List {
-                Section {
-                    Picker("network.segment", selection: $segment) {
-                        ForEach(NetworkSegment.allCases, id: \.self) { segment in
-                            Text(segment.title)
-                                .tag(segment)
-                        }
-                    }
-                    .pickerStyle(.segmented)
-                    .labelsHidden()
-                    .accessibilityIdentifier("e2e.network.segment")
-                }
-                .listRowBackground(Color.clear)
-                .listRowInsets()
-
-                switch segment {
-                case .friends:
-                    FriendsSegmentView(path: $path)
-                        .textCase(nil)
-                case .groups:
-                    GroupsSegmentView(path: $path) {
-                        isCreatingGroup = true
-                    }
-                    .textCase(nil)
-                }
+            NetworkList(segment: $segment, path: $path) {
+                isCreatingGroup = true
             }
-            .applyListBackground(.backgroundGrouped)
             .onAppear { segment.screenSignpost.emit() }
             .onChange(of: segment) { segment.screenSignpost.emit() }
             .navigationTitle("nav.network")
@@ -67,24 +43,43 @@ struct NetworkView: View {
         .opensPendingLink(on: .community, path: $path)
     }
 
-    /// The « + » follows the segment: a friend to find on one side, a group on the other.
-    /// Placed as a confirmation action, as on the Lists tab, which draws it prominent.
+    /// The « + » follows the segment: a friend to find on one side, a group on the other, and
+    /// on Activité a menu offering both. Placed as a confirmation action, as on the Lists tab,
+    /// which draws it prominent.
     @ToolbarContentBuilder
     private var toolbarContent: some ToolbarContent {
         ProfileToolbarItem()
         ToolbarItem(placement: .confirmationAction) {
             switch segment {
+            case .activity:
+                Menu("action.add", systemImage: "plus") {
+                    Button("network.add_friend", systemImage: "person.badge.plus") {
+                        path.append(NavigationDestination.addFriends)
+                    }
+                    Button("groups.create", systemImage: "person.3") {
+                        isCreatingGroup = true
+                    }
+                }
+                .accessibilityIdentifier(AccessibilityID.addMenu)
             case .friends:
                 Button("network.add_friends", systemImage: "plus") {
                     path.append(NavigationDestination.addFriends)
                 }
-                .accessibilityIdentifier("e2e.network.add")
+                .accessibilityIdentifier(AccessibilityID.add)
             case .groups:
                 Button("groups.create", systemImage: "plus") {
                     isCreatingGroup = true
                 }
-                .accessibilityIdentifier("e2e.network.createGroup")
+                .accessibilityIdentifier(AccessibilityID.createGroup)
             }
         }
+    }
+}
+
+private extension NetworkView {
+    enum AccessibilityID {
+        static let addMenu: String = "e2e.network.addMenu"
+        static let add: String = "e2e.network.add"
+        static let createGroup: String = "e2e.network.createGroup"
     }
 }

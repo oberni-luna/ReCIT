@@ -67,6 +67,7 @@ struct ListsTabList: View {
                 .textCase(nil)
             }
         }
+        .scrollsToNetworkListsOnRequest(sections.network.first?.id)
     }
 }
 

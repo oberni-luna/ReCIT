@@ -29,6 +29,7 @@ public extension DesignSystem {
         case backgroundSecondary
         case backgroundGrouped
         case backgroundGroupedElevated
+        case backgroundGroupedCell
         case backgroundForm
         case backgroundFormCell
         case backgroundShade
@@ -84,6 +85,10 @@ public extension DesignSystem {
             // grey, so its backdrop sits one step above black — between the two, not on either.
             case .backgroundGroupedElevated:
                     .init(light: .init("color/gray/50"), dark: .init("color/gray/900"))
+            // The ground the system gives an inset-grouped list's cells, white in light, its own
+            // grey in dark, raised in a sheet: for a card drawn outside a cell to sit among them.
+            case .backgroundGroupedCell:
+                .init(uiColor: .secondarySystemGroupedBackground)
             // Behind a form and the book screen, and under each of their cards. In dark the
             // cards sit a step *below* the ground — `backgroundShade` over `gray/800` — the book
             // screen's look, which the forms copy. The cards are named rather than left to the

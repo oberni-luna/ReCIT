@@ -64,7 +64,9 @@ class E2EDriver(private val instrumentation: Instrumentation, val report: E2ERep
             message = "${error::class.simpleName} : ${error.message}"
         }
         // The app gone from the screen, or frozen, is the one thing worth saying over whatever the step thought.
-        if (message != null && isNotResponding()) {
+        if (message != null && isSystemNotResponding()) {
+            message += " — Android lui-même ne répondait plus (« Process system isn't responding ») : l'émulateur était saturé."
+        } else if (message != null && isNotResponding()) {
             message += " — l'app ne répond plus (ANR) : Android propose de la fermer."
         } else if (message != null && !isAppInForeground()) {
             message += " — l'app n'est plus à l'écran : elle a sans doute planté pendant cette étape."
@@ -78,6 +80,8 @@ class E2EDriver(private val instrumentation: Instrumentation, val report: E2ERep
         if (message != null) {
             if (critical) abandonedBecause = "« $title » a échoué"
             // A dead or frozen app is brought back on the session it saved, so the steps behind are played for real.
+            // The system's own dialog stays over whatever is launched under it: it is answered « Wait ».
+            if (isSystemNotResponding()) waitOutSystem()
             if (isNotResponding()) runCatching { device.executeShellCommand("am force-stop $APP_PACKAGE") }
             if (!isAppInForeground()) runCatching { launch(reset = false) }
         }
@@ -96,6 +100,8 @@ class E2EDriver(private val instrumentation: Instrumentation, val report: E2ERep
      * preferences — what an uninstall does on iOS, without the reinstall.
      */
     fun launch(reset: Boolean) {
+        // Left over from a starved emulator, the system's dialog would hide the app from UI Automator.
+        if (isSystemNotResponding()) waitOutSystem()
         if (reset) {
             device.executeShellCommand("pm clear $APP_PACKAGE")
             // The scanner asks for the camera on entry even when it reads the seam's barcodes.
@@ -152,9 +158,23 @@ class E2EDriver(private val instrumentation: Instrumentation, val report: E2ERep
     fun isAppInForeground(): Boolean = runCatching { device.currentPackageName == APP_PACKAGE }.getOrDefault(false)
 
     /** Whether Android has put up « Ex-libris isn't responding » over the app. */
-    fun isNotResponding(): Boolean =
-        device.executeShellCommand("dumpsys window windows").lines()
-            .any { it.contains("mCurrentFocus") && it.contains("Not Responding") && it.contains(APP_PACKAGE) }
+    fun isNotResponding(): Boolean = focusedWindow().let { it.contains("Not Responding") && it.contains(APP_PACKAGE) }
+
+    /** Whether Android has put up « Process system isn't responding »: the emulator starved, not the app. */
+    fun isSystemNotResponding(): Boolean = focusedWindow().contains("Not Responding: system")
+
+    /** Answers « Wait » to the system's dialog, as long as it comes back. */
+    private fun waitOutSystem() {
+        repeat(TAP_ATTEMPTS) {
+            if (!isSystemNotResponding()) return
+            runCatching { find(By.res("android", "aerr_wait"))?.click() }
+            SystemClock.sleep(TRANSITION_MILLIS)
+        }
+    }
+
+    /** The focused window's line. `dumpsys window windows` no longer prints it on API 35: `displays` does. */
+    private fun focusedWindow(): String =
+        device.executeShellCommand("dumpsys window displays").lines().firstOrNull { it.contains("mCurrentFocus") }.orEmpty()
 
     // ------------------------------------------------------------------------------------- finding
 

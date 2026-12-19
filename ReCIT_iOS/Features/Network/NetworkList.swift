@@ -9,7 +9,7 @@ import SwiftData
 import SwiftUI
 
 /// Réseau's list: the segmented control, then the sections of the segment shown, over the
-/// blurred cover of « Le livre de la semaine », held at the top whatever the segment. It reads
+/// blurred cover of « Le livre du mois », held at the top whatever the segment. It reads
 /// the store for Activité (ADR 0001), so a sync redraws this list and not the navigation stack
 /// around it.
 struct NetworkList: View {

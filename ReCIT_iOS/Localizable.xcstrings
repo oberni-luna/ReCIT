@@ -7,13 +7,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Book of the week"
+            "value" : "Book of the month"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le livre de la semaine"
+            "value" : "Le livre du mois"
           }
         }
       }

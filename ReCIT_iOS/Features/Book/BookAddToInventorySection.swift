@@ -17,7 +17,7 @@ struct BookAddToInventorySection: View {
         Section {
             AsyncButton(
                 action: onAdd,
-                actionOptions: [.showProgressView],
+                actionOptions: [.showProgressView, .disableButton],
                 label: {
                     Text("action.add_to_inventory")
                         .frame(maxWidth: .infinity)

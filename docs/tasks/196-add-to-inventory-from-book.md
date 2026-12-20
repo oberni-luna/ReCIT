@@ -1,6 +1,6 @@
 ---
 issue: 196
-status: to-test
+status: to-close
 wiki: [[features/0080-a-private-note-on-my-copy]], [[features/0090-where-to-find-a-book]]
 note: « Quand un livre n'est ni dans mon inventaire, ni chez aucun de mes amis, je voudrais un CTA "Ajouter à mon inventaire" en dessous de la card de la description + auteurs. »
 created: 2026-12-20
@@ -61,7 +61,20 @@ Dès qu'un·e ami·e a cette édition, la communauté s'affiche et le bouton dis
 
 ## Review
 
-→ /wa-validate (`review.when: on_validation`).
+### Round validation · 2026-12-20
+
+One `wa-verifier` read the cumulative diff `origin/main...HEAD`. LENSES: style ✓ · elegance ✓ · structure ✓ · correctness ✓.
+
+- **Pass 1: 1 finding.**
+  - [correctness] 🟠 The `AsyncButton` stayed tappable while `postNewItem` ran. A second tap sent another `POST /api/items`, which made a duplicate copy.
+  - Fixed inline: `actionOptions: [.showProgressView, .disableButton]`, as in `CreateGroupView`.
+- **Pass 2: clean.** While the add is in flight, the button turns grey under its spinner (`LargeButtonStyle` reads `isEnabled`).
+
+The autofix changed code after the user's test on the phone: the button is now disabled and grey while the request runs.
+
+Proof: `** TEST SUCCEEDED **`.
+
+Screenshots: not taken. They need an inventaire.io sign-in, and sign-ins are rate-limited.
 
 ## Verification
 

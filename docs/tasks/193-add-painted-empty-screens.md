@@ -161,6 +161,7 @@ Round 1, four bricks, one `wa-implementer`.
   - The E2E Activité marker `e2e.searchFriends.invite`, dead since round 1, is replaced by `e2e.activity.empty.addFriends`.
   - `** BUILD SUCCEEDED **`, `ReCIT_iOSE2E` `** TEST BUILD SUCCEEDED **`, `** TEST SUCCEEDED **` 1492/0.
 - **Round 3 (feedback).** The heading of the 0021 « Ranger » card (`ShelfEmptyStateCaption`) now uses the painted empty states' title style: `.title50`, with `.small` between the lines. Previously it was `.content400Bold` with `.xSmall`. Proof: `** TEST SUCCEEDED **`.
+- **Round 4 (feedback).** The caption of the « Ranger » card takes the whole card width, inset `.small` like the tag, instead of the narrower `metrics.booksWidth`, and wraps vertically (`fixedSize(horizontal: false, vertical: true)`). Proof: `** TEST SUCCEEDED **`.
 
 ## Review
 
@@ -169,6 +170,13 @@ Round 1, four bricks, one `wa-implementer`.
 manual validation — not run by agent
 
 ## Feedback
+
+### Round 4 · 2026-12-20
+
+- **Asked:** « Le texte est tronqué : peux-tu réduire un peu la marge à gauche et à droite. Si besoin permet me au texte d'aller sur 2 lignes aussi »
+- **Triage:** defect, since a truncated title misses the round 3 criterion.
+- **Change:** `ShelfEmptyStateView.swift`, inline (3 lines, `inline`).
+- **Review:** deferred to /wa-validate. **Verify:** round 4: manual validation — not run by agent. **Rule captured:** none.
 
 ### Round 3 · 2026-12-20
 

@@ -64,7 +64,9 @@ struct ShelfEmptyStateView: View {
                 // is written in it, so the plank lands where it does on a populated card.
                 VStack(spacing: 0) {
                     ShelfEmptyStateCaption()
-                        .frame(width: metrics.booksWidth)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.horizontal, .small)
+                        .frame(width: width)
                     Spacer(minLength: DesignSystem.Spacing.small.rawValue)
                     sortTag
                         .padding(.bottom, tagsAbovePlank)

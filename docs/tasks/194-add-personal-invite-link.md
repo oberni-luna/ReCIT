@@ -27,12 +27,14 @@ created: 2026-12-20
   - Le bloc de téléchargement perd son titre « Vos livres, et ceux qui circulent ». Sa phrase passe au tutoiement : « Range ta bibliothèque, partage tes listes, prête tes livres à tes ami·es. »
   - Puis un mode d'emploi en deux étapes, chacune numérotée dans une pastille :
     1. « Télécharge l'app », avec les deux badges dessous.
-    2. « Touche à nouveau ce lien », où « ce lien » est souligné et cliquable.
+    2. « Touche à nouveau ce lien », où « ce lien » est souligné et mène à `exlibris://invite/<username>`.
+  - Pourquoi un schéma : Safari n'ouvre pas l'app sur un lien `https` du domaine de la page affichée. « ce lien » vers `/invite/…` rechargerait la page.
   - « Continuer sur inventaire.io → » mène à `inventaire.io/users/<username>`.
   - Aperçu : `og:title` = « Olivier t'a invité·e à utiliser Ex-libris », `og:image` = l'image Ex-libris fixe de 0099.
   - nginx : `/invite` rejoint les chemins de l'app. Le repli `302` mène à `inventaire.io/users/<username>`.
   - AASA : nouveau chemin `/invite/*`, jusqu'à 6 h de CDN Apple après le déploiement.
-- **Pas de presse-papiers ni d'install différée** sur iOS : la phrase de la page suffit.
+- **Schéma `exlibris://`** : l'app le déclare (`CFBundleURLTypes` dans `ReCIT-iOS-Info.plist`). `exlibris://invite/<username>` s'ouvre exactement comme `https://link.exlibris.lunabee.ovh/invite/<username>`, connecté·e ou non. Aucun autre chemin sous ce schéma.
+- **Pas de presse-papiers ni d'install différée** sur iOS : les deux étapes de la page suffisent.
 - **Maquettes Figma** (fichier `S7IvC6GvlcUFe5IgbtvQq6`, clair seul, 2026-12-20) :
   - `V1 · Feuille d'invitation · Profil de l'invitant·e` (`1344:6297`), page `Réseau`, section `Réseau · Lien d'invitation (proposition #194)` (`1344:6294`). Feuille à la hauteur de son contenu, grabber, photo 96, titre `Title/title50`, ligne `Content/content300` en `foreground/secondary`, `Button / Large` Primary. Profil derrière sans barre d'onglets (0088).
   - `L5 · Invitation · iPhone` (`1344:6544`), page `Social Preview et Web`, section `Lien d'invitation · page de téléchargement (proposition #194)` (`1344:6542`), avec sa spec (`1344:6584`). Clone de `L2` revu par Olivier : photo, nom, « t'a invité·e à utiliser Ex-libris », la phrase, puis le mode d'emploi en deux étapes (`1348:99`).
@@ -43,6 +45,8 @@ created: 2026-12-20
 ## Acceptance criteria
 
 - [ ] `DeepLink(url:)` lit `https://link.exlibris.lunabee.ovh/invite/<username>` avec les règles de username de `/users/`, et `DeepLink.invite(username:).url` redonne ce lien. Tests dans `DeepLinkTests`.
+- [ ] `DeepLink(url:)` lit `exlibris://invite/<username>` comme le lien `https`, et refuse tout autre chemin sous `exlibris://`. Tests dans `DeepLinkTests`.
+- [ ] Avec l'app installée, toucher « ce lien » sur la page `/invite/X` dans Safari → l'app s'ouvre sur le profil de X et la Feuille d'invitation.
 - [ ] « Inviter des ami·es » (Ami·es vide, et « Ajouter des ami·es » pendant une recherche) partage `link.exlibris.lunabee.ovh/invite/<moi>`.
 - [ ] Connecté·e, sans relation avec X : ouvrir `/invite/X` → profil de X sur Réseau, et par-dessus la Feuille d'invitation avec la photo, le nom, « X t'a invité·e sur Ex-libris », la ligne et « Ajouter à mes ami·es ».
 - [ ] « Ajouter à mes ami·es » → la feuille se ferme, le profil de X montre la demande envoyée, X reçoit la demande.

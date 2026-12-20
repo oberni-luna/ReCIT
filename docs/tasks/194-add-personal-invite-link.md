@@ -25,7 +25,9 @@ created: 2026-12-20
   - La photo de l'invitant·e, son nom en titre, puis « t'a invité·e à utiliser Ex-libris » en dessous.
   - Pas de ligne « Vous verrez chacun·e… » sur la page.
   - Le bloc de téléchargement perd son titre « Vos livres, et ceux qui circulent ». Sa phrase passe au tutoiement : « Range ta bibliothèque, partage tes listes, prête tes livres à tes ami·es. »
-  - Sous les badges : « Une fois l'app installée, touche à nouveau ce lien. »
+  - Puis un mode d'emploi en deux étapes, chacune numérotée dans une pastille :
+    1. « Télécharge l'app », avec les deux badges dessous.
+    2. « Touche à nouveau ce lien », où « ce lien » est souligné et cliquable.
   - « Continuer sur inventaire.io → » mène à `inventaire.io/users/<username>`.
   - Aperçu : `og:title` = « Olivier t'a invité·e à utiliser Ex-libris », `og:image` = l'image Ex-libris fixe de 0099.
   - nginx : `/invite` rejoint les chemins de l'app. Le repli `302` mène à `inventaire.io/users/<username>`.
@@ -33,7 +35,7 @@ created: 2026-12-20
 - **Pas de presse-papiers ni d'install différée** sur iOS : la phrase de la page suffit.
 - **Maquettes Figma** (fichier `S7IvC6GvlcUFe5IgbtvQq6`, clair seul, 2026-12-20) :
   - `V1 · Feuille d'invitation · Profil de l'invitant·e` (`1344:6297`), page `Réseau`, section `Réseau · Lien d'invitation (proposition #194)` (`1344:6294`). Feuille à la hauteur de son contenu, grabber, photo 96, titre `Title/title50`, ligne `Content/content300` en `foreground/secondary`, `Button / Large` Primary. Profil derrière sans barre d'onglets (0088).
-  - `L5 · Invitation · iPhone` (`1344:6544`), page `Social Preview et Web`, section `Lien d'invitation · page de téléchargement (proposition #194)` (`1344:6542`), avec sa spec (`1344:6584`). Clone de `L2` : photo, titre, ligne, puis la phrase sous les badges.
+  - `L5 · Invitation · iPhone` (`1344:6544`), page `Social Preview et Web`, section `Lien d'invitation · page de téléchargement (proposition #194)` (`1344:6542`), avec sa spec (`1344:6584`). Clone de `L2` revu par Olivier : photo, nom, « t'a invité·e à utiliser Ex-libris », la phrase, puis le mode d'emploi en deux étapes (`1348:99`).
   - À reporter dans `docs/wiki/design-system/figma-library.md` à la clôture.
 - **Hors périmètre** : Android (#197), acceptation automatique, étape e2e (elle enverrait une vraie demande d'ami sur inventaire.io).
 - **Attention** : la copie de travail principale a du travail non commité sur la page de téléchargement (`page.py`, `site.py`, `server.py`, `download.py`, `landing.css`, branche locale `feat/download-page`). Le faire atterrir ou le rebaser avant de toucher ces fichiers.
@@ -49,7 +51,7 @@ created: 2026-12-20
 - [ ] `/invite/<moi>` → la feuille Profil.
 - [ ] Déconnecté·e : `/invite/X` → après inscription ou connexion, profil de X puis la feuille.
 - [ ] Glisser la feuille vers le bas la ferme sans rien envoyer.
-- [ ] Sans l'app, `https://link.exlibris.lunabee.ovh/invite/X` → page de téléchargement : photo de X, « X » en titre, « t'a invité·e à utiliser Ex-libris », la phrase « Range ta bibliothèque, partage tes listes, prête tes livres à tes ami·es. », les badges, « Une fois l'app installée, touche à nouveau ce lien. », « Continuer sur inventaire.io → » vers `inventaire.io/users/X`. Tests Python dans `scripts/deeplinks/preview/tests/`.
+- [ ] Sans l'app, `https://link.exlibris.lunabee.ovh/invite/X` → page de téléchargement : photo de X, « X » en titre, « t'a invité·e à utiliser Ex-libris », la phrase « Range ta bibliothèque, partage tes listes, prête tes livres à tes ami·es. », les étapes « 1 Télécharge l'app » (avec les badges) et « 2 Touche à nouveau ce lien » (« ce lien » cliquable), « Continuer sur inventaire.io → » vers `inventaire.io/users/X`. Tests Python dans `scripts/deeplinks/preview/tests/`.
 - [ ] Aperçu du lien dans une messagerie : titre « X t'a invité·e à utiliser Ex-libris », image Ex-libris.
 - [ ] X inconnu : la page générique, et l'app ouvre `inventaire.io/users/X` dans Safari.
 - [ ] Chaque nouvelle chaîne existe en fr et en en dans `Localizable.xcstrings`.

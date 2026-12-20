@@ -4,7 +4,8 @@
 //
 //  Réseau › Amis — frame `A1`. The two sections the Profil used to carry, moved without being
 //  redrawn: the invitations waiting on me, then my friends and the way to add more (feature
-//  0018). Sections only, so it slots under the segmented control of `NetworkView`'s list.
+//  0018). With no friend yet, a painting stands under the invitations instead (#193). Sections
+//  only, so it slots under the segmented control of `NetworkView`'s list.
 //
 
 import SwiftUI
@@ -55,33 +56,64 @@ struct FriendsSegmentView: View {
             }
         }
 
-        Section {
-            if syncStatus.shouldShowPlaceholder(.community) {
+        if syncStatus.shouldShowPlaceholder(.community) {
+            Section {
                 SyncingInlineRow()
-            } else {
-                if friends.isEmpty {
-                    Text("profile.network.empty")
-                } else {
-                    ForEach(friends) { friend in
-                        NavigationLink(value: NavigationDestination.user(user: friend)) {
-                            UserCellView(user: friend)
-                        }
+            } header: {
+                friendsHeader
+            }
+        } else if friends.isEmpty {
+            PaintedEmptyStateSection(
+                PaintedEmptyStateView(
+                    .letter,
+                    title: "empty_state.friends.title",
+                    message: "empty_state.friends.message"
+                )
+                .primaryAction(
+                    .init(
+                        title: "empty_state.action.add_friends",
+                        accessibilityIdentifier: AccessibilityID.addFriends
+                    ) {
+                        path.append(NavigationDestination.addFriends)
+                    }
+                )
+                .secondaryShare(
+                    userModel.myUser.map { .user(username: $0.username) },
+                    title: "empty_state.action.invite_friends",
+                    subject: String(localized: "empty_state.friends.share.subject"),
+                    accessibilityIdentifier: AccessibilityID.share
+                )
+            )
+        } else {
+            Section {
+                ForEach(friends) { friend in
+                    NavigationLink(value: NavigationDestination.user(user: friend)) {
+                        UserCellView(user: friend)
                     }
                 }
 
-                // Kept below the friends and present even when there are none — an empty
-                // network is exactly when one needs it.
                 NavigationLink(value: NavigationDestination.addFriends) {
                     Text("network.add_friends")
                         .textStyle(.action300)
                         .foregroundStyle(.foregroundTinted)
                 }
-                .accessibilityIdentifier("e2e.profile.addFriends")
+                .accessibilityIdentifier(AccessibilityID.addFriends)
+            } header: {
+                friendsHeader
             }
-        } header: {
-            Text("network.friends")
-                .textStyle(.action200)
-                .foregroundStyle(.foregroundSecondary)
         }
+    }
+
+    private var friendsHeader: some View {
+        Text("network.friends")
+            .textStyle(.action200)
+            .foregroundStyle(.foregroundSecondary)
+    }
+}
+
+private extension FriendsSegmentView {
+    enum AccessibilityID {
+        static let addFriends: String = "e2e.profile.addFriends"
+        static let share: String = "e2e.friends.empty.share"
     }
 }

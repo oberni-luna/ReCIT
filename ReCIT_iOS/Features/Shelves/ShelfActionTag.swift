@@ -7,30 +7,34 @@
 //  button — the same paper as an étagère's name tag, so the empty card reads as a shelf
 //  waiting for books rather than a form with buttons pasted on it.
 //
-//  The whole tag is the target and nothing around it: with two tags side by side, the gap
-//  between them must not open either one.
+//  The whole tag is the target and nothing around it.
 //
 
 import SwiftUI
 
 struct ShelfActionTag: View {
-    let action: ShelfEmptyStateAction
+    /// What the press does, on the first line.
+    let title: LocalizedStringResource
+    /// How, in a few words, on the second.
+    let detail: LocalizedStringResource
+    let systemImage: String
+    let accessibilityIdentifier: String
     let onTap: () -> Void
 
     var body: some View {
         Button(action: onTap) {
             VStack(spacing: .xSmall) {
                 Label {
-                    Text(action.title)
+                    Text(title)
                         .textStyle(.content400Bold)
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
                 } icon: {
-                    Image(systemName: action.systemImage)
+                    Image(systemName: systemImage)
                 }
                 .foregroundStyle(ShelfPalette.labelInk)
 
-                Text(action.detail)
+                Text(detail)
                     .textStyle(.footnote200)
                     .foregroundStyle(ShelfPalette.labelInk)
                     .lineLimit(2)
@@ -39,10 +43,10 @@ struct ShelfActionTag: View {
             }
             .padding(.horizontal, .medium)
             .padding(.vertical, .sMedium)
-            .shelfPaper(text: String(localized: action.title))
+            .shelfPaper(text: String(localized: title))
         }
         .buttonStyle(.plain)
-        .accessibilityHint(Text(action.detail))
-        .accessibilityIdentifier(action.accessibilityIdentifier)
+        .accessibilityHint(Text(detail))
+        .accessibilityIdentifier(accessibilityIdentifier)
     }
 }

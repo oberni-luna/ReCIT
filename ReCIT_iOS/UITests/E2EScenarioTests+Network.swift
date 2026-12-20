@@ -11,7 +11,7 @@ extension E2EScenarioTests {
 
     // MARK: - What Activité shows
 
-    /// What says Activité is drawn: its sections, or the invitation tag of an account with no
+    /// What says Activité is drawn: its sections, or the empty state of an account with no
     /// friend and no group yet. The test account has a friend, so a section is expected; either
     /// answers the step.
     private static let activityMarkers: [(identifier: String, name: String)] = [
@@ -19,7 +19,7 @@ extension E2EScenarioTests {
         (identifier: "e2e.activity.latestBook", name: "les nouveautés"),
         (identifier: "e2e.activity.podium.selection", name: "le palmarès"),
         (identifier: "e2e.activity.list", name: "les listes récentes"),
-        (identifier: "e2e.searchFriends.invite", name: "l'invitation à ajouter des ami·es")
+        (identifier: "e2e.activity.empty.addFriends", name: "l'état vide « Ajouter des ami·es »")
     ]
 
     // MARK: - The step

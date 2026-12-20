@@ -7,8 +7,9 @@
 
 import SwiftUI
 
-/// A reader's, a group's or an author's photo that opens in the Plein écran on a tap. Without a
-/// photo, the view is left as it is: nothing to open, nothing for VoiceOver to press.
+/// A reader's, a group's or an author's photo, or an empty screen's painting, that opens in the
+/// Plein écran on a tap. Without a picture, the view is left as it is: nothing to open, nothing
+/// for VoiceOver to press.
 struct EnlargeablePhotoModifier: ViewModifier {
     /// How the Plein écran comes on screen.
     enum Opening {
@@ -19,7 +20,10 @@ struct EnlargeablePhotoModifier: ViewModifier {
         case zoom(from: DesignSystem.CornerRadius)
     }
 
-    let url: URL?
+    let source: FullScreenCoverSource?
+    let caption: FullScreenCoverCaption?
+    /// What VoiceOver reads for the button that opens it.
+    let accessibilityLabel: LocalizedStringResource
     let opening: Opening
 
     @State private var isShowingFullScreen: Bool = false
@@ -27,10 +31,10 @@ struct EnlargeablePhotoModifier: ViewModifier {
     @Namespace private var transition: Namespace.ID
 
     func body(content: Content) -> some View {
-        if let url {
-            source(button(content), for: url)
+        if let source {
+            transitionSource(button(content), for: source)
                 .fullScreenCover(isPresented: $isShowingFullScreen) {
-                    fullScreen(url)
+                    fullScreen(source)
                 }
         } else {
             content
@@ -45,7 +49,7 @@ struct EnlargeablePhotoModifier: ViewModifier {
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("photo.action.enlarge")
+        .accessibilityLabel(Text(accessibilityLabel))
         .accessibilityAddTraits(.isButton)
         .accessibilityAction {
             isShowingFullScreen = true
@@ -53,9 +57,9 @@ struct EnlargeablePhotoModifier: ViewModifier {
     }
 
     @ViewBuilder
-    private func source(
+    private func transitionSource(
         _ button: some View,
-        for url: URL
+        for source: FullScreenCoverSource
     ) -> some View {
         switch opening {
         case .slideUp:
@@ -63,7 +67,7 @@ struct EnlargeablePhotoModifier: ViewModifier {
         case let .zoom(cornerRadius):
             button
                 .onGeometryChange(for: CGSize.self) { $0.size } action: { sourceSize = $0 }
-                .matchedTransitionSource(id: url, in: transition) { source in
+                .matchedTransitionSource(id: source, in: transition) { source in
                     source.clipShape(.rect(cornerRadius: sourceCornerRadius(cornerRadius)))
                 }
         }
@@ -74,14 +78,16 @@ struct EnlargeablePhotoModifier: ViewModifier {
     }
 
     @ViewBuilder
-    private func fullScreen(_ url: URL) -> some View {
+    private func fullScreen(_ source: FullScreenCoverSource) -> some View {
         switch opening {
         case .slideUp:
-            FullScreenCoverView(url: url)
+            FullScreenCoverView(source)
+                .caption(caption)
                 .closingOnSwipeDown()
         case .zoom:
-            FullScreenCoverView(url: url)
-                .navigationTransition(.zoom(sourceID: url, in: transition))
+            FullScreenCoverView(source)
+                .caption(caption)
+                .navigationTransition(.zoom(sourceID: source, in: transition))
         }
     }
 }
@@ -92,6 +98,30 @@ extension View {
         _ url: URL?,
         opening: EnlargeablePhotoModifier.Opening = .slideUp
     ) -> some View {
-        modifier(EnlargeablePhotoModifier(url: url, opening: opening))
+        modifier(
+            EnlargeablePhotoModifier(
+                source: url.map(FullScreenCoverSource.remote),
+                caption: nil,
+                accessibilityLabel: "photo.action.enlarge",
+                opening: opening
+            )
+        )
+    }
+
+    /// Opens `source` in the Plein écran on a tap, with `caption` under it, the way `opening` says.
+    func enlargeablePicture(
+        _ source: FullScreenCoverSource,
+        caption: FullScreenCoverCaption,
+        accessibilityLabel: LocalizedStringResource,
+        opening: EnlargeablePhotoModifier.Opening
+    ) -> some View {
+        modifier(
+            EnlargeablePhotoModifier(
+                source: source,
+                caption: caption,
+                accessibilityLabel: accessibilityLabel,
+                opening: opening
+            )
+        )
     }
 }

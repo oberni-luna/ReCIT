@@ -22,6 +22,10 @@ public extension DesignSystem {
         case lyingBook
         /// A soft halo around the book screen's cover: black 10%, blur 10, no offset.
         case entityGlow
+        /// A picture frame hung on the screen: black 35%, blur 3, offset (0, 1.5).
+        case paintingFrame
+        /// The frame's shade falling on its passe-partout, drawn inside: black 30%, blur 2.5, no offset.
+        case paintingMatInner
 
         public var color: SwiftUI.Color {
             switch self {
@@ -30,6 +34,8 @@ public extension DesignSystem {
             case .bookSpine: .black.opacity(0.45)
             case .lyingBook: .black.opacity(0.22)
             case .entityGlow: .black.opacity(0.1)
+            case .paintingFrame: .black.opacity(0.35)
+            case .paintingMatInner: .black.opacity(0.3)
             }
         }
 
@@ -40,6 +46,8 @@ public extension DesignSystem {
             case .bookSpine: 1
             case .lyingBook: 3
             case .entityGlow: 10
+            case .paintingFrame: 3
+            case .paintingMatInner: 2.5
             }
         }
 
@@ -50,8 +58,22 @@ public extension DesignSystem {
             case .bookSpine: .init(width: 0, height: 0.5)
             case .lyingBook: .init(width: 1, height: 2)
             case .entityGlow: .zero
+            case .paintingFrame: .init(width: 0, height: 1.5)
+            case .paintingMatInner: .zero
             }
         }
+    }
+}
+
+public extension DesignSystem.Shadow {
+    /// The shadow as a fill style, for a shade cast inside a shape (`.inner`) rather than under it.
+    var innerStyle: ShadowStyle {
+        .inner(
+            color: color,
+            radius: radius,
+            x: offset.width,
+            y: offset.height
+        )
     }
 }
 

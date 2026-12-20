@@ -10,6 +10,10 @@
 //  (`formActionBar`), so it leaves with the page and never stands under « Présentation ». One
 //  page of `ShelfDetailView`'s pager.
 //
+//  An empty étagère shows a painting instead (#193): on mine with « Ajouter des livres » under it,
+//  the pinned button gone until the first book lands; on a friend's with no button and a sentence
+//  naming them.
+//
 
 import SwiftData
 import SwiftUI
@@ -26,13 +30,12 @@ struct ShelfBooksPage: View {
 
     var body: some View {
         if shelf.isStillInTheStore {
-            DesignSystem.FormList {
-                Section {
-                    if books.isEmpty {
-                        Text("shelf.detail.empty")
-                            .textStyle(.content300)
-                            .foregroundStyle(.foregroundSecondary)
-                    } else {
+            if books.isEmpty {
+                emptyState
+                    .listDetailTabsRoom(height: tabsHeight)
+            } else {
+                DesignSystem.FormList {
+                    Section {
                         ForEach(books) { item in
                             ShelfBookRow(
                                 item,
@@ -43,16 +46,43 @@ struct ShelfBooksPage: View {
                         }
                     }
                 }
-            }
-            .listDetailTabsRoom(height: tabsHeight)
-            .formActionBar(isPresented: isMine) {
-                Button(action: onAddBooks) {
-                    Text("shelf.add_books")
-                        .frame(maxWidth: .infinity)
+                .listDetailTabsRoom(height: tabsHeight)
+                .formActionBar(isPresented: isMine) {
+                    Button(action: onAddBooks) {
+                        Text("shelf.add_books")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.primary())
+                    .accessibilityIdentifier(AccessibilityID.addBooks)
                 }
-                .buttonStyle(.primary())
-                .accessibilityIdentifier(AccessibilityID.addBooks)
             }
+        }
+    }
+
+    @ViewBuilder
+    private var emptyState: some View {
+        if isMine {
+            PaintedEmptyStatePage(
+                PaintedEmptyStateView(
+                    .sunbeams,
+                    title: "shelf.detail.empty",
+                    message: "empty_state.shelf.message"
+                )
+                .primaryAction(
+                    .init(
+                        title: "shelf.add_books",
+                        accessibilityIdentifier: AccessibilityID.emptyAddBooks,
+                        handler: onAddBooks
+                    )
+                )
+            )
+        } else {
+            ReadOnlyPaintedEmptyState(
+                .sunbeams,
+                title: "shelf.detail.empty",
+                collection: .shelf,
+                ownerId: shelf.ownerId
+            )
         }
     }
 }
@@ -60,6 +90,7 @@ struct ShelfBooksPage: View {
 private extension ShelfBooksPage {
     enum AccessibilityID {
         static let addBooks: String = "e2e.shelf.addBooks"
+        static let emptyAddBooks: String = "e2e.shelf.empty.addBooks"
     }
 }
 

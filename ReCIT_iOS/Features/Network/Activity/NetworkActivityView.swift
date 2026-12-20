@@ -25,15 +25,42 @@ struct NetworkActivityView: View {
         case let .ready(content) where isSyncing == false:
             ActivitySections(content: content, path: $path)
         case .noNetwork where isSyncing == false:
-            ActivityInvitationSection {
-                path.append(NavigationDestination.addFriends)
-            }
+            PaintedEmptyStateSection(
+                PaintedEmptyStateView(
+                    .drawingRoom,
+                    title: "empty_state.activity.title",
+                    message: "empty_state.activity.message"
+                )
+                .primaryAction(
+                    .init(
+                        title: "empty_state.action.add_friends",
+                        accessibilityIdentifier: AccessibilityID.addFriends
+                    ) {
+                        path.append(NavigationDestination.addFriends)
+                    }
+                )
+                .secondaryAction(
+                    .init(
+                        title: "groups.find",
+                        accessibilityIdentifier: AccessibilityID.findGroups
+                    ) {
+                        path.append(NavigationDestination.findGroups)
+                    }
+                )
+            )
         default:
             // Not worked out yet, or my network still syncing.
             Section {
                 SyncingInlineRow()
             }
         }
+    }
+}
+
+private extension NetworkActivityView {
+    enum AccessibilityID {
+        static let addFriends: String = "e2e.activity.empty.addFriends"
+        static let findGroups: String = "e2e.activity.empty.findGroups"
     }
 }
 

@@ -4,7 +4,8 @@
 //
 //  Réseau › Groupes — frames `A2` and `A3` of the `Réseau · Onglet & Groupes` pass: the
 //  invitations waiting on me first, since nothing else will tell me about them, then my groups,
-//  then the requests I sent that nobody has answered, and the ways to find or start one.
+//  then the requests I sent that nobody has answered, and the ways to find or start one. In no
+//  group yet, a painting stands under the invitations and the requests instead (#193).
 //
 //  Sections only, like `FriendsSegmentView`, so it slots under the segmented control. The groups
 //  are read from the store through `@Query` (ADR 0001), so they are there from the moment the
@@ -40,24 +41,6 @@ struct GroupsSegmentView: View {
                     SyncingInlineRow()
                 }
             }
-        } else if groups.isEmpty {
-            Section {
-                EmptyStateView(
-                    glyph: "person.2",
-                    title: "groups.empty.title",
-                    message: "groups.empty.message",
-                    action: .init(title: "groups.find") {
-                        path.append(NavigationDestination.findGroups)
-                    }
-                )
-                .padding(.vertical, .large)
-
-                Button("groups.create", action: onCreate)
-                    .buttonStyle(.secondary())
-                    .accessibilityIdentifier("e2e.groups.create.empty")
-            }
-            .listRowBackground(Color.clear)
-            .listRowSeparator(.hidden)
         } else {
             if groups.invitations.isEmpty == false {
                 Section {
@@ -104,16 +87,41 @@ struct GroupsSegmentView: View {
                 }
             }
 
-            Section {
-                NavigationLink(value: NavigationDestination.findGroups) {
-                    link("groups.find")
-                }
-                .accessibilityIdentifier("e2e.groups.find")
+            if groups.mine.isEmpty {
+                PaintedEmptyStateSection(
+                    PaintedEmptyStateView(
+                        .fourRooms,
+                        title: "empty_state.groups.title",
+                        message: "empty_state.groups.message"
+                    )
+                    .primaryAction(
+                        .init(
+                            title: "groups.find",
+                            accessibilityIdentifier: AccessibilityID.findEmpty
+                        ) {
+                            path.append(NavigationDestination.findGroups)
+                        }
+                    )
+                    .secondaryAction(
+                        .init(
+                            title: "groups.create",
+                            accessibilityIdentifier: AccessibilityID.createEmpty,
+                            handler: onCreate
+                        )
+                    )
+                )
+            } else {
+                Section {
+                    NavigationLink(value: NavigationDestination.findGroups) {
+                        link("groups.find")
+                    }
+                    .accessibilityIdentifier(AccessibilityID.find)
 
-                Button(action: onCreate) {
-                    link("groups.create")
+                    Button(action: onCreate) {
+                        link("groups.create")
+                    }
+                    .accessibilityIdentifier(AccessibilityID.create)
                 }
-                .accessibilityIdentifier("e2e.groups.create")
             }
         }
     }
@@ -134,5 +142,14 @@ struct GroupsSegmentView: View {
         Text(key)
             .textStyle(.action300)
             .foregroundStyle(.foregroundTinted)
+    }
+}
+
+private extension GroupsSegmentView {
+    enum AccessibilityID {
+        static let find: String = "e2e.groups.find"
+        static let create: String = "e2e.groups.create"
+        static let findEmpty: String = "e2e.groups.find.empty"
+        static let createEmpty: String = "e2e.groups.create.empty"
     }
 }

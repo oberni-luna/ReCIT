@@ -80,17 +80,12 @@ final class TabRouter {
         selectedTab = tab
     }
 
-    /// The Recherche tab, with its field up — what the empty shelf's « Rechercher » tag asks for.
+    /// The Recherche tab, with its field up — what « Rechercher un livre » asks for on the empty
+    /// Inventaire and in « Ajouter à « … » » with no book.
     func openSearch() {
         isProfilePresented = false
         selectedTab = .search
         wantsSearchField = true
-    }
-
-    /// The Réseau tab — what « Chez mes amis » offers a reader with no friend yet (issue 0117).
-    func openNetwork() {
-        isProfilePresented = false
-        selectedTab = .community
     }
 
     /// The Lists tab on « Dans mon réseau » — what « Tout voir » of Activité's Listes récentes

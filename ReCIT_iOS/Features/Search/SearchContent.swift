@@ -13,8 +13,8 @@
 //
 //  **The one phase that can have nothing to say draws an absence rather than a blank.** With
 //  the field open and no search ever sent — first launch, or after « Effacer » — the surface
-//  drops the `List` entirely and mounts `EmptyStateView`, the app's first reusable one
-//  (issue 0073). Dropping the list is not a detail: it is what puts the block in the middle of
+//  drops the `List` and mounts `PaintedEmptyStateView` (#193), whose painting leaves while the
+//  keyboard is up. Dropping the list is not a detail: it is what puts the block in the middle of
 //  the band the keyboard leaves visible instead of the middle of the frame.
 //
 //  **Every submission passes through one place here**, which is what makes the recent searches
@@ -68,13 +68,8 @@ struct SearchContent: View {
     @Environment(AppErrorReporter.self) private var errorReporter
     @Environment(RecentSearchStore.self) private var recentSearchStore
 
-    @Environment(TabRouter.self) private var router
-
     @Query private var myItems: [InventoryItem]
     @Query private var friendsItems: [InventoryItem]
-    /// Every reader in the store, to know whether any of them is a friend. Filtered in Swift:
-    /// `relation` is computed, and a `#Predicate` cannot see it.
-    @Query private var users: [User]
 
     /// What inventaire.io is doing and what it answered, for as long as the screen is showing
     /// that answer. Not persisted, and not `SearchModel`'s business: it is one screen's view of
@@ -103,6 +98,7 @@ struct SearchContent: View {
     /// It is cleared the moment there is no active attempt, i.e. the moment the results leave
     /// the screen: it records what `remoteState` is holding, so it cannot outlive it.
     @State private var answered: SearchAttempt?
+    @State private var isKeyboardShown: Bool = false
 
     /// How long a submission waits before it leaves. Two submissions in a row — the keyboard
     /// key, then a suggestion — cost one call rather than two.
@@ -178,28 +174,6 @@ struct SearchContent: View {
         }
     }
 
-    /// My friends' copies still in the store, most recent first.
-    private var liveFriendsItems: [InventoryItem] {
-        friendsItems.filter(\.isStillInTheStore)
-    }
-
-    /// What « Chez mes amis » draws: at rest only, an invitation without a friend, nothing when
-    /// my friends have no book. See `FriendsCarouselState`.
-    private var friendsCarouselState: FriendsCarouselState {
-        FriendsCarouselState.current(
-            phase: phase,
-            hasFriends: users.contains { $0.relation == .friend },
-            friendsBookCount: liveFriendsItems.count
-        )
-    }
-
-    /// The books the carousel shows, cut to the state's count.
-    private var friendsCarouselItems: [InventoryItem] {
-        guard case .recent(let shownCount, _) = friendsCarouselState else { return [] }
-
-        return Array(liveFriendsItems.prefix(shownCount))
-    }
-
     /// The recents the screen would draw right now — the displayed three, or nothing at all
     /// when the field is past the threshold and the recents have given the screen away.
     private var recentSearches: [String] {
@@ -211,12 +185,9 @@ struct SearchContent: View {
     /// Whether the screen has nothing but an absence to show: the field is open, empty, and no
     /// search has ever been sent from this account on this device. First launch, and the state
     /// « Effacer » comes back to.
-    ///
-    /// « Chez mes amis » counts as something to show: with the carousel or its invitation on
-    /// screen, the rest state is not empty, and a sentence saying it is would contradict it.
     private var showsEmptyRecents: Bool {
         if case .recents = phase {
-            recentSearches.isEmpty && friendsCarouselState == .hidden
+            recentSearches.isEmpty
         } else {
             false
         }
@@ -226,17 +197,15 @@ struct SearchContent: View {
         Group {
             if showsEmptyRecents {
                 // Not in a `List`. A scroll view keeps its full height under the keyboard and
-                // insets its content instead, so a row centred in it would land behind the
-                // keys; a plain container is laid out inside the safe area, and the keyboard
-                // *is* a safe-area inset. Filling that container and centring in it therefore
-                // centres the block in the band the keyboard leaves visible — the maquette's
-                // 177 pt block at y=225 is exactly the middle of the 111 → 516 band, so the
-                // arithmetic is the geometry, not an offset to hand-tune.
-                EmptyStateView(
-                    glyph: "magnifyingglass",
-                    title: "inventory.search.recents.empty.title",
-                    message: "inventory.search.recents.empty.message"
+                // insets its content instead, so a block centred in it would land behind the
+                // keys; a plain container is laid out inside the safe area, and the keyboard *is*
+                // a safe-area inset. Centring in it centres the block in the band above the keys.
+                PaintedEmptyStateView(
+                    .tallWindows,
+                    title: "empty_state.search.title",
+                    message: "empty_state.search.message"
                 )
+                .paintingHidden(isKeyboardShown)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(.backgroundGrouped)
                 .accessibilityIdentifier("e2e.searchRecents.empty")
@@ -258,12 +227,6 @@ struct SearchContent: View {
                         SearchListsFriendsGroupsSections(localQuery, myUserId: user._id)
                     }
 
-                    SearchFriendsSection(
-                        state: friendsCarouselState,
-                        items: friendsCarouselItems,
-                        onInvite: router.openNetwork
-                    )
-
                     if case .suggesting(let query) = phase {
                         SearchSuggestionsSection(query: query) { suggestion in
                             submission = suggestion
@@ -280,8 +243,8 @@ struct SearchContent: View {
                 }
                 .listStyle(.insetGrouped)
                 .applyListBackground(.backgroundGrouped)
-                // A change of phase as one movement: the carousel leaving at the first character,
-                // and the sections arriving, leaving and moving with it. Keyed on the phase's
+                // A change of phase as one movement: the recents leaving at the first character,
+                // and the sections arriving, leaving and moving with them. Keyed on the phase's
                 // step rather than on the phase, which carries the query: a keystroke that only
                 // refilters what is already there is not animated. See issue 0115.
                 .animation(.smooth, value: phaseStep)
@@ -301,6 +264,7 @@ struct SearchContent: View {
                 }
             }
         }
+        .keyboardVisibility($isKeyboardShown)
         .task(id: activeAttempt) {
             await search()
         }

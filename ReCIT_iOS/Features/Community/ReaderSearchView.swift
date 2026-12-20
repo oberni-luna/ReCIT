@@ -40,7 +40,6 @@ struct ReaderSearchView: View {
     @State private var results: [User] = []
     @State private var isSearching: Bool = false
     @State private var hasSearched: Bool = false
-    @State private var isInvitingByEmail: Bool = false
 
     /// True from the first character typed, and not from the first result: the section has to go
     /// as the field fills, not once the server has answered.
@@ -96,21 +95,26 @@ struct ReaderSearchView: View {
                     }
                 }
 
-                if isQuerying {
-                    EmailInvitationSection(.friends) {
-                        isInvitingByEmail = true
+                if isQuerying, let myUser = userModel.myUser {
+                    Section {
+                        DeepLinkShareLink(
+                            .user(username: myUser.username),
+                            subject: String(localized: "empty_state.friends.share.subject")
+                        )
+                        .title("empty_state.action.invite_friends")
+                        .textStyle(.action300)
+                        .foregroundStyle(.foregroundTinted)
+                        .accessibilityIdentifier(AccessibilityID.share)
+                    } header: {
+                        Text("network.email_invitation.section")
+                            .textStyle(.action200)
+                            .foregroundStyle(.foregroundSecondary)
                     }
                 }
             }
             .textCase(nil)
         }
         .applyListBackground()
-        .sheet(isPresented: $isInvitingByEmail) {
-            EmailInvitationSheet(
-                initialAddresses: EmailInvitationList.initialText(fromSearch: query),
-                target: .friends
-            )
-        }
         .navigationTitle("network.add_friends")
         .navigationBarTitleDisplayMode(.inline)
         // Inline title and a list that does not scroll: left to its own devices the drawer
@@ -185,5 +189,11 @@ struct ReaderSearchView: View {
             results = []
             hasSearched = true
         }
+    }
+}
+
+private extension ReaderSearchView {
+    enum AccessibilityID {
+        static let share: String = "e2e.addFriends.share"
     }
 }

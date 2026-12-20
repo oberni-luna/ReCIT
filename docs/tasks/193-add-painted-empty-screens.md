@@ -111,6 +111,8 @@ L'anglais suit `docs/conventions/wording.md`.
 - [ ] Texte XXL : titre et phrase passent à la ligne sans être coupés. Le tableau ne déborde pas de l'écran.
 - [ ] iOS 18 : les 9 écrans s'affichent et le plein écran s'ouvre.
 
+- [ ] Livres sans étagère : « Étape suivante : … » au-dessus de la carte « Ranger » a le style du titre des écrans peints (`.title50`).
+
 ## Implementation
 
 Round 1, four bricks, one `wa-implementer`.
@@ -158,6 +160,7 @@ Round 1, four bricks, one `wa-implementer`.
   - Strings −2, `.swiftlint.baseline` 4114 → 4094.
   - The E2E Activité marker `e2e.searchFriends.invite`, dead since round 1, is replaced by `e2e.activity.empty.addFriends`.
   - `** BUILD SUCCEEDED **`, `ReCIT_iOSE2E` `** TEST BUILD SUCCEEDED **`, `** TEST SUCCEEDED **` 1492/0.
+- **Round 3 (feedback).** The heading of the 0021 « Ranger » card (`ShelfEmptyStateCaption`) now uses the painted empty states' title style: `.title50`, with `.small` between the lines. Previously it was `.content400Bold` with `.xSmall`. Proof: `** TEST SUCCEEDED **`.
 
 ## Review
 
@@ -166,6 +169,13 @@ Round 1, four bricks, one `wa-implementer`.
 manual validation — not run by agent
 
 ## Feedback
+
+### Round 3 · 2026-12-20
+
+- **Asked:** « quand on n'a pas d'étagère mais des livres, le texte "Étape suivante ..." devrait avoir le même style que le titre des empty screens »
+- **Triage:** adjustment. Criterion added below.
+- **Change:** `ShelfEmptyStateCaption.swift` gets `.title50` and spacing `.small`, inline (2 lines, `inline`).
+- **Review:** deferred to /wa-validate. **Verify:** round 3: manual validation — not run by agent. **Rule captured:** none.
 
 ### Round 2 · 2026-12-20
 

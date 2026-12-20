@@ -11,9 +11,9 @@ import SwiftUI
 
 struct ShelfEmptyStateCaption: View {
     var body: some View {
-        VStack(spacing: .xSmall) {
+        VStack(spacing: .small) {
             Text("shelf.empty.sort.heading")
-                .textStyle(.content400Bold)
+                .textStyle(.title50)
                 .foregroundStyle(.foregroundDefault)
                 .accessibilityAddTraits(.isHeader)
             Text("shelf.empty.sort.body")

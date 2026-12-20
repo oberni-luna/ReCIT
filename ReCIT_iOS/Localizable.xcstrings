@@ -17969,7 +17969,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Étape suivante : ranger tes livres"
+            "value" : "Étape suivante\u202F: ranger tes livres"
           }
         }
       }

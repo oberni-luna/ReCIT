@@ -1,6 +1,6 @@
 ---
 issue: 193
-status: to-test
+status: to-close
 wiki: [[design-system/figma-library]], [[features/0021-empty-shelf-first-steps]], [[features/0022-empty-lists-tab-explains-a-list]], [[features/0029-full-screen-cover]], [[features/0085-author-photos-full-screen]], [[features/0104-reseau-activity-tab]]
 note: Maquettes Figma S7IvC6GvlcUFe5IgbtvQq6, page « Empty screens », section 1321:502
 created: 2026-12-20
@@ -172,6 +172,39 @@ Round 1, four bricks, one `wa-implementer`.
 - **Round 6 (feedback).** The « Ranger » card uses tutoiement: « Étape suivante : ranger tes livres », « Tes livres sont là. … ». Proof: `** TEST SUCCEEDED **`.
 
 ## Review
+
+### Round validation · 2026-12-20
+
+One `wa-verifier`, cumulative diff `origin/main...HEAD`. LENSES: style ✓ · elegance ✓ · structure ✓ · correctness ✓.
+
+- **Pass 1, 12 findings (all minor), fixed by autofix round 1.**
+  - [correctness] The « Ranger » card overflowed at large Dynamic Type. Its band now grows to fit.
+  - [correctness] With étagères but no book, the Inventaire lost its carousel. The painting now needs no book and no étagère.
+  - [correctness] « peinture » sat in the glossary's Also column. The row is fixed; the note moved to the feature doc.
+  - [style] U+202F before « : » in `shelf.empty.sort.heading`.
+  - [style] Twelve `.init(...)` calls made vertical.
+  - [style] `DeepLinkShareLink.title(_:)` is now a modifier.
+  - [style] Stale `isCreatingShelf` doc comment reworded.
+  - [elegance] `PaintedEmptyStateView` stores one `Secondary` enum instead of three optionals.
+  - [elegance] `ShelfDetailView` holds `enum AfterAddingBooks` instead of a closure.
+  - [structure] `TabRouter.openNetwork()` and its test deleted: no caller left.
+  - [structure] `ReadOnlyEmptyCollection` moved to `Model/EmptyState/`.
+  - [structure] One shared `resolved(in:)` test helper.
+- **Pass 2, 3 findings (minor style), fixed by autofix round 2.**
+  - Pattern binding `case let .action(action)`.
+  - `ShelfEmptyStateView` header comment.
+  - Glossary row length.
+- **Pass 3: clean.**
+
+Autofix changed code after the user's last test:
+- The Inventaire painting rule now also requires no étagère.
+- The « Ranger » card grows taller at large text sizes.
+- `openNetwork()` removed.
+- Refactors with no visible change.
+
+Proof: `** BUILD SUCCEEDED **`, E2E `** TEST BUILD SUCCEEDED **`, `** TEST SUCCEEDED **` 1491/0.
+
+Screenshots: not taken. Capturing the empty states needs a signed-in inventaire.io account, and sign-ins are rate-limited.
 
 ## Verification
 

@@ -20,6 +20,11 @@ import SwiftData
 import SwiftUI
 
 struct ShelfDetailView: View {
+    private enum AfterAddingBooks {
+        case scan
+        case search
+    }
+
     let shelfId: String
 
     @Query private var shelves: [Shelf]
@@ -34,7 +39,7 @@ struct ShelfDetailView: View {
     /// Where « Ajouter des livres » asked to go on an empty inventory — the scanner or Recherche —,
     /// run once its sheet has gone, as the welcome's « Scanner » does: presenting over a sheet
     /// still on its way down would be refused.
-    @State private var afterAddingBooks: (() -> Void)?
+    @State private var afterAddingBooks: AfterAddingBooks?
     /// Raised by the form when it deletes this screen's étagère, so the pop happens once the
     /// sheet has gone rather than out from under it.
     @State private var shelfWasDeleted: Bool = false
@@ -114,8 +119,8 @@ struct ShelfDetailView: View {
                 .sheet(isPresented: $isAddingBooks, onDismiss: runAfterAddingBooks) {
                     ShelfAddBooksSheet(
                         shelf: shelf,
-                        onScan: { afterAddingBooks = sortFlow.presentScanning },
-                        onSearch: { afterAddingBooks = router.openSearch }
+                        onScan: { afterAddingBooks = .scan },
+                        onSearch: { afterAddingBooks = .search }
                     )
                 }
             }
@@ -145,7 +150,11 @@ struct ShelfDetailView: View {
     }
 
     private func runAfterAddingBooks() {
-        afterAddingBooks?()
+        switch afterAddingBooks {
+        case .scan: sortFlow.presentScanning()
+        case .search: router.openSearch()
+        case nil: break
+        }
         afterAddingBooks = nil
     }
 

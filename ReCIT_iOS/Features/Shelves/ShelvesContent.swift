@@ -23,7 +23,7 @@ struct ShelvesContent: View {
     @Environment(InventoryModel.self) private var inventoryModel
 
     /// Presents the create-shelf form, from the section header's "Ajouter" action — the only
-    /// thing that opens it, now that the empty-state card runs an errand of its own. That
+    /// thing that opens it, now that the « Ranger » card leads into the sorting surface. That
     /// header is the manual route, and it is the reason the card is free to lead elsewhere.
     @State private var isCreatingShelf: Bool = false
 
@@ -71,19 +71,25 @@ struct ShelvesContent: View {
 
                 // Held back until the first sync is over: a store still filling would tell a
                 // reader with three hundred books to go and scan them.
-                if syncState == .synced && myItems.isEmpty {
+                if syncState == .synced && myItems.isEmpty && shelves.isEmpty {
                     PaintedEmptyStateView(
                         .strandgade,
                         title: "empty_state.inventory.title",
                         message: "empty_state.inventory.message"
                     )
                     .primaryAction(
-                        .init(title: "empty_state.action.scan_book", accessibilityIdentifier: AccessibilityID.scan) {
+                        .init(
+                            title: "empty_state.action.scan_book",
+                            accessibilityIdentifier: AccessibilityID.scan
+                        ) {
                             sortFlow.presentScanning()
                         }
                     )
                     .secondaryAction(
-                        .init(title: "empty_state.action.search_book", accessibilityIdentifier: AccessibilityID.search) {
+                        .init(
+                            title: "empty_state.action.search_book",
+                            accessibilityIdentifier: AccessibilityID.search
+                        ) {
                             router.openSearch()
                         }
                     )

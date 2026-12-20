@@ -12,15 +12,6 @@ import UIKit
 
 @Suite
 struct EmptyStatePaintingTests {
-    private func resolved(
-        _ resource: LocalizedStringResource,
-        in language: String
-    ) -> String {
-        var resource: LocalizedStringResource = resource
-        resource.locale = .init(identifier: language)
-        return String(localized: resource)
-    }
-
     @Test
     func `every painting has its image in the asset catalog`() {
         for painting in EmptyStatePainting.allCases {
@@ -42,14 +33,14 @@ struct EmptyStatePaintingTests {
 
     @Test
     func `reads the painting, the painter and the year to VoiceOver in French`() {
-        let label: String = resolved(EmptyStatePainting.rest.accessibilityLabel, in: "fr")
+        let label: String = EmptyStatePainting.rest.accessibilityLabel.resolved(in: "fr")
 
         #expect(label == "Peinture\u{202F}: Repos, Vilhelm Hammershøi, 1905")
     }
 
     @Test
     func `reads the painting, the painter and the year to VoiceOver in English`() {
-        let label: String = resolved(EmptyStatePainting.strandgade.accessibilityLabel, in: "en")
+        let label: String = EmptyStatePainting.strandgade.accessibilityLabel.resolved(in: "en")
 
         #expect(label == "Painting: Interior in Strandgade, Sunlight on the Floor, Vilhelm Hammershøi, 1901")
     }
@@ -59,13 +50,13 @@ struct EmptyStatePaintingTests {
         let caption: FullScreenCoverCaption = EmptyStatePainting.drawingRoom.caption
 
         #expect(caption.byline == "Vilhelm Hammershøi, 1903")
-        #expect(resolved(caption.provenance, in: "fr") == "Nationalmuseum, Stockholm · domaine public")
-        #expect(resolved(caption.provenance, in: "en") == "Nationalmuseum, Stockholm · public domain")
+        #expect(caption.provenance.resolved(in: "fr") == "Nationalmuseum, Stockholm · domaine public")
+        #expect(caption.provenance.resolved(in: "en") == "Nationalmuseum, Stockholm · public domain")
     }
 
     @Test
     func `a privately held painting says so`() {
-        #expect(resolved(EmptyStatePainting.letter.museum, in: "fr") == "Collection particulière")
-        #expect(resolved(EmptyStatePainting.letter.museum, in: "en") == "Private collection")
+        #expect(EmptyStatePainting.letter.museum.resolved(in: "fr") == "Collection particulière")
+        #expect(EmptyStatePainting.letter.museum.resolved(in: "en") == "Private collection")
     }
 }

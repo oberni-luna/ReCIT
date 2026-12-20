@@ -78,17 +78,6 @@ struct TabRouterTests {
         #expect(router.consumeSearchFieldRequest() == false)
     }
 
-    @Test("The search's invitation opens Réseau")
-    func openNetworkSelectsTheNetworkTab() {
-        let router: TabRouter = .init()
-        router.select(.search)
-
-        router.openNetwork()
-
-        #expect(router.selectedTab == .community)
-        #expect(router.wantsSearchField == false)
-    }
-
     @Test("The avatar opens the profile without changing tab")
     func openProfilePresentsTheSheet() {
         let router: TabRouter = .init()
@@ -105,7 +94,7 @@ struct TabRouterTests {
         let router: TabRouter = .init()
 
         router.openProfile()
-        router.openNetwork()
+        router.openNetworkLists()
         #expect(router.isProfilePresented == false)
 
         router.openProfile()

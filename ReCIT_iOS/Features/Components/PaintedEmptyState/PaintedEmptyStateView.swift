@@ -14,13 +14,16 @@ import SwiftUI
 /// mounting it decides where it goes. `EmptyStateView` stays for the other absences (no result, an
 /// empty Présentation).
 struct PaintedEmptyStateView: View {
+    private enum Secondary {
+        case action(EmptyStateView.Action)
+        case share(DeepLink, title: LocalizedStringResource, subject: String, identifier: String?)
+    }
+
     private let painting: EmptyStatePainting
     private let title: LocalizedStringResource
     private let message: LocalizedStringResource
     private var primaryAction: EmptyStateView.Action?
-    private var secondaryAction: EmptyStateView.Action?
-    private var secondaryShare: DeepLinkShareLink?
-    private var secondaryShareIdentifier: String?
+    private var secondary: Secondary?
     private var showsPainting: Bool = true
 
     init(
@@ -55,24 +58,27 @@ struct PaintedEmptyStateView: View {
             .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, .small)
 
-            if primaryAction != nil || secondaryAction != nil || secondaryShare != nil {
+            if primaryAction != nil || secondary != nil {
                 VStack(spacing: .sMedium) {
                     if let primaryAction {
                         PaintedEmptyStateButton(primaryAction)
                             .buttonStyle(.primary())
                     }
-                    if let secondaryAction {
-                        PaintedEmptyStateButton(secondaryAction)
+                    switch secondary {
+                    case let .action(action):
+                        PaintedEmptyStateButton(action)
                             .buttonStyle(.secondary())
-                    } else if let secondaryShare {
-                        if let secondaryShareIdentifier {
-                            secondaryShare
-                                .buttonStyle(.secondary())
-                                .accessibilityIdentifier(secondaryShareIdentifier)
-                        } else {
-                            secondaryShare
-                                .buttonStyle(.secondary())
-                        }
+                    case let .share(link, title, subject, identifier?):
+                        DeepLinkShareLink(link, subject: subject)
+                            .title(title)
+                            .buttonStyle(.secondary())
+                            .accessibilityIdentifier(identifier)
+                    case let .share(link, title, subject, nil):
+                        DeepLinkShareLink(link, subject: subject)
+                            .title(title)
+                            .buttonStyle(.secondary())
+                    case nil:
+                        EmptyView()
                     }
                 }
             }
@@ -93,13 +99,12 @@ extension PaintedEmptyStateView {
     /// A second way in, drawn quieter than the first.
     func secondaryAction(_ action: EmptyStateView.Action?) -> Self {
         var copy: Self = self
-        copy.secondaryAction = action
+        copy.secondary = action.map(Secondary.action)
         return copy
     }
 
     /// A second way in that shares `link` through the system's share sheet, drawn as
-    /// `secondaryAction` is. Absent when `link` is `nil` or cannot be built, and ignored when a
-    /// `secondaryAction` is set.
+    /// `secondaryAction` is, which it replaces. Absent when `link` is `nil` or cannot be built.
     /// - Parameters:
     ///   - link: What the shared link opens.
     ///   - title: The button's label.
@@ -112,8 +117,14 @@ extension PaintedEmptyStateView {
         accessibilityIdentifier: String? = nil
     ) -> Self {
         var copy: Self = self
-        copy.secondaryShare = link.map { DeepLinkShareLink($0, subject: subject, title: title) }
-        copy.secondaryShareIdentifier = accessibilityIdentifier
+        copy.secondary = link.map {
+            .share(
+                $0,
+                title: title,
+                subject: subject,
+                identifier: accessibilityIdentifier
+            )
+        }
         return copy
     }
 

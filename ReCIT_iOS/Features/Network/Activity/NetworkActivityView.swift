@@ -32,12 +32,18 @@ struct NetworkActivityView: View {
                     message: "empty_state.activity.message"
                 )
                 .primaryAction(
-                    .init(title: "empty_state.action.add_friends", accessibilityIdentifier: AccessibilityID.addFriends) {
+                    .init(
+                        title: "empty_state.action.add_friends",
+                        accessibilityIdentifier: AccessibilityID.addFriends
+                    ) {
                         path.append(NavigationDestination.addFriends)
                     }
                 )
                 .secondaryAction(
-                    .init(title: "groups.find", accessibilityIdentifier: AccessibilityID.findGroups) {
+                    .init(
+                        title: "groups.find",
+                        accessibilityIdentifier: AccessibilityID.findGroups
+                    ) {
                         path.append(NavigationDestination.findGroups)
                     }
                 )

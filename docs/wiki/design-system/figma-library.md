@@ -2,6 +2,65 @@
 
 Miroir Figma du design system iOS. **Le code Swift est la source de vérité** ; Figma en est le reflet.
 
+- **Écrans vides · Œuvres, Vilhelm Hammershøi — implémenté en [0106](../features/0106-painted-empty-screens.md)** (section `1321:502`, page
+  `Empty screens`, iPhone 393 × 852) : chaque écran vide montre une peinture de Hammershøi (1864–1916), domaine public,
+  encadrée, avec ses crédits (titre en italique, date, artiste et ses dates), un titre, une phrase, un bouton principal
+  et un secondaire facultatif. Neuf colonnes : Inventaire, Listes, Réseau · Activité, Ami·es, Groupes, Recherche,
+  Étagère, Liste, et la feuille « Ajouter à « … » » ouverte sur l'Étagère quand l'inventaire n'a aucun livre
+  (`shelf.add_books.no_books`). Un tableau différent par écran : Inventaire « Intérieur, Strandgade, soleil sur le
+  plancher » (1901), Listes « Intérieur au chevalet, Bredgade 25 » (1912), Activité « Soleil dans le salon III »
+  (1903), Ami·es « Ida lisant une lettre » (1899), Groupes « Les quatre pièces » (1914), Recherche « Les Hautes
+  Fenêtres » (1913), Étagère « Poussière dansant dans les rayons du soleil » (1900), Liste « Intérieur, femme lisant »
+  (1900), la feuille « Repos » (1905). « Intérieur avec un jeune homme lisant », « Intérieur, jeune femme de dos »,
+  « Portes blanches » et « Intérieur à la chaise Windsor » restent en réserve.
+  - **Deux rangées** : clair, cadre chêne (`Light Oak…`) ; sombre, cadre noyer (`Dark Walnut…`), mode `Dark` de la
+    collection `Color` posé sur chaque écran et variantes `Theme=Dark` du chrome. `Chrome / Tab Bar · Messages` n'a pas
+    de variante sombre : la barre d'onglets sombre est une surcharge (fond `#1C1C1E` à 94 %, icônes et libellés liés à
+    `foreground/secondary`, l'onglet actif au vert du bouton principal) ; les barres de navigation sont transparentes
+    sur le fond noir. À reporter dans le composant.
+  - **Étagère et Liste** sont des écrans poussés : barre inline avec retour et crayon, onglets « Livres • 0 |
+    Présentation », pas de barre d'onglets ; le bouton épinglé « Ajouter des livres » et la barre « Ajouter un livre »
+    disparaissent tant que l'écran est vide. La feuille vide n'a ni champ de recherche ni « Ajouter N livres », et dit
+    « Tu n'as pas encore de livre » (textes passés au tutoiement, comme l'app).
+  - **Recherche sans bouton** : son état vide n'a ni principal ni secondaire, le champ « Recherche » suffit.
+  - **Interactions** : une fiche « Interactions » sous chaque colonne dit où mène chaque bouton (écran poussé, feuille,
+    bascule d'onglet) et ce que devient l'état vide au retour ; toucher la peinture ou ses crédits ouvre le plein écran.
+  - **Plein écran de l'œuvre** : `Plein écran · œuvre · Clair` (`1333:1230`), `· Sombre` (`1333:1264`), `· Zoomé`
+    (`1333:1312`) et leur fiche (`1333:1345`) : la toile seule, sans cadre, sur le matériau Regular au-dessus de l'écran
+    flouté, une croix en verre, les crédits dessous (titre en italique, « Vilhelm Hammershøi, 1901 », le musée et
+    « domaine public ») qui s'effacent au zoom ; double-tap, pincement jusqu'à ×4, glisser vers le bas pour fermer,
+    comme la couverture d'un livre (0029) et la photo d'un·e auteur·ice (0085).
+  - **Autres œuvres proposées** : neuf tableaux trouvés par Wikidata (114 tableaux de Hammershøi avec image), aperçus
+    900 px de Wikimedia Commons encadrés chêne, chacun avec l'écran où il irait — « Poussière dansant dans les rayons du
+    soleil » (1900, Ordrupgaard), « Ida lisant une lettre » (1899), « Intérieur, femme lisant » (1900, Nationalmuseum),
+    « Repos » (1905, Orsay), « Soleil dans le salon III » (1903, Nationalmuseum), « Intérieur au chevalet, Bredgade 25 »
+    (1912, Getty), « Les Hautes Fenêtres » (1913, Ordrupgaard), « Portes blanches, Strandgade 30 » (1899, Ordrupgaard),
+    « Intérieur à la chaise Windsor » (1913).
+  - **Un composant nouveau**, posé dans la section : `Empty State / Œuvre` (`1321:503`, propriétés `Title`, `Body`,
+    `Artwork`, `Artist`, `Show secondary`, boutons exposés) ; l'image est la fill de « œuvre », 361 × 200 en Fit, parce
+    qu'une instance ne laisse pas redimensionner ce rectangle au format du tableau. Le cadre est un PNG composé hors de
+    Figma à partir des deux cadres déposés à la racine du dépôt — coins gardés, montants coupés au milieu (ou étirés
+    dans le fil du bois), montants de 13 pt, passe-partout blanc cassé de 9 pt, ombre légère incluse.
+  - Les sources et leurs versions encadrées sont rangées en bas de la section ; la licence de chaque photographie reste
+    à vérifier et la haute définition à télécharger avant production. Larsson, Spitzweg (section
+    `Écrans vides · Œuvres · Larsson et Spitzweg`, `1330:14133`) et la première version aux étiquettes de papier
+    (`1316:6556`) sont dans la page `Archive`, colonne « Empty screens ». Implémenté en 0106 ; écarts dans le code : « Inviter par e-mail » d'Ami·es est devenu « Inviter des ami·es » (partage du lien de mon profil), titres des tableaux droits faute d'Alegreya Italic, « Ida lisant une lettre » en 800 px.
+  - **Sources des fichiers** (Wikimedia Commons, domaine public) : Strandgade vient de `File:Stue i Strandgade med solskin på gulvet.jpg` (SMK), le P18 de Wikidata pointant un autre tableau ; Poussière vient de `File:Hammershøi Dust motes dancing.jpg`, recadré aux bords de la toile (1558 × 1819) ; les sept autres, de l'image P18 de leur élément Wikidata. Tous en JPEG q85, 2400 px au plus, dans `Assets.xcassets/EmptyStates/`.
+- **Proposition du 2026-12-20, non retenue, archivée — page `Empty screens`** (`1316:6555`, après `Réseau` ; section `Écrans vides · Light`
+  `1316:6556`, désormais sur la page `Archive`, clair seul, iPhone 393 × 852) : l'écran vide de chaque onglet, côte à côte. `Inventaire · vide`
+  (`1317:233`), `Listes · vide` (`1317:524`) et `Recherche · vide` (`1317:772`) redessinent ce que l'app montre
+  aujourd'hui (features 0021, 0022, 0037) avec le chrome actuel ; les maquettes d'origine, en sombre et sur l'ancien
+  chrome, restent sur `Inventaire`, `Liste` et `Search`. Réseau : `Réseau · Activité · vide` (`1312:8056`, retenue,
+  la V1 modifiée par Olivier — `Shelf Empty Card` sans étiquette, huit dos fantômes en pointillé `foreground/disable`
+  numérotés, « Le palmarès de votre réseau », « Ajouter des ami·es » / « Trouver un groupe ») ; dans le même esprit,
+  `Réseau · Ami·es · vide` (`1316:6566`, quatre cadres fantômes avec un glyphe `person`, « Ajouter des ami·es » /
+  « Inviter par e-mail ») et `Réseau · Groupes · vide` (`1316:6655`, trois rayons de dos fantômes sous un glyphe
+  `person.2`, « Trouver un groupe » / « Créer un groupe »). Les trois pistes écartées pour Activité (aperçu voilé,
+  deux portes, étiquettes papier) et leur composant `Paper / Tag` sont supprimés. **Un composant nouveau**, posé dans
+  la section et non sur `Screens · Components` : `Paper / Tag · Action` (`1316:6562`, l'étiquette « Scanner » de
+  l'Inventaire, propriétés `Glyph`, `Title`, `Subtitle`), utilisé par Inventaire, Listes et Recherche. Le « + »
+  de Listes est un cercle à la couleur de `Button / Large` Primary, pas un composant. Ami·es et Groupes : proposition,
+  rien d'implémenté.
 - **Proposition du 2026-11-18 — `Réseau · Inviter par e-mail`** (section `1118:5596`, page `Réseau`, à droite de
   `Réseau · Ajouter des amis lecteurs`, clair seul, tâche #162) : « Inviter par e-mail » au bas des deux recherches de
   lecteur·ices. Une section « Pas encore sur inventaire.io ? » (`Section Header` + `Row / Link` Tinted + `Note`) ferme

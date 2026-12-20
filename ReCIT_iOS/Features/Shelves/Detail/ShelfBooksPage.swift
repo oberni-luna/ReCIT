@@ -69,7 +69,11 @@ struct ShelfBooksPage: View {
                     message: "empty_state.shelf.message"
                 )
                 .primaryAction(
-                    .init(title: "shelf.add_books", accessibilityIdentifier: AccessibilityID.emptyAddBooks, handler: onAddBooks)
+                    .init(
+                        title: "shelf.add_books",
+                        accessibilityIdentifier: AccessibilityID.emptyAddBooks,
+                        handler: onAddBooks
+                    )
                 )
             )
         } else {

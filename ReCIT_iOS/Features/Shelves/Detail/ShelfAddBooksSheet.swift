@@ -94,12 +94,18 @@ struct ShelfAddBooksSheet: View {
                             message: "empty_state.add_books.message"
                         )
                         .primaryAction(
-                            .init(title: "empty_state.action.scan_book", accessibilityIdentifier: AccessibilityID.emptyScan) {
+                            .init(
+                                title: "empty_state.action.scan_book",
+                                accessibilityIdentifier: AccessibilityID.emptyScan
+                            ) {
                                 leave(then: onScan)
                             }
                         )
                         .secondaryAction(
-                            .init(title: "empty_state.action.search_book", accessibilityIdentifier: AccessibilityID.emptySearch) {
+                            .init(
+                                title: "empty_state.action.search_book",
+                                accessibilityIdentifier: AccessibilityID.emptySearch
+                            ) {
                                 leave(then: onSearch)
                             }
                         )

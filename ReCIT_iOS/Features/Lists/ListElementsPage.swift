@@ -257,7 +257,11 @@ struct ListElementsPage: View {
                 )
                 .secondaryAction(
                     list.type == .work
-                        ? .init(title: "empty_state.action.scan_book", accessibilityIdentifier: AccessibilityID.emptyScan, handler: onScan)
+                        ? .init(
+                            title: "empty_state.action.scan_book",
+                            accessibilityIdentifier: AccessibilityID.emptyScan,
+                            handler: onScan
+                        )
                         : nil
                 )
             )

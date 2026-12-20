@@ -35,7 +35,7 @@ Product objects and notions, their states, roles, plans. Users see these: one co
 | Commentaire | Comment | — | — | `InventoryItem.details` | labelled « Ce que j'en pense », seen by whoever sees the book |
 | Note privée | Private note | — | — | `InventoryItem.notes` | labelled « Ce que je garde pour moi », seen by me alone |
 | Aperçu de lien | Link preview | carte | — | `scripts/deeplinks/preview` | what a messaging app shows for a shared Ex-libris link: image, title, description → #161 |
-| Tableau | Painting | peinture, œuvre | Illustration | `EmptyStatePainting` | a framed public-domain painting on an empty screen → #193 |
+| Tableau | Painting | œuvre | Illustration | `EmptyStatePainting` | a framed public-domain painting on an empty screen → #193 |
 | État vide | Empty state | écran vide | — | `PaintedEmptyStateView`, `EmptyStateView` | what a screen shows with nothing in it → #193 |
 
 

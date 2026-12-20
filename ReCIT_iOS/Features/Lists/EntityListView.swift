@@ -58,7 +58,10 @@ struct EntityListView: View {
                             message: "empty_state.lists.message"
                         )
                         .primaryAction(
-                            .init(title: "lists.empty.action.create.title", accessibilityIdentifier: AccessibilityID.create) {
+                            .init(
+                                title: "lists.empty.action.create.title",
+                                accessibilityIdentifier: AccessibilityID.create
+                            ) {
                                 showNewListModal = true
                             }
                         )

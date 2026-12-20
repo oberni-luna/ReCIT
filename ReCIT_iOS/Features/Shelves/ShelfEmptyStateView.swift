@@ -11,7 +11,8 @@
 //
 //  Everything stands in the band where books would be: the sentence at the top of it, the
 //  tag at the bottom, on the plank. Nothing is added above or below the card, which is what
-//  keeps its height — and so the plank — exactly that of a populated shelf.
+//  keeps its height — and so the plank — that of a populated shelf at default sizes; at large
+//  Dynamic Type the band grows taller when the caption and the tag need the room.
 //
 //  An empty inventory never reaches this card: it gets the painted empty state instead (#193),
 //  which took over the card's « Scanner » and « Rechercher » tags. The tag here leads into the
@@ -44,6 +45,16 @@ struct ShelfEmptyStateView: View {
     /// resting on it once the lean lifts one corner.
     private let tagsAbovePlank: CGFloat = 2
 
+    @State private var captionHeight: CGFloat = 0
+    @State private var tagHeight: CGFloat = 0
+
+    private var bandHeight: CGFloat {
+        max(
+            metrics.zoneHeight,
+            captionHeight + DesignSystem.Spacing.small.rawValue + tagHeight + tagsAbovePlank
+        )
+    }
+
     var body: some View {
         shelfStack
             .padding(.top, metrics.topRoom)
@@ -60,18 +71,20 @@ struct ShelfEmptyStateView: View {
                 .opacity(0.92)
                 .allowsHitTesting(false)
             VStack(spacing: 0) {
-                // The band a real shelf's books stand in. It keeps its full height whatever
-                // is written in it, so the plank lands where it does on a populated card.
+                // The band a real shelf's books stand in. It keeps at least its full height,
+                // so the plank lands where it does on a populated card.
                 VStack(spacing: 0) {
                     ShelfEmptyStateCaption()
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.horizontal, .small)
                         .frame(width: width)
+                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { captionHeight = $0 }
                     Spacer(minLength: DesignSystem.Spacing.small.rawValue)
                     sortTag
+                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { tagHeight = $0 }
                         .padding(.bottom, tagsAbovePlank)
                 }
-                .frame(width: width, height: metrics.zoneHeight)
+                .frame(width: width, height: bandHeight)
                 Image("ShelfPlank")
                     .resizable()
                     .scaledToFit()
@@ -79,7 +92,7 @@ struct ShelfEmptyStateView: View {
                     .allowsHitTesting(false)
             }
         }
-        .frame(width: width, height: metrics.cardHeight)
+        .frame(width: width, height: bandHeight + metrics.plankHeight)
     }
 
     /// Centred on the plank, free to use its full width rather than the books'.

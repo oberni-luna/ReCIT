@@ -13,21 +13,14 @@ import SwiftUI
 struct DeepLinkShareLink: View {
     private let link: DeepLink
     private let subject: String
-    private let title: LocalizedStringResource?
+    private var title: LocalizedStringResource?
 
-    /// - Parameters:
-    ///   - link: What the shared link opens.
-    ///   - subject: The share's subject and its preview's title.
-    ///   - title: The label, in place of the system's « Partager » and its glyph, for a share
-    ///     drawn as a button among others.
     init(
         _ link: DeepLink,
-        subject: String,
-        title: LocalizedStringResource? = nil
+        subject: String
     ) {
         self.link = link
         self.subject = subject
-        self.title = title
     }
 
     var body: some View {
@@ -48,6 +41,16 @@ struct DeepLinkShareLink: View {
                 )
             }
         }
+    }
+}
+
+extension DeepLinkShareLink {
+    /// The label, in place of the system's « Partager » and its glyph, for a share drawn as a
+    /// button among others.
+    func title(_ title: LocalizedStringResource) -> Self {
+        var copy: Self = self
+        copy.title = title
+        return copy
     }
 }
 

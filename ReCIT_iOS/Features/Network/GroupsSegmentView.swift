@@ -95,12 +95,19 @@ struct GroupsSegmentView: View {
                         message: "empty_state.groups.message"
                     )
                     .primaryAction(
-                        .init(title: "groups.find", accessibilityIdentifier: AccessibilityID.findEmpty) {
+                        .init(
+                            title: "groups.find",
+                            accessibilityIdentifier: AccessibilityID.findEmpty
+                        ) {
                             path.append(NavigationDestination.findGroups)
                         }
                     )
                     .secondaryAction(
-                        .init(title: "groups.create", accessibilityIdentifier: AccessibilityID.createEmpty, handler: onCreate)
+                        .init(
+                            title: "groups.create",
+                            accessibilityIdentifier: AccessibilityID.createEmpty,
+                            handler: onCreate
+                        )
                     )
                 )
             } else {

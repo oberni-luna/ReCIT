@@ -99,9 +99,9 @@ struct ReaderSearchView: View {
                     Section {
                         DeepLinkShareLink(
                             .user(username: myUser.username),
-                            subject: String(localized: "empty_state.friends.share.subject"),
-                            title: "empty_state.action.invite_friends"
+                            subject: String(localized: "empty_state.friends.share.subject")
                         )
+                        .title("empty_state.action.invite_friends")
                         .textStyle(.action300)
                         .foregroundStyle(.foregroundTinted)
                         .accessibilityIdentifier(AccessibilityID.share)

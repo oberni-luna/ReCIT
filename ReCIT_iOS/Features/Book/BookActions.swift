@@ -54,6 +54,15 @@ struct BookActionsModifier: ViewModifier {
     /// inside a `Menu`'s content does not present reliably.
     @State private var creationRequest: ContainerCreationRequest?
 
+    private var inventoryAddition: BookInventoryAddition {
+        .init(
+            inventoryModel: inventoryModel,
+            userModel: userModel,
+            modelContext: modelContext,
+            snackBar: snackBar
+        )
+    }
+
     func body(content: Content) -> some View {
         placed(content)
             .sheet(item: $borrowFromItem) { item in
@@ -181,7 +190,7 @@ struct BookActionsModifier: ViewModifier {
 
             Button("action.add_to_inventory", systemImage: "plus") {
                 Task {
-                    await addToInventory(edition: edition)
+                    await inventoryAddition.add(edition)
                 }
             }
             .accessibilityIdentifier("e2e.book.addToInventory")
@@ -227,27 +236,6 @@ struct BookActionsModifier: ViewModifier {
                 SnackBarView(title: String(localized: "inventory.item.deleted"), onDismiss: nil)
             }
             onRemoved()
-        } catch {
-            snackBar.show { SnackBarView.error(error) }
-        }
-    }
-
-    @MainActor
-    private func addToInventory(edition: Edition) async {
-        guard let user = userModel.myUser else {
-            snackBar.show { SnackBarView(title: String(localized: "edition.error.no_user"), onDismiss: nil) }
-            return
-        }
-
-        do {
-            _ = try await inventoryModel.postNewItem(
-                modelContext: modelContext,
-                entityUri: edition.uri,
-                transaction: .inventorying,
-                visibility: [.friends],
-                forUser: user
-            )
-            snackBar.show { SnackBarView(title: String(localized: "edition.added_to_inventory"), onDismiss: nil) }
         } catch {
             snackBar.show { SnackBarView.error(error) }
         }

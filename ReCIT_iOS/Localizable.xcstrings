@@ -9114,7 +9114,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ajouté à votre inventaire"
+            "value" : "Ajouté à ton inventaire"
           }
         }
       }
@@ -9131,7 +9131,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Impossible d'ajouter ce livre à votre inventaire."
+            "value" : "Impossible d'ajouter ce livre à ton inventaire."
           }
         }
       }

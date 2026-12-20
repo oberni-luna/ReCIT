@@ -352,6 +352,414 @@
         }
       }
     },
+    "empty_state.action.add_friends" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add friends"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter des ami·es"
+          }
+        }
+      }
+    },
+    "empty_state.action.scan_book" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scan a book"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scanner un livre"
+          }
+        }
+      }
+    },
+    "empty_state.action.search_book" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search for a book"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechercher un livre"
+          }
+        }
+      }
+    },
+    "empty_state.activity.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When your friends and your groups add books or create lists, the book of the month, the latest additions and the top books show up here."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quand tes ami·es et tes groupes ajoutent des livres ou créent des listes, le livre du mois, les nouveautés et le palmarès s’affichent ici."
+          }
+        }
+      }
+    },
+    "empty_state.activity.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your network’s top books"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le palmarès de ton réseau"
+          }
+        }
+      }
+    },
+    "empty_state.add_books.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A shelf fills up with the books in your inventory. Scan the ones you have at hand, or look them up by title."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une étagère se remplit avec les livres de ton inventaire. Scanne ceux que tu as en main, ou cherche-les par leur titre."
+          }
+        }
+      }
+    },
+    "empty_state.friends.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add the people you swap books with: you’ll see what they own, and be able to borrow from them."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajoute les personnes avec qui tu échanges des livres\u202F: tu verras ce qu’elles possèdent, et pourras leur en emprunter un."
+          }
+        }
+      }
+    },
+    "empty_state.friends.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your reader friends"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes ami·es lecteur·ices"
+          }
+        }
+      }
+    },
+    "empty_state.groups.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A group brings together readers who pool their books: a club, a family, a building."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un groupe réunit des lecteur·ices qui mettent leurs livres en commun\u202F: un club, une famille, un immeuble."
+          }
+        }
+      }
+    },
+    "empty_state.groups.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your groups"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes groupes"
+          }
+        }
+      }
+    },
+    "empty_state.inventory.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scan the ones you have at hand, or look them up by title."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scanne ceux que tu as en main, ou cherche-les par leur titre."
+          }
+        }
+      }
+    },
+    "empty_state.inventory.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "First step: add your books"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Première étape\u202F: ajouter tes livres"
+          }
+        }
+      }
+    },
+    "empty_state.list.friend_message %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ hasn’t added any book to this list yet."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ n’a pas encore ajouté de livre à cette liste."
+          }
+        }
+      }
+    },
+    "empty_state.list.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add the books it should gather, to read, to give or to recommend. Each can carry your comment."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajoute les livres qu’elle doit réunir, à lire, à offrir ou à conseiller. Chacun pourra porter ton commentaire."
+          }
+        }
+      }
+    },
+    "empty_state.list.nobody_message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No book has been added to this list yet."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun livre n’a encore été ajouté à cette liste."
+          }
+        }
+      }
+    },
+    "empty_state.lists.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your reading wishes belong here: books to read, to buy, to give."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes envies de lecture ont leur place ici\u202F: les livres à lire, à acheter, à offrir."
+          }
+        }
+      }
+    },
+    "empty_state.painting.accessibility_label %@ %@ %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Painting: %1$@, %2$@, %3$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peinture\u202F: %1$@, %2$@, %3$@"
+          }
+        }
+      }
+    },
+    "empty_state.painting.credit %@ %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@"
+          }
+        }
+      }
+    },
+    "empty_state.painting.provenance %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · public domain"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · domaine public"
+          }
+        }
+      }
+    },
+    "empty_state.search.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A title, an author’s name, an ISBN. Your friends’ books will show up here too."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un titre, un nom d’auteur·ice, un ISBN. Les livres de tes ami·es s’afficheront ici aussi."
+          }
+        }
+      }
+    },
+    "empty_state.search.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search for a book"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cherche un livre"
+          }
+        }
+      }
+    },
+    "empty_state.shelf.friend_message %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ hasn’t shelved any book here yet."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ n’a pas encore rangé de livre sur cette étagère."
+          }
+        }
+      }
+    },
+    "empty_state.shelf.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick the books from your inventory that sit on it: they’ll show up here, on the plank."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisis dans ton inventaire les livres qui y sont rangés\u202F: ils s’afficheront ici, sur la planche."
+          }
+        }
+      }
+    },
+    "empty_state.shelf.nobody_message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nobody has shelved any book here yet."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personne n’a encore rangé de livre sur cette étagère."
+          }
+        }
+      }
+    },
     "network.segment.activity" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -435,6 +843,261 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucune fiche Wikidata trouvée. Wikidata ne peut nommer que ses propres fiches : créez celle qui manque sur wikidata.org."
+          }
+        }
+      }
+    },
+    "painting.drawingRoom.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sunshine in the Drawing Room III"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soleil dans le salon III"
+          }
+        }
+      }
+    },
+    "painting.easel.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Interior with an Easel, Bredgade 25"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intérieur au chevalet, Bredgade 25"
+          }
+        }
+      }
+    },
+    "painting.fourRooms.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Four Rooms"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les quatre pièces"
+          }
+        }
+      }
+    },
+    "painting.letter.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ida Reading a Letter"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ida lisant une lettre"
+          }
+        }
+      }
+    },
+    "painting.museum.getty" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "J. Paul Getty Museum, Los Angeles"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "J. Paul Getty Museum, Los Angeles"
+          }
+        }
+      }
+    },
+    "painting.museum.nationalmuseum" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nationalmuseum, Stockholm"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nationalmuseum, Stockholm"
+          }
+        }
+      }
+    },
+    "painting.museum.ordrupgaard" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordrupgaard, Charlottenlund"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordrupgaard, Charlottenlund"
+          }
+        }
+      }
+    },
+    "painting.museum.orsay" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Musée d’Orsay, Paris"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Musée d’Orsay, Paris"
+          }
+        }
+      }
+    },
+    "painting.museum.private" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Private collection"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Collection particulière"
+          }
+        }
+      }
+    },
+    "painting.museum.smk" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Statens Museum for Kunst, Copenhagen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Statens Museum for Kunst, Copenhague"
+          }
+        }
+      }
+    },
+    "painting.readingLady.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Interior with a Reading Lady"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intérieur, femme lisant"
+          }
+        }
+      }
+    },
+    "painting.rest.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rest"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repos"
+          }
+        }
+      }
+    },
+    "painting.strandgade.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Interior in Strandgade, Sunlight on the Floor"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intérieur, Strandgade, soleil sur le plancher"
+          }
+        }
+      }
+    },
+    "painting.sunbeams.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dust Motes Dancing in the Sunbeams"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poussière dansant dans les rayons du soleil"
+          }
+        }
+      }
+    },
+    "painting.tallWindows.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Tall Windows"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les Hautes Fenêtres"
           }
         }
       }
@@ -9925,38 +10588,6 @@
         }
       }
     },
-    "groups.empty.message" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A group brings together readers who share their books: a club, a family, a building. Join one, or start your own."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un groupe réunit des lecteur·ices qui mettent leurs livres en commun : un club, une famille, un immeuble. Rejoignez-en un, ou créez le vôtre."
-          }
-        }
-      }
-    },
-    "groups.empty.title" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No group yet"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aucun groupe pour l’instant"
-          }
-        }
-      }
-    },
     "groups.find" : {
       "localizations" : {
         "en" : {
@@ -12948,23 +13579,6 @@
         }
       }
     },
-    "lists.empty.action.create.detail" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "to read, to buy, to give"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "à lire, à acheter, à offrir"
-          }
-        }
-      }
-    },
     "lists.empty.action.create.title" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -12978,74 +13592,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Créer une liste"
-          }
-        }
-      }
-    },
-    "lists.empty.body" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your reading wishes have their place here."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vos envies de lecture ont leur place ici."
-          }
-        }
-      }
-    },
-    "lists.empty.explain.list" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "**A list** keeps in mind the ones you don’t have: the ones you’d like to buy, the ones you’d like to read, the ones someone recommended…"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "**Une liste** garde en mémoire ceux que vous n’avez pas : ceux que vous aimeriez acheter, ceux que vous aimeriez lire, ceux qu’on vous a conseillés…"
-          }
-        }
-      }
-    },
-    "lists.empty.explain.shelf" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "**A shelf** holds the books you own."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "**Une étagère** range les livres que vous avez."
-          }
-        }
-      }
-    },
-    "lists.empty.explain.title" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "List or shelf?"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Liste ou étagère ?"
           }
         }
       }
@@ -16951,23 +17497,6 @@
         }
       }
     },
-    "profile.network.empty" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No friends yet"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aucun·e ami·e pour le moment"
-          }
-        }
-      }
-    },
     "profile.notification_settings" : {
       "localizations" : {
         "en" : {
@@ -17377,74 +17906,6 @@
         }
       }
     },
-    "shelf.empty.action.scan.detail" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "a book’s barcode"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "le code-barres d’un livre"
-          }
-        }
-      }
-    },
-    "shelf.empty.action.scan.title" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Scan"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Scanner"
-          }
-        }
-      }
-    },
-    "shelf.empty.action.search.detail" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "by title or author"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "par titre ou auteur·ice"
-          }
-        }
-      }
-    },
-    "shelf.empty.action.search.title" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Search"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rechercher"
-          }
-        }
-      }
-    },
     "shelf.empty.action.sort.detail" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -17475,40 +17936,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ranger mes livres"
-          }
-        }
-      }
-    },
-    "shelf.empty.scan.body" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Scan the ones you have at hand, or look them up by title."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Scannez ceux que vous avez en main, ou cherchez-les par leur titre."
-          }
-        }
-      }
-    },
-    "shelf.empty.scan.heading" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "First step: add your books"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Première étape : ajouter vos livres"
           }
         }
       }

@@ -2,24 +2,22 @@
 //  ShelfEmptyStateView.swift
 //  ReCIT_iOS
 //
-//  What a user with no étagère sees where the carousel would be: one empty shelf — wash
-//  and plank, no books — with the step they are at written above it and one paper tag per
-//  thing to do resting on it. Sized from `ShelfCardMetrics` like a real shelf, so the day
+//  What a user with books and no étagère sees where the carousel would be: one empty shelf —
+//  wash and plank, no books — with the step they are at written above it and the paper tag
+//  that arranges them resting on it. Sized from `ShelfCardMetrics` like a real shelf, so the day
 //  the first étagère replaces this card the plank stays at the same height. It is centred on
 //  the screen rather than parked where the carousel's first card sits, so that one step is
 //  sideways.
 //
 //  Everything stands in the band where books would be: the sentence at the top of it, the
-//  tags at the bottom, on the plank. Nothing is added above or below the card, which is what
+//  tag at the bottom, on the plank. Nothing is added above or below the card, which is what
 //  keeps its height — and so the plank — exactly that of a populated shelf.
 //
-//  What is written, and which tags, is a `ShelfEmptyStateErrand`: an empty inventory asks to
-//  be filled, by scanning or by searching; books on no étagère ask to be arranged. This view
-//  paints the errand and reports which tag was pressed; where each press goes is decided in
-//  one place, by `ShelvesContent`. See docs/wiki/features/0021.
-//
-//  The card itself is no longer a button. It was one while it carried a single note; with two
-//  tags side by side, a press anywhere on the card would have to guess which one was meant.
+//  An empty inventory never reaches this card: it gets the painted empty state instead (#193),
+//  which took over the card's « Scanner » and « Rechercher » tags. The tag here leads into the
+//  sorting surface on every device, which itself says when Apple Intelligence cannot run — the
+//  rule since PRD 0006: a tag never opens anything other than what it names. See
+//  docs/wiki/features/0021.
 //
 //  It is *not* a carousel item, which is why it isn't drawn inside one: it is the
 //  alternative to the carousel rather than one card among many. A horizontal, snapping,
@@ -35,9 +33,7 @@ import SwiftUI
 
 struct ShelfEmptyStateView: View {
     let width: CGFloat
-    /// What the shelf asks for. Decided by `ShelvesContent`, together with where each tag goes.
-    let errand: ShelfEmptyStateErrand
-    let onAction: (ShelfEmptyStateAction) -> Void
+    let onSort: () -> Void
 
     private var metrics: ShelfCardMetrics { .init(width: width) }
 
@@ -67,10 +63,10 @@ struct ShelfEmptyStateView: View {
                 // The band a real shelf's books stand in. It keeps its full height whatever
                 // is written in it, so the plank lands where it does on a populated card.
                 VStack(spacing: 0) {
-                    ShelfEmptyStateCaption(errand: errand)
+                    ShelfEmptyStateCaption()
                         .frame(width: metrics.booksWidth)
                     Spacer(minLength: DesignSystem.Spacing.small.rawValue)
-                    tags
+                    sortTag
                         .padding(.bottom, tagsAbovePlank)
                 }
                 .frame(width: width, height: metrics.zoneHeight)
@@ -84,18 +80,22 @@ struct ShelfEmptyStateView: View {
         .frame(width: width, height: metrics.cardHeight)
     }
 
-    /// The tags, side by side and centred on the plank. They may use the plank's full width
-    /// rather than the books' — two tags inside the books' margins leave too little for
-    /// either on a small phone.
-    private var tags: some View {
-        HStack(alignment: .bottom, spacing: .medium) {
-            ForEach(errand.actions, id: \.self) { action in
-                ShelfActionTag(action: action) {
-                    onAction(action)
-                }
-            }
-        }
+    /// Centred on the plank, free to use its full width rather than the books'.
+    private var sortTag: some View {
+        ShelfActionTag(
+            title: "shelf.empty.action.sort.title",
+            detail: "shelf.empty.action.sort.detail",
+            systemImage: "books.vertical.fill",
+            accessibilityIdentifier: AccessibilityID.sort,
+            onTap: onSort
+        )
         .padding(.horizontal, .small)
         .frame(width: width)
+    }
+}
+
+private extension ShelfEmptyStateView {
+    enum AccessibilityID {
+        static let sort: String = "e2e.shelves.empty.sort"
     }
 }

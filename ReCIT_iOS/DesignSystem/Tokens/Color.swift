@@ -41,6 +41,11 @@ public extension DesignSystem {
         case borderTinted
         case borderError
 
+        /// The off-white passe-partout between a painting and its frame, on an empty screen.
+        case paintingMat
+        /// The hairline where the passe-partout's bevel meets the painting.
+        case paintingMatBevel
+
         case clear
 
         public var color: SwiftUI.Color {
@@ -119,6 +124,14 @@ public extension DesignSystem {
             // edge.
             case .borderDefault:
                     .init(light: .black.opacity(0.1), dark: .white.opacity(0.1))
+            // A passe-partout is paper, not interface: the same off-white in light and in dark,
+            // where only the frame around it changes, oak to walnut. Figma has no variable for
+            // it; the mockups baked it into the framed image (`#FAF8F3`).
+            case .paintingMat:
+                .init(red: 250 / 255, green: 248 / 255, blue: 243 / 255)
+            // A veil, so it darkens the mat by the same step whatever the mode.
+            case .paintingMatBevel:
+                .black.opacity(0.18)
             }
         }
 

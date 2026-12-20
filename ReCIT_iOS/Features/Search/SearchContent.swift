@@ -13,8 +13,8 @@
 //
 //  **The one phase that can have nothing to say draws an absence rather than a blank.** With
 //  the field open and no search ever sent — first launch, or after « Effacer » — the surface
-//  drops the `List` entirely and mounts `EmptyStateView`, the app's first reusable one
-//  (issue 0073). Dropping the list is not a detail: it is what puts the block in the middle of
+//  drops the `List` and mounts `PaintedEmptyStateView` (#193), whose painting leaves while the
+//  keyboard is up. Dropping the list is not a detail: it is what puts the block in the middle of
 //  the band the keyboard leaves visible instead of the middle of the frame.
 //
 //  **Every submission passes through one place here**, which is what makes the recent searches
@@ -103,6 +103,7 @@ struct SearchContent: View {
     /// It is cleared the moment there is no active attempt, i.e. the moment the results leave
     /// the screen: it records what `remoteState` is holding, so it cannot outlive it.
     @State private var answered: SearchAttempt?
+    @State private var isKeyboardShown: Bool = false
 
     /// How long a submission waits before it leaves. Two submissions in a row — the keyboard
     /// key, then a suggestion — cost one call rather than two.
@@ -226,17 +227,15 @@ struct SearchContent: View {
         Group {
             if showsEmptyRecents {
                 // Not in a `List`. A scroll view keeps its full height under the keyboard and
-                // insets its content instead, so a row centred in it would land behind the
-                // keys; a plain container is laid out inside the safe area, and the keyboard
-                // *is* a safe-area inset. Filling that container and centring in it therefore
-                // centres the block in the band the keyboard leaves visible — the maquette's
-                // 177 pt block at y=225 is exactly the middle of the 111 → 516 band, so the
-                // arithmetic is the geometry, not an offset to hand-tune.
-                EmptyStateView(
-                    glyph: "magnifyingglass",
-                    title: "inventory.search.recents.empty.title",
-                    message: "inventory.search.recents.empty.message"
+                // insets its content instead, so a block centred in it would land behind the
+                // keys; a plain container is laid out inside the safe area, and the keyboard *is*
+                // a safe-area inset. Centring in it centres the block in the band above the keys.
+                PaintedEmptyStateView(
+                    .tallWindows,
+                    title: "empty_state.search.title",
+                    message: "empty_state.search.message"
                 )
+                .paintingHidden(isKeyboardShown)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(.backgroundGrouped)
                 .accessibilityIdentifier("e2e.searchRecents.empty")
@@ -301,6 +300,7 @@ struct SearchContent: View {
                 }
             }
         }
+        .keyboardVisibility($isKeyboardShown)
         .task(id: activeAttempt) {
             await search()
         }

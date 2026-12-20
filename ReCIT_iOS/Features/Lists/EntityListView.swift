@@ -51,9 +51,18 @@ struct EntityListView: View {
                 if syncStatus.shouldShowPlaceholder(.lists) {
                     SyncingPlaceholderView()
                 } else if allSections.isEmpty && searchText.isEmpty {
-                    ListsEmptyStateView {
-                        showNewListModal = true
-                    }
+                    PaintedEmptyStatePage(
+                        PaintedEmptyStateView(
+                            .easel,
+                            title: "lists.empty.heading",
+                            message: "empty_state.lists.message"
+                        )
+                        .primaryAction(
+                            .init(title: "lists.empty.action.create.title", accessibilityIdentifier: AccessibilityID.create) {
+                                showNewListModal = true
+                            }
+                        )
+                    )
                 } else {
                     ListsTabList(
                         sections: filteredSections,
@@ -106,6 +115,12 @@ struct EntityListView: View {
         }
         .hidesTabBarWhenPushed(on: path)
         .opensPendingLink(on: .lists, path: $path)
+    }
+}
+
+private extension EntityListView {
+    enum AccessibilityID {
+        static let create: String = "e2e.lists.empty.create"
     }
 }
 

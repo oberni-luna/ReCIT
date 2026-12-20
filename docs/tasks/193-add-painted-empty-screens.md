@@ -1,6 +1,6 @@
 ---
 issue: 193
-status: todo
+status: to-test
 wiki: [[design-system/figma-library]], [[features/0021-empty-shelf-first-steps]], [[features/0022-empty-lists-tab-explains-a-list]], [[features/0029-full-screen-cover]], [[features/0085-author-photos-full-screen]], [[features/0104-reseau-activity-tab]]
 note: Maquettes Figma S7IvC6GvlcUFe5IgbtvQq6, page « Empty screens », section 1321:502
 created: 2026-12-20
@@ -113,8 +113,49 @@ L'anglais suit `docs/conventions/wording.md`.
 
 ## Implementation
 
+Round 1, four bricks, one `wa-implementer`.
+
+- **Assets.** `Assets.xcassets/EmptyStates/`:
+  - 9 `painting.*` JPEGs from Wikimedia Commons (sRGB, q85, no metadata, 2400 px max).
+  - `painting.frame`: oak for light, walnut for dark, cut for 9-slice at 13 pt (`resizable(capInsets:)` in code).
+  - Strandgade comes from `File:Stue i Strandgade med solskin på gulvet.jpg` (SMK), because Wikidata's P18 points at another painting.
+  - Sunbeams comes from `File:Hammershøi Dust motes dancing.jpg` (1609×1890, whole canvas).
+  - Ida is still the 800×903 file: the HD one (3086×4000) is cropped on the right. Open question.
+- **Component.** `Features/Components/PaintedEmptyState/`:
+  - `EmptyStatePainting`;
+  - `FramedPaintingView`: frame, 9 pt mat, credits;
+  - `PaintedEmptyStateView`;
+  - `PaintedEmptyStateButton`;
+  - `PaintedEmptyStateSection`, for a `List`;
+  - `PaintedEmptyStatePage`, for a page;
+  - `ReadOnlyEmptyCollection` and `ReadOnlyPaintedEmptyState`, for a friend's étagère or list.
+- **Tokens.** `paintingMat`, `paintingMatBevel`, `Shadow.paintingFrame` / `paintingMatInner`.
+- **Full screen.** `FullScreenCoverView` takes a `FullScreenCoverSource` (`.remote` / `.asset`) and a `FullScreenCoverCaption`. The caption fades out as soon as `CoverZoom.isZoomed`. `EnlargeablePhotoModifier` gains `enlargeablePicture(_:caption:accessibilityLabel:opening:)`; `enlargeablePhoto` is unchanged for its callers.
+- **Screens.**
+  - Inventaire (`ShelvesContent`, 0 book after sync): the 0021 card keeps only « Ranger ». `ShelfEmptyStateErrand` and `ShelfEmptyStateAction` are deleted.
+  - Listes (`EntityListView`): `ListsEmptyStateView`, `ListsExplanationTag` and `ListsCreateTag` are deleted.
+  - Activité (`NetworkActivityView`): `ActivityInvitationSection` is deleted.
+  - Ami·es and Groupes: the painting sits under the invitations.
+  - Recherche: no button. The painting hides while the keyboard is up, through the new `KeyboardVisibilityModifier`.
+  - Étagère (`ShelfBooksPage`): the pinned button is hidden while the étagère is empty.
+  - Liste (`ListElementsPage`): the add bar is hidden while the list is empty. On an author list the primary button reads « Ajouter un·e auteur·ice »; « Scanner » shows on work lists only.
+  - « Ajouter à « … » » sheet without a book: no `.searchable`. Scan and search close the sheet, then route from `onDismiss` (`ShelfDetailView.afterAddingBooks`).
+- **Strings.** 21 keys added (FR tutoiement plus EN), 14 orphans removed.
+- **Lint baseline.** `.swiftlint.baseline` shrinks from 4137 to 4114 entries.
+- **Tests.** `EmptyStatePaintingTests` (7) and `ReadOnlyEmptyCollectionTests` (4). `ShelfEmptyStateErrandTests` is deleted with its type.
+- **Proof.**
+  - `** BUILD SUCCEEDED **`, with SwiftLint strict on iPhone 17.
+  - `** TEST SUCCEEDED **`: 1499 tests, 0 failures.
+  - Views rendered with `ImageRenderer` for bricks 2 and 3. Never launched in the app.
+- **Open questions.**
+  - Ida: HD cropped or full 800 px.
+  - Credit titles are upright: there is no Alegreya Italic. Add the font?
+  - The 0021 « Ranger » card still uses vouvoiement.
+
 ## Review
 
 ## Verification
+
+manual validation — not run by agent
 
 ## Feedback

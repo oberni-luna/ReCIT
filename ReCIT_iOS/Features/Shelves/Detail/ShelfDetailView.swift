@@ -31,6 +31,10 @@ struct ShelfDetailView: View {
     @State private var tabsHeight: CGFloat = 0
     @State private var isEditing: Bool = false
     @State private var isAddingBooks: Bool = false
+    /// Where « Ajouter des livres » asked to go on an empty inventory — the scanner or Recherche —,
+    /// run once its sheet has gone, as the welcome's « Scanner » does: presenting over a sheet
+    /// still on its way down would be refused.
+    @State private var afterAddingBooks: (() -> Void)?
     /// Raised by the form when it deletes this screen's étagère, so the pop happens once the
     /// sheet has gone rather than out from under it.
     @State private var shelfWasDeleted: Bool = false
@@ -38,6 +42,8 @@ struct ShelfDetailView: View {
     @Binding var path: NavigationPath
 
     @Environment(UserModel.self) private var userModel: UserModel
+    @Environment(SortFlowPresentation.self) private var sortFlow: SortFlowPresentation
+    @Environment(TabRouter.self) private var router: TabRouter
 
     init(
         shelfId: String,
@@ -105,8 +111,12 @@ struct ShelfDetailView: View {
                 // The pages' ground, seen in the gap the pager's bounce opens past the first or
                 // last page, as on a friend's profile.
                 .background(.backgroundForm)
-                .sheet(isPresented: $isAddingBooks) {
-                    ShelfAddBooksSheet(shelf: shelf)
+                .sheet(isPresented: $isAddingBooks, onDismiss: runAfterAddingBooks) {
+                    ShelfAddBooksSheet(
+                        shelf: shelf,
+                        onScan: { afterAddingBooks = sortFlow.presentScanning },
+                        onSearch: { afterAddingBooks = router.openSearch }
+                    )
                 }
             }
         }
@@ -132,6 +142,11 @@ struct ShelfDetailView: View {
                 ShelfFormView(shelf: shelf) { shelfWasDeleted = true }
             }
         }
+    }
+
+    private func runAfterAddingBooks() {
+        afterAddingBooks?()
+        afterAddingBooks = nil
     }
 
     /// Pops this screen once the form that deleted its étagère has closed.

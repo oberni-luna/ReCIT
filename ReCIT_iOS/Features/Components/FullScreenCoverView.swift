@@ -7,17 +7,20 @@
 
 import SwiftUI
 
-/// A picture — a book's cover, a reader's, a group's or an author's photo — alone over the
-/// screen it opened from, blurred behind the Regular material, fitted to the whole of it:
-/// double-tap to fill the screen and again to fit it, pinch to look closer, drag to move around
-/// a magnified picture, swipe down or « Fermer » to go back.
+/// A picture — a book's cover, a reader's, a group's or an author's photo, an empty screen's
+/// painting — alone over the screen it opened from, blurred behind the Regular material, fitted to
+/// the whole of it: double-tap to fill the screen and again to fit it, pinch to look closer, drag
+/// to move around a magnified picture, swipe down or « Fermer » to go back. A picture with a
+/// caption leaves room for it underneath, and the caption steps aside while the picture is
+/// magnified.
 struct FullScreenCoverView: View {
     private static let swipeDownDistanceToClose: CGFloat = 120
 
     @Environment(\.dismiss) var dismiss
 
-    let url: URL
+    let source: FullScreenCoverSource
     private var closesOnSwipeDown: Bool = false
+    private var caption: FullScreenCoverCaption?
 
     @State private var zoom: CoverZoom = .init()
     @GestureState private var pinch: CGFloat = 1
@@ -29,9 +32,14 @@ struct FullScreenCoverView: View {
     /// this screen opened with.
     @State private var backdropOpacity: Double = 0
     @State private var swipeDownOffset: CGFloat = 0
+    @State private var captionHeight: CGFloat = 0
+
+    init(_ source: FullScreenCoverSource) {
+        self.source = source
+    }
 
     init(url: URL) {
-        self.url = url
+        self.init(.remote(url))
     }
 
     var body: some View {
@@ -72,9 +80,10 @@ struct FullScreenCoverView: View {
     }
 
     private var zoomableCover: some View {
-        let shown: CoverZoom = zoom.pinching(by: pinch).panning(by: pan)
+        let shown: CoverZoom = shownZoom
 
         return cover
+            .padding(.vertical, captionReserve)
             .scaleEffect(shown.scale)
             .offset(shown.offset)
             .offset(y: swipeDownOffset)
@@ -90,18 +99,51 @@ struct FullScreenCoverView: View {
                 }
             }
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("cover.accessibility_label")
+            .accessibilityLabel(pictureLabel)
             .accessibilityAddTraits(.isImage)
             .accessibilityIdentifier("e2e.fullScreenCover")
     }
 
+    @ViewBuilder
     private var cover: some View {
-        FullScreenCoverImage(url: url) { image in
-            image
-                .resizable().scaledToFit()
-                // Measured before `scaleEffect`, which leaves layout alone: this is the fitted
-                // size whatever the current zoom.
-                .onGeometryChange(for: CGSize.self) { $0.size } action: { fittedSize = $0 }
+        switch source {
+        case let .remote(url):
+            FullScreenCoverImage(url: url) { image in
+                fitted(image)
+            }
+        case let .asset(name):
+            fitted(Image(name))
+        }
+    }
+
+    private var shownZoom: CoverZoom {
+        zoom.pinching(by: pinch).panning(by: pan)
+    }
+
+    /// Kept free under the picture, and above it so the picture stays centred: room for the
+    /// caption, whatever the picture's proportions.
+    private var captionReserve: CGFloat {
+        caption == nil ? 0 : captionHeight + DesignSystem.Spacing.large.rawValue
+    }
+
+    /// Hung from the picture's bottom edge, so it follows the picture wherever it is fitted. Gone
+    /// as soon as a pinch or a double-tap magnifies the picture, back once it is fitted again.
+    @ViewBuilder
+    private var captionOverlay: some View {
+        if let caption {
+            FullScreenCoverCaptionView(caption)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { captionHeight = $0 }
+                .opacity(shownZoom.isZoomed ? 0 : 1)
+                .animation(.easeInOut(duration: 0.2), value: shownZoom.isZoomed)
+                .allowsHitTesting(false)
+        }
+    }
+
+    private var pictureLabel: Text {
+        if let caption {
+            Text(caption.title)
+        } else {
+            Text("cover.accessibility_label")
         }
     }
 
@@ -156,6 +198,20 @@ struct FullScreenCoverView: View {
         }
         dismiss()
     }
+
+    private func fitted(_ image: Image) -> some View {
+        image
+            .resizable().scaledToFit()
+            // Measured before `scaleEffect`, which leaves layout alone: this is the fitted
+            // size whatever the current zoom.
+            .onGeometryChange(for: CGSize.self) { $0.size } action: { fittedSize = $0 }
+            .overlay(alignment: .bottom) {
+                captionOverlay
+                    .alignmentGuide(.bottom) { dimensions in
+                        dimensions[.top] - DesignSystem.Spacing.large.rawValue
+                    }
+            }
+    }
 }
 
 extension FullScreenCoverView {
@@ -166,4 +222,16 @@ extension FullScreenCoverView {
         copy.closesOnSwipeDown = true
         return copy
     }
+
+    /// Shows `caption` under the fitted picture.
+    func caption(_ caption: FullScreenCoverCaption?) -> Self {
+        var copy: Self = self
+        copy.caption = caption
+        return copy
+    }
+}
+
+#Preview("Peinture") {
+    FullScreenCoverView(.asset(EmptyStatePainting.strandgade.assetName))
+        .caption(EmptyStatePainting.strandgade.caption)
 }

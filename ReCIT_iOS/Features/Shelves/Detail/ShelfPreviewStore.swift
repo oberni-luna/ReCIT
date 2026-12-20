@@ -77,5 +77,7 @@ struct ShelfPreviewStore: PreviewModifier {
             .modelContainer(context)
             .environment(ShelfModel(apiService: apiService))
             .environment(UserModel(apiService: apiService))
+            .environment(SortFlowPresentation())
+            .environment(TabRouter())
     }
 }

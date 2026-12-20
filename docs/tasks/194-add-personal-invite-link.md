@@ -21,12 +21,13 @@ created: 2026-12-20
   - Le bouton envoie `request` par le chemin existant de `UserModel` (optimiste) et ferme la feuille. Le profil derrière montre la demande envoyée.
   - Vérifié dans le code serveur d'inventaire.io (`solve_intent.ts`) : si l'invitant·e m'avait déjà demandé (`otherRequested`), `request` crée l'amitié tout de suite (`simultaneousRequest`). Sinon l'invitant·e accepte à la main.
   - Pas d'acceptation automatique, et aucune session de l'invitant·e côté serveur.
-- **App absente** : la page de téléchargement de 0101, avec un objet « invitation ».
-  - Photo et nom de l'invitant·e sous le titre « Olivier t'a invité·e sur Ex-libris ».
-  - Le bloc de téléchargement ne change pas.
+- **App absente** : la page de téléchargement de 0101, avec un objet « invitation » (maquette `L5`, revue par Olivier).
+  - La photo de l'invitant·e, son nom en titre, puis « t'a invité·e à utiliser Ex-libris » en dessous.
+  - Pas de ligne « Vous verrez chacun·e… » sur la page.
+  - Le bloc de téléchargement perd son titre « Vos livres, et ceux qui circulent ». Sa phrase passe au tutoiement : « Range ta bibliothèque, partage tes listes, prête tes livres à tes ami·es. »
   - Sous les badges : « Une fois l'app installée, touche à nouveau ce lien. »
   - « Continuer sur inventaire.io → » mène à `inventaire.io/users/<username>`.
-  - Aperçu : `og:title` = le titre, `og:image` = l'image Ex-libris fixe de 0099.
+  - Aperçu : `og:title` = « Olivier t'a invité·e à utiliser Ex-libris », `og:image` = l'image Ex-libris fixe de 0099.
   - nginx : `/invite` rejoint les chemins de l'app. Le repli `302` mène à `inventaire.io/users/<username>`.
   - AASA : nouveau chemin `/invite/*`, jusqu'à 6 h de CDN Apple après le déploiement.
 - **Pas de presse-papiers ni d'install différée** sur iOS : la phrase de la page suffit.
@@ -48,8 +49,8 @@ created: 2026-12-20
 - [ ] `/invite/<moi>` → la feuille Profil.
 - [ ] Déconnecté·e : `/invite/X` → après inscription ou connexion, profil de X puis la feuille.
 - [ ] Glisser la feuille vers le bas la ferme sans rien envoyer.
-- [ ] Sans l'app, `https://link.exlibris.lunabee.ovh/invite/X` → page de téléchargement : photo et nom de X, titre, badges, « Une fois l'app installée, touche à nouveau ce lien. », « Continuer sur inventaire.io → » vers `inventaire.io/users/X`. Tests Python dans `scripts/deeplinks/preview/tests/`.
-- [ ] Aperçu du lien dans une messagerie : titre « X t'a invité·e sur Ex-libris », image Ex-libris.
+- [ ] Sans l'app, `https://link.exlibris.lunabee.ovh/invite/X` → page de téléchargement : photo de X, « X » en titre, « t'a invité·e à utiliser Ex-libris », la phrase « Range ta bibliothèque, partage tes listes, prête tes livres à tes ami·es. », les badges, « Une fois l'app installée, touche à nouveau ce lien. », « Continuer sur inventaire.io → » vers `inventaire.io/users/X`. Tests Python dans `scripts/deeplinks/preview/tests/`.
+- [ ] Aperçu du lien dans une messagerie : titre « X t'a invité·e à utiliser Ex-libris », image Ex-libris.
 - [ ] X inconnu : la page générique, et l'app ouvre `inventaire.io/users/X` dans Safari.
 - [ ] Chaque nouvelle chaîne existe en fr et en en dans `Localizable.xcstrings`.
 

@@ -17952,7 +17952,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vos livres sont là. Il reste à leur faire une place sur des étagères."
+            "value" : "Tes livres sont là. Il reste à leur faire une place sur des étagères."
           }
         }
       }
@@ -17969,7 +17969,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Étape suivante : ranger vos livres"
+            "value" : "Étape suivante : ranger tes livres"
           }
         }
       }

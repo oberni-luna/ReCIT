@@ -169,6 +169,7 @@ Round 1, four bricks, one `wa-implementer`.
   - Ids `e2e.friends.empty.share`, `e2e.addFriends.share`.
   - Groups keep the e-mail invitation. The friends e-mail path is kept but no longer reachable.
   - Proof: `** BUILD SUCCEEDED **`, E2E `** TEST BUILD SUCCEEDED **`, `** TEST SUCCEEDED **` 1492/0.
+- **Round 6 (feedback).** The « Ranger » card uses tutoiement: « Étape suivante : ranger tes livres », « Tes livres sont là. … ». Proof: `** TEST SUCCEEDED **`.
 
 ## Review
 
@@ -177,6 +178,13 @@ Round 1, four bricks, one `wa-implementer`.
 manual validation — not run by agent
 
 ## Feedback
+
+### Round 6 · 2026-12-20
+
+- **Asked:** « Oui, tutoie-la » (the 0021 « Ranger » card).
+- **Triage:** adjustment (wording, tutoiement per `wording.md`).
+- **Change:** 2 FR strings in `Localizable.xcstrings`, inline (`inline`).
+- **Review:** deferred to /wa-validate. **Verify:** round 6: manual validation — not run by agent. **Rule captured:** none (tutoiement already in `wording.md`).
 
 ### Round 5 · 2026-12-20
 

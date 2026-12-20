@@ -13,13 +13,16 @@
 
 import SwiftUI
 import SwiftData
+import LBSnackBar
 
 struct BookDetailView: View {
     @Environment(EntityModel.self) private var entityModel
     @Environment(UserModel.self) private var userModel
     @Environment(GenreEnrichmentModel.self) private var genreEnrichmentModel
+    @Environment(InventoryModel.self) private var inventoryModel: InventoryModel
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.snackBar) private var snackBar: SnackBarAction
 
     @State private var viewModel: BookViewModel
     @State private var nextEntityDestination: NavigationDestination?
@@ -51,6 +54,15 @@ struct BookDetailView: View {
         return nil
     }
 
+    private var inventoryAddition: BookInventoryAddition {
+        .init(
+            inventoryModel: inventoryModel,
+            userModel: userModel,
+            modelContext: modelContext,
+            snackBar: snackBar
+        )
+    }
+
     /// My copy of this edition, if I have one.
     ///
     /// The `isStillInTheStore` test comes first because this runs on the screen that does the
@@ -78,6 +90,7 @@ struct BookDetailView: View {
                 List {
                     Group {
                         headerSection(edition: edition)
+                        addToInventorySection(edition: edition)
                         otherEditionsSection()
                         communitySection(edition: edition)
                         myCopySection(edition: edition)
@@ -158,6 +171,18 @@ struct BookDetailView: View {
         }
     }
 
+    /// « Ajouter à l'inventaire », for an edition with no copy in the store, mine or anyone's: once
+    /// someone I know has it, « Dans la communauté » takes its place and the « … » menu still
+    /// adds it. Gone by itself once inventaire.io has created my copy.
+    @ViewBuilder
+    func addToInventorySection(edition: Edition) -> some View {
+        if iOwn(edition) == nil && othersItems(of: edition).isEmpty {
+            BookAddToInventorySection {
+                await inventoryAddition.add(edition)
+            }
+        }
+    }
+
     /// A link to the other editions of each underlying work that actually has
     /// some. A work with only this one edition contributes no row; when no
     /// underlying work has siblings the section is absent entirely. Tapping opens
@@ -186,10 +211,7 @@ struct BookDetailView: View {
 
     @ViewBuilder
     func communitySection(edition: Edition) -> some View {
-        // Deleted copies are dropped before `ownerId` is read: the list can still hold the one
-        // this screen has just removed. See `PersistentModel+StillInTheStore` and issue 0065.
-        let othersItems: [InventoryItem] = edition.items
-            .filter { $0.isStillInTheStore && $0.ownerId != userModel.myUser?._id }
+        let othersItems: [InventoryItem] = othersItems(of: edition)
         let requestRule: TransactionRequestRule = .init(
             copies: edition.items.filter(\.isStillInTheStore).map { ($0.ownerId, edition.uri) },
             myUserId: userModel.myUser?._id
@@ -230,6 +252,14 @@ struct BookDetailView: View {
                 editedEdition = edition
             }
         }
+    }
+
+    /// Everyone else's copies of this edition.
+    ///
+    /// Deleted copies are dropped before `ownerId` is read: the list can still hold the one this
+    /// screen has just removed. See `PersistentModel+StillInTheStore` and issue 0065.
+    private func othersItems(of edition: Edition) -> [InventoryItem] {
+        edition.items.filter { $0.isStillInTheStore && $0.ownerId != userModel.myUser?._id }
     }
 
     /// The genres to show as tags, read off the `Work` objects themselves rather than taken from

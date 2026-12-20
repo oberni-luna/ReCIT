@@ -1,6 +1,6 @@
 ---
 issue: 196
-status: todo
+status: to-test
 wiki: [[features/0080-a-private-note-on-my-copy]], [[features/0090-where-to-find-a-book]]
 note: « Quand un livre n'est ni dans mon inventaire, ni chez aucun de mes amis, je voudrais un CTA "Ajouter à mon inventaire" en dessous de la card de la description + auteurs. »
 created: 2026-12-20
@@ -50,8 +50,21 @@ Dès qu'un·e ami·e a cette édition, la communauté s'affiche et le bouton dis
 
 ## Implementation
 
+- `Features/Book/BookInventoryAddition.swift` (new): `BookInventoryAddition.add(_:)`, the add moved out of `BookActionsModifier` unchanged — `postNewItem(.inventorying, [.friends])`, waits for the server, SnackBar `edition.added_to_inventory` on success, `SnackBarView.error` on failure, `edition.error.no_user` without a user. One copy, called by the « … » menu and by the new button.
+- `Features/Book/BookAddToInventorySection.swift` (new): a section of its own, no cell ground, `AsyncButton` with `.primary()` full width, spinner while sending, label `action.add_to_inventory`, id `e2e.book.addToInventory.cta`, `#Preview`.
+- `Features/Book/BookDetailView.swift`: the section after `headerSection`, before « Autres éditions », when `iOwn(edition) == nil` and `othersItems(of:)` is empty; `othersItems(of:)` lifted out of `communitySection` so both read the same filter. The button leaves by itself once the store has my copy (ADR 0001).
+- `Features/Book/BookActions.swift`: the menu calls `BookInventoryAddition`; its id `e2e.book.addToInventory` unchanged.
+- `Localizable.xcstrings`: fr `edition.added_to_inventory` → « Ajouté à ton inventaire » (also shown by the scanner), fr `edition.error.add_failed` → « … à ton inventaire. » (unused by code, changed per spec). English unchanged.
+- Build: `** BUILD SUCCEEDED **` (iPhone 17, `-skipPackagePluginValidation`, SwiftLint clean, baseline untouched). Tests: `** TEST SUCCEEDED **`, 1491 passed, 0 failed, integration suite skipped by its gate.
+- No new unit test: the rule is two store reads in the view, the add is the existing `postNewItem`.
+- Branch rebased on `main` (cba721f0) before coding.
+
 ## Review
 
+→ /wa-validate (`review.when: on_validation`).
+
 ## Verification
+
+manual validation — not run by agent
 
 ## Feedback

@@ -38,6 +38,8 @@ Le tutoiement est la voix cible (2026-11-04), déjà celle de la fiche App Store
 
 <!-- - "Your trip has been saved!" → (removed, checkmark) · success -->
 
+- « Olivier t'as invité sur Ex-Libris » → « Olivier t'a invité·e sur Ex-libris » · titre d'invitation
+
 ## The ladder — every string
 
 Go down in order, **stop at first rung that works**. Most strings stop at 1 or 2. Details + before/after: `wording/ladder.md`.

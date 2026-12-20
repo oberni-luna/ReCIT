@@ -153,8 +153,8 @@ struct NetworkActivityFeedTests {
             copy(of: [third], by: "camille", daysAgo: 4, in: context)
         ]
 
-        let podium: [ActivityEntity] = feed(items: items, works: [first, second, third]).podium(.works)
-        let short: [ActivityEntity] = feed(items: items, works: [first, second]).podium(.works)
+        let podium: [NetworkActivityDigest.Entity] = feed(items: items, works: [first, second, third]).podium(.works)
+        let short: [NetworkActivityDigest.Entity] = feed(items: items, works: [first, second]).podium(.works)
 
         #expect(podium.map(\.entry.uri) == ["wd:first", "wd:second", "wd:third"])
         #expect(podium.map(\.rank) == [1, 2, 3])

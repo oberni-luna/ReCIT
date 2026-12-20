@@ -9,7 +9,7 @@ import Foundation
 
 /// A copy of a work in a friend's inventory, as the score reads it. An edition of several works
 /// makes one per work.
-struct NetworkCopy: Equatable, Sendable {
+nonisolated struct NetworkCopy: Equatable, Sendable {
     let workUri: String
     let ownerId: String
     let created: Date

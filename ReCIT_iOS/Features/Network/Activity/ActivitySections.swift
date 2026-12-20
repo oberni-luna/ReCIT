@@ -10,38 +10,37 @@ import SwiftUI
 
 /// Activité once I have a network, section by section; each one empty is left out.
 struct ActivitySections: View {
-    let feed: NetworkActivityFeed
+    let content: NetworkActivityContent
 
     @Binding var path: NavigationPath
 
     var body: some View {
-        let now: Date = .now
-        if let featured = feed.featured(at: now) {
+        if let featured = content.featured {
             ActivityFeaturedSection(
                 work: featured,
-                holders: feed.holders(of: featured.entry),
-                interval: NetworkPopularity.featuredInterval(endingAt: now),
+                holders: content.featuredHolders,
+                interval: content.featuredInterval,
                 path: $path
             )
         }
 
-        if feed.latestBooks.isEmpty == false {
+        if content.latestBooks.isEmpty == false {
             ActivityLatestBooksSection(
-                items: Array(feed.latestBooks.prefix(NetworkActivityFeed.latestBooksLimit)),
-                showsSeeAll: feed.latestBooks.count > NetworkActivityFeed.latestBooksLimit
+                items: content.latestBooks,
+                showsSeeAll: content.hasMoreLatestBooks
             )
         }
 
         ActivityPodiumSection(
-            works: feed.podium(.works),
-            authors: feed.podium(.authors),
+            works: content.podiumWorks,
+            authors: content.podiumAuthors,
             path: $path
         )
 
-        if feed.recentLists.isEmpty == false {
+        if content.recentLists.isEmpty == false {
             ActivityRecentListsSection(
-                entries: Array(feed.recentLists.prefix(NetworkActivityFeed.recentListsLimit)),
-                showsSeeAll: feed.recentLists.count > NetworkActivityFeed.recentListsLimit,
+                entries: content.recentLists,
+                showsSeeAll: content.hasMoreRecentLists,
                 path: $path
             )
         }
@@ -49,25 +48,14 @@ struct ActivitySections: View {
 }
 
 #Preview(traits: .modifier(ActivityPreviewStore())) {
-    @Previewable @Query(sort: \InventoryItem.created, order: .reverse) var items: [InventoryItem]
-    @Previewable @Query var users: [User]
-    @Previewable @Query var lists: [EntityList]
-    @Previewable @Query var works: [Work]
+    @Previewable @Environment(\.modelContext) var modelContext: ModelContext
     @Previewable @State var path: NavigationPath = .init()
     NavigationStack {
         List {
-            ActivitySections(
-                feed: .init(
-                    friends: users.filter { $0.relation == .friend },
-                    groups: [],
-                    items: items,
-                    lists: lists,
-                    works: works,
-                    myUserId: ActivityPreviewStore.myUserId
-                ),
-                path: $path
-            )
-            .textCase(nil)
+            if case let .ready(content) = ActivityPreviewStore.state(in: modelContext) {
+                ActivitySections(content: content, path: $path)
+                    .textCase(nil)
+            }
         }
         .applyListBackground(.backgroundDefault)
     }

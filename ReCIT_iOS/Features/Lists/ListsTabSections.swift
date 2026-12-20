@@ -14,7 +14,7 @@
 
 import Foundation
 
-struct ListsTabSections {
+nonisolated struct ListsTabSections {
     let mine: [EntityList]
     let network: [NetworkListEntry]
 

@@ -13,7 +13,7 @@ import Foundation
 ///
 /// Pure: the Activité segment hands it plain values read from the store, and draws À la une and
 /// the palmarès from what comes back.
-struct NetworkPopularity: Sendable {
+nonisolated struct NetworkPopularity: Sendable {
     /// How far back À la une looks.
     static let featuredWindow: TimeInterval = 30 * 24 * 60 * 60
     /// The score under which À la une says nothing.

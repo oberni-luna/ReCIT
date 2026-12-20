@@ -7,7 +7,7 @@
 
 import Foundation
 
-extension NetworkPopularity {
+nonisolated extension NetworkPopularity {
     /// The score of what the store holds of my network.
     ///
     /// - Parameters:

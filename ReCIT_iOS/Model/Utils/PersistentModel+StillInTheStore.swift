@@ -41,7 +41,7 @@ extension PersistentModel {
     ///
     /// Ask it before reading any persisted property of a model this view does not own — the read
     /// is a hard trap once the row is gone, not an optional that comes back nil.
-    var isStillInTheStore: Bool {
+    nonisolated var isStillInTheStore: Bool {
         modelContext != nil && isDeleted == false
     }
 }

@@ -11,47 +11,39 @@ import SwiftUI
 /// Réseau › Activité: what moves among my friends and my groups — the work that circulates now,
 /// my friends' latest books, the palmarès, and the newest lists. Sections only, like the two
 /// other segments, so it slots under the segmented control of `NetworkView`'s list, which reads
-/// the store (ADR 0001) and hands the feed in: nothing is fetched to draw it.
+/// the store through `NetworkActivityModel` and hands its state in: nothing is fetched to draw it.
 struct NetworkActivityView: View {
-    /// `nil` while I have neither friends nor groups.
-    let feed: NetworkActivityFeed?
+    let state: NetworkActivityModel.State
 
     @Binding var path: NavigationPath
 
     @Environment(SyncStatusStore.self) private var syncStatus: SyncStatusStore
 
     var body: some View {
-        if syncStatus.shouldShowPlaceholder(.community) {
-            Section {
-                SyncingInlineRow()
-            }
-        } else if let feed {
-            ActivitySections(feed: feed, path: $path)
-        } else {
+        let isSyncing: Bool = syncStatus.shouldShowPlaceholder(.community)
+        switch state {
+        case let .ready(content) where isSyncing == false:
+            ActivitySections(content: content, path: $path)
+        case .noNetwork where isSyncing == false:
             ActivityInvitationSection {
                 path.append(NavigationDestination.addFriends)
+            }
+        default:
+            // Not worked out yet, or my network still syncing.
+            Section {
+                SyncingInlineRow()
             }
         }
     }
 }
 
 #Preview(traits: .modifier(ActivityPreviewStore())) {
-    @Previewable @Query(sort: \InventoryItem.created, order: .reverse) var items: [InventoryItem]
-    @Previewable @Query var users: [User]
-    @Previewable @Query var lists: [EntityList]
-    @Previewable @Query var works: [Work]
+    @Previewable @Environment(\.modelContext) var modelContext: ModelContext
     @Previewable @State var path: NavigationPath = .init()
     NavigationStack {
         List {
             NetworkActivityView(
-                feed: .init(
-                    friends: users.filter { $0.relation == .friend },
-                    groups: [],
-                    items: items,
-                    lists: lists,
-                    works: works,
-                    myUserId: ActivityPreviewStore.myUserId
-                ),
+                state: ActivityPreviewStore.state(in: modelContext),
                 path: $path
             )
             .textCase(nil)
@@ -65,7 +57,7 @@ struct NetworkActivityView: View {
     @Previewable @State var path: NavigationPath = .init()
     NavigationStack {
         List {
-            NetworkActivityView(feed: nil, path: $path)
+            NetworkActivityView(state: .noNetwork, path: $path)
                 .textCase(nil)
         }
         .applyListBackground(.backgroundDefault)

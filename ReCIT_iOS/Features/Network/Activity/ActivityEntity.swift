@@ -39,6 +39,22 @@ struct ActivityEntity: Identifiable {
 }
 
 extension ActivityEntity {
+    /// The entity a digest names, painted with the edition its uri names in the main context.
+    init(
+        _ entity: NetworkActivityDigest.Entity,
+        edition: Edition?
+    ) {
+        self.init(
+            kind: entity.kind,
+            entry: entity.entry,
+            rank: entity.rank,
+            title: entity.title,
+            subtitle: entity.subtitle,
+            imageUrl: entity.imageUrl,
+            edition: edition
+        )
+    }
+
     static func mock(
         kind: NetworkPopularityKind = .works,
         entry: NetworkPopularityEntry = .init(

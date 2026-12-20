@@ -17,8 +17,6 @@ struct FriendsSegmentView: View {
 
     @Query(sort: \User.username) private var allUsers: [User]
 
-    @State private var isInvitingByEmail: Bool = false
-
     @Binding var path: NavigationPath
 
     /// `relation == .friend`, not "every user that is not me": the store also holds the owners
@@ -76,15 +74,13 @@ struct FriendsSegmentView: View {
                         path.append(NavigationDestination.addFriends)
                     }
                 )
-                .secondaryAction(
-                    .init(title: "network.email_invitation.open", accessibilityIdentifier: AccessibilityID.inviteByEmail) {
-                        isInvitingByEmail = true
-                    }
+                .secondaryShare(
+                    userModel.myUser.map { .user(username: $0.username) },
+                    title: "empty_state.action.invite_friends",
+                    subject: String(localized: "empty_state.friends.share.subject"),
+                    accessibilityIdentifier: AccessibilityID.share
                 )
             )
-            .sheet(isPresented: $isInvitingByEmail) {
-                EmailInvitationSheet(initialAddresses: "", target: .friends)
-            }
         } else {
             Section {
                 ForEach(friends) { friend in
@@ -115,6 +111,6 @@ struct FriendsSegmentView: View {
 private extension FriendsSegmentView {
     enum AccessibilityID {
         static let addFriends: String = "e2e.profile.addFriends"
-        static let inviteByEmail: String = "e2e.profile.inviteByEmail"
+        static let share: String = "e2e.friends.empty.share"
     }
 }

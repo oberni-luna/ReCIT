@@ -19,6 +19,8 @@ struct PaintedEmptyStateView: View {
     private let message: LocalizedStringResource
     private var primaryAction: EmptyStateView.Action?
     private var secondaryAction: EmptyStateView.Action?
+    private var secondaryShare: DeepLinkShareLink?
+    private var secondaryShareIdentifier: String?
     private var showsPainting: Bool = true
 
     init(
@@ -53,7 +55,7 @@ struct PaintedEmptyStateView: View {
             .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, .small)
 
-            if primaryAction != nil || secondaryAction != nil {
+            if primaryAction != nil || secondaryAction != nil || secondaryShare != nil {
                 VStack(spacing: .sMedium) {
                     if let primaryAction {
                         PaintedEmptyStateButton(primaryAction)
@@ -62,6 +64,15 @@ struct PaintedEmptyStateView: View {
                     if let secondaryAction {
                         PaintedEmptyStateButton(secondaryAction)
                             .buttonStyle(.secondary())
+                    } else if let secondaryShare {
+                        if let secondaryShareIdentifier {
+                            secondaryShare
+                                .buttonStyle(.secondary())
+                                .accessibilityIdentifier(secondaryShareIdentifier)
+                        } else {
+                            secondaryShare
+                                .buttonStyle(.secondary())
+                        }
                     }
                 }
             }
@@ -83,6 +94,26 @@ extension PaintedEmptyStateView {
     func secondaryAction(_ action: EmptyStateView.Action?) -> Self {
         var copy: Self = self
         copy.secondaryAction = action
+        return copy
+    }
+
+    /// A second way in that shares `link` through the system's share sheet, drawn as
+    /// `secondaryAction` is. Absent when `link` is `nil` or cannot be built, and ignored when a
+    /// `secondaryAction` is set.
+    /// - Parameters:
+    ///   - link: What the shared link opens.
+    ///   - title: The button's label.
+    ///   - subject: The share's subject and its preview's title.
+    ///   - accessibilityIdentifier: The button's identifier, for UI tests.
+    func secondaryShare(
+        _ link: DeepLink?,
+        title: LocalizedStringResource,
+        subject: String,
+        accessibilityIdentifier: String? = nil
+    ) -> Self {
+        var copy: Self = self
+        copy.secondaryShare = link.map { DeepLinkShareLink($0, subject: subject, title: title) }
+        copy.secondaryShareIdentifier = accessibilityIdentifier
         return copy
     }
 
@@ -117,6 +148,20 @@ extension PaintedEmptyStateView {
     .frame(maxHeight: .infinity)
     .background(.backgroundDefault)
     .preferredColorScheme(.dark)
+}
+
+#Preview("Partage") {
+    PaintedEmptyStateView(
+        .letter,
+        title: "empty_state.friends.title",
+        message: "empty_state.friends.message"
+    )
+    .primaryAction(.init(title: "empty_state.action.add_friends") {})
+    .secondaryShare(
+        .user(username: "lea"),
+        title: "empty_state.action.invite_friends",
+        subject: String(localized: "empty_state.friends.share.subject")
+    )
 }
 
 #Preview("Sans bouton") {

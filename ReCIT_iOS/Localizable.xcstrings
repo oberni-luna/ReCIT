@@ -369,6 +369,23 @@
         }
       }
     },
+    "empty_state.action.invite_friends" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invite friends"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inviter des ami·es"
+          }
+        }
+      }
+    },
     "empty_state.action.scan_book" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -467,6 +484,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ajoute les personnes avec qui tu échanges des livres\u202F: tu verras ce qu’elles possèdent, et pourras leur en emprunter un."
+          }
+        }
+      }
+    },
+    "empty_state.friends.share.subject" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Join me on Ex-libris"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rejoins-moi sur Ex-libris"
           }
         }
       }

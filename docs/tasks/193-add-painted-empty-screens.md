@@ -112,6 +112,7 @@ L'anglais suit `docs/conventions/wording.md`.
 - [ ] iOS 18 : les 9 écrans s'affichent et le plein écran s'ouvre.
 
 - [ ] Livres sans étagère : « Étape suivante : … » au-dessus de la carte « Ranger » a le style du titre des écrans peints (`.title50`).
+- [ ] Ami·es vide, et « Ajouter des ami·es » pendant une recherche : « Inviter des ami·es » ouvre la feuille de partage avec `link.exlibris.lunabee.ovh/users/<moi>` et le sujet « Rejoins-moi sur Ex-libris ».
 
 ## Implementation
 
@@ -162,6 +163,12 @@ Round 1, four bricks, one `wa-implementer`.
   - `** BUILD SUCCEEDED **`, `ReCIT_iOSE2E` `** TEST BUILD SUCCEEDED **`, `** TEST SUCCEEDED **` 1492/0.
 - **Round 3 (feedback).** The heading of the 0021 « Ranger » card (`ShelfEmptyStateCaption`) now uses the painted empty states' title style: `.title50`, with `.small` between the lines. Previously it was `.content400Bold` with `.xSmall`. Proof: `** TEST SUCCEEDED **`.
 - **Round 4 (feedback).** The caption of the « Ranger » card takes the whole card width, inset `.small` like the tag, instead of the narrower `metrics.booksWidth`, and wraps vertically (`fixedSize(horizontal: false, vertical: true)`). Proof: `** TEST SUCCEEDED **`.
+- **Round 5 (feedback).** « Inviter par e-mail » becomes « Inviter des ami·es », a system share of my own profile link (`DeepLink.user`), subject « Rejoins-moi sur Ex-libris ».
+  - Where: the Ami·es empty state, and the « Pas encore sur inventaire.io ? » section of « Ajouter des ami·es ».
+  - `DeepLinkShareLink` takes an optional `title:`. `PaintedEmptyStateView.secondaryShare(_:title:subject:accessibilityIdentifier:)` draws it as the secondary button.
+  - Ids `e2e.friends.empty.share`, `e2e.addFriends.share`.
+  - Groups keep the e-mail invitation. The friends e-mail path is kept but no longer reachable.
+  - Proof: `** BUILD SUCCEEDED **`, E2E `** TEST BUILD SUCCEEDED **`, `** TEST SUCCEEDED **` 1492/0.
 
 ## Review
 
@@ -170,6 +177,16 @@ Round 1, four bricks, one `wa-implementer`.
 manual validation — not run by agent
 
 ## Feedback
+
+### Round 5 · 2026-12-20
+
+- **Asked:**
+  - « Dans le tab réseau / amis, je voudrais remplacer le bouton "inviter par email" par un bouton "Partager Ex-Libris" qui fait un partage iOS avec l'URL de son propre utilisateur. »
+  - « Remplace aussi la fonctionnalité dans la recherche d'ami.e.s »
+  - « Et au lieu de "Partager ex-libris" mets "Inviter des ami.e.s" comme libellé du bouton »
+- **Triage:** adjustment. Criterion added below.
+- **Change:** implementer, no `inline` hunk.
+- **Review:** deferred to /wa-validate. **Verify:** round 5: manual validation — not run by agent. **Rule captured:** none.
 
 ### Round 4 · 2026-12-20
 

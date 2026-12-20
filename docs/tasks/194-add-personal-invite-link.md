@@ -30,7 +30,10 @@ created: 2026-12-20
   - nginx : `/invite` rejoint les chemins de l'app. Le repli `302` mène à `inventaire.io/users/<username>`.
   - AASA : nouveau chemin `/invite/*`, jusqu'à 6 h de CDN Apple après le déploiement.
 - **Pas de presse-papiers ni d'install différée** sur iOS : la phrase de la page suffit.
-- **Maquette Figma** de la feuille et de la page avant le code, une fois le texte fixé.
+- **Maquettes Figma** (fichier `S7IvC6GvlcUFe5IgbtvQq6`, clair seul, 2026-12-20) :
+  - `V1 · Feuille d'invitation · Profil de l'invitant·e` (`1344:6297`), page `Réseau`, section `Réseau · Lien d'invitation (proposition #194)` (`1344:6294`). Feuille à la hauteur de son contenu, grabber, photo 96, titre `Title/title50`, ligne `Content/content300` en `foreground/secondary`, `Button / Large` Primary. Profil derrière sans barre d'onglets (0088).
+  - `L5 · Invitation · iPhone` (`1344:6544`), page `Social Preview et Web`, section `Lien d'invitation · page de téléchargement (proposition #194)` (`1344:6542`), avec sa spec (`1344:6584`). Clone de `L2` : photo, titre, ligne, puis la phrase sous les badges.
+  - À reporter dans `docs/wiki/design-system/figma-library.md` à la clôture.
 - **Hors périmètre** : Android (#197), acceptation automatique, étape e2e (elle enverrait une vraie demande d'ami sur inventaire.io).
 - **Attention** : la copie de travail principale a du travail non commité sur la page de téléchargement (`page.py`, `site.py`, `server.py`, `download.py`, `landing.css`, branche locale `feat/download-page`). Le faire atterrir ou le rebaser avant de toucher ces fichiers.
 

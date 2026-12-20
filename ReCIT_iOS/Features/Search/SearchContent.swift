@@ -68,13 +68,8 @@ struct SearchContent: View {
     @Environment(AppErrorReporter.self) private var errorReporter
     @Environment(RecentSearchStore.self) private var recentSearchStore
 
-    @Environment(TabRouter.self) private var router
-
     @Query private var myItems: [InventoryItem]
     @Query private var friendsItems: [InventoryItem]
-    /// Every reader in the store, to know whether any of them is a friend. Filtered in Swift:
-    /// `relation` is computed, and a `#Predicate` cannot see it.
-    @Query private var users: [User]
 
     /// What inventaire.io is doing and what it answered, for as long as the screen is showing
     /// that answer. Not persisted, and not `SearchModel`'s business: it is one screen's view of
@@ -179,28 +174,6 @@ struct SearchContent: View {
         }
     }
 
-    /// My friends' copies still in the store, most recent first.
-    private var liveFriendsItems: [InventoryItem] {
-        friendsItems.filter(\.isStillInTheStore)
-    }
-
-    /// What « Chez mes amis » draws: at rest only, an invitation without a friend, nothing when
-    /// my friends have no book. See `FriendsCarouselState`.
-    private var friendsCarouselState: FriendsCarouselState {
-        FriendsCarouselState.current(
-            phase: phase,
-            hasFriends: users.contains { $0.relation == .friend },
-            friendsBookCount: liveFriendsItems.count
-        )
-    }
-
-    /// The books the carousel shows, cut to the state's count.
-    private var friendsCarouselItems: [InventoryItem] {
-        guard case .recent(let shownCount, _) = friendsCarouselState else { return [] }
-
-        return Array(liveFriendsItems.prefix(shownCount))
-    }
-
     /// The recents the screen would draw right now — the displayed three, or nothing at all
     /// when the field is past the threshold and the recents have given the screen away.
     private var recentSearches: [String] {
@@ -212,12 +185,9 @@ struct SearchContent: View {
     /// Whether the screen has nothing but an absence to show: the field is open, empty, and no
     /// search has ever been sent from this account on this device. First launch, and the state
     /// « Effacer » comes back to.
-    ///
-    /// « Chez mes amis » counts as something to show: with the carousel or its invitation on
-    /// screen, the rest state is not empty, and a sentence saying it is would contradict it.
     private var showsEmptyRecents: Bool {
         if case .recents = phase {
-            recentSearches.isEmpty && friendsCarouselState == .hidden
+            recentSearches.isEmpty
         } else {
             false
         }
@@ -257,12 +227,6 @@ struct SearchContent: View {
                         SearchListsFriendsGroupsSections(localQuery, myUserId: user._id)
                     }
 
-                    SearchFriendsSection(
-                        state: friendsCarouselState,
-                        items: friendsCarouselItems,
-                        onInvite: router.openNetwork
-                    )
-
                     if case .suggesting(let query) = phase {
                         SearchSuggestionsSection(query: query) { suggestion in
                             submission = suggestion
@@ -279,8 +243,8 @@ struct SearchContent: View {
                 }
                 .listStyle(.insetGrouped)
                 .applyListBackground(.backgroundGrouped)
-                // A change of phase as one movement: the carousel leaving at the first character,
-                // and the sections arriving, leaving and moving with it. Keyed on the phase's
+                // A change of phase as one movement: the recents leaving at the first character,
+                // and the sections arriving, leaving and moving with them. Keyed on the phase's
                 // step rather than on the phase, which carries the query: a keystroke that only
                 // refilters what is already there is not animated. See issue 0115.
                 .animation(.smooth, value: phaseStep)

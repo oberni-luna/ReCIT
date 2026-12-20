@@ -50,7 +50,7 @@ Les crédits sous le cadre donnent le titre en italique avec l'année, puis « V
 - **Réseau · Activité** : quand je n'ai ni ami·e ni groupe (`feed == nil`). Remplace `ActivityInvitationSection`.
 - **Réseau · Ami·es** : quand je n'ai aucun ami·e. Les invitations reçues restent en haut, le tableau vient dessous. Le lien « Ajouter des ami·es » sous la liste disparaît dans ce cas : le CTA principal fait la même chose.
 - **Réseau · Groupes** : quand je ne suis dans aucun groupe. Les invitations et demandes envoyées restent en haut, le tableau vient dessous. Remplace l'`EmptyStateView` actuel.
-- **Recherche** : au repos, sans recherche récente ni « Chez mes amis » (`showsEmptyRecents`). Pas de bouton. Quand le clavier est sorti, le tableau disparaît : il ne reste que le titre et la phrase, centrés dans la bande au-dessus du clavier. Le tableau revient quand le clavier se ferme.
+- **Recherche** : au repos, sans recherche récente (`showsEmptyRecents`). « Chez mes ami·es » n'apparaît plus au repos : les livres des ami·es ne répondent qu'à une recherche saisie (retour, round 2). Pas de bouton. Quand le clavier est sorti, le tableau disparaît : il ne reste que le titre et la phrase, centrés dans la bande au-dessus du clavier. Le tableau revient quand le clavier se ferme.
 - **Étagère** (onglet Livres) : quand l'étagère n'a aucun livre. Le bouton épinglé « Ajouter des livres » est masqué tant qu'elle est vide.
 - **Liste** (onglet Livres) : quand la liste n'a aucun élément. La barre d'ajout est masquée tant qu'elle est vide.
 - **Feuille « Ajouter à « … » »** : quand je n'ai aucun livre. Remplace l'état vide actuel (`shelf.add_books.no_books`).
@@ -99,7 +99,7 @@ L'anglais suit `docs/conventions/wording.md`.
 - [ ] Réseau sans ami·e ni groupe : Activité montre « Soleil dans le salon III ». « Ajouter des ami·es » pousse la recherche de lecteur·ices, « Trouver un groupe » pousse « Trouver un groupe ».
 - [ ] Ami·es sans ami·e : « Ida lisant une lettre ». « Inviter par e-mail » ouvre la feuille d'invitation. Avec une invitation reçue, elle s'affiche au-dessus du tableau.
 - [ ] Groupes sans groupe : « Les quatre pièces ». « Créer un groupe » ouvre « Nouveau groupe ».
-- [ ] Recherche au repos sans récentes ni « Chez mes amis » : « Les Hautes Fenêtres », « Cherche un livre », aucun bouton. Le clavier sort → le tableau disparaît, le titre et la phrase restent visibles au-dessus du clavier. Le clavier se ferme → le tableau revient.
+- [ ] Recherche au repos : jamais de « Chez mes ami·es », ni carrousel ni invitation. Avec des récentes, seules les récentes. Sans récentes : « Les Hautes Fenêtres », « Cherche un livre », aucun bouton. Le clavier sort → le tableau disparaît, le titre et la phrase restent visibles au-dessus du clavier. Le clavier se ferme → le tableau revient.
 - [ ] Mon étagère vide : « Poussière dansant… », « Ajouter des livres » ouvre la feuille d'ajout, aucun bouton épinglé en bas.
 - [ ] Ma liste vide : « Intérieur, femme lisant », sans barre d'ajout. « Rechercher un livre » et « Scanner un livre » ouvrent l'ajout à la liste.
 - [ ] Feuille « Ajouter à « … » » sans livre : « Repos » et « Tu n'as pas encore de livre ». « Scanner un livre » ferme la feuille et ouvre le scanner par lots.
@@ -151,6 +151,13 @@ Round 1, four bricks, one `wa-implementer`.
   - Ida: HD cropped or full 800 px.
   - Credit titles are upright: there is no Alegreya Italic. Add the font?
   - The 0021 « Ranger » card still uses vouvoiement.
+- **Round 2 (feedback).** « Chez mes ami·es » leaves Recherche at rest.
+  - `SearchContent` no longer mounts `SearchFriendsSection`, and `showsEmptyRecents` = phase `.recents` && no recent search.
+  - Deleted: `SearchFriendsSection`, `SearchFriendsInvitationTag`, `FriendsCarouselCover`, `FriendsCarouselState` and its 7 tests.
+  - `FriendsLatestBooksView` stays: Activité's « Tout voir » still pushes it.
+  - Strings −2, `.swiftlint.baseline` 4114 → 4094.
+  - The E2E Activité marker `e2e.searchFriends.invite`, dead since round 1, is replaced by `e2e.activity.empty.addFriends`.
+  - `** BUILD SUCCEEDED **`, `ReCIT_iOSE2E` `** TEST BUILD SUCCEEDED **`, `** TEST SUCCEEDED **` 1492/0.
 
 ## Review
 
@@ -159,3 +166,10 @@ Round 1, four bricks, one `wa-implementer`.
 manual validation — not run by agent
 
 ## Feedback
+
+### Round 2 · 2026-12-20
+
+- **Asked:** « Enlève la section "chez les amis" de la recherche quand pas de texte de recherche. On l'affiche qu'à partir du moment où on renseigne une search string »
+- **Triage:** adjustment. The Recherche criterion is updated.
+- **Change:** the carousel and invitation are removed at rest. While typing, friends' copies still answer in the local section. Implementer, no `inline` hunk.
+- **Review:** deferred to /wa-validate. **Verify:** round 2: manual validation — not run by agent. **Rule captured:** none.

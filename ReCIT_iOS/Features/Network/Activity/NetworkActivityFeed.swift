@@ -15,7 +15,7 @@ import Foundation
 /// faults thousands of rows, seconds of work on a reader with twenty friends. It leaves the actor
 /// as a `digest(at:)`, named by ids.
 nonisolated struct NetworkActivityFeed {
-    /// As many as « Chez mes amis » shows in Recherche (`FriendsCarouselState.limit`).
+    /// How many of my friends' latest copies Nouveautés shows.
     static let latestBooksLimit: Int = 10
     static let recentListsLimit: Int = 4
 

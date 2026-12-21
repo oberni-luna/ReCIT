@@ -1,6 +1,6 @@
 ---
 issue: 203
-status: todo
+status: to-close
 wiki: [[features/0104-reseau-activity-tab]], [[features/0028-network-tab-and-groups]], [[features/0018-reader-network]]
 note: Le « + » de Réseau propose les actions du segment affiché.
 created: 2026-12-21
@@ -33,3 +33,39 @@ created: 2026-12-21
 - [ ] « Rejoindre un groupe » → écran de recherche de groupes, titré « Rejoindre un groupe ».
 - [ ] « Créer un groupe » → feuille de création ; un groupe créé s'ouvre.
 - [ ] Segment Groupes : la section du bas dit « Rejoindre un groupe » et « Créer un groupe ».
+
+## Implementation
+
+stacked on: wa/194-add-personal-invite-link, wa/202-add-network-count-to-reseau — both landed; rebased onto `sprint/reseau` at close
+
+- `NetworkView` : un seul `Menu("action.add", systemImage: "plus")` (`e2e.network.addMenu`) sur les trois segments. Entrées ami·e si `segment.offersFriendActions`, entrées groupe si `segment.offersGroupActions` (`NetworkSegment`, switches exhaustifs). Ids `e2e.network.findFriend`, `.inviteFriend`, `.joinGroup`, `.createGroup` ; `e2e.network.add` retiré (aucun UITest ne l'utilisait).
+- « Inviter un·e ami·e » = `DeepLinkShareLink(.invite(username:))`, masqué tant que `myUser` est nil.
+- `DeepLinkShareLink.title(_:systemImage:)` : image optionnelle, pour une ligne de menu avec icône. Appelants existants inchangés.
+- `DeepLinkShareLink.invite(from:)` : le lien d'invitation et son sujet en un appel, pour le menu et `ReaderSearchView`.
+- Catalogue : `groups.find` → « Rejoindre un groupe » / « Join a group » (section Groupes, titre de `FindGroupsView`, état vide, `NetworkActivityView`). Nouvelles clés `network.find_friend`, `network.invite_friend`. `network.add_friend` retirée (plus utilisée).
+- Build : `** BUILD SUCCEEDED **` (iPhone 17, SwiftLint propre). Pas de test : aucune logique pure.
+
+## Review
+
+### Round 1 — validation (2026-12-21)
+
+Rebased onto `sprint/reseau` (holding #194, #202, #206); catalogue conflict resolved by key.
+
+- 🟡 [style] `@Environment(UserModel.self) private var userModel: UserModel` carries a type annotation → kept: SwiftLint's `explicit_type_interface` fails the build without it.
+- 🟡 [elegance] `segment != .groups` / `!= .friends` negative tests on a three-case enum → fixed: `NetworkSegment.offersFriendActions` / `offersGroupActions`, exhaustive switches.
+- 🟡 [style] `network.find_friend` out of the catalogue's local key order → fixed: moved after `network.count %lld %lld`.
+
+### Round 2 — autofix delta
+
+clean · style ✓ · elegance ✓ · structure ✓ · correctness ✓
+
+### Round 3 — invite share factory
+
+The review of #204 found the invite share built by hand in four places: `DeepLinkShareLink.invite(from:)` added here, used by the « + » menu and `ReaderSearchView`.
+
+- 🟡 [elegance] the empty Ami·es state still pairs link and subject by hand (`secondaryShare` takes them apart) → kept; the factory's doc narrowed to the two places it serves.
+- 🟡 [style] chained modifiers left at the call's indent after folding it onto one line (`NetworkView`, `ReaderSearchView`) → fixed. Cap reached; build passes.
+
+## Verification
+
+- manual validation — not run by agent (l'implementer n'avait pas d'outil de simulateur)

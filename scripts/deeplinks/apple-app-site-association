@@ -9,7 +9,8 @@
           { "/": "/groups/*", "comment": "A group, by its slug" },
           { "/": "/lists/*", "comment": "A list, or one of its elements, by their ids" },
           { "/": "/items/*", "comment": "A copy of a book, by its id" },
-          { "/": "/shelves/*", "comment": "An étagère, by its id" }
+          { "/": "/shelves/*", "comment": "An étagère, by its id" },
+          { "/": "/invite/*", "comment": "An invitation from a reader, by their username" }
         ]
       }
     ]

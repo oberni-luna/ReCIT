@@ -127,10 +127,22 @@ done
 while IFS=$'\t' read -r kind path; do
     if [ -n "$path" ]; then
         preview "$kind" "$path"
+        if [ "$kind" = reader ]; then
+            invite_path="/invite/${path#/users/}"
+        fi
     else
         echo "robot $kind: skipped"
     fi
 done < <(python3 "$HERE/find_public_objects.py")
+
+# A reader's invitation without the app: its page, and the app's own scheme for its second step
+# (expect 200 and yes). On the same public reader, so no name is kept here.
+if [ -n "${invite_path:-}" ]; then
+    status="$(curl -sS -A "$PERSON" -o "$BUILD/landing.html" -w "%{http_code}" "https://$HOST$invite_path")"
+    echo "person $status invitation: exlibris://invite $(holds 'href="exlibris://invite/')"
+else
+    echo "person invitation: skipped"
+fi
 
 # Both images are 1200 × 630 JPEGs: expect image/jpeg, well under WhatsApp's size limit.
 book_image="$(curl -sS -A "$ROBOT" "https://$HOST/entity/isbn:9782070360024" | meta image)"

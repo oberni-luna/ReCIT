@@ -2,7 +2,7 @@ import unittest
 from dataclasses import replace
 
 from app.page import APP_STORE_URL, GOOGLE_PLAY_URL, PageURLs, render
-from app.tags import GENERIC, Preview
+from app.tags import GENERIC, INVITATION_PITCH, Invitation, Preview
 
 URLS: PageURLs = PageURLs(
     page="https://link.exlibris.lunabee.ovh/entity/wd:Q1",
@@ -10,7 +10,8 @@ URLS: PageURLs = PageURLs(
     favicon="https://link.exlibris.lunabee.ovh/og/favicon.png",
     apple_touch_icon="https://link.exlibris.lunabee.ovh/og/apple-touch-icon.png",
     inventaire="https://inventaire.io/entity/wd:Q1?a=1&b=2",
-    assets="https://link.exlibris.lunabee.ovh/og/"
+    assets="https://link.exlibris.lunabee.ovh/og/",
+    stylesheet="https://link.exlibris.lunabee.ovh/og/landing.css?v=0123456789ab"
 )
 BOOK_URLS: PageURLs = replace(
     URLS,
@@ -107,8 +108,9 @@ class RenderTests(unittest.TestCase):
                 f'<meta name="apple-itunes-app" content="app-id=6795534325, app-argument={URLS.page}">',
                 '<a href="https://inventaire.io/entity/wd:Q1?a=1&amp;b=2">Continuer sur inventaire.io\u00a0→</a>',
                 "Ex-libris s'appuie sur inventaire.io, une base de livres libre et ouverte.",
+                "Votre compte inventaire.io fonctionne dans l'app.",
                 "Vos livres, et ceux qui circulent",
-                f'<link rel="stylesheet" href="{URLS.assets}landing.css">',
+                f'<link rel="stylesheet" href="{URLS.stylesheet}">',
                 '<meta name="viewport" content="width=device-width, initial-scale=1">'
             ):
                 with self.subTest(heading=preview.heading, expected=expected):
@@ -124,3 +126,76 @@ class RenderTests(unittest.TestCase):
         self.assertNotIn("<script>", html)
         self.assertNotIn('"x"', html)
         self.assertEqual(html.count("&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt;"), 10)
+
+
+INVITATION_URLS: PageURLs = replace(
+    URLS,
+    page="https://link.exlibris.lunabee.ovh/invite/L%C3%A9a",
+    inventaire="https://inventaire.io/users/L%C3%A9a",
+    photo="https://link.exlibris.lunabee.ovh/og/user/7a1c9e0b2d4f6a8c0e2b4d6f8a0c2e4b6d8f0a1c.jpg",
+    app="exlibris://invite/L%C3%A9a"
+)
+INVITATION: Invitation = Invitation(
+    "Léa t’a invité·e à utiliser Ex-libris",
+    INVITATION_PITCH,
+    heading="Léa",
+    photo_url="/img/users/7a1c9e0b2d4f6a8c0e2b4d6f8a0c2e4b6d8f0a1c"
+)
+
+
+class InvitationPageTests(unittest.TestCase):
+    def test_shows_the_reader_s_photo_name_and_what_they_did(self) -> None:
+        html: str = render(INVITATION, INVITATION_URLS)
+
+        self.assertIn('<main class="landing landing--invitation">', html)
+        self.assertIn(f'<img class="photo" src="{INVITATION_URLS.photo}" alt="" width="96" height="96">', html)
+        self.assertIn("<h1>Léa</h1>", html)
+        self.assertIn('<p class="invited">t’a invité·e à utiliser Ex-libris</p>', html)
+        self.assertEqual(html.count("<h1"), 1)
+
+    def test_a_reader_without_a_picture_shows_none(self) -> None:
+        html: str = render(INVITATION, replace(INVITATION_URLS, photo=None))
+
+        self.assertNotIn('class="photo"', html)
+        self.assertIn("<h1>Léa</h1>", html)
+
+    def test_says_what_ex_libris_is_for_without_a_title_then_two_steps_to_the_app(self) -> None:
+        html: str = render(INVITATION, INVITATION_URLS)
+
+        for expected in (
+            "<p>Range ta bibliothèque, partage tes listes, prête tes livres à tes ami·es.</p>",
+            '<li><span class="step-number">1</span>',
+            '<p class="step-label">Télécharge l’app</p>',
+            f'<a class="badge badge--app-store" href="{APP_STORE_URL}">',
+            f'<a class="badge badge--google-play" href="{GOOGLE_PLAY_URL}">',
+            '<li><span class="step-number">2</span>',
+            '<p class="step-label">Touche à nouveau <a href="exlibris://invite/L%C3%A9a">ce lien</a></p>',
+            '<a href="https://inventaire.io/users/L%C3%A9a">Continuer sur inventaire.io\u00a0→</a>',
+            "Ex-libris s'appuie sur inventaire.io, une base de livres libre et ouverte.",
+            "Ton compte inventaire.io fonctionne dans l'app.",
+            '<meta name="apple-itunes-app" content="app-id=6795534325, app-argument='
+            'https://link.exlibris.lunabee.ovh/invite/L%C3%A9a">'
+        ):
+            with self.subTest(expected=expected):
+                self.assertIn(expected, html)
+        for absent in ("<h2>", "Vos livres, et ceux qui circulent", "Rangez votre", "Votre compte", 'class="kicker"'):
+            with self.subTest(absent=absent):
+                self.assertNotIn(absent, html)
+
+    def test_its_tags_carry_the_invitation_and_the_static_image(self) -> None:
+        html: str = render(INVITATION, INVITATION_URLS)
+
+        self.assertIn('<meta property="og:title" content="Léa t’a invité·e à utiliser Ex-libris">', html)
+        self.assertIn(f'<meta property="og:description" content="{INVITATION_PITCH}">', html)
+        self.assertIn(f'<meta property="og:image" content="{URLS.image}">', html)
+
+    def test_escapes_the_reader_and_every_url(self) -> None:
+        hostile: str = '<script>alert("x")</script>'
+        invitation: Invitation = replace(INVITATION, title=hostile, heading=hostile)
+        urls: PageURLs = replace(INVITATION_URLS, photo=hostile, app=f'exlibris://invite/"{hostile}')
+
+        html: str = render(invitation, urls)
+
+        self.assertNotIn("<script>", html)
+        self.assertNotIn('href="exlibris://invite/"', html)
+        self.assertIn("&lt;script&gt;", html)

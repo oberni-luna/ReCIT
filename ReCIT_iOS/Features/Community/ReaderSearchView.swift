@@ -98,7 +98,7 @@ struct ReaderSearchView: View {
                 if isQuerying, let myUser = userModel.myUser {
                     Section {
                         DeepLinkShareLink(
-                            .user(username: myUser.username),
+                            .invite(username: myUser.username),
                             subject: String(localized: "empty_state.friends.share.subject")
                         )
                         .title("empty_state.action.invite_friends")

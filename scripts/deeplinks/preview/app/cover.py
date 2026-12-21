@@ -98,7 +98,7 @@ class Covers:
             _logger.warning("cover %s is not on an allowed host", cover_url)
             return None
         key, url = source
-        missing: list[CoverImage] = [kind for kind in CoverImage if not _mark_used(self._path(key, kind))]
+        missing: list[CoverImage] = [kind for kind in CoverImage if not mark_used(self._path(key, kind))]
         if not missing:
             return key
         try:
@@ -113,7 +113,7 @@ class Covers:
         except (Unreachable, OSError, Image.DecompressionBombError) as error:
             raise CoverUnavailable(url) from error
         for kind, image in images.items():
-            _write_jpeg(image, self._path(key, kind))
+            write_jpeg(image, self._path(key, kind))
         _logger.info("cover %s composed from %s", key, url)
         self._prune()
         return key
@@ -123,7 +123,7 @@ class Covers:
         if not _KEY.fullmatch(key):
             return None
         path: Path = self._path(key, kind)
-        return path if _mark_used(path) else None
+        return path if mark_used(path) else None
 
     def _path(self, key: str, kind: CoverImage) -> Path:
         return self._directory / kind.value / f"{key}.jpg"
@@ -150,13 +150,7 @@ class Covers:
         use is its preview's: a page naming the book marks both images, and only the page names
         its cover alone. Runs only when a book is written, which happens once per book: listing
         the folder then is cheap."""
-        written: list[tuple[float, str]] = []
-        for path in self._directory.glob("*.jpg"):
-            try:
-                written.append((path.stat().st_mtime, path.stem))
-            except FileNotFoundError:
-                continue
-        for _, key in sorted(written)[: max(0, len(written) - self._max_covers)]:
+        for key in least_recently_used(self._directory, self._max_covers):
             for kind in CoverImage:
                 self._path(key, kind).unlink(missing_ok=True)
             _logger.info("cover %s pruned", key)
@@ -198,7 +192,19 @@ def _shadow(mask: Image.Image) -> Image.Image:
     return shadow
 
 
-def _mark_used(path: Path) -> bool:
+def least_recently_used(directory: Path, keep: int) -> list[str]:
+    """The keys of the images at the root of `directory` past the `keep` most recently used, the
+    least recently used first."""
+    written: list[tuple[float, str]] = []
+    for path in directory.glob("*.jpg"):
+        try:
+            written.append((path.stat().st_mtime, path.stem))
+        except FileNotFoundError:
+            continue
+    return [key for _, key in sorted(written)[: max(0, len(written) - keep)]]
+
+
+def mark_used(path: Path) -> bool:
     """Whether the image at `path` exists, its modification time set to now if so: `_prune` reads
     it as the image's last use."""
     try:
@@ -208,7 +214,7 @@ def _mark_used(path: Path) -> bool:
     return True
 
 
-def _write_jpeg(image: Image.Image, path: Path) -> None:
+def write_jpeg(image: Image.Image, path: Path) -> None:
     """Writes beside `path`, then moves into place: a reader never sees half an image."""
     path.parent.mkdir(parents=True, exist_ok=True)
     descriptor, temporary = tempfile.mkstemp(dir=path.parent, suffix=".jpg.tmp")

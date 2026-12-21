@@ -1,13 +1,14 @@
 import unittest
 
 from app.inventaire import Unreachable
-from app.paths import Entity, EntityList, Group, InventoryItem, Shelf, User
+from app.paths import Entity, EntityList, Group, InventoryItem, Invite, Shelf, User
 from app.previews import read_preview
-from app.tags import Preview
+from app.tags import Invitation, Preview
 from tests.support import (
     EDITION_ISBN,
     ELEMENT_ID,
     GROUP_SLUG,
+    INES_PICTURE,
     ITEM_ID,
     LIST_ID,
     SHELF_ID,
@@ -70,6 +71,14 @@ class ReadPreviewTests(unittest.TestCase):
             ["users/by-usernames", "users/by-usernames", "lists/by-creators"]
         )
 
+    def test_reads_an_invitation_s_reader_by_their_username_and_nothing_else(self) -> None:
+        preview: Preview | None = read_preview(Invite("ines"), self.inventaire)
+
+        self.assertIsInstance(preview, Invitation)
+        self.assertEqual(preview.heading, "ines")
+        self.assertEqual(preview.photo_url, INES_PICTURE)
+        self.assertEqual(self.inventaire.requests, [("users/by-usernames", {"usernames": "ines"})])
+
     def test_reads_a_group(self) -> None:
         preview: Preview | None = read_preview(Group(GROUP_SLUG), self.inventaire)
 
@@ -82,6 +91,7 @@ class ReadPreviewTests(unittest.TestCase):
             EntityList(MISSING_ID),
             Shelf(MISSING_ID),
             User("zzqqxxnobody"),
+            Invite("zzqqxxnobody"),
             Group("zzqqxxnobody")
         ):
             with self.subTest(link=link):

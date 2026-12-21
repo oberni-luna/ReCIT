@@ -2,6 +2,9 @@
 
 Each segment is percent-decoded before it is checked, and only a segment that wholly matches what
 inventaire.io allows ever reaches one of its query strings.
+
+Every path is inventaire.io's own but `/invite/<username>`, which inventaire.io knows as
+`/users/<username>`.
 """
 
 import re
@@ -12,6 +15,7 @@ from urllib.parse import quote, unquote
 _ENTITY_URI: re.Pattern[str] = re.compile(r"(?:isbn|wd|inv):[A-Za-z0-9-]+")
 _COUCH_ID: re.Pattern[str] = re.compile(r"[0-9a-f]{32}")
 _SLUG: re.Pattern[str] = re.compile(r"([^.]+)(?:\.[0-9]+)?")
+_INVITE_PREFIX: re.Pattern[str] = re.compile(r"^/invite/")
 
 
 @dataclass(frozen=True)
@@ -89,7 +93,25 @@ class Group:
         return f"/groups/{quote(self.slug)}"
 
 
-Link = Entity | InventoryItem | EntityList | Shelf | User | Group
+@dataclass(frozen=True)
+class Invite:
+    """A reader's invitation to befriend them on Ex-libris, by their username."""
+
+    username: str
+
+    @property
+    def path(self) -> str:
+        """The link's path on link.exlibris.lunabee.ovh; `inventaire_path` gives the reader's page."""
+        return f"/invite/{quote(self.username)}"
+
+    @property
+    def app_url(self) -> str:
+        """The same invitation under the app's own scheme, which Safari hands the app when the page
+        links to it: it never does for an https link on the domain of the page it shows."""
+        return f"exlibris://invite/{quote(self.username, safe='')}"
+
+
+Link = Entity | InventoryItem | EntityList | Shelf | User | Group | Invite
 
 
 def parse(raw_path: str) -> Link | None:
@@ -127,8 +149,20 @@ def parse(raw_path: str) -> Link | None:
             return User(username)
         case ["groups", slug] if _is_slug(slug):
             return Group(slug)
+        case ["invite", username] if _is_username(username):
+            return Invite(username)
         case _:
             return None
+
+
+def inventaire_path(raw_path: str) -> str:
+    """The path of the same page on inventaire.io, query kept: an invitation is the inviting
+    reader's page, every other path is the same.
+
+    Args:
+        raw_path: The path as the client sent it, percent-encoded, with or without a query.
+    """
+    return _INVITE_PREFIX.sub("/users/", raw_path, count=1)
 
 
 def _is_username(segment: str) -> bool:

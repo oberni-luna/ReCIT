@@ -62,6 +62,52 @@ struct DeepLinkTests {
     }
 
     @Test
+    func `an invite link carries the username as typed on the app's domain and under its scheme`() throws {
+        let urls: [String: String] = [
+            "https://link.exlibris.lunabee.ovh/invite/OlivierB_test4": "OlivierB_test4",
+            "https://link.exlibris.lunabee.ovh/invite/Ana%C3%AFs": "Anaïs",
+            "exlibris://invite/OlivierB_test4": "OlivierB_test4",
+            "exlibris://invite/Ana%C3%AFs": "Anaïs",
+            "exlibris://invite/ab": "ab"
+        ]
+
+        for (string, username) in urls {
+            let url: URL = try #require(URL(string: string))
+            #expect(DeepLink(url: url) == .invite(username: username), "\(string)")
+        }
+    }
+
+    @Test
+    func `an invite outside the username rule or any other url of the scheme is not a link`() throws {
+        let urls: [String] = [
+            "https://link.exlibris.lunabee.ovh/invite/a",
+            "https://link.exlibris.lunabee.ovh/invite/a%7Cb",
+            "https://link.exlibris.lunabee.ovh/invite/max.lath",
+            "https://link.exlibris.lunabee.ovh/invite/maxlath/inventory",
+            "https://link.exlibris.lunabee.ovh/invite",
+            "http://link.exlibris.lunabee.ovh/invite/maxlath",
+            "https://inventaire.io/invite/maxlath",
+            "exlibris://invite/a",
+            "exlibris://invite/a%26usernames=b",
+            "exlibris://invite/abcdefghijklmnopqrstu",
+            "exlibris://invite/maxlath/inventory",
+            "exlibris://invite",
+            "exlibris://invite/",
+            "exlibris://users/maxlath",
+            "exlibris://entity/wd:Q535",
+            "exlibris://link.exlibris.lunabee.ovh/invite/maxlath",
+            "exlibris:invite/maxlath",
+            "exlibris:///invite/maxlath",
+            "exlibriss://invite/maxlath"
+        ]
+
+        for string in urls {
+            let url: URL = try #require(URL(string: string))
+            #expect(DeepLink(url: url) == nil, "\(string)")
+        }
+    }
+
+    @Test
     func `a group link carries its slug`() throws {
         let urls: [String: String] = [
             "https://link.exlibris.lunabee.ovh/groups/le-club-de-lecture": "le-club-de-lecture",
@@ -193,6 +239,7 @@ struct DeepLinkTests {
         )
         #expect(DeepLink.item(id: Self.itemId).webURL?.absoluteString == "https://inventaire.io/items/\(Self.itemId)")
         #expect(DeepLink.shelf(id: Self.shelfId).webURL?.absoluteString == "https://inventaire.io/shelves/\(Self.shelfId)")
+        #expect(DeepLink.invite(username: "maxlath").webURL?.absoluteString == "https://inventaire.io/users/maxlath")
     }
 
     @Test
@@ -200,6 +247,7 @@ struct DeepLinkTests {
         let refused: [String: String] = [
             "https://link.exlibris.lunabee.ovh/users/a%7Cb": "https://inventaire.io/users/a%7Cb",
             "https://link.exlibris.lunabee.ovh/users/maxlath/inventory": "https://inventaire.io/users/maxlath/inventory",
+            "https://link.exlibris.lunabee.ovh/invite/a%7Cb": "https://inventaire.io/users/a%7Cb",
             "https://link.exlibris.lunabee.ovh/lists/\(Self.listId)/elements/x?lang=fr":
                 "https://inventaire.io/lists/\(Self.listId)/elements/x?lang=fr"
         ]
@@ -213,9 +261,15 @@ struct DeepLinkTests {
 
     @Test
     func `a link goes to the same page on inventaire.io as its fallback`() throws {
-        let url: URL = try #require(URL(string: "https://link.exlibris.lunabee.ovh/entity/wd:Q535"))
+        let urls: [String] = [
+            "https://link.exlibris.lunabee.ovh/entity/wd:Q535",
+            "https://link.exlibris.lunabee.ovh/invite/maxlath"
+        ]
 
-        #expect(DeepLink.inventaireURL(for: url) == DeepLink(url: url)?.webURL)
+        for string in urls {
+            let url: URL = try #require(URL(string: string))
+            #expect(DeepLink.inventaireURL(for: url) == DeepLink(url: url)?.webURL, "\(string)")
+        }
     }
 
     @Test
@@ -223,7 +277,8 @@ struct DeepLinkTests {
         let urls: [String] = [
             "https://inventaire.io/users/maxlath",
             "http://link.exlibris.lunabee.ovh/users/maxlath",
-            "exlibris://link.exlibris.lunabee.ovh/users/maxlath"
+            "exlibris://link.exlibris.lunabee.ovh/users/maxlath",
+            "exlibris://invite/maxlath"
         ]
 
         for string in urls {
@@ -245,7 +300,9 @@ struct DeepLinkTests {
             .list(id: Self.listId, elementId: nil),
             .list(id: Self.listId, elementId: Self.elementId),
             .item(id: Self.itemId),
-            .shelf(id: Self.shelfId)
+            .shelf(id: Self.shelfId),
+            .invite(username: "OlivierB_test4"),
+            .invite(username: "Anaïs")
         ]
 
         for link in links {
@@ -266,6 +323,7 @@ struct DeepLinkTests {
                 == "https://link.exlibris.lunabee.ovh/lists/\(Self.listId)/element/\(Self.elementId)"
         )
         #expect(DeepLink.shelf(id: Self.shelfId).url?.absoluteString == "https://link.exlibris.lunabee.ovh/shelves/\(Self.shelfId)")
+        #expect(DeepLink.invite(username: "Anaïs").url?.absoluteString == "https://link.exlibris.lunabee.ovh/invite/Ana%C3%AFs")
     }
 
     @Test
@@ -275,6 +333,7 @@ struct DeepLinkTests {
             .list(id: Self.listId, elementId: "optimistic:\(Self.elementId)"),
             .shelf(id: "optimistic:\(Self.shelfId)"),
             .user(username: "a"),
+            .invite(username: "max.lath"),
             .group(slug: "le club"),
             .entity(uri: "Q535")
         ]

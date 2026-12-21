@@ -43,6 +43,19 @@ class Preview:
     """The line under the name: a book's authors and publisher, else the object's own description."""
 
 
+@dataclass(frozen=True)
+class Invitation(Preview):
+    """A reader's invitation: its page shows the reader and the two steps to the app, never the
+    object layout of the other links."""
+
+    photo_url: str | None = field(default=None, kw_only=True)
+    """The reader's picture as inventaire.io gives it, `/img/users/<hash>`; `None` without one."""
+
+
+INVITATION_PITCH: str = "Range ta bibliothèque, partage tes listes, prête tes livres à tes ami·es."
+"""What Ex-libris is for, said to whoever was invited: the invitation's description and its page's
+pitch."""
+
 GENERIC: Preview = Preview(SITE_NAME, "Vos livres, et ceux qui circulent")
 """What a link says when it names nothing that may be shown: private, missing, unreadable. Its
 page shows no object, only the brand."""
@@ -185,6 +198,25 @@ def of_user(user: dict[str, Any], list_count: int | None) -> Preview | None:
         heading=username,
         kicker=" · ".join(("Lecteur·ice", *([] if bio else counts))),
         detail=bio
+    )
+
+
+def of_invitation(user: dict[str, Any]) -> Invitation | None:
+    """A reader's invitation: who invites, and what Ex-libris is for. Its image is Ex-libris's own,
+    never the reader's picture, which only the page shows.
+
+    Args:
+        user: The reader as `users/by-usernames` answers it.
+    """
+    username: str | None = user.get("username")
+    if not username:
+        return None
+    heading: str = _typeset(username)
+    return Invitation(
+        _typeset(f"{username} t’a invité·e à utiliser {SITE_NAME}"),
+        INVITATION_PITCH,
+        heading=heading,
+        photo_url=user.get("picture") or None
     )
 
 

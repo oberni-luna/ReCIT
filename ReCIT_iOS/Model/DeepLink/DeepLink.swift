@@ -9,7 +9,11 @@ import Foundation
 
 /// An Ex-libris link, `https://link.exlibris.lunabee.ovh/<path>`, read off the URL the system hands
 /// the app when it opens one. The paths are inventaire.io's own, so that the link's server only has
-/// to send the same path to inventaire.io when the app is not installed (`scripts/deeplinks/`).
+/// to send the same path to inventaire.io when the app is not installed (`scripts/deeplinks/`); all
+/// but `/invite/<username>`, which inventaire.io knows as `/users/<username>`.
+///
+/// An invitation also comes as `exlibris://invite/<username>`, the one URL of the app's own scheme:
+/// the download page links to it, because Safari does not hand the app a link to the page it shows.
 ///
 /// A path segment is decoded before it is read, and ends up in a query string: a segment that is
 /// not a whole match of what inventaire.io allows makes the URL no link at all.
@@ -26,10 +30,14 @@ enum DeepLink: Equatable, Sendable {
     case item(id: String)
     /// An étagère, by its id.
     case shelf(id: String)
+    /// A reader's invitation to befriend them, by their username, in whatever case it was typed.
+    case invite(username: String)
 
     /// The domain the links live on. The app claims it in its entitlements, and the server sends
     /// the two files that tie it to the iOS and Android apps.
     static let host: String = "link.exlibris.lunabee.ovh"
+    /// The app's own URL scheme, declared in its Info.plist, which carries invitations only.
+    static let scheme: String = "exlibris"
 
     /// The link itself, `https://link.exlibris.lunabee.ovh/<path>`: what « Partager » hands the
     /// share sheet. `nil` when the case holds a value no link can carry — an id inventaire.io has
@@ -45,15 +53,21 @@ enum DeepLink: Equatable, Sendable {
 
     /// The same page on inventaire.io: where the link goes when the app cannot open it.
     var webURL: URL? {
-        URL(string: "https://inventaire.io\(path)")
+        URL(string: "https://inventaire.io\(Self.inventairePath(of: path))")
     }
 
     /// `nil` for any URL that is not one of the app's links, or one of a shape it does not open.
     init?(url: URL) {
-        guard url.scheme == "https", url.host() == Self.host else { return nil }
-
         let components: [String] = url.pathComponents.filter { $0 != "/" }
-        guard let link = Self.list(at: components) ?? Self.page(at: components) else { return nil }
+        let link: DeepLink? = switch (url.scheme, url.host()) {
+        case ("https", Self.host):
+            Self.list(at: components) ?? Self.page(at: components)
+        case (Self.scheme, "invite"):
+            Self.page(at: ["invite"] + components)
+        default:
+            nil
+        }
+        guard let link else { return nil }
         self = link
     }
 
@@ -73,7 +87,7 @@ enum DeepLink: Equatable, Sendable {
         var components: URLComponents = .init()
         components.scheme = "https"
         components.host = "inventaire.io"
-        components.percentEncodedPath = linked.percentEncodedPath
+        components.percentEncodedPath = inventairePath(of: linked.percentEncodedPath)
         components.percentEncodedQuery = linked.percentEncodedQuery
         return components.url
     }
@@ -109,7 +123,14 @@ private extension DeepLink {
             "/items/\(id)"
         case let .shelf(id):
             "/shelves/\(id)"
+        case let .invite(username):
+            "/invite/\(username)"
         }
+    }
+
+    /// The path of the same page on inventaire.io: an invitation is the inviting reader's page.
+    static func inventairePath(of path: String) -> String {
+        path.replacing(/^\/invite\//, with: "/users/", maxReplacements: 1)
     }
 
     /// `lists/<id>`, or `lists/<id>/element/<elementId>`: the two paths inventaire.io's web client
@@ -127,8 +148,8 @@ private extension DeepLink {
         }
     }
 
-    /// `entity/<uri>`, `users/<username>`, `groups/<slug>`, `items/<id>`, `shelves/<id>`: a page
-    /// named by one segment.
+    /// `entity/<uri>`, `users/<username>`, `groups/<slug>`, `items/<id>`, `shelves/<id>`,
+    /// `invite/<username>`: a page named by one segment.
     static func page(at components: [String]) -> DeepLink? {
         guard components.count == 2 else { return nil }
 
@@ -144,6 +165,8 @@ private extension DeepLink {
             return .item(id: value)
         case "shelves" where isCouchId(value):
             return .shelf(id: value)
+        case "invite" where value.wholeMatch(of: Self.username) != nil:
+            return .invite(username: value)
         default:
             return nil
         }

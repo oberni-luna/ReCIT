@@ -28,7 +28,10 @@ compte, l'étiquette inventaire.io, les transactions et les deux lignes de fin.
 **Groupes** liste, dans cet ordre, les invitations à rejoindre un groupe (qui a invité, Accepter
 / Refuser), mes groupes (étiquette « Admin » sur les miens), les demandes envoyées qui attendent
 un admin, puis « Trouver un groupe » et « Créer un groupe ». Sans aucun groupe, un état vide dit
-ce qu'est un groupe et mène aux deux.
+ce qu'est un groupe et mène aux deux. *Depuis [#203](https://github.com/oberni-luna/ReCIT/issues/203),
+« Trouver un groupe » s'appelle « Rejoindre un groupe » (« Join a group ») partout — section, titre de
+l'écran de recherche, état vide, menu « + » — et le « + » est un menu, décrit dans
+[0104](0104-reseau-activity-tab.md).*
 
 **Trouver** cherche par nom parmi les groupes visibles, dans l'ordre du serveur. La ligne ouvre
 le groupe.

@@ -97,14 +97,11 @@ struct ReaderSearchView: View {
 
                 if isQuerying, let myUser = userModel.myUser {
                     Section {
-                        DeepLinkShareLink(
-                            .invite(username: myUser.username),
-                            subject: String(localized: "empty_state.friends.share.subject")
-                        )
-                        .title("empty_state.action.invite_friends")
-                        .textStyle(.action300)
-                        .foregroundStyle(.foregroundTinted)
-                        .accessibilityIdentifier(AccessibilityID.share)
+                        DeepLinkShareLink.invite(from: myUser)
+                            .title("empty_state.action.invite_friends")
+                            .textStyle(.action300)
+                            .foregroundStyle(.foregroundTinted)
+                            .accessibilityIdentifier(AccessibilityID.share)
                     } header: {
                         Text("network.email_invitation.section")
                             .textStyle(.action200)

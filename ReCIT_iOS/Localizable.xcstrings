@@ -10627,13 +10627,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Find a group"
+            "value" : "Join a group"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Trouver un groupe"
+            "value" : "Rejoindre un groupe"
           }
         }
       }
@@ -15335,22 +15335,6 @@
         }
       }
     },
-    "network.add_friend" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Add a friend"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ajouter un·e ami·e"
-          }
-        }
-      }
-    },
     "network.add_friends" : {
       "localizations" : {
         "en" : {
@@ -16286,6 +16270,22 @@
         }
       }
     },
+    "network.find_friend" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find a friend"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chercher un·e ami·e"
+          }
+        }
+      }
+    },
     "network.friends" : {
       "localizations" : {
         "en" : {
@@ -16542,6 +16542,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Envoyées"
+          }
+        }
+      }
+    },
+    "network.invite_friend" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invite a friend"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inviter un·e ami·e"
           }
         }
       }

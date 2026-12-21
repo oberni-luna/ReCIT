@@ -31,4 +31,20 @@ enum NetworkSegment: String, CaseIterable, Hashable {
         case .friends, .groups: .backgroundGrouped
         }
     }
+
+    /// Whether the « + » offers to find or invite a friend.
+    var offersFriendActions: Bool {
+        switch self {
+        case .activity, .friends: true
+        case .groups: false
+        }
+    }
+
+    /// Whether the « + » offers to join or create a group.
+    var offersGroupActions: Bool {
+        switch self {
+        case .activity, .groups: true
+        case .friends: false
+        }
+    }
 }

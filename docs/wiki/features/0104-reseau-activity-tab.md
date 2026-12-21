@@ -13,7 +13,11 @@ divergences are in [figma-library](../design-system/figma-library.md).
 
 - **The segment.** Réseau opens on Activité, the segmented control still the list's first row. On Activité the
   « + » opens a menu: « Ajouter un·e ami·e » (→ « Ajouter des ami·es lecteur·ices ») and « Créer un groupe ».
-  Ami·es and Groupes keep their own « + ».
+  Ami·es and Groupes keep their own « + ». *Amended by [#203](https://github.com/oberni-luna/ReCIT/issues/203):
+  the « + » is a menu on every segment, offering what the segment is about — « Chercher un·e ami·e » (→ « Ajouter
+  des ami·es lecteur·ices »), « Inviter un·e ami·e » (the share sheet of [0108](0108-personal-invite-link.md)'s
+  link), « Rejoindre un groupe » (→ the group search), « Créer un groupe »; all four on Activité, the first two on
+  Ami·es, the last two on Groupes (`NetworkSegment.offersFriendActions` / `offersGroupActions`).*
 - **The ground.** `background/default`, white in light. At the top, a copy of the featured cover blurred
   (radius 80, opacity 10 %) colours the screen up under the navigation bar, as on the Fiche livre. It stays
   fixed while the page scrolls, and stays behind Ami·es and Groupes.

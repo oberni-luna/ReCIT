@@ -11,6 +11,9 @@ that has someone install the app and then ask me as a friend in one touch.
 - **Where it is shared.** The two « Inviter des ami·es » of [0106](0106-painted-empty-screens.md): Ami·es when empty,
   and « Pas encore sur inventaire.io ? » in « Ajouter des ami·es ». The share sheet's subject, « Rejoins-moi sur
   Ex-libris », is unchanged. A profile's « Partager » still sends `/users/<username>`, which opens no sheet.
+  *Since [#205](https://github.com/oberni-luna/ReCIT/issues/205), « Pas encore sur inventaire.io ? » closes « Ajouter des
+  ami·es lecteur·ices » in every state — at rest after « Demandes en cours » or the explanation, while searching after
+  the results or « Aucun résultat » — and its row reads « Inviter un·e ami·e ».*
 - **App installed.** The link pushes the inviter's profile on Réseau, as `/users/<username>` does
   ([0093](0093-network-deep-links.md)). Then the **Feuille d'invitation** rises over it: photo, « Olivier t'a invité·e
   sur Ex-libris », « Vous verrez chacun·e les livres de l'autre. », and « Ajouter à mes ami·es ». It is as tall as its

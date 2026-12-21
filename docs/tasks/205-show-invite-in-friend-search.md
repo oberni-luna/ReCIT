@@ -1,6 +1,6 @@
 ---
 issue: 205
-status: todo
+status: to-close
 wiki: [[features/0018-reader-network]], [[features/0100-email-invitations]]
 note: L'invitation reste proposée sur l'écran d'ajout d'ami·es, recherche ou pas.
 created: 2026-12-21
@@ -24,3 +24,24 @@ created: 2026-12-21
 - [ ] Une recherche avec résultats : les résultats, puis la section d'invitation.
 - [ ] Une recherche sans résultat : « Aucun résultat », puis la section d'invitation.
 - [ ] « Inviter un·e ami·e » → feuille de partage avec `link.exlibris.lunabee.ovh/invite/<moi>`.
+
+## Implementation
+
+stacked on: wa/203-change-reseau-add-menus — rebased onto its final state at close
+
+- `ReaderSearchView` : la section « Pas encore sur inventaire.io ? » ne dépend plus de `isQuerying`, seulement de `myUser`. Elle était déjà la dernière de la `List`, l'ordre ne bouge pas.
+- Son bouton lit `network.invite_friend` (« Inviter un·e ami·e ») au lieu de `empty_state.action.invite_friends`, gardée pour l'état vide peint.
+- Id `e2e.addFriends.share`, sujet et en-tête inchangés ; le partage passe par `DeepLinkShareLink.invite(from:)` (#203).
+- Build : `** BUILD SUCCEEDED **` (iPhone 17, SwiftLint propre).
+
+## Review
+
+### Round 1 — validation (2026-12-21)
+
+Rebased onto #203 at close (#194, #202, #206 landed in `sprint/reseau`); the row now builds its share through #203's `DeepLinkShareLink.invite(from:)` (conflict resolved onto it).
+
+clean · style ✓ · elegance ✓ · structure ✓ · correctness ✓
+
+## Verification
+
+- manual validation — not run by agent (l'implementer n'avait pas d'outil de simulateur)

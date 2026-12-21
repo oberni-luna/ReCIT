@@ -12529,6 +12529,54 @@
         }
       }
     },
+    "invitation.add" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add as a friend"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter à mes ami·es"
+          }
+        }
+      }
+    },
+    "invitation.message" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You’ll each see the other’s books."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous verrez chacun·e les livres de l’autre."
+          }
+        }
+      }
+    },
+    "invitation.title %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ invited you to Ex-libris"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ t’a invité·e sur Ex-libris"
+          }
+        }
+      }
+    },
     "list.add.action" : {
       "extractionState" : "manual",
       "localizations" : {

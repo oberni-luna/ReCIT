@@ -99,6 +99,7 @@ struct UserDetailView: View {
             .task(id: user._id) {
                 await syncLists()
             }
+            .invitationSheet(for: user)
             // The maquette draws no confirmation, and this adds one: unfriending is the only
             // gesture of the whole flow that loses something — the relation has to be asked for
             // again, and the books go with it. Every other destructive action in the app asks

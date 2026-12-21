@@ -10627,13 +10627,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Find a group"
+            "value" : "Join a group"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Trouver un groupe"
+            "value" : "Rejoindre un groupe"
           }
         }
       }

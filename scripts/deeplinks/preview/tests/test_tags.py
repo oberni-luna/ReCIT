@@ -2,7 +2,7 @@ import unittest
 from typing import Any
 
 from app import tags
-from app.tags import Preview
+from app.tags import Invitation, Preview
 from tests.support import (
     AUTHOR_URI,
     EDITION_ISBN,
@@ -121,6 +121,28 @@ class TagsTests(unittest.TestCase):
             (preview.title, preview.description, preview.cover_url),
             ("lea sur Ex-libris", "Lectrice de polars, prête volontiers ses livres", None)
         )
+
+    def test_an_invitation_names_its_reader_and_says_what_ex_libris_is_for(self) -> None:
+        user: dict[str, Any] = fixture("users_by_usernames_ines")["users"]["ines"]
+
+        preview: Invitation | None = tags.of_invitation(user)
+
+        self.assertEqual(preview.title, "ines t’a invité·e à utiliser Ex-libris")
+        self.assertEqual(
+            preview.description,
+            "Range ta bibliothèque, partage tes listes, prête tes livres à tes ami·es."
+        )
+        self.assertIsNone(preview.cover_url)
+        self.assertEqual((preview.heading, preview.kicker, preview.detail), ("ines", None, None))
+        self.assertEqual(preview.photo_url, "/img/users/7a1c9e0b2d4f6a8c0e2b4d6f8a0c2e4b6d8f0a1c")
+
+    def test_an_invitation_from_a_reader_without_a_picture_has_none(self) -> None:
+        user: dict[str, Any] = fixture("users_by_usernames_lea")["users"]["lea"]
+
+        preview: Invitation | None = tags.of_invitation(user)
+
+        self.assertIsNone(preview.photo_url)
+        self.assertIsNone(tags.of_invitation({"_id": "x"}))
 
     def test_a_reader_without_a_bio_shows_their_counts(self) -> None:
         remi: dict[str, Any] = fixture("users_by_usernames_remi")["users"]["remi"]

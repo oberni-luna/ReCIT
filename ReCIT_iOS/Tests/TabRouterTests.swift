@@ -250,6 +250,106 @@ struct TabRouterTests {
     }
 
     @Test
+    func `an invitation pushes its reader's profile and is remembered for it`() {
+        let router: TabRouter = .init()
+        let reader: User = .mock(id: "reader", username: "maxlath")
+
+        #expect(router.open(linkedUser: reader, myUserId: "me", isModalUp: false, isInvitation: true) == nil)
+
+        #expect(router.selectedTab == .community)
+        #expect(router.consumePendingLink(for: .community) == .user(user: reader))
+        #expect(router.invitingUserId == "reader")
+    }
+
+    @Test
+    func `an invitation opened over a modal goes in a sheet and is remembered for it`() {
+        let router: TabRouter = .init()
+        let reader: User = .mock(id: "reader", username: "maxlath")
+
+        let sheet: LinkSheetContent? = router.open(linkedUser: reader, myUserId: "me", isModalUp: true, isInvitation: true)
+
+        #expect(sheet == .destination(.user(user: reader), tab: .community))
+        #expect(router.invitingUserId == "reader")
+    }
+
+    @Test
+    func `my own invitation opens the Profil sheet and remembers nothing`() {
+        let router: TabRouter = .init()
+        let myself: User = .mock(id: "me", username: "OlivierB_test4")
+
+        #expect(router.open(linkedUser: myself, myUserId: "me", isModalUp: false, isInvitation: true) == nil)
+
+        #expect(router.isProfilePresented)
+        #expect(router.pendingLink == nil)
+        #expect(router.invitingUserId == nil)
+    }
+
+    @Test
+    func `a reader link after an invitation forgets it`() {
+        let router: TabRouter = .init()
+        _ = router.open(linkedUser: .mock(id: "reader"), myUserId: "me", isModalUp: false, isInvitation: true)
+
+        _ = router.open(linkedUser: .mock(id: "other"), myUserId: "me", isModalUp: false)
+
+        #expect(router.invitingUserId == nil)
+    }
+
+    @Test(arguments: [UserRelation.none, .requestReceived])
+    func `the invitation shows once on its reader's profile while it can still befriend`(relation: UserRelation) {
+        let router: TabRouter = .init()
+        let reader: User = .mock(id: "reader")
+        reader.relation = relation
+        _ = router.open(linkedUser: reader, myUserId: "me", isModalUp: false, isInvitation: true)
+
+        #expect(router.consumeInvitation(from: reader, relationsAreSynced: true))
+        #expect(router.consumeInvitation(from: reader, relationsAreSynced: true) == false)
+        #expect(router.invitingUserId == nil)
+    }
+
+    @Test(arguments: [UserRelation.friend, .requestSent])
+    func `the invitation shows nothing to a friend or to someone I asked and is forgotten`(relation: UserRelation) {
+        let router: TabRouter = .init()
+        let reader: User = .mock(id: "reader")
+        reader.relation = relation
+        _ = router.open(linkedUser: reader, myUserId: "me", isModalUp: false, isInvitation: true)
+
+        #expect(router.consumeInvitation(from: reader, relationsAreSynced: true) == false)
+        #expect(router.invitingUserId == nil)
+    }
+
+    @Test
+    func `the invitation waits for my relations before deciding`() {
+        let router: TabRouter = .init()
+        let reader: User = .mock(id: "reader")
+        _ = router.open(linkedUser: reader, myUserId: "me", isModalUp: false, isInvitation: true)
+
+        #expect(router.consumeInvitation(from: reader, relationsAreSynced: false) == false)
+        #expect(router.invitingUserId == "reader")
+    }
+
+    @Test
+    func `the invitation shows nothing to a friend once my relations have landed`() {
+        let router: TabRouter = .init()
+        let reader: User = .mock(id: "reader")
+        _ = router.open(linkedUser: reader, myUserId: "me", isModalUp: false, isInvitation: true)
+        #expect(router.consumeInvitation(from: reader, relationsAreSynced: false) == false)
+
+        reader.relation = .friend
+
+        #expect(router.consumeInvitation(from: reader, relationsAreSynced: true) == false)
+        #expect(router.invitingUserId == nil)
+    }
+
+    @Test
+    func `another reader's profile leaves the invitation alone`() {
+        let router: TabRouter = .init()
+        _ = router.open(linkedUser: .mock(id: "reader"), myUserId: "me", isModalUp: false, isInvitation: true)
+
+        #expect(router.consumeInvitation(from: .mock(id: "other"), relationsAreSynced: true) == false)
+        #expect(router.invitingUserId == "reader")
+    }
+
+    @Test
     func `a link opened before my user is known waits and is handed over once it is`() {
         let router: TabRouter = .init()
 

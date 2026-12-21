@@ -23,6 +23,7 @@ LEA_ID: str = "a3f1c2d4e5b60718293a4b5c6d7e8f90"
 REMI_ID: str = "b7e2d1c0f9a8b7c6d5e4f3a2b1c0d9e8"
 SAM_ID: str = "c4d5e6f708192a3b4c5d6e7f8091a2b3"
 GROUP_SLUG: str = "polar-et-noir"
+INES_PICTURE: str = "/img/users/7a1c9e0b2d4f6a8c0e2b4d6f8a0c2e4b6d8f0a1c"
 
 
 def fixture(name: str) -> dict[str, Any]:
@@ -51,6 +52,7 @@ class RecordedInventaire:
             ("users/by-usernames", "Lea"): fixture("users_by_usernames_lea"),
             ("users/by-usernames", "remi"): fixture("users_by_usernames_remi"),
             ("users/by-usernames", "sam"): fixture("users_by_usernames_sam"),
+            ("users/by-usernames", "ines"): fixture("users_by_usernames_ines"),
             ("lists/by-creators", REMI_ID): fixture("lists_by_creators_remi"),
             ("lists/by-creators", SAM_ID): fixture("lists_by_creators_sam"),
             ("groups/by-slug", GROUP_SLUG): fixture("groups_by_slug"),

@@ -12,7 +12,8 @@ téléchargement ».
 
 - **Who sees it.** Anyone who reaches the server on one of the seven app paths (`/entity`, `/items`, `/lists`,
   `/lists/<id>/element/<id>`, `/shelves`, `/users`, `/groups`). The installed app still opens the link before any
-  request. Every other path (`/about`, `/`) keeps the `302` to inventaire.io.
+  request. Every other path (`/about`, `/`) keeps the `302` to inventaire.io. `/invite` joined them in
+  [0108](0108-personal-invite-link.md), with its own page.
 - **One page for people and robots.** The same HTML answers both; its `og:` tags are byte-identical to the preview
   page of [0099](0099-link-previews.md), so shares in iMessage, WhatsApp and the rest look as before.
 - **The object first**, read exactly as the previews read it:

@@ -1,6 +1,6 @@
 import unittest
 
-from app.paths import Entity, EntityList, Group, InventoryItem, Link, Shelf, User, parse
+from app.paths import Entity, EntityList, Group, InventoryItem, Invite, Link, Shelf, User, inventaire_path, parse
 
 ID: str = "9c8b7a6f5e4d3c2b1a0f9e8d7c6b5a49"
 OTHER_ID: str = "8b7a6f5e4d3c2b1a0f9e8d7c6b5a4938"
@@ -17,6 +17,7 @@ class ParseTests(unittest.TestCase):
         self.assertEqual(parse(f"/shelves/{ID}"), Shelf(ID))
         self.assertEqual(parse("/users/Lea_42"), User("Lea_42"))
         self.assertEqual(parse("/groups/polar-et-noir"), Group("polar-et-noir"))
+        self.assertEqual(parse("/invite/Lea_42"), Invite("Lea_42"))
 
     def test_decodes_segments_before_matching_them(self) -> None:
         self.assertEqual(parse("/entity/wd%3AQ1"), Entity("wd:Q1"))
@@ -33,6 +34,24 @@ class ParseTests(unittest.TestCase):
         self.assertIsNone(parse("/users/L%C3%A9a%26x"))
         self.assertIsNone(parse("/groups/polar%20noir"))
         self.assertIsNone(parse("/entity/wd%2FQ1"))
+
+    def test_reads_an_invitation_with_the_username_rule_of_a_reader(self) -> None:
+        self.assertEqual(parse("/invite/L%C3%A9a"), Invite("Léa"))
+        self.assertEqual(parse("/invite/lea?utm=x"), Invite("lea"))
+        self.assertIsNone(parse("/invite/a"))
+        self.assertIsNone(parse("/invite/abcdefghijklmnopqrstu"))
+        self.assertIsNone(parse("/invite/max.lath"))
+        self.assertIsNone(parse("/invite/L%C3%A9a%26x"))
+        self.assertIsNone(parse("/invite/lea/inventory"))
+        self.assertIsNone(parse("/invite"))
+
+    def test_an_invitation_is_the_reader_s_page_on_inventaire(self) -> None:
+        self.assertEqual(Invite("Léa").path, "/invite/L%C3%A9a")
+        self.assertEqual(Invite("Léa").app_url, "exlibris://invite/L%C3%A9a")
+        self.assertEqual(inventaire_path("/invite/L%C3%A9a?x=1"), "/users/L%C3%A9a?x=1")
+        self.assertEqual(inventaire_path("/invite/a%7Cb"), "/users/a%7Cb")
+        self.assertEqual(inventaire_path("/users/lea"), "/users/lea")
+        self.assertEqual(inventaire_path("/lists/x/invite/y"), "/lists/x/invite/y")
 
     def test_refuses_ids_that_are_not_couchdb_ids(self) -> None:
         self.assertIsNone(parse(f"/items/{ID.upper()}"))

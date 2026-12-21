@@ -50,9 +50,7 @@ struct FriendsSegmentView: View {
                 }
                 .accessibilityIdentifier("e2e.profile.invitations")
             } header: {
-                Text("profile.invitations")
-                    .textStyle(.action200)
-                    .foregroundStyle(.foregroundSecondary)
+                header("profile.invitations")
             }
         }
 
@@ -60,7 +58,7 @@ struct FriendsSegmentView: View {
             Section {
                 SyncingInlineRow()
             } header: {
-                friendsHeader
+                header("network.friends")
             }
         } else if friends.isEmpty {
             PaintedEmptyStateSection(
@@ -78,7 +76,7 @@ struct FriendsSegmentView: View {
                     }
                 )
                 .secondaryShare(
-                    userModel.myUser.map { .user(username: $0.username) },
+                    userModel.myUser.map { .invite(username: $0.username) },
                     title: "empty_state.action.invite_friends",
                     subject: String(localized: "empty_state.friends.share.subject"),
                     accessibilityIdentifier: AccessibilityID.share
@@ -91,21 +89,30 @@ struct FriendsSegmentView: View {
                         UserCellView(user: friend)
                     }
                 }
+            } header: {
+                header("network.friends \(friends.count)")
+                    .accessibilityLabel(Text("network.friends.accessibility \(friends.count)"))
+            }
 
+            Section {
                 NavigationLink(value: NavigationDestination.addFriends) {
-                    Text("network.add_friends")
-                        .textStyle(.action300)
-                        .foregroundStyle(.foregroundTinted)
+                    Text("network.find_friend")
+                        .networkActionStyle()
                 }
                 .accessibilityIdentifier(AccessibilityID.addFriends)
-            } header: {
-                friendsHeader
+
+                if let myUser = userModel.myUser {
+                    DeepLinkShareLink.invite(from: myUser)
+                        .title("network.invite_friend")
+                        .networkActionStyle()
+                        .accessibilityIdentifier(AccessibilityID.inviteFriend)
+                }
             }
         }
     }
 
-    private var friendsHeader: some View {
-        Text("network.friends")
+    private func header(_ key: LocalizedStringKey) -> some View {
+        Text(key)
             .textStyle(.action200)
             .foregroundStyle(.foregroundSecondary)
     }
@@ -114,6 +121,7 @@ struct FriendsSegmentView: View {
 private extension FriendsSegmentView {
     enum AccessibilityID {
         static let addFriends: String = "e2e.profile.addFriends"
+        static let inviteFriend: String = "e2e.friends.inviteFriend"
         static let share: String = "e2e.friends.empty.share"
     }
 }

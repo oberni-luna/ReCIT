@@ -71,7 +71,8 @@ struct GroupsSegmentView: View {
                         }
                     }
                 } header: {
-                    header("groups.mine")
+                    header("groups.mine \(groups.mine.count)")
+                        .accessibilityLabel(Text("groups.mine.accessibility \(groups.mine.count)"))
                 }
             }
 
@@ -113,12 +114,14 @@ struct GroupsSegmentView: View {
             } else {
                 Section {
                     NavigationLink(value: NavigationDestination.findGroups) {
-                        link("groups.find")
+                        Text("groups.find")
+                            .networkActionStyle()
                     }
                     .accessibilityIdentifier(AccessibilityID.find)
 
                     Button(action: onCreate) {
-                        link("groups.create")
+                        Text("groups.create")
+                            .networkActionStyle()
                     }
                     .accessibilityIdentifier(AccessibilityID.create)
                 }
@@ -136,12 +139,6 @@ struct GroupsSegmentView: View {
         Text(key)
             .textStyle(.action200)
             .foregroundStyle(.foregroundSecondary)
-    }
-
-    private func link(_ key: LocalizedStringKey) -> some View {
-        Text(key)
-            .textStyle(.action300)
-            .foregroundStyle(.foregroundTinted)
     }
 }
 

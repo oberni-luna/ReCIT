@@ -10627,13 +10627,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Find a group"
+            "value" : "Join a group"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Trouver un groupe"
+            "value" : "Rejoindre un groupe"
           }
         }
       }
@@ -11490,18 +11490,36 @@
         }
       }
     },
-    "groups.mine" : {
+    "groups.mine %lld" : {
+      "comment" : "Header of my groups in Réseau › Groupes, with how many groups it lists.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "My groups"
+            "value" : "My groups • %lld"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mes groupes"
+            "value" : "Mes groupes • %lld"
+          }
+        }
+      }
+    },
+    "groups.mine.accessibility %lld" : {
+      "comment" : "VoiceOver label of groups.mine %lld, read without its bullet.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My groups, %lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mes groupes, %lld"
           }
         }
       }
@@ -12525,6 +12543,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Livres contenant %@"
+          }
+        }
+      }
+    },
+    "invitation.add" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add as a friend"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter à mes ami·es"
+          }
+        }
+      }
+    },
+    "invitation.message" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You’ll each see the other’s books."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous verrez chacun·e les livres de l’autre."
+          }
+        }
+      }
+    },
+    "invitation.title %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ invited you to Ex-libris"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ t’a invité·e sur Ex-libris"
           }
         }
       }
@@ -15269,22 +15335,6 @@
         }
       }
     },
-    "network.add_friend" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Add a friend"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ajouter un·e ami·e"
-          }
-        }
-      }
-    },
     "network.add_friends" : {
       "localizations" : {
         "en" : {
@@ -16119,6 +16169,123 @@
         }
       }
     },
+    "network.count %lld %lld" : {
+      "comment" : "Under the Réseau title (iOS 26+), or at the foot of its list (iOS 18): the books and lists of my network, mine included.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@books@ • %#@lists@"
+          },
+          "substitutions" : {
+            "books" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg book"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg books"
+                    }
+                  }
+                }
+              }
+            },
+            "lists" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg list"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg lists"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@books@ • %#@lists@"
+          },
+          "substitutions" : {
+            "books" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg livre"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg livres"
+                    }
+                  }
+                }
+              }
+            },
+            "lists" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg liste"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg listes"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "network.find_friend" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find a friend"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chercher un·e ami·e"
+          }
+        }
+      }
+    },
     "network.friends" : {
       "localizations" : {
         "en" : {
@@ -16131,6 +16298,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ami·es"
+          }
+        }
+      }
+    },
+    "network.friends %lld" : {
+      "comment" : "Header of the friends section in Réseau › Ami·es, with how many friends it lists.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Friends • %lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ami·es • %lld"
+          }
+        }
+      }
+    },
+    "network.friends.accessibility %lld" : {
+      "comment" : "VoiceOver label of network.friends %lld, read without its bullet.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Friends, %lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ami·es, %lld"
           }
         }
       }
@@ -16341,6 +16542,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Envoyées"
+          }
+        }
+      }
+    },
+    "network.invite_friend" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invite a friend"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inviter un·e ami·e"
           }
         }
       }

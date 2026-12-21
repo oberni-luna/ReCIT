@@ -37,6 +37,7 @@ Product objects and notions, their states, roles, plans. Users see these: one co
 | Aperçu de lien | Link preview | carte | — | `scripts/deeplinks/preview` | what a messaging app shows for a shared Ex-libris link: image, title, description → #161 |
 | Tableau | Painting | œuvre | Illustration | `EmptyStatePainting` | a framed public-domain painting on an empty screen → #193 |
 | État vide | Empty state | écran vide | — | `PaintedEmptyStateView`, `EmptyStateView` | what a screen shows with nothing in it → #193 |
+| Lien d'invitation | Invite link | lien personnel | — | `DeepLink.invite` | `link.exlibris.lunabee.ovh/invite/<username>`: opens the reader's profile and the Feuille d'invitation, or the download page → #194 |
 
 
 ## Screens
@@ -52,6 +53,7 @@ One precise screen. Team names, in the discussion language. UI projects only.
 | Réseau | Community | `NetworkView` | Activité / Ami·es / Groupes |
 | Réglages du groupe | group settings | `GroupSettingsView` | what an admin changes about a group |
 | Inviter par e-mail | invite by email | `EmailInvitationSheet` | sheet of addresses and a message, from the two reader searches |
+| Feuille d'invitation | invitation sheet | `InvitationSheet` | « X t'a invité·e sur Ex-libris » over X's profile, « Ajouter à mes ami·es » → #194 |
 | Recherche | — | `SearchTabView` | unified search: mine, friends, inventaire.io |
 | Profil | Settings | `ProfileView` | sheet behind the avatar → [[features/0038-profile-behind-the-avatar]] |
 | Fiche livre | book screen | `BookDetailView` | one edition: cover, work, copies, actions |

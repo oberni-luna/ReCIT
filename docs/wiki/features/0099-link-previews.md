@@ -49,6 +49,8 @@ the robots; real shares in the apps left to Olivier. Mock-ups: Figma page `Socia
     quality 85, progressive, written once as `/og/cover/<key>.jpg` and served `max-age` one year. Images past
     40 M pixels are refused before decoding. At most 10 000 covers (about 0.5 GB) are kept; past that the least
     recently used go, and are made again when a page names them.
+  - Reader photo (since [0108](0108-personal-invite-link.md)): `avatar.py`, 192 × 192, cached under `<cache>/user/` and
+    served at `/og/user/<key>.jpg`, with the same cache rules as covers.
 - **nginx** — `scripts/deeplinks/link.exlibris.lunabee.ovh.conf`. Since [0101](0101-app-download-page.md) the user-agent
   `map` and the `418` location are gone: everyone on the seven paths goes to the service. What follows is as shipped here. It sits in the server's `http` block beside other
   projects, so its global names carry a prefix: `proxy_cache_path … keys_zone=exlibris_preview`,

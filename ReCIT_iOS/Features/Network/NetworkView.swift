@@ -21,6 +21,8 @@ struct NetworkView: View {
     @State private var segment: NetworkSegment = .activity
     @State private var isCreatingGroup: Bool = false
 
+    @Environment(UserModel.self) private var userModel: UserModel
+
     var body: some View {
         NavigationStack(path: $path) {
             NetworkList(segment: $segment, path: $path) {
@@ -29,6 +31,7 @@ struct NetworkView: View {
             .onAppear { segment.screenSignpost.emit() }
             .onChange(of: segment) { segment.screenSignpost.emit() }
             .navigationTitle("nav.network")
+            .networkCountSubtitle()
             .toolbar { toolbarContent }
             .navigationDestination(for: NavigationDestination.self) { destination in
                 destination.viewForDestination($path)
@@ -43,35 +46,37 @@ struct NetworkView: View {
         .opensPendingLink(on: .community, path: $path)
     }
 
-    /// The « + » follows the segment: a friend to find on one side, a group on the other, and
-    /// on Activité a menu offering both. Placed as a confirmation action, as on the Lists tab,
-    /// which draws it prominent.
+    /// The « + » offers what the segment is about: finding or inviting a friend on Ami·es,
+    /// joining or creating a group on Groupes, all four on Activité. Placed as a confirmation
+    /// action, as on the Lists tab, which draws it prominent.
     @ToolbarContentBuilder
     private var toolbarContent: some ToolbarContent {
         ProfileToolbarItem()
         ToolbarItem(placement: .confirmationAction) {
-            switch segment {
-            case .activity:
-                Menu("action.add", systemImage: "plus") {
-                    Button("network.add_friend", systemImage: "person.badge.plus") {
+            Menu("action.add", systemImage: "plus") {
+                if segment.offersFriendActions {
+                    Button("network.find_friend", systemImage: "magnifyingglass") {
                         path.append(NavigationDestination.addFriends)
                     }
-                    Button("groups.create", systemImage: "person.3") {
-                        isCreatingGroup = true
+                    .accessibilityIdentifier(AccessibilityID.findFriend)
+                    if let myUser = userModel.myUser {
+                        DeepLinkShareLink.invite(from: myUser)
+                            .title("network.invite_friend", systemImage: "square.and.arrow.up")
+                            .accessibilityIdentifier(AccessibilityID.inviteFriend)
                     }
                 }
-                .accessibilityIdentifier(AccessibilityID.addMenu)
-            case .friends:
-                Button("network.add_friends", systemImage: "plus") {
-                    path.append(NavigationDestination.addFriends)
+                if segment.offersGroupActions {
+                    Button("groups.find", systemImage: "person.3") {
+                        path.append(NavigationDestination.findGroups)
+                    }
+                    .accessibilityIdentifier(AccessibilityID.joinGroup)
+                    Button("groups.create", systemImage: "plus") {
+                        isCreatingGroup = true
+                    }
+                    .accessibilityIdentifier(AccessibilityID.createGroup)
                 }
-                .accessibilityIdentifier(AccessibilityID.add)
-            case .groups:
-                Button("groups.create", systemImage: "plus") {
-                    isCreatingGroup = true
-                }
-                .accessibilityIdentifier(AccessibilityID.createGroup)
             }
+            .accessibilityIdentifier(AccessibilityID.addMenu)
         }
     }
 }
@@ -79,7 +84,9 @@ struct NetworkView: View {
 private extension NetworkView {
     enum AccessibilityID {
         static let addMenu: String = "e2e.network.addMenu"
-        static let add: String = "e2e.network.add"
+        static let findFriend: String = "e2e.network.findFriend"
+        static let inviteFriend: String = "e2e.network.inviteFriend"
+        static let joinGroup: String = "e2e.network.joinGroup"
         static let createGroup: String = "e2e.network.createGroup"
     }
 }

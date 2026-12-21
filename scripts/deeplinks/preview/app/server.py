@@ -9,6 +9,7 @@ import os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+from .avatar import Avatars
 from .cover import Covers
 from .inventaire import Inventaire
 from .site import Response, Site
@@ -59,8 +60,9 @@ class _Handler(BaseHTTPRequestHandler):
 def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
     inventaire: Inventaire = Inventaire()
+    cache: Path = Path(os.environ.get("PREVIEW_CACHE_DIR", "/var/cache/exlibris-preview"))
     covers: Covers = Covers(
-        directory=Path(os.environ.get("PREVIEW_CACHE_DIR", "/var/cache/exlibris-preview")),
+        directory=cache,
         background=_ASSETS / "background.png",
         inventaire=inventaire
     )
@@ -68,6 +70,7 @@ def main() -> None:
         base_url=os.environ.get("PREVIEW_BASE_URL", "https://link.exlibris.lunabee.ovh"),
         inventaire=inventaire,
         covers=covers,
+        avatars=Avatars(directory=cache / "user", inventaire=inventaire),
         assets=_ASSETS
     )
     port: int = int(os.environ.get("PREVIEW_PORT", "8620"))

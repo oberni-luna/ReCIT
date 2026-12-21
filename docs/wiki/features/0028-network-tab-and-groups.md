@@ -23,12 +23,20 @@ désormais sur l'Inventaire.
 
 **Amis** reprend, sans les redessiner, les deux sections que portait le Profil (feature 0018) :
 les invitations reçues, puis les amis et « Ajouter des amis lecteurs ». Le Profil ne garde que le
-compte, l'étiquette inventaire.io, les transactions et les deux lignes de fin.
+compte, l'étiquette inventaire.io, les transactions et les deux lignes de fin. *Depuis
+[#204](https://github.com/oberni-luna/ReCIT/issues/204), la section des ami·es ne finit plus par
+« Ajouter des ami·es lecteur·ices » : une section à part la suit, « Chercher un·e ami·e » (→ la
+recherche) et « Inviter un·e ami·e » (le lien de [0108](0108-personal-invite-link.md)), comme
+Groupes finit par « Rejoindre un groupe » et « Créer un groupe » ; les deux partagent
+`networkActionStyle()`. Sans ami·e, l'état vide peint reste seul.*
 
 **Groupes** liste, dans cet ordre, les invitations à rejoindre un groupe (qui a invité, Accepter
 / Refuser), mes groupes (étiquette « Admin » sur les miens), les demandes envoyées qui attendent
 un admin, puis « Trouver un groupe » et « Créer un groupe ». Sans aucun groupe, un état vide dit
-ce qu'est un groupe et mène aux deux.
+ce qu'est un groupe et mène aux deux. *Depuis [#203](https://github.com/oberni-luna/ReCIT/issues/203),
+« Trouver un groupe » s'appelle « Rejoindre un groupe » (« Join a group ») partout — section, titre de
+l'écran de recherche, état vide, menu « + » — et le « + » est un menu, décrit dans
+[0104](0104-reseau-activity-tab.md).*
 
 **Trouver** cherche par nom parmi les groupes visibles, dans l'ordre du serveur. La ligne ouvre
 le groupe.

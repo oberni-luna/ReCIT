@@ -64,6 +64,11 @@ final class TabRouter {
     /// again from where it was. A newer one replaces it.
     private(set) var waitingLink: DeepLink?
 
+    /// The reader whose Lien d'invitation opened their profile, until that profile has shown the
+    /// Feuille d'invitation, or found it has nothing to offer. A flag the profile consumes, like
+    /// the pushed link it comes with. Consumed once, by `consumeInvitation(from:relationsAreSynced:)`.
+    private(set) var invitingUserId: String?
+
     /// - Parameter waitingLink: The link the router this one replaces was keeping: a session that
     ///   ends while a link waits for my user leaves it waiting for the next one.
     init(waitingLink: DeepLink? = nil) {
@@ -143,16 +148,25 @@ final class TabRouter {
     /// A reader an Ex-libris link names: their profile, on Réseau or in a link sheet as any other
     /// screen. Me: the Profil sheet, in a link sheet over another modal, and nothing more when it
     /// is already up. Told apart by id rather than by name: inventaire.io still answers to a
-    /// reader's former name, which a link may carry.
+    /// reader's former name, which a link may carry. An invitation is remembered for their
+    /// profile to find; my own is only my Profil.
+    /// - Parameters:
+    ///   - user: The reader the link names.
+    ///   - myUserId: My id, to tell me apart.
+    ///   - isModalUp: Whether anything is presented over the tabs.
+    ///   - isInvitation: Whether the link is the reader's Lien d'invitation.
     /// - Returns: What the link sheet shows, or `nil` when nothing goes in one.
     func open(
         linkedUser user: User,
         myUserId: String?,
-        isModalUp: Bool
+        isModalUp: Bool,
+        isInvitation: Bool = false
     ) -> LinkSheetContent? {
         guard user._id == myUserId else {
+            invitingUserId = isInvitation ? user._id : nil
             return open(.user(user: user), on: .community, isModalUp: isModalUp)
         }
+        invitingUserId = nil
         guard isModalUp, isProfilePresented == false else {
             openProfile()
             return nil
@@ -178,6 +192,24 @@ final class TabRouter {
         guard let pendingLink, pendingLink.tab == tab else { return nil }
         self.pendingLink = nil
         return pendingLink.destination
+    }
+
+    /// Whether `user`'s profile shows the Feuille d'invitation: their invitation opened it, and
+    /// it still has something to offer. Forgets the invitation in the same move, shown or not, so
+    /// that it is acted on once — but only once my relations have landed: a link opened signed
+    /// out reaches the profile before them, when every reader still reads as a stranger.
+    /// - Parameters:
+    ///   - user: The reader whose profile is on screen.
+    ///   - relationsAreSynced: Whether my relations have been read from inventaire.io in this
+    ///     session, so that `user.relation` can be trusted.
+    /// - Returns: Whether to show the Feuille d'invitation now.
+    func consumeInvitation(
+        from user: User,
+        relationsAreSynced: Bool
+    ) -> Bool {
+        guard invitingUserId == user._id, relationsAreSynced else { return false }
+        invitingUserId = nil
+        return user.relation.isOpenToInvitation
     }
 
     /// Whether the field was asked for, forgetting the request in the same move so it is acted

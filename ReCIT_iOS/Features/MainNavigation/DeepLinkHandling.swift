@@ -11,7 +11,9 @@ import SwiftUI
 /// Opens an Ex-libris link (`DeepLink`) the system hands the app: a book or an author is pushed on
 /// the Recherche tab, the one stack that belongs to no particular place in the app; a reader or a
 /// group on Réseau, where they are found otherwise; a list on Listes; a copy of a book or an
-/// étagère on Inventaire. My own username opens the Profil sheet, as the avatar does. A link the
+/// étagère on Inventaire. An invitation opens its reader's profile as their link does, and the
+/// profile shows the Feuille d'invitation over itself. My own username opens the Profil sheet,
+/// as the avatar does, invitation or not. A link the
 /// app cannot open — unknown entity, reader, group, list, copy or étagère, one I may not see, a
 /// stranger's étagère, network down — goes to the same page on inventaire.io in Safari, which is
 /// what the link does when the app is not installed; so does a URL on the links' domain that is no
@@ -82,17 +84,9 @@ struct DeepLinkHandling: ViewModifier {
         case let .entity(uri):
             return open(await destination(forLinkedURI: uri), on: .search)
         case let .user(username):
-            guard let user = try? await userModel.getOrFetchUser(username: username, modelContext: modelContext) else {
-                return false
-            }
-            present(
-                router.open(
-                    linkedUser: user,
-                    myUserId: userModel.myUser?._id,
-                    isModalUp: LinkSheetPresenter.isModalUp
-                )
-            )
-            return true
+            return await openLinkedUser(username: username, isInvitation: false)
+        case let .invite(username):
+            return await openLinkedUser(username: username, isInvitation: true)
         case let .group(slug):
             let id: String? = try? await groupModel.groupId(slug: slug)
             return open(id.map { .group(id: $0) }, on: .community)
@@ -115,6 +109,26 @@ struct DeepLinkHandling: ViewModifier {
             )
             return open(destination, on: .inventory)
         }
+    }
+
+    /// Opens the profile of the reader `username` names, with the Feuille d'invitation over it
+    /// when they sent the link as an invitation, and says whether inventaire.io knows them.
+    private func openLinkedUser(
+        username: String,
+        isInvitation: Bool
+    ) async -> Bool {
+        guard let user = try? await userModel.getOrFetchUser(username: username, modelContext: modelContext) else {
+            return false
+        }
+        present(
+            router.open(
+                linkedUser: user,
+                myUserId: userModel.myUser?._id,
+                isModalUp: LinkSheetPresenter.isModalUp,
+                isInvitation: isInvitation
+            )
+        )
+        return true
     }
 
     /// Opens `destination` on `tab`, or in a link sheet over the modal that covers it, and says

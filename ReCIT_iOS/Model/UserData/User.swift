@@ -166,9 +166,10 @@ extension User {
         itemCount: Int = 0,
         lastItemAdded: Double = 0,
         created: Double? = nil,
-        bio: String? = nil
+        bio: String? = nil,
+        relation: UserRelation = .none
     ) -> User {
-        .init(
+        let user: User = .init(
             _id: id,
             _rev: rev,
             username: username,
@@ -180,5 +181,7 @@ extension User {
             created: created,
             bio: bio
         )
+        user.relation = relation
+        return user
     }
 }

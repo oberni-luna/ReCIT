@@ -97,6 +97,11 @@ Miroir Figma du design system iOS. **Le code Swift est la source de vérité** ;
   et les dates comptées sous elle, sur la couverture floutée de X5 (`1290:15221`) ; les dos peints d'après la
   couverture, de largeur égale ; seules les couvertures des Nouveautés penchent ; le palmarès et chaque liste récente
   sur une carte blanche au rayon d'une section de List (`background/grouped-cell`, `radius/list-section`, code seul).
+- **Proposition du 2026-12-20 — `Lien d'invitation`** (tâche #194, clair seul, implémenté) : `V1 · Feuille d'invitation · Profil
+  de l'invitant·e` (`1344:6297`), page `Réseau`, section `Réseau · Lien d'invitation (proposition #194)` (`1344:6294`) ;
+  `L5 · Invitation · iPhone` (`1344:6544`), page `Social Preview et Web`, section `Lien d'invitation · page de
+  téléchargement (proposition #194)` (`1344:6542`), sa spec (`1344:6584`) et le mode d'emploi en deux étapes
+  (`1348:99`). → [0108](../features/0108-personal-invite-link.md)
 - **Proposition du 2026-12-10 — `Lien sans l'app` · page de téléchargement** (section `1245:9`, page `Social Preview`
   `1106:15270`, sous `1110:2`, tâche #178) : un lien `link.exlibris.lunabee.ovh` ouvert sans l'app montre l'objet, puis
   « Vos livres, et ceux qui circulent », les badges App Store et Google Play, et « Continuer sur inventaire.io ».

@@ -29,6 +29,7 @@ struct NetworkView: View {
             .onAppear { segment.screenSignpost.emit() }
             .onChange(of: segment) { segment.screenSignpost.emit() }
             .navigationTitle("nav.network")
+            .networkCountSubtitle()
             .toolbar { toolbarContent }
             .navigationDestination(for: NavigationDestination.self) { destination in
                 destination.viewForDestination($path)

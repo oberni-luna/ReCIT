@@ -89,16 +89,24 @@ struct FriendsSegmentView: View {
                         UserCellView(user: friend)
                     }
                 }
-
-                NavigationLink(value: NavigationDestination.addFriends) {
-                    Text("network.add_friends")
-                        .textStyle(.action300)
-                        .foregroundStyle(.foregroundTinted)
-                }
-                .accessibilityIdentifier(AccessibilityID.addFriends)
             } header: {
                 header("network.friends \(friends.count)")
                     .accessibilityLabel(Text("network.friends.accessibility \(friends.count)"))
+            }
+
+            Section {
+                NavigationLink(value: NavigationDestination.addFriends) {
+                    Text("network.find_friend")
+                        .networkActionStyle()
+                }
+                .accessibilityIdentifier(AccessibilityID.addFriends)
+
+                if let myUser = userModel.myUser {
+                    DeepLinkShareLink.invite(from: myUser)
+                        .title("network.invite_friend")
+                        .networkActionStyle()
+                        .accessibilityIdentifier(AccessibilityID.inviteFriend)
+                }
             }
         }
     }
@@ -113,6 +121,7 @@ struct FriendsSegmentView: View {
 private extension FriendsSegmentView {
     enum AccessibilityID {
         static let addFriends: String = "e2e.profile.addFriends"
+        static let inviteFriend: String = "e2e.friends.inviteFriend"
         static let share: String = "e2e.friends.empty.share"
     }
 }

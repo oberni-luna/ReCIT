@@ -50,9 +50,7 @@ struct NetworkActivityView: View {
             )
         default:
             // Not worked out yet, or my network still syncing.
-            Section {
-                SyncingInlineRow()
-            }
+            ActivityLoadingSection()
         }
     }
 }
@@ -74,6 +72,18 @@ private extension NetworkActivityView {
                 path: $path
             )
             .textCase(nil)
+        }
+        .applyListBackground(.backgroundDefault)
+        .navigationTitle("nav.network")
+    }
+}
+
+#Preview("Chargement", traits: .modifier(ActivityPreviewStore())) {
+    @Previewable @State var path: NavigationPath = .init()
+    NavigationStack {
+        List {
+            NetworkActivityView(state: .loading, path: $path)
+                .textCase(nil)
         }
         .applyListBackground(.backgroundDefault)
         .navigationTitle("nav.network")

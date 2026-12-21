@@ -25,6 +25,7 @@ struct PaintedEmptyStateView: View {
     private var primaryAction: EmptyStateView.Action?
     private var secondary: Secondary?
     private var showsPainting: Bool = true
+    private var isLoading: Bool = false
 
     init(
         _ painting: EmptyStatePainting,
@@ -40,13 +41,21 @@ struct PaintedEmptyStateView: View {
         VStack(spacing: .large) {
             if showsPainting {
                 FramedPaintingView(painting)
+                    .lightSweep(isLoading)
                     .transition(.opacity)
             }
 
             VStack(spacing: .small) {
-                Text(title)
-                    .textStyle(.title50)
-                    .foregroundStyle(.foregroundDefault)
+                HStack(spacing: .small) {
+                    Text(title)
+                        .textStyle(.title50)
+                        .foregroundStyle(.foregroundDefault)
+
+                    // The light on the painting is quiet; this says plainly that it is loading.
+                    if isLoading {
+                        SectionLoadingIndicator()
+                    }
+                }
 
                 Text(message)
                     .textStyle(.content300)
@@ -128,6 +137,14 @@ extension PaintedEmptyStateView {
         return copy
     }
 
+    /// Says the screen is not empty but loading: light crosses the painting and a small spinner
+    /// follows the title. Give it no action.
+    func loading(_ isLoading: Bool = true) -> Self {
+        var copy: Self = self
+        copy.isLoading = isLoading
+        return copy
+    }
+
     /// Leaves out the painting and its credits — Recherche, while the keyboard takes the bottom of
     /// the screen.
     func paintingHidden(_ isHidden: Bool = true) -> Self {
@@ -173,6 +190,15 @@ extension PaintedEmptyStateView {
         title: "empty_state.action.invite_friends",
         subject: String(localized: "empty_state.friends.share.subject")
     )
+}
+
+#Preview("Chargement") {
+    PaintedEmptyStateView(
+        .drawingRoom,
+        title: "activity.loading.title",
+        message: "activity.loading.message"
+    )
+    .loading()
 }
 
 #Preview("Sans bouton") {

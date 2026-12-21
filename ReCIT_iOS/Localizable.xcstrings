@@ -11490,18 +11490,36 @@
         }
       }
     },
-    "groups.mine" : {
+    "groups.mine %lld" : {
+      "comment" : "Header of my groups in Réseau › Groupes, with how many groups it lists.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "My groups"
+            "value" : "My groups • %lld"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mes groupes"
+            "value" : "Mes groupes • %lld"
+          }
+        }
+      }
+    },
+    "groups.mine.accessibility %lld" : {
+      "comment" : "VoiceOver label of groups.mine %lld, read without its bullet.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My groups, %lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mes groupes, %lld"
           }
         }
       }
@@ -16280,6 +16298,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ami·es"
+          }
+        }
+      }
+    },
+    "network.friends %lld" : {
+      "comment" : "Header of the friends section in Réseau › Ami·es, with how many friends it lists.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Friends • %lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ami·es • %lld"
+          }
+        }
+      }
+    },
+    "network.friends.accessibility %lld" : {
+      "comment" : "VoiceOver label of network.friends %lld, read without its bullet.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Friends, %lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ami·es, %lld"
           }
         }
       }

@@ -50,9 +50,7 @@ struct FriendsSegmentView: View {
                 }
                 .accessibilityIdentifier("e2e.profile.invitations")
             } header: {
-                Text("profile.invitations")
-                    .textStyle(.action200)
-                    .foregroundStyle(.foregroundSecondary)
+                header("profile.invitations")
             }
         }
 
@@ -60,7 +58,7 @@ struct FriendsSegmentView: View {
             Section {
                 SyncingInlineRow()
             } header: {
-                friendsHeader
+                header("network.friends")
             }
         } else if friends.isEmpty {
             PaintedEmptyStateSection(
@@ -99,13 +97,14 @@ struct FriendsSegmentView: View {
                 }
                 .accessibilityIdentifier(AccessibilityID.addFriends)
             } header: {
-                friendsHeader
+                header("network.friends \(friends.count)")
+                    .accessibilityLabel(Text("network.friends.accessibility \(friends.count)"))
             }
         }
     }
 
-    private var friendsHeader: some View {
-        Text("network.friends")
+    private func header(_ key: LocalizedStringKey) -> some View {
+        Text(key)
             .textStyle(.action200)
             .foregroundStyle(.foregroundSecondary)
     }

@@ -71,7 +71,8 @@ struct GroupsSegmentView: View {
                         }
                     }
                 } header: {
-                    header("groups.mine")
+                    header("groups.mine \(groups.mine.count)")
+                        .accessibilityLabel(Text("groups.mine.accessibility \(groups.mine.count)"))
                 }
             }
 

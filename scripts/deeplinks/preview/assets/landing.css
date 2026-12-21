@@ -215,6 +215,70 @@ hr {
     opacity: 0.6;
 }
 
+/* An invitation: the reader, then two numbered steps to the app. Figma `Social Preview et Web`,
+   `L5 · Invitation · iPhone`. */
+.photo {
+    width: 96px;
+    height: 96px;
+    object-fit: cover;
+    border-radius: 50%;
+    box-shadow: 0 1.5px 1.5px rgb(0 0 0 / 0.16), 0 16px 32px rgb(0 0 0 / 0.3);
+}
+
+.invited {
+    font: 700 24px / 30px var(--serif);
+}
+
+.steps {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    padding: 0;
+    list-style: none;
+    text-align: left;
+}
+
+.steps li {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.step-number {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--cream);
+    color: var(--green);
+    font: 700 19px / 1 var(--serif);
+}
+
+.step {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.step-label {
+    font-weight: 600;
+    font-size: 17px;
+    line-height: 32px;
+}
+
+.step-label a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.steps .badges {
+    justify-content: flex-start;
+}
+
 @media (min-width: 900px) {
     .landing {
         max-width: none;

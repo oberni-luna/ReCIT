@@ -63,6 +63,10 @@ struct NetworkList: View {
                 GroupsSegmentView(path: $path, onCreate: onCreateGroup)
                     .textCase(nil)
             }
+
+            if #unavailable(iOS 26.0) {
+                NetworkCountFooter()
+            }
         }
         .background(alignment: .top) {
             ActivityBackdrop(imageUrl: activity.content?.featured?.imageUrl)

@@ -1,6 +1,6 @@
 ---
 issue: 194
-status: todo
+status: to-close
 wiki: [[features/0093-network-deep-links]], [[features/0097-hidden-link-opening]], [[features/0099-link-previews]], [[features/0101-app-download-page]], [[features/0018-reader-network]], [[features/0100-email-invitations]]
 note: Un lien personnel qui fait installer l'app, puis demande l'invitant·e en ami·e. Android dans #197.
 created: 2026-12-20
@@ -62,8 +62,61 @@ created: 2026-12-20
 
 ## Implementation
 
+**iOS**
+- `Model/DeepLink/DeepLink.swift`: `case invite(username:)` and `scheme = "exlibris"`. `init?(url:)` reads `https://link.exlibris.lunabee.ovh/invite/<u>` and `exlibris://invite/<u>`, nothing else under `exlibris://`. `url` stays https. `inventairePath(of:)` turns `/invite/` into `/users/` for `webURL` and for the fallback of a refused URL.
+- `ReCIT-iOS-Info.plist`: `CFBundleURLTypes` declares `exlibris`.
+- `Features/MainNavigation/DeepLinkHandling.swift`: `.user` and `.invite` share `openLinkedUser(username:isInvitation:)`.
+- `Features/MainNavigation/TabRouter.swift`: `invitingUserId`, set by `open(linkedUser:myUserId:isModalUp:isInvitation:)` for someone else, cleared for me and by a plain reader link; `consumeInvitation(from:)` clears it and says whether to show the sheet.
+- `Model/UserData/UserRelation+Invitation.swift`: `isOpenToInvitation` (`.none`, `.requestReceived`).
+- `Features/Community/Invitation/InvitationSheet.swift`: photo (`AvatarThumbnail`, 96 pt), title, line, « Ajouter à mes ami·es »; `.none` → `requestRelation`, `.requestReceived` → `InvitationAnswer.accept`; height fitted to the content, grabber, no close button.
+- `Features/Community/Invitation/View+invitationSheet.swift`: `invitationSheet(for:)`, applied once in `UserDetailView`. The link sheet reads the same `TabRouter`.
+- `ReaderSearchView`, `FriendsSegmentView`: the two « Inviter des ami·es » share `.invite(username:)`.
+- `Localizable.xcstrings`: `invitation.title %@`, `invitation.message`, `invitation.add`, fr + en.
+- Tests: `DeepLinkTests` (parse, refuse 19 URLs, url round-trip, webURL, fallback), `TabRouterTests` (7 tests on the invitation id).
+
+**Link server** (`scripts/deeplinks/`)
+- `apple-app-site-association`: `/invite/*`.
+- `preview/app/paths.py`: `Invite`, its `app_url` `exlibris://invite/<u>`, `inventaire_path`.
+- `preview/app/tags.py`, `previews.py`: `Invitation` preview, og:title « X t’a invité·e à utiliser Ex-libris », og:image static.
+- `preview/app/avatar.py` (new): the reader's photo, 192×192, cached under `<cache>/user/`, served at `/og/user/<key>.jpg`; shares `mark_used`, `write_jpeg`, `least_recently_used` with `cover.py`.
+- `preview/app/page.py`, `assets/landing.css`: the invitation page, photo, name, « t’a invité·e à utiliser Ex-libris », pitch, two steps, « ce lien » → `exlibris://invite/<u>`, « Continuer sur inventaire.io → » to `/users/<u>`. Other pages unchanged byte for byte (30 pages diffed).
+- `site.py`, `server.py`: `/og/user/` route, `Avatars`.
+- `link.exlibris.lunabee.ovh.conf`: `invite` in the app paths; `$exlibris_inventaire_uri` sends the fallback of `/invite/x` to `inventaire.io/users/x`. Checked with `nginx -t` and a stopped service in an `nginx:stable` container.
+- `deploy.sh`: checks one `/invite/<reader>` page for `exlibris://invite`.
+
+**Proof**
+- `xcodebuild test` ReCIT_iOSTests on iPhone 17: all green but `RequestPacerTests/runsInOrder`, a timing test this task does not touch, green when rerun alone. DeepLinkTests and TabRouterTests: 54 cases passed.
+- Link server: `Ran 112 tests` `OK` in `python:3.13-slim`.
+- To record at close: the `/og/user/` route and `<cache>/user/` in 0099/0101; Figma V1 `1344:6297` and L5 `1344:6544` in figma-library.md.
+
 ## Review
+
+### Round validation — 2026-12-21
+
+- 🟠 `DeepLinkHandling.swift:116` — [correctness] un lien `/invite/X` en attente s'ouvrait dès `myUser` connu, avant la synchro des relations : feuille montrée à un·e ami·e, `request` envoyé au lieu de `accept` → fixed : `consumeInvitation(from:relationsAreSynced:)` attend `hasCompletedFirstSync(.community)`, deux tests `TabRouterTests`.
+- 🟡 `View+invitationSheet.swift:27` — [correctness] invitation consommée seulement à `onAppear` : rien quand le profil de X est déjà affiché → fixed : `.onChange(of: router.invitingUserId, initial: true)` et sur la synchro.
+- 🟡 `View+invitationSheet.swift:29` — [correctness] (round 2) un profil de X sur un autre onglet pouvait prendre l'invitation → fixed : `isOnScreen` posé par `onAppear` / `onDisappear`.
+- 🟡 `InvitationSheet.swift:98` — [style] `#Preview` sans `UserModel` → fixed, plus un aperçu « Demande reçue » (`User.mock(relation:)`).
+- 🟡 `page.py:181` — [style] tu et vous mêlés sur la page d'invitation → fixed : « Ton compte inventaire.io fonctionne dans l'app. », autres pages identiques.
+- 🟡 `0108-personal-invite-link.md` — [correctness] (round 3) chemin `accept` et garde `isOnScreen` absents de la doc → fixed.
+- Autofix : 3 rounds, build ✅, TabRouterTests + DeepLinkTests 55/55, serveur 112 OK. LENSES style ✓ · elegance ✓ · structure ✓ · correctness ✓.
+- Accepté : relations jamais synchronisées (hors ligne) et profil quitté → l'invitation reste en attente, peut s'afficher à une visite ultérieure du profil de X.
+- Le serveur de liens a changé (`page.py`) : redéployer après fusion.
 
 ## Verification
 
+manual validation — not run by agent
+
+round 2: manual validation — not run by agent (live /invite/OlivierB seen rendered in a browser after the deploy)
+
 ## Feedback
+
+### Round 2 — 2026-12-21
+
+- **Asked:** « la page web est pas jolie. l'avatar du user devrait croppé en cercle comme sur l'App ; on a plusieurs fois les numéros 1. et 2. »
+- **Triage:** defect. The page and `landing.css` on the server were right; the browser still held the stylesheet of the previous deploy (`max-age` 24 h), so the invitation's rules (round photo, numbered steps without the list's own numbers) were missing.
+- **Changes:** the page names its stylesheet as `landing.css?v=<first 12 hex of its sha256>` (`PageURLs.stylesheet`, built once in `Site`), so every deploy that changes the CSS reaches browsers at once; the server ignores the query. Tests updated, 112 OK. Link server redeployed (page cache purged by `deploy.sh`).
+- **Review:** deferred → `/wa-validate`.
+- **Verify:** manual validation — not run by agent.
+- **Rule captured:** none.
+- **Hunks:** inline — `scripts/deeplinks/preview/app/page.py`, `app/site.py`, `tests/test_page.py`, `tests/test_site.py`.

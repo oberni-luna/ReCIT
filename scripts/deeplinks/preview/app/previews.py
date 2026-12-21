@@ -4,7 +4,7 @@ from typing import Any
 
 from . import entities, tags
 from .inventaire import Inventaire
-from .paths import Entity, EntityList, Group, InventoryItem, Link, Shelf, User
+from .paths import Entity, EntityList, Group, InventoryItem, Invite, Link, Shelf, User
 
 _ENTITY_QUERY: dict[str, str] = {
     "relatives": "|".join((entities.WORK, *entities.AUTHORS, entities.PUBLISHER)),
@@ -36,6 +36,8 @@ def read_preview(link: Link, inventaire: Inventaire) -> tags.Preview | None:
             return _user(inventaire, username)
         case Group(slug):
             return _group(inventaire, slug)
+        case Invite(username):
+            return _invitation(inventaire, username)
 
 
 def _entities(inventaire: Inventaire, uri: str) -> dict[str, Any]:
@@ -87,12 +89,21 @@ def _shelf(inventaire: Inventaire, shelf_id: str) -> tags.Preview | None:
 
 
 def _user(inventaire: Inventaire, username: str) -> tags.Preview | None:
-    payload: dict[str, Any] = inventaire.get("users/by-usernames", {"usernames": username}) or {}
-    user: dict[str, Any] | None = next(iter((payload.get("users") or {}).values()), None)
+    user: dict[str, Any] | None = _user_named(inventaire, username)
     if user is None:
         return None
     list_count: int | None = None if user.get("bio") else _list_count(inventaire, user.get("_id"))
     return tags.of_user(user, list_count=list_count)
+
+
+def _invitation(inventaire: Inventaire, username: str) -> tags.Preview | None:
+    user: dict[str, Any] | None = _user_named(inventaire, username)
+    return tags.of_invitation(user) if user else None
+
+
+def _user_named(inventaire: Inventaire, username: str) -> dict[str, Any] | None:
+    payload: dict[str, Any] = inventaire.get("users/by-usernames", {"usernames": username}) or {}
+    return next(iter((payload.get("users") or {}).values()), None)
 
 
 def _list_count(inventaire: Inventaire, user_id: str | None) -> int | None:

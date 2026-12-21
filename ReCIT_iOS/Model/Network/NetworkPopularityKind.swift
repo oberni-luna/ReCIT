@@ -8,7 +8,7 @@
 import Foundation
 
 /// What the palmarès ranks.
-nonisolated enum NetworkPopularityKind: CaseIterable, Hashable, Sendable {
+nonisolated enum NetworkPopularityKind: CaseIterable, Codable, Hashable, Sendable {
     case works
     case authors
 

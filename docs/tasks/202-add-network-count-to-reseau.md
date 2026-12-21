@@ -1,6 +1,6 @@
 ---
 issue: 202
-status: todo
+status: to-close
 wiki: [[features/0104-reseau-activity-tab]], [[features/0102-group-lists-in-my-network]], [[features/0068-lists-in-my-network]], [[features/0045-running-on-ios-18]]
 note: Le nombre de livres et de listes de mon réseau, sous le titre de Réseau.
 created: 2026-12-21
@@ -35,3 +35,27 @@ created: 2026-12-21
 - [ ] 1 livre et 1 liste → « 1 livre • 1 liste ».
 - [ ] Ajouter un livre à mon inventaire → N augmente de 1 sans relancer l'app.
 - [ ] Aucun livre ni liste → pas de ligne.
+
+## Implementation
+
+- `Features/Network/NetworkCount.swift` (nouveau) : règle pure. Livres = mes livres + `itemCount` de chaque lecteur·ice du store ami·e ou membre d'un de mes groupes (`MyGroups.mine`, `memberIds`), moi exclu·e, chacun·e une fois. Listes = `ListsTabSections.mine` + `.network`. `myBooks(myUser:localCount:)` : compte local une fois `lastInventorySync` posé, snapshot avant (comme `UserItemCountText`).
+- `NetworkCountReader` (nouveau) : les `@Query` (mes livres, lecteur·ices, groupes, listes) → `Text("network.count \(books) \(lists)")`, ou `nil` si vide. Seule source de la chaîne.
+- `View+networkCountSubtitle.swift` (nouveau) : `.networkCountSubtitle()`, modificateur privé, `.navigationSubtitle` sous `#available(iOS 26.0, *)`, une ligne dans `NetworkView`. Compte vide → sous-titre vide plutôt qu'une branche, pour ne pas changer l'identité de `NetworkList`.
+- `NetworkCountFooter` (nouveau) : dernière section de `NetworkList` sous `#unavailable(iOS 26.0)`, centrée, `content200`, `foregroundSecondary`, sans fond ni séparateur.
+- Catalogue : `network.count %lld %lld` = `%#@books@ • %#@lists@`, pluriels fr/en, nombres groupés (« 1 236 », « 1,236 »).
+- `Tests/NetworkCountTests.swift` : 6 cas (ami·e dans deux groupes compté une fois, moi membre compté une fois, membre absent du store ignoré, listes sans celle d'un·e inconnu·e, zéro → vide, snapshot avant synchro).
+- Build : `** BUILD SUCCEEDED **` (iPhone 17, SwiftLint propre). Tests : `** TEST SUCCEEDED **`, 6/6.
+
+## Review
+
+### Round validation — 2026-12-21
+
+- 🟡 `Model/Network/NetworkCount.swift` — [structure] un type de `Model/` dépendait de `Features/Lists/ListsTabSections` → fixed : déplacé dans `Features/Network/NetworkCount.swift`, à côté de `NetworkActivityFeed`.
+- 🟡 `Features/Network/NetworkCountSubtitle.swift` — [structure] une extension `View` nommée d'après son modificateur → fixed : `View+networkCountSubtitle.swift`, modificateur `private`.
+- 🟡 tâche `## Implementation` — [structure] anciens chemins → fixed.
+- Autofix : 2 rounds, build ✅, `NetworkCountTests` 6/6. LENSES style ✓ · elegance ✓ · structure ✓ · correctness ✓.
+- Reste à voir à l'écran : un sous-titre vide sur iOS 26 ne doit pas laisser de ligne blanche.
+
+## Verification
+
+- manual validation — not run by agent (l'implementer n'avait pas d'outil de simulateur)

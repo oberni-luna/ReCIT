@@ -10,6 +10,8 @@ and the spec card). Android is #163.
 - A section « Pas encore sur inventaire.io ? » closes the list of both searches as soon as one character (not a
   space) is typed: under the results, or under the empty state when there are none. It holds one tinted row,
   « Inviter par e-mail », and a note saying what happens once the person signs up. At rest it is not there.
+  *In « Ajouter des ami·es lecteur·ices » this row has since become « Inviter un·e ami·e », the invite link of
+  [0108](0108-personal-invite-link.md), and the section shows at rest too ([#205](https://github.com/oberni-luna/ReCIT/issues/205)).*
 - In a group's « Inviter des ami·es », a query matching none of my friends now says « Aucun·e ami·e de ce nom »
   instead of « Aucun·e ami·e à inviter », which stays for the reader who has no friend at all.
 - The row opens the sheet « Inviter par e-mail »: « Adresses e-mail » (several, separated by commas, semicolons,

@@ -20,6 +20,10 @@
 //  reader I have already asked would stand twice on the same screen, in two cells wearing the
 //  same tag and nothing to tell them apart.
 //
+//  Last, whatever the field holds, « Pas encore sur inventaire.io ? » shares my invite link. The
+//  reader one has come to add may not be on inventaire.io at all, and that is as true before
+//  the first character as after « Aucun résultat ».
+//
 
 import SwiftUI
 import SwiftData
@@ -95,10 +99,10 @@ struct ReaderSearchView: View {
                     }
                 }
 
-                if isQuerying, let myUser = userModel.myUser {
+                if let myUser = userModel.myUser {
                     Section {
                         DeepLinkShareLink.invite(from: myUser)
-                            .title("empty_state.action.invite_friends")
+                            .title("network.invite_friend")
                             .textStyle(.action300)
                             .foregroundStyle(.foregroundTinted)
                             .accessibilityIdentifier(AccessibilityID.share)

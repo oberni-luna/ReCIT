@@ -78,7 +78,7 @@ struct FriendsSegmentView: View {
                     }
                 )
                 .secondaryShare(
-                    userModel.myUser.map { .user(username: $0.username) },
+                    userModel.myUser.map { .invite(username: $0.username) },
                     title: "empty_state.action.invite_friends",
                     subject: String(localized: "empty_state.friends.share.subject"),
                     accessibilityIdentifier: AccessibilityID.share

@@ -180,7 +180,7 @@ actor ImageLoader {
     }
 
     private func downloadImage(from url: URL) async throws -> UIImage {
-        let (data, _) = try await URLSession.shared.data(from: url)
+        let (data, _): (Data, URLResponse) = try await URLSession.shared.identifiedData(from: url)
         guard !Task.isCancelled else { throw ImageLoaderError.canceled }
         guard let uiImage = UIImage(data: data, scale: 1.0) else { throw ImageLoaderError.undecodable }
         guard !Task.isCancelled else { throw ImageLoaderError.canceled }

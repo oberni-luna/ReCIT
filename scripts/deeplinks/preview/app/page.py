@@ -9,6 +9,7 @@ from .tags import INVITATION_PITCH, NO_BREAK_SPACE, SITE_NAME, Invitation, Previ
 IMAGE_WIDTH: int = 1200
 IMAGE_HEIGHT: int = 630
 APP_STORE_ID: str = "6795534325"
+APP_CLIP_ID: str = "studio.lunabee.nouveau-recit.Clip"
 APP_STORE_URL: str = f"https://apps.apple.com/app/id{APP_STORE_ID}"
 GOOGLE_PLAY_URL: str = "https://play.google.com/store/apps/details?id=studio.lunabee.exlibris.android"
 THEME_COLOR: str = "#344E41"
@@ -43,6 +44,7 @@ def render(preview: Preview, urls: PageURLs) -> str:
     title: str = escape(preview.title)
     description: str = escape(preview.description)
     page: str = escape(urls.page)
+    app_clip: str = f", app-clip-bundle-id={APP_CLIP_ID}, app-clip-display=card" if preview.opens_app_clip else ""
     return f"""<!doctype html>
 <html lang="fr">
 <head>
@@ -52,7 +54,7 @@ def render(preview: Preview, urls: PageURLs) -> str:
 <meta name="robots" content="noindex">
 <meta name="description" content="{description}">
 <meta name="theme-color" content="{THEME_COLOR}">
-<meta name="apple-itunes-app" content="app-id={APP_STORE_ID}, app-argument={page}">
+<meta name="apple-itunes-app" content="app-id={APP_STORE_ID}, app-argument={page}{app_clip}">
 <meta property="og:site_name" content="{SITE_NAME}">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="fr_FR">

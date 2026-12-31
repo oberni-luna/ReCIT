@@ -6,12 +6,8 @@
 //
 
 import SwiftUI
-import SwiftData
 
 struct EntityHeaderView: View {
-    @Environment(InventoryModel.self) private var inventoryModel
-    @Environment(\.modelContext) private var modelContext
-
     let title: String
     let subtitle: String?
     let imageUrl: String?

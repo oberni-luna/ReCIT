@@ -6,7 +6,7 @@ Every builder here is pure: the reads live in `previews`.
 
 import re
 import unicodedata
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any
 
 from . import entities
@@ -41,6 +41,8 @@ class Preview:
     """What the object is, above its name: « Une liste de Léa · 8 œuvres »; `None` for a book."""
     detail: str | None = field(default=None, kw_only=True)
     """The line under the name: a book's authors and publisher, else the object's own description."""
+    opens_app_clip: bool = field(default=False, kw_only=True)
+    """Whether the App Clip can show the object: a book under its own link, and nothing else."""
 
 
 @dataclass(frozen=True)
@@ -82,7 +84,8 @@ def of_entity(payload: dict[str, Any], uri: str) -> Preview | None:
     if book := _book(payload, found):
         byline: str = " · ".join(book.byline)
         description: str = f"{byline}, sur {SITE_NAME}" if byline else f"Sur {SITE_NAME}"
-        return _preview(book.title, description, book.cover_url, heading=book.title, detail=byline)
+        preview: Preview = _preview(book.title, description, book.cover_url, heading=book.title, detail=byline)
+        return replace(preview, opens_app_clip=True)
     if name := entities.label(found):
         about: str | None = entities.description(found)
         return _preview(

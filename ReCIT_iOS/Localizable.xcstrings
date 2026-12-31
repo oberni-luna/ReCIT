@@ -3383,6 +3383,24 @@
         }
       }
     },
+    "book.shared_by" : {
+      "comment" : "Caption over the name of the reader who sent the link the book was opened by.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shared by"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partagé par"
+          }
+        }
+      }
+    },
     "change_email.current" : {
       "extractionState" : "stale",
       "localizations" : {

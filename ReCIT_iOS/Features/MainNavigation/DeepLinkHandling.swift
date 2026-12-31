@@ -9,7 +9,8 @@ import SwiftData
 import SwiftUI
 
 /// Opens an Ex-libris link (`DeepLink`) the system hands the app: a book or an author is pushed on
-/// the Recherche tab, the one stack that belongs to no particular place in the app; a reader or a
+/// the Recherche tab, the one stack that belongs to no particular place in the app, the book with
+/// the name of who sent the link when it carries one; a reader or a
 /// group on Réseau, where they are found otherwise; a list on Listes; a copy of a book or an
 /// étagère on Inventaire. An invitation opens its reader's profile as their link does, and the
 /// profile shows the Feuille d'invitation over itself. My own username opens the Profil sheet,
@@ -81,8 +82,8 @@ struct DeepLinkHandling: ViewModifier {
     /// Whether the screen the link names was found, and opened.
     private func openInApp(_ link: DeepLink) async -> Bool {
         switch link {
-        case let .entity(uri, _, _):
-            return open(await destination(forLinkedURI: uri), on: .search)
+        case let .entity(uri, sender, _):
+            return open(await destination(forLinkedURI: uri)?.sent(by: sender), on: .search)
         case let .user(username):
             return await openLinkedUser(username: username, isInvitation: false)
         case let .invite(username):

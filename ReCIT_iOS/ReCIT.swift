@@ -97,9 +97,8 @@ struct ReCIT: App {
             // previous schema with this one.
             StoredGroup.self
         ])
-        let modelConfiguration: ModelConfiguration = .init(schema: schema, isStoredInMemoryOnly: false)
         do {
-            return try ModelContainer(for: schema, configurations: [modelConfiguration])
+            return try ModelContainer(for: schema, configurations: [.appStore(schema: schema)])
         } catch {
             fatalError("Could not create ModelContainer: \(error)")
         }

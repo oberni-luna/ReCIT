@@ -23,7 +23,8 @@ import SwiftUI
 /// On `RootView`, around both branches (issue 143): a link waits in the router until my user is
 /// known — signed out, until signed in or up; on a launch, until inventaire.io has answered with
 /// it, so that my own username and étagères are not taken for a stranger's — then opens with the
-/// same rules. A link opened while a modal covers the tabs opens in a `LinkSheet` over it,
+/// same rules. The book left by the App Clip waits there too, a little longer: see
+/// `AppClipArrivalModel`. A link opened while a modal covers the tabs opens in a `LinkSheet` over it,
 /// presented by `LinkSheetPresenter` with `sheetEnvironment`, rather than pushed on a tab hidden
 /// underneath; pushed on its tab after all when no sheet could be presented.
 struct DeepLinkHandling: ViewModifier {
@@ -32,6 +33,7 @@ struct DeepLinkHandling: ViewModifier {
 
     @Environment(AuthModel.self) private var authModel: AuthModel
     @Environment(TabRouter.self) private var router: TabRouter
+    @Environment(AppClipArrivalModel.self) private var arrival: AppClipArrivalModel
     @Environment(EntityModel.self) private var entityModel: EntityModel
     @Environment(UserModel.self) private var userModel: UserModel
     @Environment(GroupModel.self) private var groupModel: GroupModel
@@ -41,9 +43,10 @@ struct DeepLinkHandling: ViewModifier {
     @Environment(\.modelContext) private var modelContext: ModelContext
     @Environment(\.openURL) private var openURL: OpenURLAction
 
-    /// Whether a link can be opened now: there is a session, and my user in it.
-    private var isMyUserKnown: Bool {
-        authModel.isAuthenticated && userModel.myUser != nil
+    /// Whether a link can be opened now: there is a session, my user in it, and the App Clip's
+    /// book is not waiting for my first sync.
+    private var canOpenLinks: Bool {
+        authModel.isAuthenticated && userModel.myUser != nil && arrival.phase != .waiting
     }
 
     /// Me and my friends: the readers whose étagères may enter the store.
@@ -61,16 +64,20 @@ struct DeepLinkHandling: ViewModifier {
                     }
                     return
                 }
-                guard let linkToOpen = router.receive(link, isMyUserKnown: isMyUserKnown) else { return }
+                let linkToOpen: DeepLink? = router.receive(link, canOpenLinks: canOpenLinks)
+                // After the router has kept the link: it ends the wait the router was asked about.
+                arrival.receive(link)
+                guard let linkToOpen else { return }
                 Task { await open(linkToOpen) }
             }
-            .onChange(of: userModel.myUser?._id) {
-                guard isMyUserKnown, let link = router.takeWaitingLink() else { return }
+            .onChange(of: canOpenLinks) {
+                guard canOpenLinks, let link = router.takeWaitingLink() else { return }
                 Task { await open(link) }
             }
     }
 
     private func open(_ link: DeepLink) async {
+        defer { arrival.didOpen(link) }
         if await openInApp(link) {
             return
         }

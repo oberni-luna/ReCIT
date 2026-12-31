@@ -20,6 +20,7 @@ struct BookDetailView: View {
     @Environment(UserModel.self) private var userModel
     @Environment(GenreEnrichmentModel.self) private var genreEnrichmentModel
     @Environment(InventoryModel.self) private var inventoryModel: InventoryModel
+    @Environment(SyncStatusStore.self) private var syncStatus: SyncStatusStore
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
     @Environment(\.snackBar) private var snackBar: SnackBarAction
@@ -63,6 +64,7 @@ struct BookDetailView: View {
         .init(
             inventoryModel: inventoryModel,
             userModel: userModel,
+            syncStatus: syncStatus,
             modelContext: modelContext,
             snackBar: snackBar
         )
@@ -164,8 +166,9 @@ struct BookDetailView: View {
     /// adds it. Gone by itself once inventaire.io has created my copy.
     @ViewBuilder
     func addToInventorySection(edition: Edition) -> some View {
-        if iOwn(edition) == nil && othersItems(of: edition).isEmpty {
-            BookAddToInventorySection {
+        let isAdding: Bool = inventoryAddition.isAdding(edition)
+        if isAdding || inventoryAddition.isOffered(for: edition), othersItems(of: edition).isEmpty {
+            BookAddToInventorySection(isRunning: isAdding) {
                 await inventoryAddition.add(edition)
             }
         }

@@ -353,7 +353,7 @@ struct TabRouterTests {
     func `a link opened before my user is known waits and is handed over once it is`() {
         let router: TabRouter = .init()
 
-        #expect(router.receive(.entity(uri: "isbn:9782070360024"), isMyUserKnown: false) == nil)
+        #expect(router.receive(.entity(uri: "isbn:9782070360024"), canOpenLinks: false) == nil)
         #expect(router.waitingLink == .entity(uri: "isbn:9782070360024"))
 
         #expect(router.takeWaitingLink() == .entity(uri: "isbn:9782070360024"))
@@ -365,8 +365,8 @@ struct TabRouterTests {
     func `a newer link replaces the one waiting`() {
         let router: TabRouter = .init()
 
-        _ = router.receive(.entity(uri: "isbn:9782070360024"), isMyUserKnown: false)
-        _ = router.receive(.user(username: "maxlath"), isMyUserKnown: false)
+        _ = router.receive(.entity(uri: "isbn:9782070360024"), canOpenLinks: false)
+        _ = router.receive(.user(username: "maxlath"), canOpenLinks: false)
 
         #expect(router.takeWaitingLink() == .user(username: "maxlath"))
     }
@@ -383,7 +383,7 @@ struct TabRouterTests {
     func `a link opened with my user known opens at once and waits for nothing`() {
         let router: TabRouter = .init()
 
-        #expect(router.receive(.group(slug: "lecteurs"), isMyUserKnown: true) == .group(slug: "lecteurs"))
+        #expect(router.receive(.group(slug: "lecteurs"), canOpenLinks: true) == .group(slug: "lecteurs"))
         #expect(router.waitingLink == nil)
     }
 }

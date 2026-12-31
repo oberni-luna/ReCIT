@@ -87,6 +87,7 @@
 				"Entity/APIServicing+Extract.swift",
 				Entity/EditionCandidateDTO.swift,
 				Entity/WorkEditionResolver.swift,
+				"Inventory/APIServicing+Items.swift",
 				"Inventory/EntityResultDTO+Claims.swift",
 				Inventory/EntityResultDTO.swift,
 				Inventory/ExtractDTO.swift,

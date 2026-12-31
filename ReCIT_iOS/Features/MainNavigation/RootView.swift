@@ -55,7 +55,9 @@ struct RootView: View {
     /// for an Ex-libris link opened signed out, which waits in it for the session (issue 143);
     /// replaced by a fresh one on signing out, so a new session opens on Inventaire, keeping
     /// only a link still waiting.
-    @State var router: TabRouter = .init()
+    @State var router: TabRouter
+    /// The book the App Clip left, which waits in the router as a link opened signed out does.
+    @State var arrival: AppClipArrivalModel
 
     @Environment(\.modelContext) var modelContext
 
@@ -109,6 +111,9 @@ struct RootView: View {
         _recentSearchStore = State(initialValue: RecentSearchStore())
         _coverWallModel = State(initialValue: CoverWallModel(apiService: publicAPIService))
         _donationModel = State(initialValue: DonationModel())
+        let arrival: AppClipArrivalModel = .init(apiService: publicAPIService)
+        _arrival = State(initialValue: arrival)
+        _router = State(initialValue: .init(waitingLink: arrival.link))
     }
 
     /// The sorting flow's flag as a binding: a cover needs one, and an observable is not one.
@@ -157,6 +162,7 @@ struct RootView: View {
         // Around both branches: a link opened signed out waits for the session, and the
         // welcome screen says so.
         .modifier(DeepLinkHandling(sheetEnvironment: appEnvironment))
+        .modifier(AppClipArrivalHandling())
         .modifier(appEnvironment)
         // `initial`, so a launch that finds no session empties the store as a sign-out would:
         // a session can end while the app is not running to see it go.
@@ -175,6 +181,7 @@ struct RootView: View {
         .init(
             authModel: authModel,
             router: router,
+            arrival: arrival,
             userModel: userModel,
             listModel: listModel,
             entityModel: entityModel,

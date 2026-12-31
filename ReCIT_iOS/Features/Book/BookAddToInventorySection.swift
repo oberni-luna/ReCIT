@@ -9,8 +9,9 @@ import SwiftUI
 
 /// « Ajouter à l'inventaire » on the book screen, under the summary and the authors, for an
 /// edition nobody I know has: a section of its own, the primary button on the screen's ground.
-/// It spins while `onAdd` runs.
+/// It spins while `onAdd` runs, or while the book is being added from elsewhere.
 struct BookAddToInventorySection: View {
+    var isRunning: Bool = false
     let onAdd: () async -> Void
 
     var body: some View {
@@ -18,6 +19,7 @@ struct BookAddToInventorySection: View {
             AsyncButton(
                 action: onAdd,
                 actionOptions: [.showProgressView, .disableButton],
+                isRunning: isRunning,
                 label: {
                     Text("action.add_to_inventory")
                         .frame(maxWidth: .infinity)

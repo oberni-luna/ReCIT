@@ -3430,6 +3430,57 @@
         }
       }
     },
+    "app_clip_arrival.greeting" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Welcome"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bienvenue"
+          }
+        }
+      }
+    },
+    "app_clip_arrival.greeting %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Welcome, %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bienvenue, %@"
+          }
+        }
+      }
+    },
+    "app_clip_arrival.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We’re preparing your inventory, then we’ll open your book."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On prépare ton inventaire, puis on ouvre ton livre."
+          }
+        }
+      }
+    },
     "auth.error.generic" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -9559,6 +9610,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ajouté à ton inventaire"
+          }
+        }
+      }
+    },
+    "edition.already_in_inventory" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This book is already in your inventory"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce livre est déjà dans ton inventaire"
           }
         }
       }

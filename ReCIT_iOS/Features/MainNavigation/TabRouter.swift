@@ -109,10 +109,11 @@ final class TabRouter {
     /// An Ex-libris link the system hands the app: the one to open now, or `nil` when it waits.
     /// - Parameters:
     ///   - link: The link the system handed the app.
-    ///   - isMyUserKnown: Whether there is a session, and my user read from inventaire.io in it.
+    ///   - canOpenLinks: Whether there is a session, my user read from inventaire.io in it, and no
+    ///     first sync the App Clip's book still waits for.
     /// - Returns: The link to open now, or `nil` when it waits for my user.
-    func receive(_ link: DeepLink, isMyUserKnown: Bool) -> DeepLink? {
-        guard isMyUserKnown else {
+    func receive(_ link: DeepLink, canOpenLinks: Bool) -> DeepLink? {
+        guard canOpenLinks else {
             waitingLink = link
             return nil
         }

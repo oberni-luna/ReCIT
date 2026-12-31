@@ -41,7 +41,11 @@ struct UserDataSync {
     /// Called when the server no longer honours the session: nothing below can succeed either.
     let onSessionGone: () async -> Void
 
-    func run(modelContext: ModelContext) async {
+    /// - Parameter claim: What let this run start. My inventory's end counts only while it holds.
+    func run(
+        claim: SyncStatusStore.RefreshClaim,
+        modelContext: ModelContext
+    ) async {
         // Every domain is on its way from here, not from its own turn: a screen waiting on a
         // first sync says « Synchronisation… » rather than « Réessayer » while my user, the
         // étagères and whatever comes before it are still being fetched (Q40).
@@ -62,12 +66,12 @@ struct UserDataSync {
             }
             // Nothing below runs: every domain never synced has failed with it — offline at a
             // first launch, which « Tout » answers with « Réessayer » (Q41).
-            failEveryDomain()
+            failEveryDomain(claim)
             return
         }
 
         guard let myUser = userModel.myUser else {
-            failEveryDomain()
+            failEveryDomain(claim)
             return
         }
         // Accepting an invitation pulls the new friend's books, and the étagères they
@@ -109,6 +113,7 @@ struct UserDataSync {
         } catch {
             Self.logger.error("My inventory sync failed: \(error)")
         }
+        syncStatus.markMyInventorySyncEnded(claim)
 
         await sync(.lists, signpostedAs: "Lists") {
             try await listModel.syncLists(forUser: myUser, modelContext: modelContext)
@@ -176,8 +181,10 @@ struct UserDataSync {
         }
     }
 
-    /// Records that no domain will sync this time — those that never have are left failed.
-    private func failEveryDomain() {
+    /// Records that no domain will sync this time — those that never have are left failed — nor my
+    /// inventory.
+    private func failEveryDomain(_ claim: SyncStatusStore.RefreshClaim) {
+        syncStatus.markMyInventorySyncEnded(claim)
         for domain in SyncStatusStore.Domain.allCases {
             syncStatus.markFailed(domain)
         }

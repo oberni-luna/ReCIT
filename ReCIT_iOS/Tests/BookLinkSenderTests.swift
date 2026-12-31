@@ -61,7 +61,7 @@ struct BookLinkSenderTests {
         let router: TabRouter = .init()
         let link: DeepLink = .entity(uri: Self.uri, from: "ada_l")
 
-        #expect(router.receive(link, isMyUserKnown: false) == nil)
+        #expect(router.receive(link, canOpenLinks: false) == nil)
 
         #expect(router.takeWaitingLink() == link)
     }

@@ -67,19 +67,19 @@ struct FriendsSegmentView: View {
                     title: "empty_state.friends.title",
                     message: "empty_state.friends.message"
                 )
-                .primaryAction(
+                .primaryShare(
+                    userModel.myUser.map { .invite(username: $0.username) },
+                    title: "empty_state.action.invite_friends",
+                    subject: String(localized: "empty_state.friends.share.subject"),
+                    accessibilityIdentifier: AccessibilityID.share
+                )
+                .secondaryAction(
                     .init(
                         title: "empty_state.action.add_friends",
                         accessibilityIdentifier: AccessibilityID.addFriends
                     ) {
                         path.append(NavigationDestination.addFriends)
                     }
-                )
-                .secondaryShare(
-                    userModel.myUser.map { .invite(username: $0.username) },
-                    title: "empty_state.action.invite_friends",
-                    subject: String(localized: "empty_state.friends.share.subject"),
-                    accessibilityIdentifier: AccessibilityID.share
                 )
             )
         } else {

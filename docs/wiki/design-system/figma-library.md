@@ -2,6 +2,23 @@
 
 Miroir Figma du design system iOS. **Le code Swift est la source de vérité** ; Figma en est le reflet.
 
+- **Partage d'un livre et App Clip — proposition du 2026-12-30** (page `Partage d'un livre` `1369:944`, sprint « Partage de
+  livre », tâches #214 à #221) : quatre sections et le matériel App Store Connect, clair, plus un écran sombre.
+  - `Dans l'app` (`1371:639`) : menu « … » (`S1` `1371:641`), QR code (`S2` `1371:833`), livre reçu (`R1` pas ami·es
+    `1371:912`, `R2` demande envoyée `1371:1034`, `R3` ami·es `1371:1132`).
+  - `App Clip` (`1371:2`) : carte iOS dans Messages (`C0` `1371:4`), livre (`C1` `1371:58`, sombre `1371:568`), créer un
+    compte (`C2` `1371:148`), se connecter (`C3` `1371:204`), choisir une liste (`C4` `1371:250`), première liste (`C5`
+    `1371:370`), ajouté (`C6` `1371:459`), erreur (`C7` `1371:537`).
+  - `Passage à l'app` (`1371:1229`) : premier lancement (`P1` `1371:1231`), Fiche livre (`P2` `1371:1255`).
+  - `Emprunt · hors sprint` (`1371:1357`) : `B1` `1371:1359`, en attente `B2` `1371:1432`, indisponible `B3` `1371:1510`.
+  - `App Store Connect` (`1371:2404`) : image 1800 × 1200 (`1371:2405`), spec (`1371:2411`).
+  - Composants nouveaux sur `Screens · Components`, section `Partage · composants` (`1369:868`) : `Share / Sender Card`
+    (`1369:907`, `State` ∈ Ami·e, Demande avec l'action, Proposer, Demande envoyée ; `Nom`), `App Clip / System Card`
+    (`1369:908`), `App Clip / App Store Overlay` (`1369:929`), `Share / Confirmation` (`1369:936`, `Titre`, `Détail`,
+    `Montrer le détail`, `Glyph`). `Icon` (`21:60`) gagne `Glyph=qrcode` (`1370:886`).
+  - Le QR code reste sombre sur clair en mode sombre ; celui de la maquette est l'exemple de l'affiche. Les cartes et
+    la bannière d'iOS sont des figures : iOS les dessine. Non maquettés : la feuille de partage d'iOS, la Page de
+    téléchargement (inchangée), les erreurs de `C2` et `C3` (celles de l'app). Rien d'implémenté.
 - **Écrans vides · Œuvres, Vilhelm Hammershøi — implémenté en [0106](../features/0106-painted-empty-screens.md)** (section `1321:502`, page
   `Empty screens`, iPhone 393 × 852) : chaque écran vide montre une peinture de Hammershøi (1864–1916), domaine public,
   encadrée, avec ses crédits (titre en italique, date, artiste et ses dates), un titre, une phrase, un bouton principal
@@ -45,7 +62,7 @@ Miroir Figma du design system iOS. **Le code Swift est la source de vérité** ;
     à vérifier et la haute définition à télécharger avant production. Larsson, Spitzweg (section
     `Écrans vides · Œuvres · Larsson et Spitzweg`, `1330:14133`) et la première version aux étiquettes de papier
     (`1316:6556`) sont dans la page `Archive`, colonne « Empty screens ». Implémenté en 0106 ; écarts dans le code : « Inviter par e-mail » d'Ami·es est devenu « Inviter des ami·es » (partage du lien de mon profil), titres des tableaux droits faute d'Alegreya Italic, « Ida lisant une lettre » en 800 px.
-  - **Sources des fichiers** (Wikimedia Commons, domaine public) : Strandgade vient de `File:Stue i Strandgade med solskin på gulvet.jpg` (SMK), le P18 de Wikidata pointant un autre tableau ; Poussière vient de `File:Hammershøi Dust motes dancing.jpg`, recadré aux bords de la toile (1558 × 1819) ; les sept autres, de l'image P18 de leur élément Wikidata. Tous en JPEG q85, 2400 px au plus, dans `Assets.xcassets/EmptyStates/`.
+  - **Sources des fichiers** (Wikimedia Commons, domaine public) : Strandgade vient de `File:Stue i Strandgade med solskin på gulvet.jpg` (SMK), le P18 de Wikidata pointant un autre tableau ; Poussière vient de `File:Hammershøi Dust motes dancing.jpg`, recadré aux bords de la toile (1558 × 1819) ; les sept autres, de l'image P18 de leur élément Wikidata. Tous en JPEG q85, 2400 px au plus, dans `Resources/AppAssets.xcassets/EmptyStates/`.
 - **Proposition du 2026-12-20, non retenue, archivée — page `Empty screens`** (`1316:6555`, après `Réseau` ; section `Écrans vides · Light`
   `1316:6556`, désormais sur la page `Archive`, clair seul, iPhone 393 × 852) : l'écran vide de chaque onglet, côte à côte. `Inventaire · vide`
   (`1317:233`), `Listes · vide` (`1317:524`) et `Recherche · vide` (`1317:772`) redessinent ce que l'app montre

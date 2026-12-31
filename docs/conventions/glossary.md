@@ -38,6 +38,7 @@ Product objects and notions, their states, roles, plans. Users see these: one co
 | Tableau | Painting | œuvre | Illustration | `EmptyStatePainting` | a framed public-domain painting on an empty screen → #193 |
 | État vide | Empty state | écran vide | — | `PaintedEmptyStateView`, `EmptyStateView` | what a screen shows with nothing in it → #193 |
 | Lien d'invitation | Invite link | lien personnel | — | `DeepLink.invite` | `link.exlibris.lunabee.ovh/invite/<username>`: opens the reader's profile and the Feuille d'invitation, or the download page → #194 |
+| App Clip | App Clip | — | Mini-app | — | light version of the iOS app, opened by a book link without installing → #218 |
 
 
 ## Screens
@@ -83,6 +84,8 @@ A named piece of UI, reused or talked about on its own. UI projects only.
 | Nouveautés | latest books | `ActivityLatestBooksSection` | Réseau | my friends' copies, the most recently added first |
 | Listes récentes | recent lists | `ActivityRecentListsSection` | Réseau | my network's lists, the most recently created first, on white cards |
 | Palmarès | podium, classement | `ActivityPodiumSection` | Réseau | works or authors ranked by score, drawn as spines on a plank |
+| Partagé par | sender card | — | Fiche livre, App Clip | card naming who sent the book's link, with the friend request → #216 |
+| QR code | code | — | Fiche livre | a book's link to scan from the screen, « Montrer le QR code » → #217 |
 
 
 ## Flows

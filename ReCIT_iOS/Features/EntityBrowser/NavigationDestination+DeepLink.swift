@@ -93,4 +93,13 @@ extension NavigationDestination {
         let shelf: Shelf? = try? await shelfModel.fetchShelf(id: id, ownedByOneOf: owners, modelContext: modelContext)
         return shelf.map { .shelf(id: $0._id) }
     }
+
+    /// The same screen, naming who sent the link that opens it when it is a Fiche livre; any other
+    /// screen says nothing of it.
+    /// - Parameter username: The username the link carries, if any.
+    /// - Returns: The screen to open.
+    func sent(by username: String?) -> NavigationDestination {
+        guard case let .book(anchor, _) = self else { return self }
+        return .book(anchor: anchor, senderUsername: username)
+    }
 }

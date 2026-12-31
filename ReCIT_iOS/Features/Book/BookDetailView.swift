@@ -39,12 +39,17 @@ struct BookDetailView: View {
 
     @Binding var path: NavigationPath
 
+    /// Who sent the link this opening comes from, by username; `nil` for any other way in.
+    private let senderUsername: String?
+
     init(
         anchor: BookAnchor,
+        senderUsername: String? = nil,
         path: Binding<NavigationPath>
     ) {
         _viewModel = State(initialValue: .init(anchor: anchor))
         _path = path
+        self.senderUsername = senderUsername
     }
 
     private var loadedEdition: Edition? {
@@ -89,7 +94,12 @@ struct BookDetailView: View {
                 // stay one surface — and the cards stop following the system's grey.
                 List {
                     Group {
-                        headerSection(edition: edition)
+                        BookHeaderSection(
+                            edition: edition,
+                            tags: genres(of: edition),
+                            senderUsername: senderUsername,
+                            entityDestination: $nextEntityDestination
+                        )
                         addToInventorySection(edition: edition)
                         otherEditionsSection()
                         communitySection(edition: edition)
@@ -146,28 +156,6 @@ struct BookDetailView: View {
                 path.append(destination)
                 nextEntityDestination = nil
             }
-        }
-    }
-
-    @ViewBuilder
-    func headerSection(edition: Edition) -> some View {
-        Section {
-            EntitySummaryView(
-                entityUri: edition.uri,
-                otherEntityUri: edition.works.first?.uri,
-                tags: genres(of: edition)
-            )
-
-            EntityAuthorsView(
-                authors: edition.authors.sorted(by: { $0.name < $1.name }),
-                entityDestination: $nextEntityDestination
-            )
-        } header: {
-            EntityHeaderView(
-                title: edition.title,
-                subtitle: edition.subtitle,
-                imageUrl: edition.image
-            )
         }
     }
 

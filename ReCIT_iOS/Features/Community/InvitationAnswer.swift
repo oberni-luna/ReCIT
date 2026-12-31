@@ -37,6 +37,19 @@ struct InvitationAnswer {
         show(String(localized: "network.invitation.refused \(user.username)"))
     }
 
+    /// « Ajouter à mes ami·es »: asks for the friendship, or accepts theirs, which makes it at once
+    /// and syncs their books. Nothing for a friend, or while my own request waits.
+    func befriend(_ user: User) {
+        switch user.relation {
+        case .none:
+            userModel.requestRelation(with: user, modelContext: modelContext)
+        case .requestReceived:
+            accept(user)
+        case .friend, .requestSent:
+            break
+        }
+    }
+
     private func show(_ title: String) {
         snackBar.show {
             SnackBarView(title: title, onDismiss: nil)

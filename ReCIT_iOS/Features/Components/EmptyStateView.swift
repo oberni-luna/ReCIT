@@ -35,6 +35,9 @@ struct EmptyStateView: View {
     var message: LocalizedStringKey?
     /// The way out, when there is one to offer. Silent when `nil`.
     var action: Action?
+    /// A second way out, drawn quieter under `action`; both then take the whole width. Silent when
+    /// `nil`.
+    var secondaryAction: Action?
 
     var body: some View {
         VStack(spacing: .medium) {
@@ -64,13 +67,16 @@ struct EmptyStateView: View {
             .fixedSize(horizontal: false, vertical: true)
 
             if let action {
-                if let identifier = action.accessibilityIdentifier {
-                    Button(action.title, action: action.handler)
+                VStack(spacing: .xSmall) {
+                    PaintedEmptyStateButton(action)
+                        .fillsWidth(secondaryAction != nil)
                         .buttonStyle(.primary())
-                        .accessibilityIdentifier(identifier)
-                } else {
-                    Button(action.title, action: action.handler)
-                        .buttonStyle(.primary())
+
+                    if let secondaryAction {
+                        PaintedEmptyStateButton(secondaryAction)
+                            .fillsWidth()
+                            .buttonStyle(.secondary())
+                    }
                 }
             }
         }
@@ -108,6 +114,16 @@ extension EmptyStateView {
         title: "inventory.search.recents.empty.title",
         message: "inventory.search.recents.empty.message",
         action: .init(title: "inventory.search.recents.clear") {}
+    )
+}
+
+#Preview("Deux actions") {
+    EmptyStateView(
+        glyph: "exclamationmark.triangle",
+        title: "book.resolve.error.title",
+        message: "book.resolve.error.message",
+        action: .init(title: "inventory.search.error.retry") {},
+        secondaryAction: .init(title: "groups.find") {}
     )
 }
 

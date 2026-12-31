@@ -18,6 +18,7 @@
 		C11B2140000000000000000F /* Env.swift in Sources */ = {isa = PBXBuildFile; fileRef = 09ACF44D2E5E07EB00D59BC0 /* Env.swift */; };
 		C11B21400000000000000010 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 098A61E02E54CA160032185B /* Assets.xcassets */; };
 		C11B21400000000000000011 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = AA00111100000000000000AA /* Localizable.xcstrings */; };
+		C11B21800000000000000001 /* Nuke in Frameworks */ = {isa = PBXBuildFile; productRef = C11B21800000000000000002 /* Nuke */; };
 		C11B21400000000000000012 /* ReCIT_Clip.app in Embed App Clips */ = {isa = PBXBuildFile; fileRef = C11B21400000000000000002 /* ReCIT_Clip.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
@@ -75,9 +76,24 @@
 		C11B21400000000000000014 /* Exceptions for "AppModels" folder in "ReCIT_Clip" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
+				AppClip/AppClipBookReader.swift,
+				AppClip/AppClipModel.swift,
+				"Entity/APIServicing+Entities.swift",
+				"Entity/APIServicing+Extract.swift",
+				Entity/EditionCandidateDTO.swift,
+				Entity/WorkEditionResolver.swift,
+				"Inventory/EntityResultDTO+Claims.swift",
+				Inventory/EntityResultDTO.swift,
+				Inventory/ExtractDTO.swift,
+				Inventory/WorkEditionsDTO.swift,
 				Service/APIService.swift,
 				Service/APIServicing.swift,
 				Service/NetworkError.swift,
+				"Service/URLSession+Cookieless.swift",
+				"User/APIServicing+Username.swift",
+				"User/UserDTO+Avatar.swift",
+				User/UserDTO.swift,
+				User/UserSettingsDTO.swift,
 			);
 			target = C11B21400000000000000001 /* ReCIT_Clip */;
 		};
@@ -89,20 +105,57 @@
 				Authentication/Service/Keychain.swift,
 				Authentication/View/AuthField.swift,
 				Components/AsyncButton.swift,
+				Components/AvatarFallbackView.swift,
+				Components/AvatarKind.swift,
+				Components/AvatarMetrics.swift,
+				Components/AvatarThumbnail.swift,
+				Components/CachedAsyncImage.swift,
+				Components/CellThumbnail.swift,
+				Components/CoverZoom.swift,
+				Components/EmptyStateView.swift,
+				Components/FullScreenCoverCaption.swift,
+				Components/FullScreenCoverCaptionView.swift,
+				Components/FullScreenCoverImage.swift,
+				Components/FullScreenCoverSource.swift,
+				Components/FullScreenCoverView.swift,
+				Components/PaintedEmptyState/EmptyStatePainting.swift,
+				Components/PaintedEmptyState/PaintedEmptyStateButton.swift,
+				Components/PaintedEmptyState/PaintedEmptyStateButtonLabel.swift,
+				Components/SenderCard.swift,
+				EntityBrowser/Author/EntityAuthorLabel.swift,
+				EntityBrowser/EntityHeaderView.swift,
+				EntityBrowser/EntityImageView.swift,
+				EntityBrowser/EntitySummaryText.swift,
+				Profile/Account/AccountToggleLabel.swift,
 			);
 			target = C11B21400000000000000001 /* ReCIT_Clip */;
 		};
 		C11B21400000000000000016 /* Exceptions for "Model" folder in "ReCIT_Clip" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
+				AppClip/AppClipAuthor.swift,
+				AppClip/AppClipBook.swift,
+				AppClip/AppClipFailure.swift,
+				AppClip/AppClipRequest.swift,
+				AppClip/AppClipSender.swift,
+				AppClip/AppClipState.swift,
 				Authentication/AuthFailure.swift,
 				Authentication/FieldAvailability.swift,
 				Authentication/PasswordResetOutcome.swift,
 				Authentication/PostSignupSession.swift,
 				Authentication/SessionCookie.swift,
+				Books/EditionRelevance.swift,
+				Books/EditionTitle.swift,
+				Books/EntityLabel.swift,
+				Books/WikidataProperty.swift,
 				DeepLink/AppClipHandoff.swift,
 				DeepLink/DeepLink.swift,
+				DeepLink/LinkedEntityType.swift,
 				Utils/AbsoluteImageURL.swift,
+				"Utils/Array+Split.swift",
+				Utils/ContentLanguage.swift,
+				Utils/FullScreenImageURL.swift,
+				Utils/ReaderInitials.swift,
 			);
 			target = C11B21400000000000000001 /* ReCIT_Clip */;
 		};
@@ -210,6 +263,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				C11B21800000000000000001 /* Nuke in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -358,6 +412,7 @@
 			);
 			name = ReCIT_Clip;
 			packageProductDependencies = (
+				C11B21800000000000000002 /* Nuke */,
 			);
 			productName = ReCIT_Clip;
 			productReference = C11B21400000000000000002 /* ReCIT_Clip.app */;
@@ -1021,6 +1076,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 913DB1AA1BA516CF2B673012 /* XCRemoteSwiftPackageReference "SwiftLintPlugins" */;
 			productName = "plugin:SwiftLintBuildToolPlugin";
+		};
+		C11B21800000000000000002 /* Nuke */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 507BE6B62F3B5592003AF5B3 /* XCRemoteSwiftPackageReference "Nuke" */;
+			productName = Nuke;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

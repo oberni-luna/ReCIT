@@ -30,7 +30,6 @@ struct EntitySummaryView: View {
         case empty
     }
     @State private var viewState: ViewState = .loading
-    @State private var showMore: Bool = false
 
     let entityUri: String
     let otherEntityUri: String?
@@ -69,23 +68,7 @@ struct EntitySummaryView: View {
                     case .loading:
                         ProgressView()
                     case .loaded(data: let data):
-                        Text(data.content)
-                            .textStyle(.content300)
-                            .foregroundStyle(.foregroundDefault)
-                            .lineLimit(3)
-                            .withLabel(label: String(localized: "entity.summary.label"))
-                            .onTapGesture {
-                                showMore = true
-                            }
-                            .sheet(isPresented: $showMore) {
-                                ScrollView {
-                                    Text(data.content)
-                                        .textStyle(.content400)
-                                        .foregroundStyle(.foregroundDefault)
-                                        .padding(.all, .large)
-                                }
-                                .presentationDetents([.medium, .large])
-                            }
+                        EntitySummaryText(data.content)
                     case .error(error: let error):
                         Text("error.with_message \(error.localizedDescription)")
                     case .empty:

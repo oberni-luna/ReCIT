@@ -110,8 +110,8 @@ public class Edition: Identifiable, Entity {
             // Through `EditionTitle`, not `labels["fromclaims"]` alone: an edition mirrored from
             // Wikidata carries its title under `mul`, and reading only `fromclaims` is what used
             // to name 13 % of a work's editions `Unknown` on screen.
-            title: EditionTitle.resolve(labels: entityDto.labels, claims: entityDto.claims) ?? "Unknown",
-            subtitle: entityDto.descriptions?["fromclaims"],
+            title: EditionTitle.resolve(labels: entityDto.labels, claims: entityDto.claims) ?? EditionTitle.missing,
+            subtitle: EditionTitle.subtitle(descriptions: entityDto.descriptions),
             lang: entityDto.originalLang,
             authorNames: [],
             image: apiService.absoluteImageUrl(entityDto.image?.url ?? "")
@@ -143,7 +143,7 @@ public class Edition: Identifiable, Entity {
         if let title = EditionTitle.resolve(labels: entityDto.labels, claims: entityDto.claims) {
             self.title = title
         }
-        if let subtitle = entityDto.descriptions?["fromclaims"] {
+        if let subtitle = EditionTitle.subtitle(descriptions: entityDto.descriptions) {
             self.subtitle = subtitle
         }
         if let lang = entityDto.originalLang {

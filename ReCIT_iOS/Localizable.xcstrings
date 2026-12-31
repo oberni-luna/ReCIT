@@ -3022,18 +3022,155 @@
         }
       }
     },
-    "app_clip.session.signed_in" : {
+    "app_clip.failure.title" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You’re signed in. Install Ex-libris: you’ll be signed in there too."
+            "value" : "This book won’t open"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu es connecté·e. Installe Ex-libris\u202F: tu y seras connecté·e aussi."
+            "value" : "Ce livre ne s’ouvre pas"
+          }
+        }
+      }
+    },
+    "app_clip.failure.unknown.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "inventaire.io doesn’t know this book."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "inventaire.io ne connaît pas ce livre."
+          }
+        }
+      }
+    },
+    "app_clip.failure.unreachable.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "inventaire.io isn’t responding. Check your connection, then try again."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "inventaire.io ne répond pas. Vérifie ta connexion, puis réessaie."
+          }
+        }
+      }
+    },
+    "app_clip.failure.unsupported.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only books can be read here."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seuls les livres se lisent ici."
+          }
+        }
+      }
+    },
+    "app_clip.failure.unsupported.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This link doesn’t open here"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce lien ne s’ouvre pas ici"
+          }
+        }
+      }
+    },
+    "app_clip.friend_request.detail" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The request goes out with your first action."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La demande part avec ta première action."
+          }
+        }
+      }
+    },
+    "app_clip.friend_request.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask to be friends"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demander en ami·e"
+          }
+        }
+      }
+    },
+    "app_clip.view_on_inventaire" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "View on inventaire.io"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voir sur inventaire.io"
+          }
+        }
+      }
+    },
+    "app_clip.welcome.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open the link to a book to see it here."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvre le lien d’un livre pour le voir ici."
           }
         }
       }
@@ -3397,6 +3534,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Partagé par"
+          }
+        }
+      }
+    },
+    "book.untitled" : {
+      "comment" : "Shown in place of the title of an edition that has none.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Untitled"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sans titre"
           }
         }
       }

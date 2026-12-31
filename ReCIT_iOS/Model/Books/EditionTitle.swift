@@ -27,6 +27,9 @@
 import Foundation
 
 enum EditionTitle {
+    /// What an edition without a title is called on screen.
+    static let missing: String = "Unknown"
+
     /// The title to display for an edition entity, or `nil` when it has none.
     static func resolve(
         labels: [String: String]?,
@@ -43,5 +46,10 @@ enum EditionTitle {
         }
 
         return nil
+    }
+
+    /// The edition's subtitle, which inventaire.io builds from its claims, or `nil` without one.
+    static func subtitle(descriptions: [String: String]?) -> String? {
+        descriptions?["fromclaims"]
     }
 }

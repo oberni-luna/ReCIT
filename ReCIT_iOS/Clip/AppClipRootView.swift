@@ -7,35 +7,46 @@
 
 import SwiftUI
 
-/// The App Clip's one screen: the sign-in form, or the session once it is open.
+/// The App Clip's one screen: the book the link names, or why there is none.
 struct AppClipRootView: View {
-    @Environment(AuthModel.self) private var authModel: AuthModel
+    @Environment(AppClipModel.self) private var model: AppClipModel
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: .large) {
-                Text("welcome.app_name")
-                    .textStyle(.title200)
-                    .foregroundStyle(.foregroundDefault)
-
-                if authModel.isAuthenticated {
-                    AppClipSessionView()
-                } else {
-                    AppClipSignInView()
-                }
+        Group {
+            switch model.state {
+            case .loading:
+                ProgressView()
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .accessibilityIdentifier(AccessibilityID.loading)
+            case .welcome:
+                AppClipWelcomeView(webURL: model.webURL)
+            case let .loaded(book):
+                AppClipBookView(book)
+            case let .failed(failure):
+                AppClipFailureView(
+                    failure,
+                    webURL: model.webURL,
+                    onRetry: model.retry
+                )
             }
-            .readableWidth()
-            .padding(.horizontal, .medium)
-            .padding(.vertical, .large)
         }
         .background {
-            DesignSystem.Color.backgroundDefault.color
+            DesignSystem.Color.backgroundForm.color
                 .ignoresSafeArea()
         }
+        .task(id: model.request) {
+            await model.load()
+        }
+    }
+}
+
+private extension AppClipRootView {
+    enum AccessibilityID {
+        static let loading: String = "appClip.loading"
     }
 }
 
 #Preview {
     AppClipRootView()
-        .environment(AuthModel(authService: .init(config: .init(keychainKey: "preview"))))
+        .environment(AppClipModel(reader: .init(apiService: APIService(env: .production, session: .cookieless))))
 }

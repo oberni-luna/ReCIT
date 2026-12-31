@@ -6,7 +6,16 @@ from pathlib import Path
 from app.avatar import AvatarUnavailable
 from app.cover import CoverImage, CoverUnavailable
 from app.site import PAGE_MAX_AGE, RETRY_MAX_AGE, Response, Site
-from tests.support import EDITION_ISBN, INES_PICTURE, LIST_ID, RecordedInventaire
+from tests.support import (
+    AUTHOR_URI,
+    EDITION_ISBN,
+    ELEMENT_ID,
+    INES_PICTURE,
+    ITEM_ID,
+    LIST_ID,
+    WORK_URI,
+    RecordedInventaire
+)
 
 ASSETS: Path = Path(__file__).resolve().parent.parent / "assets"
 BASE_URL: str = "https://link.exlibris.lunabee.ovh"
@@ -87,11 +96,30 @@ class SiteTests(unittest.TestCase):
         self.assertIn("<h1>L&#x27;Étranger</h1>", html)
         self.assertIn('<p class="detail">Albert Camus · Éditions Gallimard</p>', html)
         self.assertIn(
-            f'<meta name="apple-itunes-app" content="app-id=6795534325, app-argument={BASE_URL}/entity/{EDITION_ISBN}">',
+            f'<meta name="apple-itunes-app" content="app-id=6795534325, app-argument={BASE_URL}/entity/{EDITION_ISBN}, '
+            'app-clip-bundle-id=studio.lunabee.nouveau-recit.Clip, app-clip-display=card">',
             html
         )
         version: str = hashlib.sha256((ASSETS / "landing.css").read_bytes()).hexdigest()[:12]
         self.assertIn(f'<link rel="stylesheet" href="{BASE_URL}/og/landing.css?v={version}">', html)
+
+    def test_the_app_clip_card_is_for_an_edition_or_a_work_under_its_own_link(self) -> None:
+        for path in (f"/entity/{EDITION_ISBN}", f"/entity/{WORK_URI}", f"/entity/{EDITION_ISBN}?from=lea"):
+            with self.subTest(path=path):
+                self.assertIn("app-clip-bundle-id=studio.lunabee.nouveau-recit.Clip", self.page(path)[1])
+
+        for path in (
+            f"/entity/{AUTHOR_URI}",
+            "/entity/isbn:9791090648456",
+            "/entity/wd:Q1%7Cwd:Q2",
+            f"/lists/{LIST_ID}",
+            f"/lists/{LIST_ID}/element/{ELEMENT_ID}",
+            f"/items/{ITEM_ID}",
+            "/users/remi",
+            "/invite/remi"
+        ):
+            with self.subTest(path=path):
+                self.assertNotIn("app-clip", self.page(path)[1])
 
     def test_a_list_page_shows_the_static_image(self) -> None:
         html: str

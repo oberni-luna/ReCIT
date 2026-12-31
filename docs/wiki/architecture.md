@@ -28,6 +28,10 @@ Decided in [ADR 0001](adr/0001-swiftdata-reactive-optimistic.md):
 
 A failed sign-in reaches the screen as one of a few sentences owned by `AuthFailure`, never as the server's prose: wrong credentials, no network, too many attempts (a `429`, since [0083](features/0083-rate-limited-sign-in-message.md)), and one generic sentence for the rest.
 
+## Naming the app to inventaire.io
+
+Every request says which app sent it: `Ex-libris/<version> (iOS)` or `Ex-libris/<version> (Android)` in `User-Agent`. inventaire.io filters its logs on the `Ex-libris/` prefix to measure our traffic, so it stays the same on both platforms. Android sets it once on its HTTP client. iOS sets it per request, through `URLSession.identifiedData(for:)` and `identifiedData(from:)` (`URLSession+UserAgent.swift`), because `URLSession.shared` takes no configuration: a call that uses `data(for:)` directly goes out unnamed. Only two do, on purpose, since they go to other servers: the preview of a cover's pasted address and the Gravatar photo.
+
 ## The book screen
 
 [ADR 0002](adr/0002-unified-book-detail.md): one screen over Work / Edition / InventoryItem. A search result is a work; tapping it resolves the best edition (`EditionRelevance`, `WorkEditionResolver`) and remembers it (`Work.preferredEditionUri`).

@@ -26,7 +26,7 @@ actor EditionPagesLoader {
         // keyed by its canonical `inv:` uri (which differs from an `isbn:` request), so
         // the single returned entity is taken rather than indexed by the requested uri.
         guard let url = components?.url,
-              let (data, _) = try? await URLSession.shared.data(from: url),
+              let (data, _) = try? await URLSession.shared.identifiedData(from: url),
               let result = try? JSONDecoder().decode(PagesEntitiesDTO.self, from: data),
               let entity = result.entities.values.first,
               let claim = entity.claims[WikidataProperty.numberOfPages.rawValue]?.first

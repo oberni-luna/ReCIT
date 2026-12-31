@@ -13,7 +13,7 @@
 
 import Foundation
 
-struct AppVersion: Equatable {
+nonisolated struct AppVersion: Equatable {
     /// The marketing version, « 1.3.0 ».
     let version: String
     /// The build number, « 10 ».

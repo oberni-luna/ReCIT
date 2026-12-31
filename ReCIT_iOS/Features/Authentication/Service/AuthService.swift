@@ -187,7 +187,7 @@ final class AuthService {
         let data: Data
         let response: URLResponse
         do {
-            (data, response) = try await session.data(for: request)
+            (data, response) = try await session.identifiedData(for: request)
         } catch {
             throw .network
         }
@@ -226,7 +226,7 @@ final class AuthService {
         let data: Data
         let response: URLResponse
         do {
-            (data, response) = try await session.data(for: request)
+            (data, response) = try await session.identifiedData(for: request)
         } catch {
             throw .network
         }
@@ -294,7 +294,7 @@ final class AuthService {
         let data: Data
         let response: URLResponse
         do {
-            (data, response) = try await session.data(for: request)
+            (data, response) = try await session.identifiedData(for: request)
         } catch {
             return .undetermined
         }
@@ -333,7 +333,7 @@ final class AuthService {
         let data: Data
         let response: URLResponse
         do {
-            (data, response) = try await session.data(for: request)
+            (data, response) = try await session.identifiedData(for: request)
         } catch {
             return .transportFailure
         }
@@ -353,7 +353,7 @@ final class AuthService {
         var request: URLRequest = .init(url: URL(string: cfg.baseURL + cfg.logoutPath)!)
         request.httpMethod = "POST"
 
-        _ = try? await session.data(for: request)
+        _ = try? await session.identifiedData(for: request)
 
         clearSessionCookies()
         deleteCookiesFromKeychain()

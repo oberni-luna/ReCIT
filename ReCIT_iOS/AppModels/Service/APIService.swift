@@ -165,7 +165,7 @@ nonisolated final class APIService: APIServicing {
         let data: Data
         let response: URLResponse
         do {
-            (data, response) = try await session.data(for: request)
+            (data, response) = try await session.identifiedData(for: request)
         } catch {
             throw NetworkError.transport(underlying: error)
         }

@@ -20,9 +20,11 @@ actor DominantColorExtractor {
     /// Downloads the cover and returns a normalised dominant-colour hex ("#RRGGBB"),
     /// or `nil` if the image can't be fetched/decoded.
     func hex(forImageAt url: URL) async -> String? {
-        guard let (data, _) = try? await URLSession.shared.data(from: url),
-              let uiImage: UIImage = .init(data: data),
-              let ciImage: CIImage = .init(image: uiImage) else {
+        guard
+            let (data, _) = try? await URLSession.shared.identifiedData(from: url),
+            let uiImage: UIImage = .init(data: data),
+            let ciImage: CIImage = .init(image: uiImage)
+        else {
             return nil
         }
 

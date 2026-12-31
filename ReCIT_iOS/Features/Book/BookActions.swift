@@ -54,6 +54,7 @@ struct BookActionsModifier: ViewModifier {
     /// What the menu asks to create. Held here rather than by the menu: a `.sheet` placed
     /// inside a `Menu`'s content does not present reliably.
     @State private var creationRequest: ContainerCreationRequest?
+    @State private var shownQRCode: BookQRCode?
 
     private var inventoryAddition: BookInventoryAddition {
         .init(
@@ -88,6 +89,9 @@ struct BookActionsModifier: ViewModifier {
                 }
             }
             .containerCreationSheet($creationRequest)
+            .sheet(item: $shownQRCode) { book in
+                BookQRCodeSheet(book)
+            }
             .confirmationDialog(
                 "inventory.item.delete_confirm",
                 isPresented: $showDeleteConfirmation,
@@ -118,15 +122,18 @@ struct BookActionsModifier: ViewModifier {
                                 // The edition, whoever's copy this is: the link names a book, and my
                                 // copy only beside it, when someone else could borrow it.
                                 Section {
-                                    DeepLinkShareLink(
-                                        .book(
-                                            uri: edition.uri,
-                                            sentBy: userModel.myUser,
-                                            copy: edition.borrowableCopy(from: userModel.myUser)
-                                        ),
-                                        subject: edition.title
+                                    let link: DeepLink = .book(
+                                        uri: edition.uri,
+                                        sentBy: userModel.myUser,
+                                        copy: edition.borrowableCopy(from: userModel.myUser)
                                     )
-                                    .accessibilityIdentifier(AccessibilityID.share)
+                                    DeepLinkShareLink(link, subject: edition.title)
+                                        .accessibilityIdentifier(AccessibilityID.share)
+                                    BookQRCodeButton(
+                                        link,
+                                        title: edition.title,
+                                        shownCode: $shownQRCode
+                                    )
                                 }
                                 menuContent(edition: edition)
                             }

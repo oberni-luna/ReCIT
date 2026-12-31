@@ -58,7 +58,8 @@ private extension AppClipRootView {
             AppClipActionModel(
                 clip: clip,
                 authModel: auth,
-                writer: .init(apiService: APIService(env: .production))
+                writer: .init(apiService: APIService(env: .production)),
+                recommendationService: .init(apiService: APIService(env: .production))
             )
         )
 }

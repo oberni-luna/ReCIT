@@ -42,7 +42,7 @@ struct ListFormView: View {
     /// offer deleting a list that had never existed.
     private let isCreating: Bool
 
-    init(list: EntityList = .init(_id: "", _rev: "", name: "", explanation: "", created: Date(), visibility: [], type: .work)) {
+    init(list: EntityList = .init(_id: "", _rev: "", name: "", explanation: "", created: Date(), visibility: ListVisibility.newList.attributes, type: .work)) {
         _list = Bindable(wrappedValue: list)
         workUriToFile = nil
         isCreating = list._id.isEmpty
@@ -51,7 +51,7 @@ struct ListFormView: View {
     /// The create-then-file form, opened from a book or a work. The list is made to hold that
     /// work, so its type is set here rather than asked for.
     init(fileWorkIntoNewList workUri: String) {
-        _list = Bindable(wrappedValue: .init(_id: "", _rev: "", name: "", explanation: "", created: Date(), visibility: [], type: .work))
+        _list = Bindable(wrappedValue: .init(_id: "", _rev: "", name: "", explanation: "", created: Date(), visibility: ListVisibility.newList.attributes, type: .work))
         workUriToFile = workUri
         isCreating = true
     }

@@ -3039,6 +3039,23 @@
         }
       }
     },
+    "app_clip.account.create_and_add" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create and add"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Créer et ajouter"
+          }
+        }
+      }
+    },
     "app_clip.account.have_account" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3052,23 +3069,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "J’ai déjà un compte"
-          }
-        }
-      }
-    },
-    "app_clip.account.inventory.create" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Create and add"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Créer et ajouter"
           }
         }
       }
@@ -3090,19 +3090,19 @@
         }
       }
     },
-    "app_clip.account.inventory.sign_in" : {
+    "app_clip.account.recommendations.lead %@" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sign in and add"
+            "value" : "To add “%@” to your recommendations."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se connecter et ajouter"
+            "value" : "Pour ajouter «\u202F%@\u202F» à tes recommandations."
           }
         }
       }
@@ -3124,6 +3124,23 @@
         }
       }
     },
+    "app_clip.account.sign_in_and_add" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in and add"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se connecter et ajouter"
+          }
+        }
+      }
+    },
     "app_clip.action.add_to_inventory" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3137,6 +3154,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ajouter à mon inventaire"
+          }
+        }
+      }
+    },
+    "app_clip.action.add_to_recommendations" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add to recommendations"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter aux recommandations"
           }
         }
       }
@@ -3192,19 +3226,36 @@
         }
       }
     },
-    "app_clip.confirmation.inventory" : {
+    "app_clip.confirmation.inventory %@" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In your inventory"
+            "value" : "“%@” added to your inventory"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dans ton inventaire"
+            "value" : "«\u202F%@\u202F» bien ajouté à ton inventaire"
+          }
+        }
+      }
+    },
+    "app_clip.confirmation.recommendations %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” saved in your recommendations"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«\u202F%@\u202F» enregistré dans tes recommandations"
           }
         }
       }
@@ -3324,6 +3375,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Demander en ami·e"
+          }
+        }
+      }
+    },
+    "app_clip.recommendations.list_name" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recommendations"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recommandations"
           }
         }
       }

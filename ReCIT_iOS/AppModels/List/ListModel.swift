@@ -71,9 +71,7 @@ final class ListModel: OptimisticMutating {
     /// The answer holds these readers' lists and nobody else's, so the deletion pass is scoped to
     /// them: without it, opening a friend's profile would delete every list of mine.
     private func syncLists(createdBy creatorIds: Set<String>, claimsUnstamped: Bool, modelContext: ModelContext) async throws {
-        let users: String = creatorIds.sorted().joined(separator: "|")
-        let listsDTO: ListsDTO? = try await apiService.fetchData(fromEndpoint: "/api/lists/by-creators?users=\(users)&with-elements=true", debug: true)
-        guard let listsDTO else { return }
+        guard let listsDTO = try await apiService.lists(createdBy: creatorIds) else { return }
         // Asked about several readers, a list that does not say whose it is cannot be stamped,
         // and stored unstamped it would pass for mine (`isCreated(byMe:)`): it is left out.
         let dtos: [ListDTO] = if creatorIds.count == 1 {
@@ -132,14 +130,11 @@ final class ListModel: OptimisticMutating {
     ///   way of knowing there is no list to file into.
     @discardableResult
     func createList(modelContext: ModelContext, name: String, description: String, type: String, visibility: [String]) async throws -> EntityList {
-        let newList: NewListResponseDTO? = try await apiService.send(
-            toEndpoint: "/api/lists",
-            payload: NewListDTO(id: nil, name: name, description: description, visibility: visibility, type: type)
+        let newList: ListDTO = try await apiService.createList(
+            .init(id: nil, name: name, description: description, visibility: visibility, type: type)
         )
 
-        guard let newList else { throw NetworkError.badResponse }
-
-        let list: EntityList = .init(listDTO: newList.list, baseUrl: apiService.baseUrl())
+        let list: EntityList = .init(listDTO: newList, baseUrl: apiService.baseUrl())
         modelContext.insert(list)
         try modelContext.save()
         return list
@@ -212,22 +207,14 @@ final class ListModel: OptimisticMutating {
             },
             request: { [weak self] in
                 guard let self else { return }
-                let payload: AddToListDTO = .init(id: list._id, uris: entityUris)
-                guard let response: AddToListResponseDTO = try await self.apiService.send(
-                    toEndpoint: "/api/lists/add-elements",
-                    method: "PUT",
-                    payload: payload,
-                    debug: true
-                ) else {
-                    throw NetworkError.badResponse
-                }
+                let createdElements: [ListElementDTO] = try await self.apiService.addToList(id: list._id, uris: entityUris)
 
                 // Reconcile: drop placeholders, insert the server's canonical elements.
                 for placeholder in placeholders {
                     list.elements.removeAll { $0._id == placeholder._id }
                     modelContext.delete(placeholder)
                 }
-                for element in response.createdElements {
+                for element in createdElements {
                     if let comment, comment.isEmpty == false {
                         _ = try await self.updateElementInList(elementId: element._id, comment: comment)
                     }
@@ -259,16 +246,7 @@ final class ListModel: OptimisticMutating {
         let comment: String = item.comment
         let sourceId: String = source._id
 
-        guard let response: AddToListResponseDTO = try await apiService.send(
-            toEndpoint: "/api/lists/add-elements",
-            method: "PUT",
-            payload: AddToListDTO(id: destination._id, uris: [uri]),
-            debug: true
-        ) else {
-            throw NetworkError.badResponse
-        }
-
-        var landed: [ListElementDTO] = response.createdElements
+        var landed: [ListElementDTO] = try await apiService.addToList(id: destination._id, uris: [uri])
         do {
             if comment.isEmpty == false, let element = landed.first {
                 guard let commented = try await updateElementInList(elementId: element._id, comment: comment) else {

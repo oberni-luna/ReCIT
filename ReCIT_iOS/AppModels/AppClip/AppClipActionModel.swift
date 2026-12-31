@@ -24,28 +24,39 @@ final class AppClipActionModel {
     }
 
     private var progressByRequest: [AppClipRequest: AppClipProgress] = [:]
+    /// The last action started, whichever opening it was for.
+    private var lastRun: Task<Void, Never>?
 
     private let clip: AppClipModel
     private let authModel: AuthModel
     private let writer: AppClipActionWriter
+    private let recommendationService: AppClipRecommendationService
     private let appGroup: String
 
     init(
         clip: AppClipModel,
         authModel: AuthModel,
         writer: AppClipActionWriter,
+        recommendationService: AppClipRecommendationService,
         appGroup: String = AppClipHandoff.appGroup
     ) {
         self.clip = clip
         self.authModel = authModel
         self.writer = writer
+        self.recommendationService = recommendationService
         self.appGroup = appGroup
     }
 
     /// Does `action` with the book on screen, or asks for the account it needs. Does nothing while
-    /// an action is under way.
+    /// one is under way on this opening, nor once that one is done or when the book has no use for it.
     func perform(_ action: AppClipAction) async {
-        guard let request = clip.request, progress.runningAction == nil else { return }
+        guard
+            let request = clip.request,
+            let book = clip.book,
+            progress.isOpen(to: action, for: book)
+        else {
+            return
+        }
 
         if authModel.isAuthenticated {
             await run(action, for: request, hasJustSignedIn: false)
@@ -68,6 +79,14 @@ final class AppClipActionModel {
         update(request) { $0.accountRequest = nil }
     }
 
+    /// The confirmation has been up long enough.
+    func dismissConfirmation() {
+        guard let request = clip.request else { return }
+        update(request) { $0.confirmation = nil }
+    }
+
+    /// Runs `action` once the one under way is over, even one another opening started: each looks
+    /// on inventaire.io for what is already there, and must see what the one before wrote.
     /// - Parameter hasJustSignedIn: Whether the session is a new one. Refused all the same, it is
     ///   an ordinary failure rather than one more account to ask for.
     private func run(
@@ -75,34 +94,80 @@ final class AppClipActionModel {
         for request: AppClipRequest,
         hasJustSignedIn: Bool
     ) async {
-        guard case let .loaded(book) = clip.state else { return }
-        // The sender as the card shows them now: nobody is asked without having been seen.
-        let sender: AppClipSender? = clip.sender
+        guard let book = clip.book else { return }
+        // The sender as the card shows them now: nobody is asked without having been seen, nor by
+        // a second action.
+        let sender: AppClipSender? = progress.offersFriendRequest ? clip.sender : nil
         let wasFriendRequestWanted: Bool = clip.isFriendRequestWanted
 
         update(request) {
             $0.runningAction = action
+            $0.confirmation = nil
             $0.failure = nil
         }
+        let previousRun: Task<Void, Never>? = lastRun
+        let run: Task<Void, Never> = .init {
+            await previousRun?.value
+            await carryOut(
+                action,
+                with: book,
+                for: request,
+                hasJustSignedIn: hasJustSignedIn
+            ) {
+                // The switch stays live while the action waits and runs: the last choice made on it
+                // wins. Under another link it is another sender's.
+                let isWanted: Bool = clip.request == request ? clip.isFriendRequestWanted : wasFriendRequestWanted
+                return isWanted ? sender : nil
+            }
+        }
+        lastRun = run
+        await run.value
+    }
+
+    /// - Parameter friendToAsk: Whom the friend request goes to, read once the action went through.
+    private func carryOut(
+        _ action: AppClipAction,
+        with book: AppClipBook,
+        for request: AppClipRequest,
+        hasJustSignedIn: Bool,
+        friendToAsk: () -> AppClipSender?
+    ) async {
         defer { update(request) { $0.runningAction = nil } }
 
         do {
             let readerID: String = try await writer.readerID()
-            switch action {
-            case .addToInventory:
-                try await addToInventory(book, readerID: readerID)
-                update(request) { $0.isBookInInventory = true }
-            }
+            try await write(action, book: book, readerID: readerID)
             AppClipHandoff.markActed(on: request.link, inSuite: appGroup)
-            // The switch stays live while the action runs: the last choice made on it wins.
-            let isWanted: Bool = clip.request == request ? clip.isFriendRequestWanted : wasFriendRequestWanted
-            await askAsFriend(isWanted ? sender : nil, readerID: readerID, for: request)
+            await askAsFriend(friendToAsk(), readerID: readerID, for: request)
+            update(request) { $0.finish(.init(action: action, bookTitle: book.displayTitle)) }
         } catch where SessionExpiry.isSessionGone(error) && hasJustSignedIn == false {
-            authModel.forgetSession()
-            update(request) { $0.accountRequest = .init(action: action, opensOnSignIn: true) }
+            askToSignIn(for: action, on: request)
         } catch {
             Self.logger.error("App Clip action failed: \(error, privacy: .public)")
             update(request) { $0.failure = .init(error) }
+        }
+    }
+
+    /// The session is over: it is forgotten, and `action` waits for another one.
+    private func askToSignIn(
+        for action: AppClipAction,
+        on request: AppClipRequest
+    ) {
+        authModel.forgetSession()
+        update(request) { $0.accountRequest = .init(action: action, opensOnSignIn: true) }
+    }
+
+    private func write(
+        _ action: AppClipAction,
+        book: AppClipBook,
+        readerID: String
+    ) async throws {
+        switch action {
+        case .addToRecommendations:
+            guard let workURI = book.listableWorkURI else { throw NetworkError.badResponse }
+            try await recommendationService.add(workURI, readerID: readerID)
+        case .addToInventory:
+            try await addToInventory(book, readerID: readerID)
         }
     }
 
@@ -114,14 +179,14 @@ final class AppClipActionModel {
         try await writer.addCopy(of: book.uri)
     }
 
-    /// The friend request, once per opening, after whichever action succeeds first. A failure
-    /// takes nothing back from the action, and shows nowhere.
+    /// The friend request, once the action is done. A failure takes nothing back from the action,
+    /// and shows nowhere.
     private func askAsFriend(
         _ sender: AppClipSender?,
         readerID: String,
         for request: AppClipRequest
     ) async {
-        guard let sender, progressByRequest[request]?.friendRequest == nil else { return }
+        guard let sender else { return }
 
         do {
             let outcome: AppClipFriendRequestOutcome = try await writer.askAsFriend(sender, readerID: readerID)

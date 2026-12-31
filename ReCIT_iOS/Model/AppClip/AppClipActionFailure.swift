@@ -22,7 +22,7 @@ enum AppClipActionFailure: Equatable, Sendable {
         }
     }
 
-    var message: LocalizedStringResource {
+    var message: String.LocalizationValue {
         switch self {
         case .unreachable: "app_clip.failure.unreachable.message"
         case .unconfirmed: "app_clip.action.failure.unconfirmed"

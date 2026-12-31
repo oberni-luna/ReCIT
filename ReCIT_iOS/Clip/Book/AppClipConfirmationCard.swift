@@ -7,15 +7,22 @@
 
 import SwiftUI
 
-/// What an action that went through leaves in the place of its button: what is done, and under it
-/// what else left with it.
+/// What an action that went through leaves over the foot of the screen: what is done, and under it
+/// what else left with it. Announced as it appears, since it does not stay.
 struct AppClipConfirmationCard: View {
-    private let title: LocalizedStringKey
-    private let detail: LocalizedStringKey?
+    private let title: LocalizedStringResource
+    private let detail: LocalizedStringResource?
+
+    private var announcement: AttributedString {
+        let texts: [String] = [title, detail].compactMap { $0.map { String(localized: $0) } }
+        var announcement: AttributedString = .init(texts.joined(separator: ", "))
+        announcement.accessibilitySpeechAnnouncementPriority = .high
+        return announcement
+    }
 
     init(
-        _ title: LocalizedStringKey,
-        detail: LocalizedStringKey? = nil
+        _ title: LocalizedStringResource,
+        detail: LocalizedStringResource? = nil
     ) {
         self.title = title
         self.detail = detail
@@ -45,6 +52,9 @@ struct AppClipConfirmationCard: View {
         .clipShape(.rect(cornerRadius: DesignSystem.CornerRadius.medium))
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier(AccessibilityID.card)
+        .onAppear {
+            AccessibilityNotification.Announcement(announcement).post()
+        }
     }
 }
 
@@ -55,13 +65,13 @@ private extension AppClipConfirmationCard {
 }
 
 #Preview("Le livre seul") {
-    AppClipConfirmationCard("app_clip.confirmation.inventory")
+    AppClipConfirmationCard("app_clip.confirmation.recommendations \("L'Étranger")")
         .padding(.all, .medium)
 }
 
 #Preview("Avec la demande d'ami·e") {
     AppClipConfirmationCard(
-        "app_clip.confirmation.inventory",
+        "app_clip.confirmation.inventory \("L'Étranger")",
         detail: "app_clip.confirmation.friend_request.sent \("Camille")"
     )
     .padding(.all, .medium)

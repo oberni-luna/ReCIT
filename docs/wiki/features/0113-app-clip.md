@@ -2,7 +2,8 @@
 
 Closed on 2026-12-31, tasks [#214](https://github.com/oberni-luna/ReCIT/issues/214) (PR #223),
 [#218](https://github.com/oberni-luna/ReCIT/issues/218) (PR #227),
-[#219](https://github.com/oberni-luna/ReCIT/issues/219) (PR #228), sprint « Partage de
+[#219](https://github.com/oberni-luna/ReCIT/issues/219) (PR #228) and
+[#220](https://github.com/oberni-luna/ReCIT/issues/220) (PR #231), sprint « Partage de
 livre ». iOS only.
 
 On an iPhone without Ex-libris, a book link opens an App Clip: the book, readable at once, and who sent it.
@@ -19,6 +20,10 @@ On an iPhone without Ex-libris, a book link opens an App Clip: the book, readabl
   - A book I already own is confirmed, never added twice. If inventaire.io cannot say, nothing is added.
   - The friend request leaves once, with the first action that succeeds. The switch is read just before.
   - Then a confirmation for 5 seconds and Apple's App Store banner.
+- **« Ajouter aux recommandations »** puts the work in my list « Recommandations » (or « Recommendations »), created,
+  private, if I have none. It is the main button, the inventory one sits under it without a background. A book of
+  several works has the inventory button alone.
+  - After one action, the other stays available under the App Store banner. Opening the link again starts afresh.
 
 ## Technical surface
 
@@ -32,6 +37,10 @@ On an iPhone without Ex-libris, a book link opens an App Clip: the book, readabl
 - Server (`scripts/deeplinks/`): `appclips` in the association file, the App Clip card in a book page's banner tag.
 - `AppClipActionModel` runs an action, the account it waits for, then the friend request. `AppClipActionWriter` reads
   and writes with the session. `LoginView` and `CreateAccountView` are the app's, with `AuthScreenCopy`.
+- An action waits for the one before, even from another link: never two lists, never two copies.
+- `AppClipRecommendationService` reads every list before it creates one. `APIServicing+Lists` is shared with
+  `ListModel`, `FailureBanner` with « Nouveau livre ».
+- `AppClipStoreBannerSpace` measures the room of Apple's banner: Apple does not give it.
 
 ## Pitfalls
 
@@ -45,3 +54,4 @@ On an iPhone without Ex-libris, a book link opens an App Clip: the book, readabl
   page would announce a card that does not exist. The App Clip experience is still to fill in App Store Connect.
 - « Voir sur inventaire.io » is cut at the largest text size: one line for every large button (#176).
 - The switch turned off during an add, then another link opened before it ends: the request still leaves.
+- The Figma mockups of the list action and of the confirmation predate the two buttons above.

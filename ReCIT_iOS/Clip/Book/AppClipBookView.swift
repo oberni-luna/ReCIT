@@ -13,23 +13,37 @@ import SwiftUI
 struct AppClipBookView: View {
     private let book: AppClipBook
 
-    /// Whether Apple's banner offers the app, once an action is over. The reader may close it.
+    /// Whether Apple's banner offers the app, from the first action done. Closed by the reader, it
+    /// does not come back.
     @State private var isAppOffered: Bool = false
 
+    @Environment(\.accessibilityReduceMotion) private var isMotionReduced: Bool
     @Environment(AppClipModel.self) private var model: AppClipModel
     @Environment(AppClipActionModel.self) private var actionModel: AppClipActionModel
     @Environment(AuthModel.self) private var authModel: AuthModel
-
-    private var hasActed: Bool {
-        actionModel.progress.isBookInInventory && actionModel.progress.runningAction == nil
-    }
 
     private var accountRequest: Binding<AppClipAccountRequest?> {
         .init {
             actionModel.progress.accountRequest
         } set: { request in
-            if request == nil { actionModel.dismissAccountRequest() }
+            guard request == nil else { return }
+            actionModel.dismissAccountRequest()
         }
+    }
+
+    /// Apple's banner covers whatever is open over the book: it steps aside for the account sheet, and
+    /// comes back after it.
+    private var appOffer: Binding<Bool> {
+        .init {
+            isAppOffered && actionModel.progress.accountRequest == nil
+        } set: { isPresented in
+            guard actionModel.progress.accountRequest == nil else { return }
+            isAppOffered = isPresented
+        }
+    }
+
+    private var animation: Animation? {
+        isMotionReduced ? nil : .default
     }
 
     private var hasDetails: Bool {
@@ -53,6 +67,7 @@ struct AppClipBookView: View {
                         subtitle: book.subtitle,
                         imageUrl: book.coverURL
                     )
+                    .padding(.top, .large)
                 }
                 // An empty section still keeps its distance from the next one: without a card, what
                 // follows sits under the title, as in the app.
@@ -79,12 +94,11 @@ struct AppClipBookView: View {
         }
         .applyListBackground(.backgroundForm)
         .readableContentMargins()
-        .formActionBar {
-            AppClipActionsBar()
-                .padding(.bottom, isAppOffered ? Metrics.storeBannerHeight : .zero)
+        .formActionBar(isPresented: isAppOffered || actionModel.progress.isSettled(for: book) == false) {
+            AppClipActionsBar(book, isAppOffered: isAppOffered)
         }
-        .appStoreOverlay(isPresented: $isAppOffered) {
-            SKOverlay.AppClipConfiguration(position: .bottom)
+        .appStoreOverlay(isPresented: appOffer) {
+            SKOverlay.AppClipConfiguration(position: .bottomRaised)
         }
         .sheet(item: accountRequest) { request in
             AppClipAccountSheet(request, book: book)
@@ -93,11 +107,20 @@ struct AppClipBookView: View {
             guard isAuthenticated else { return }
             Task { await actionModel.resume() }
         }
-        .onChange(of: hasActed, initial: true) { _, hasActed in
+        .onChange(of: actionModel.progress.hasActed) { _, hasActed in
             isAppOffered = hasActed
         }
-        .animation(.default, value: actionModel.progress)
-        .animation(.default, value: isAppOffered)
+        .task(id: actionModel.progress.confirmation) {
+            guard
+                actionModel.progress.confirmation != nil,
+                (try? await Task.sleep(for: Metrics.confirmationDuration)) != nil
+            else {
+                return
+            }
+            actionModel.dismissConfirmation()
+        }
+        .animation(animation, value: actionModel.progress)
+        .animation(animation, value: isAppOffered)
         .animation(.default, value: model.sender)
         .animation(.default, value: model.summary)
         .animation(.default, value: model.authors)
@@ -106,8 +129,7 @@ struct AppClipBookView: View {
 
 private extension AppClipBookView {
     enum Metrics {
-        /// What Apple's banner covers at the foot of the screen, over the safe area.
-        static let storeBannerHeight: CGFloat = 140
+        static let confirmationDuration: Duration = .seconds(5)
     }
 
     enum AccessibilityID {
@@ -128,7 +150,8 @@ private extension AppClipBookView {
             AppClipActionModel(
                 clip: clip,
                 authModel: auth,
-                writer: .init(apiService: APIService(env: .production))
+                writer: .init(apiService: APIService(env: .production)),
+                recommendationService: .init(apiService: APIService(env: .production))
             )
         )
 }

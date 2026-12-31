@@ -59,9 +59,10 @@ struct EditEntityView: View {
                 DesignSystem.Form {
                     if let failure {
                         Section {
-                            CreateBookFailureBanner(
+                            FailureBanner(
                                 title: failure.editionEditTitle,
-                                explanation: failure.entityEditExplanation
+                                explanation: failure.entityEditExplanation,
+                                accessibilityIdentifier: FailureBanner.createBookIdentifier
                             )
                         }
                         .listRowSeparator(.hidden)

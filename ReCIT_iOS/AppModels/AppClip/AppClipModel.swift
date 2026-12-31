@@ -25,6 +25,11 @@ final class AppClipModel {
     /// Whether the sender's friend request leaves with the first action. Nothing leaves before.
     var isFriendRequestWanted: Bool = true
 
+    /// The book on screen, once it is there.
+    var book: AppClipBook? {
+        if case let .loaded(book) = state { book } else { nil }
+    }
+
     /// How many times a link was read since the App Clip opened: no two requests are the same one.
     private var attemptCount: Int = 0
 
@@ -36,13 +41,18 @@ final class AppClipModel {
 
     /// Opens a link the system hands the App Clip, in place of the one on screen. The link already
     /// open stays as it is, unless it had failed.
-    /// - Parameter url: The URL the App Clip was invoked with.
-    func open(_ url: URL) {
+    /// - Parameters:
+    ///   - url: The URL the App Clip was invoked with.
+    ///   - isDone: Whether the link already open has served: it then opens afresh too.
+    func open(
+        _ url: URL,
+        isDone: Bool = false
+    ) {
         guard let link = DeepLink(url: url) else {
             show(.failed(.unsupportedLink), webURL: DeepLink.inventaireURL(for: url))
             return
         }
-        if link == request?.link, state == .loading || isLoaded { return }
+        if link == request?.link, isDone == false, state == .loading || isLoaded { return }
 
         isFriendRequestWanted = true
         read(link)
@@ -158,6 +168,6 @@ private extension AppClipModel {
     }
 
     var isLoaded: Bool {
-        if case .loaded = state { true } else { false }
+        book != nil
     }
 }

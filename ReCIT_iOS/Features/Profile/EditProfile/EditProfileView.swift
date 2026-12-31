@@ -54,7 +54,11 @@ struct EditProfileView: View {
 
             if let failure {
                 Section {
-                    CreateBookFailureBanner(title: failure.title, explanation: failure.explanation)
+                    FailureBanner(
+                        title: failure.title,
+                        explanation: failure.explanation,
+                        accessibilityIdentifier: FailureBanner.createBookIdentifier
+                    )
                 }
                 .listRowInsets(.init())
                 .listRowBackground(Color.clear)

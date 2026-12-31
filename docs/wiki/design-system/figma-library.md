@@ -2714,7 +2714,7 @@ Rangés en colonne à partir de `x = 10800` (rangs) et `x = 11400` (carte et chr
 | `Form / Entity Row` | `701:537` | — | `Title#701:15`, `Detail#701:16`, `Show detail#701:17` | `AuthorPickerRow` et la ligne d'œuvre de `WorkMatchView` |
 | `Form / Choice Row` | `701:555` | State ∈ {Selected, Unselected} | `Title#701:18`, `Explanation#701:21` | `WorkMatchChoice`, un bouton radio |
 | `Form / Action Row` | `701:556` | — | `Label#701:24`, `Glyph#701:25` (INSTANCE_SWAP) | Un `Label` teinté dans un rang : « Créer « … » » |
-| `Form / Failure Banner` | `701:561` | — | `Title#701:26`, `Body#701:27` | `CreateBookFailureBanner` |
+| `Form / Failure Banner` | `701:561` | — | `Title#701:26`, `Body#701:27` | `FailureBanner` |
 | `Chrome / Sheet Nav Bar` | `702:540` | — | `Title#702:5` ; instance exposée `Leading` (`Chrome / Glass Button`) | La barre d'une `NavigationStack` dans une `.sheet` iOS 26 : `xmark` à la racine, `chevron.left` poussé |
 | `Chrome / Sheet Backdrop` | `702:551` | — | — | Le scanner sombre reculé derrière la feuille. Couleurs **littérales**, comme tout le chrome |
 
@@ -2773,7 +2773,7 @@ Matière pour le travail sur les fonctionnalités. Aucun n'est corrigé.
 
 | # | Où | Constat | Statut |
 |---|---|---|---|
-| D-NL1 | `Features/CreateBook/CreateBookView.swift:220-221` | Le commentaire de `create()` dit que l'issue 0096 donnera un visage à l'échec et « until then it is said on the shared snack bar » — périmé : l'échec est dit dans la feuille (`CreateBookFailureBanner`), et le `catch` juste en dessous le dit lui-même | ouverte |
+| D-NL1 | `Features/CreateBook/CreateBookView.swift:220-221` | Le commentaire de `create()` dit que l'issue 0096 donnera un visage à l'échec et « until then it is said on the shared snack bar » — périmé : l'échec est dit dans la feuille (`FailureBanner`), et le `catch` juste en dessous le dit lui-même | ouverte |
 | D-NL2 | `CreateBookView.swift:120` et `:279` | Deux styles pour un même rôle de libellé : `.withLabel` (titre, ISBN) est en `caption200` (Open Sans), le libellé « Auteur » de `CreateBookAuthorRow` en `footnote200` (Alegreya) | ouverte |
 | D-NL3 | `CreateBookView.swift:115-120` | Le `TextField` du titre prend `create_book.title_field` comme invite **et** comme libellé : « Titre de cette édition » s'affiche deux fois quand il est vide | ouverte |
 | D-NL4 | `WorkMatchView.swift:40` / `AuthorPickerView.swift:135` | La ligne d'œuvre espace titre et détail de `xSmall` (4), le rang d'auteur de `xxSmall` (2), pour la même forme — `Form / Entity Row` prend 2 | ouverte — écart de 2 pt assumé |

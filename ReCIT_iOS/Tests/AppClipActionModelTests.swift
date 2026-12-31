@@ -15,6 +15,10 @@ struct AppClipActionModelTests {
     private static let unreachable: NetworkError = .transport(underlying: URLError(.timedOut))
     private static let sessionGone: NetworkError = .badStatus(code: 401, message: nil)
     private static let addition: [String] = ["GET /api/user", "GET /api/items/by-user-and-entities", "POST /api/items"]
+    private static let confirmation: AppClipConfirmation = .init(
+        action: .addToInventory,
+        bookTitle: AppClipFixture.title
+    )
 
     // MARK: - The book
 
@@ -26,7 +30,7 @@ struct AppClipActionModelTests {
         await fixture.model.perform(.addToInventory)
 
         #expect(fixture.calls == Self.addition + ["GET /api/relations", "POST /api/relations/request"])
-        #expect(fixture.model.progress == .init(isBookInInventory: true, friendRequest: .sent))
+        #expect(fixture.model.progress == .init(doneActions: [.addToInventory], confirmation: Self.confirmation, friendRequest: .sent))
         #expect(fixture.model.progress.offersFriendRequest == false)
         #expect(fixture.model.progress.isFriendRequestWaiting)
     }
@@ -55,7 +59,7 @@ struct AppClipActionModelTests {
         await fixture.model.perform(.addToInventory)
 
         #expect(fixture.calls.contains("POST /api/items") == false)
-        #expect(fixture.model.progress.isBookInInventory)
+        #expect(fixture.model.progress.confirmation == Self.confirmation)
         #expect(fixture.model.progress.friendRequest == .sent)
     }
 
@@ -84,6 +88,7 @@ struct AppClipActionModelTests {
 
         await fixture.model.perform(.addToInventory)
         #expect(fixture.model.progress == .init(failure: .unreachable))
+        #expect(fixture.model.progress.isOpen(to: .addToInventory, for: try #require(fixture.clip.book)))
         #expect(AppClipHandoff.load(fromSuite: fixture.suite)?.hasActed == false)
 
         fixture.api.onSend = nil
@@ -91,7 +96,7 @@ struct AppClipActionModelTests {
         await fixture.model.perform(.addToInventory)
 
         #expect(fixture.calls.count { $0 == "POST /api/items" } == 1)
-        #expect(fixture.model.progress == .init(isBookInInventory: true, friendRequest: .sent))
+        #expect(fixture.model.progress == .init(doneActions: [.addToInventory], confirmation: Self.confirmation, friendRequest: .sent))
     }
 
     @Test
@@ -109,6 +114,32 @@ struct AppClipActionModelTests {
         #expect(fixture.calls.count { $0 == "POST /api/items" } == 1)
         #expect(fixture.calls.count { $0 == "GET /api/user" } == 1)
         #expect(fixture.model.progress.runningAction == nil)
+    }
+
+    @Test
+    func `the book added, only the inventory is done with`() async throws {
+        let fixture: AppClipActionFixture = .init()
+        try await fixture.open()
+        await fixture.model.perform(.addToInventory)
+        let calls: [String] = fixture.calls
+        let progress: AppClipProgress = fixture.model.progress
+
+        await fixture.model.perform(.addToInventory)
+
+        #expect(fixture.calls == calls)
+        #expect(fixture.model.progress == progress)
+        #expect(progress.actions(for: try #require(fixture.clip.book)) == [.addToRecommendations])
+    }
+
+    @Test
+    func `the confirmation read, the action stays done`() async throws {
+        let fixture: AppClipActionFixture = .init()
+        try await fixture.open()
+        await fixture.model.perform(.addToInventory)
+
+        fixture.model.dismissConfirmation()
+
+        #expect(fixture.model.progress == .init(doneActions: [.addToInventory], friendRequest: .sent))
     }
 
     // MARK: - The friend request
@@ -157,7 +188,7 @@ struct AppClipActionModelTests {
         await fixture.model.perform(.addToInventory)
 
         #expect(fixture.calls == Self.addition)
-        #expect(fixture.model.progress == .init(isBookInInventory: true))
+        #expect(fixture.model.progress == .init(doneActions: [.addToInventory], confirmation: Self.confirmation))
     }
 
     @Test(arguments: [true, false])
@@ -223,18 +254,7 @@ struct AppClipActionModelTests {
 
         await fixture.model.perform(.addToInventory)
 
-        #expect(fixture.model.progress == .init(isBookInInventory: true))
-    }
-
-    @Test
-    func `the request leaves once per opening`() async throws {
-        let fixture: AppClipActionFixture = .init()
-        try await fixture.open()
-
-        await fixture.model.perform(.addToInventory)
-        await fixture.model.perform(.addToInventory)
-
-        #expect(fixture.calls.count { $0 == "POST /api/relations/request" } == 1)
+        #expect(fixture.model.progress == .init(doneActions: [.addToInventory], confirmation: Self.confirmation))
     }
 
     // MARK: - The account
@@ -251,7 +271,7 @@ struct AppClipActionModelTests {
         fixture.authModel.isAuthenticated = true
         await fixture.model.resume()
 
-        #expect(fixture.model.progress == .init(isBookInInventory: true, friendRequest: .sent))
+        #expect(fixture.model.progress == .init(doneActions: [.addToInventory], confirmation: Self.confirmation, friendRequest: .sent))
     }
 
     @Test
@@ -295,8 +315,21 @@ struct AppClipActionModelTests {
         try await fixture.open("entity/\(AppClipFixture.workURI)?from=Camille")
 
         #expect(fixture.model.progress == .init())
+        #expect(fixture.model.progress.isOpen(to: .addToInventory, for: try #require(fixture.clip.book)))
         #expect(fixture.authModel.isAuthenticated)
         #expect(AppClipHandoff.load(fromSuite: fixture.suite)?.hasActed == false)
+    }
+
+    @Test
+    func `the same link opened again once done may be acted on again`() async throws {
+        let fixture: AppClipActionFixture = .init()
+        try await fixture.open()
+        await fixture.model.perform(.addToInventory)
+
+        try await fixture.open()
+
+        #expect(fixture.model.progress == .init())
+        #expect(fixture.model.progress.isOpen(to: .addToInventory, for: try #require(fixture.clip.book)))
     }
 
     @Test

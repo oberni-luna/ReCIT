@@ -111,7 +111,7 @@ d'environnement.
   `NewBookDraft.cover` est le binding de la création ; c'est lui qui oublie l'upload précédent.
 - `CoverURLView` prend un titre de recherche et un ISBN, et rend l'image avec son adresse ; chaque formulaire décide
   de ce qu'il envoie. `NewBookDraft.coverSearchTitle` reprend l'ancienne logique.
-- `CreateBookFailureBanner` prend un titre et une explication ; `init(failure:)` reste pour la création.
+- `FailureBanner` prend un titre et une explication ; `init(failure:)` reste pour la création.
 
 **Chaînes.** `book.bibliographic_data`, `edit_edition.title`, `.isbn`, `.subtitle_field`,
 `edit_edition.failure.{account,refused,network}.{title,body}` et `edit_edition.work.{choose,change,add_author,

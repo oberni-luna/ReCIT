@@ -110,7 +110,7 @@ final class UserModel: OptimisticMutating {
     func syncRelations(modelContext: ModelContext) async throws {
         guard let myUser else { return }
 
-        let userNetwork: UserNetworkDTO? = try await apiService.fetchData(fromEndpoint: "/api/relations")
+        let userNetwork: UserNetworkDTO? = try await apiService.relations()
         guard let userNetwork else { return }
 
         let states: [String: UserRelation] = UserRelation.byUserID(from: userNetwork)
@@ -295,9 +295,9 @@ final class UserModel: OptimisticMutating {
     }
 
     private func postRelation(action: String, userId: String) async throws {
-        let _: OkStatusDTO? = try await apiService.send(
-            toEndpoint: "/api/relations/\(action)",
-            payload: RelationActionPayload(user: userId)
+        try await apiService.postRelation(
+            action: action,
+            userId: userId
         )
     }
 

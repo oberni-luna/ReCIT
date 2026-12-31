@@ -224,8 +224,9 @@ handoff is tested on TestFlight, not from a plain Xcode run.
 Proven on an iPhone with TestFlight, for one opening of the App Clip with build 1.14.0 (28),
 2026-12-30, and for two openings before the install with build 1.14.0 (30), 2026-12-31.
 
-The App Group `group.studio.lunabee.nouveau-recit` carries `AppClipHandoff`, the link the App Clip
-was opened with. Never a cookie nor a password.
+The App Group `group.studio.lunabee.nouveau-recit` carries `AppClipHandoff`: the link the App Clip
+was opened with, and `hasActed`, whether the reader acted on it. Never who they are, never a cookie
+nor a password.
 
 ### The end-to-end scenario
 

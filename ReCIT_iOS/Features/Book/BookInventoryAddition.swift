@@ -29,8 +29,8 @@ struct BookInventoryAddition {
             _ = try await inventoryModel.postNewItem(
                 modelContext: modelContext,
                 entityUri: edition.uri,
-                transaction: .inventorying,
-                visibility: [.friends],
+                transaction: NewItemDTO.additionTransaction,
+                visibility: NewItemDTO.additionVisibility,
                 forUser: myUser
             )
             show(String(localized: "edition.added_to_inventory"))

@@ -1,7 +1,8 @@
 # A book in an App Clip, without installing the app
 
 Closed on 2026-12-31, tasks [#214](https://github.com/oberni-luna/ReCIT/issues/214) (PR #223),
-[#218](https://github.com/oberni-luna/ReCIT/issues/218) (PR #227), sprint « Partage de
+[#218](https://github.com/oberni-luna/ReCIT/issues/218) (PR #227),
+[#219](https://github.com/oberni-luna/ReCIT/issues/219) (PR #228), sprint « Partage de
 livre ». iOS only.
 
 On an iPhone without Ex-libris, a book link opens an App Clip: the book, readable at once, and who sent it.
@@ -13,6 +14,11 @@ On an iPhone without Ex-libris, a book link opens an App Clip: the book, readabl
 - **The card** has a switch, « Demander en ami·e », on and visible before any action. Looking at the book sends nothing.
 - **No book to show**: « Réessayer » when the network failed, « Voir sur inventaire.io » always. An author's or a
   list's link gets the second alone.
+- **« Ajouter à mon inventaire »** creates the copy with the app's own settings. An account is asked only then: create
+  one or sign in, and the add goes on without a second touch. Closing the account sheet drops it.
+  - A book I already own is confirmed, never added twice. If inventaire.io cannot say, nothing is added.
+  - The friend request leaves once, with the first action that succeeds. The switch is read just before.
+  - Then a confirmation for 5 seconds and Apple's App Store banner.
 
 ## Technical surface
 
@@ -24,6 +30,8 @@ On an iPhone without Ex-libris, a book link opens an App Clip: the book, readabl
 - Images only the app uses live in `Resources/AppAssets.xcassets`, to keep the App Clip under 15 MB (12.7 MB before
   thinning in build 30).
 - Server (`scripts/deeplinks/`): `appclips` in the association file, the App Clip card in a book page's banner tag.
+- `AppClipActionModel` runs an action, the account it waits for, then the friend request. `AppClipActionWriter` reads
+  and writes with the session. `LoginView` and `CreateAccountView` are the app's, with `AuthScreenCopy`.
 
 ## Pitfalls
 
@@ -36,3 +44,4 @@ On an iPhone without Ex-libris, a book link opens an App Clip: the book, readabl
 - **The server part is not deployed.** Run `scripts/deeplinks/deploy.sh` once the App Clip is published: before, the
   page would announce a card that does not exist. The App Clip experience is still to fill in App Store Connect.
 - « Voir sur inventaire.io » is cut at the largest text size: one line for every large button (#176).
+- The switch turned off during an add, then another link opened before it ends: the request still leaves.

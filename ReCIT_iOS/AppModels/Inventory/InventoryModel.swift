@@ -89,11 +89,8 @@ final class InventoryModel: OptimisticMutating {
     ) async throws -> InventoryItem {
         let payload: NewItemDTO = .init(
             entity: entityUri,
-            details: nil,
-            notes: nil,
-            transaction: transaction.rawValue,
-            visibility: visibility.map { $0.rawValue },
-            shelves: []
+            transaction: transaction,
+            visibility: visibility
         )
 
         guard let response: PostItemResponseDTO = try await apiService.send(toEndpoint: "/api/items", payload: payload, debug: true) else {

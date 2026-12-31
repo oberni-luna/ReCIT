@@ -18,7 +18,7 @@ import Foundation
 /// A path segment is decoded before it is read, and ends up in a query string: a segment that is
 /// not a whole match of what inventaire.io allows makes the URL no link at all. A query parameter
 /// is held to the same rules, but one that fails them is only left out: the page still opens.
-enum DeepLink: Equatable, Sendable {
+enum DeepLink: Hashable, Sendable {
     /// A book, a work or an author, by its inventaire.io uri: `isbn:…`, `wd:…`, `inv:…`.
     /// `from` is the username of who sent the link, `item` the id of their copy of the book.
     /// Anyone can write either one in a link: they prove nothing about who sent it.

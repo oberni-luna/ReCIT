@@ -15,9 +15,10 @@
 //  and they are siblings rather than steps.
 //
 //  Asking for a reset link is **not** one of them (issue 0059). It used to be a pair of pushed
-//  screens, the form and its confirmation; it is now a sheet owned by « Se connecter » and a
-//  snackbar, so nothing about it reaches this file. That is the point of the change: an errand
-//  that hands the screen back is not a place the user navigated to.
+//  screens, the form and its confirmation; it is now a sheet over « Se connecter » and a snackbar,
+//  so nothing about it reaches the path. That is the point of the change: an errand that hands
+//  the screen back is not a place the user navigated to. The sheet is declared here rather than
+//  by « Se connecter » because the App Clip shows that screen too, and asks for a link elsewhere.
 //
 //  The stack **pins the appearance to dark** (PRD 0011). Every screen it can show is green — the
 //  welcome wall under its veil, and the two account forms standing on that same green — so the
@@ -39,6 +40,7 @@ struct AuthFlowView: View {
     let coverWall: CoverWallModel
 
     @State private var path: [AuthDestination] = []
+    @State private var isAskingForResetLink: Bool = false
 
     @Environment(TabRouter.self) private var router: TabRouter
 
@@ -61,7 +63,22 @@ struct AuthFlowView: View {
     private func view(for destination: AuthDestination) -> some View {
         switch destination {
         case .signIn:
-            LoginView(authModel: authModel)
+            LoginView(authModel: authModel) {
+                isAskingForResetLink = true
+            }
+            .sheet(isPresented: $isAskingForResetLink) {
+                NavigationStack {
+                    ForgotPasswordView(authModel: authModel)
+                }
+                // Full height: the sheet carries a keyboard and a pinned button, and a medium
+                // detent that grows as the keyboard rises moves the button mid-tap.
+                .presentationDetents([.large])
+                .presentationDragIndicator(.visible)
+                // Sheets are presented outside this stack, so its pin does not reach them. Stated
+                // again here, or the green screen would come up in the light appearance with a
+                // grey navigation bar over it.
+                .preferredColorScheme(.dark)
+            }
 
         case .createAccount:
             CreateAccountView(authModel: authModel)

@@ -8,7 +8,7 @@
 //  inventaire.io's logo — it shows the face people know it by on their home screen.
 //
 //  The icon itself cannot be read at runtime (an `.icon` bundle is not an image asset), hence
-//  the illustration copied into `Assets.xcassets/images/BooksOnShelf` and the gradient restated
+//  the illustration copied into `AppAssets.xcassets/images/BooksOnShelf` and the gradient restated
 //  here. Both are the icon's own colours, held in both appearances like the icon is.
 //
 

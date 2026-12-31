@@ -8,7 +8,7 @@
 import Foundation
 
 /// A Vilhelm Hammershøi painting hung on an empty screen, one per screen. Each image is in
-/// `Assets.xcassets/EmptyStates/`, from Wikimedia Commons, in the public domain; its source is in
+/// `AppAssets.xcassets/EmptyStates/`, from Wikimedia Commons, in the public domain; its source is in
 /// `docs/wiki/design-system/figma-library.md`.
 nonisolated enum EmptyStatePainting: CaseIterable, Sendable {
     case strandgade

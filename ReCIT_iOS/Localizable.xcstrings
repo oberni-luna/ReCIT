@@ -3022,6 +3022,22 @@
         }
       }
     },
+    "app_clip.session.signed_in" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You’re signed in. Install Ex-libris: you’ll be signed in there too."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu es connecté·e. Installe Ex-libris\u202F: tu y seras connecté·e aussi."
+          }
+        }
+      }
+    },
     "auth.error.generic" : {
       "extractionState" : "manual",
       "localizations" : {

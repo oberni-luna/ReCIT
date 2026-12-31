@@ -28,4 +28,15 @@ nonisolated enum Env: Sendable {
             return "asso.recits.auth.cookies"
         }
     }
+
+    /// Where the App Clip keeps its session: never the app's key, whose entry survives an
+    /// uninstall and would hide the App Clip's.
+    public var appClipKeychainKey: String {
+        switch self {
+        case .development:
+            return "asso.recits.auth.cookies.clip.dev"
+        case .production:
+            return "asso.recits.auth.cookies.clip"
+        }
+    }
 }

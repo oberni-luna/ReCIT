@@ -6,6 +6,11 @@
 	<array>
 		<string>applinks:link.exlibris.lunabee.ovh</string>
 		<string>applinks:link.exlibris.lunabee.ovh?mode=developer</string>
+		<string>appclips:link.exlibris.lunabee.ovh</string>
+	</array>
+	<key>com.apple.security.application-groups</key>
+	<array>
+		<string>group.studio.lunabee.nouveau-recit</string>
 	</array>
 </dict>
 </plist>

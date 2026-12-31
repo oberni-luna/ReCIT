@@ -17,18 +17,25 @@ struct ReCITClip: App {
 
     @State private var authModel: AuthModel
     @State private var model: AppClipModel
+    @State private var actionModel: AppClipActionModel
 
     init() {
         DesignSystem.start()
-        _authModel = State(
-            initialValue: .init(
-                authService: .init(config: .init(keychainKey: Env.production.appClipKeychainKey))
-            )
+        let authModel: AuthModel = .init(
+            authService: .init(config: .init(keychainKey: Env.production.appClipKeychainKey))
         )
         // The cookieless service: the book is read before there is anybody to read it for.
-        _model = State(
+        let model: AppClipModel = .init(
+            reader: .init(apiService: APIService(env: .production, session: .cookieless))
+        )
+        _authModel = State(initialValue: authModel)
+        _model = State(initialValue: model)
+        // This one carries the session: it only writes once there is somebody to write for.
+        _actionModel = State(
             initialValue: .init(
-                reader: .init(apiService: APIService(env: .production, session: .cookieless))
+                clip: model,
+                authModel: authModel,
+                writer: .init(apiService: APIService(env: .production))
             )
         )
     }
@@ -38,6 +45,7 @@ struct ReCITClip: App {
             AppClipRootView()
                 .environment(authModel)
                 .environment(model)
+                .environment(actionModel)
                 .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { activity in
                     keepLink(of: activity)
                     if let url = activity.webpageURL {
@@ -60,6 +68,6 @@ struct ReCITClip: App {
             Self.logger.error("App Clip opened without an Ex-libris link")
             return
         }
-        AppClipHandoff(link: link).save()
+        AppClipHandoff.open(link)
     }
 }

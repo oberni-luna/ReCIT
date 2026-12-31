@@ -13,7 +13,7 @@
 //  change of mind, not a step forward, and pushing would let a user build accueil → connexion →
 //  création → connexion without ever going back.
 //
-//  « Mot de passe oublié ? » is neither: it opens as a **sheet** this screen owns (issue 0059).
+//  « Mot de passe oublié ? » is neither: it opens as a **sheet** `AuthFlowView` owns (issue 0059).
 //  Asking for a link is an errand that interrupts signing in and hands the screen straight back,
 //  so it never touches the stack at all — a pull down is the way out, and what is behind it is
 //  the half-filled form it was called from.
@@ -45,11 +45,14 @@ import SwiftUI
 
 struct LoginView: View {
     let authModel: AuthModel
+    var copy: AuthScreenCopy = .signIn
+    var alternative: AuthAlternative?
+    /// What « Mot de passe oublié ? » does; without it, the screen does not offer it.
+    var onForgotPassword: (() -> Void)?
 
     @State private var username: String = ""
     @State private var password: String = ""
     @State private var failure: AuthFailure?
-    @State private var isAskingForResetLink: Bool = false
 
     var body: some View {
         // One arrangement, deliberately. The form scrolls when it does not fit and sits still
@@ -62,8 +65,14 @@ struct LoginView: View {
         // different view, drops the focus and dismisses the keyboard — which made the username
         // field impossible to type into at all. The onboarding screens are safe because nothing
         // on them raises a keyboard.
-        ScrollView {
-            form
+        ScrollViewReader { proxy in
+            ScrollView {
+                form
+            }
+            // Under a raised keyboard the bar may stand over it: a failure is brought into sight.
+            .onChange(of: failure) {
+                withAnimation { proxy.scrollTo(AccessibilityID.failure) }
+            }
         }
         .safeAreaInset(edge: .bottom, spacing: .zero) {
             actionsBar
@@ -80,32 +89,11 @@ struct LoginView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(DesignSystem.Color.backgroundTinted.color, for: .navigationBar)
         .toolbarBackground(.visible, for: .navigationBar)
-        .sheet(isPresented: $isAskingForResetLink) {
-            NavigationStack {
-                ForgotPasswordView(authModel: authModel)
-            }
-            // Full height: the sheet carries a keyboard and a pinned button, and a medium detent
-            // that grows as the keyboard rises moves the button mid-tap.
-            .presentationDetents([.large])
-            .presentationDragIndicator(.visible)
-            // Sheets are presented outside this stack, so `AuthFlowView`'s pin does not reach
-            // them. Stated again here, or the green screen would come up in the light appearance
-            // with a grey navigation bar over it.
-            .preferredColorScheme(.dark)
-        }
     }
 
     private var form: some View {
         VStack(alignment: .leading, spacing: .large) {
-            // `foregroundDefault`, not `foregroundSecondary`: on `green/900` the secondary veil
-            // gives 4.5:1, just under AA for a sentence at this size.
-            Text("login.subtitle")
-                .textStyle(.content300)
-                .foregroundStyle(.foregroundDefault)
-                // The subtitle carries a markdown link to inventaire.io. Links keep the tint,
-                // not the `foregroundStyle`, so the tint is what has to read on `green/900`.
-                .tint(.foregroundTinted)
-                .frame(maxWidth: .infinity, alignment: .leading)
+            AuthLead(copy)
 
             AuthField(
                 label: "login.username",
@@ -131,18 +119,20 @@ struct LoginView: View {
                     // Read back by the end-to-end scenario when the session never opens, so its
                     // report carries what the screen actually said instead of "rien ne s'est
                     // passé".
-                    .accessibilityIdentifier("e2e.login.failure")
+                    .accessibilityIdentifier(AccessibilityID.failure)
+                    .id(AccessibilityID.failure)
             }
 
             // Under the password box, where somebody who has just failed to remember one is
             // already looking — and not in the bar below, which is where the two doors out of
             // this screen live and where a third choice would dilute both.
-            Button {
-                isAskingForResetLink = true
-            } label: {
-                Text("login.button.forgot_password")
-                    .textStyle(.action200)
-                    .foregroundStyle(.foregroundTinted)
+            if let onForgotPassword {
+                Button(action: onForgotPassword) {
+                    Text("login.button.forgot_password")
+                        .textStyle(.action200)
+                        .foregroundStyle(.foregroundTinted)
+                }
+                .accessibilityIdentifier(AccessibilityID.forgotPassword)
             }
 
             Spacer(minLength: .zero)
@@ -154,24 +144,16 @@ struct LoginView: View {
     }
 
     private var actionsBar: some View {
-        AsyncButton(
-            action: signIn,
-            actionOptions: [.showProgressView],
-            label: {
-                Text("login.button.signin")
-                    .frame(maxWidth: .infinity)
-            }
+        AuthActionsBar(
+            copy: copy,
+            alternative: alternative,
+            // Held back until there is a name to sign in with, the way the create-account button is
+            // held back. An empty form pressing a live button only ever earns a round trip and a
+            // refusal — and inventaire.io rate-limits sign-ins, so that refusal is not free.
+            canSubmit: username.isEmpty == false,
+            submitIdentifier: AccessibilityID.submit,
+            onSubmit: signIn
         )
-        .buttonStyle(.primary())
-        // Held back until there is a name to sign in with, the way the create-account button is
-        // held back. An empty form pressing a live button only ever earns a round trip and a
-        // refusal — and inventaire.io rate-limits sign-ins, so that refusal is not free.
-        .disabled(username.isEmpty)
-        .accessibilityIdentifier("e2e.login.submit")
-        .readableWidth()
-        .padding(.horizontal, .medium)
-        .padding(.vertical, .large)
-        .background { AuthActionsBackground() }
     }
 
     private func signIn() async {
@@ -184,10 +166,19 @@ struct LoginView: View {
     }
 }
 
+private extension LoginView {
+    enum AccessibilityID {
+        static let submit: String = "e2e.login.submit"
+        static let failure: String = "e2e.login.failure"
+        static let forgotPassword: String = "auth.signIn.forgotPassword"
+    }
+}
+
 #Preview {
     NavigationStack {
         LoginView(
-            authModel: .init(authService: .init(config: .init(keychainKey: "preview")))
+            authModel: .init(authService: .init(config: .init(keychainKey: "preview"))),
+            onForgotPassword: { }
         )
     }
     // As `AuthFlowView` pins it: this screen is green in both system appearances.

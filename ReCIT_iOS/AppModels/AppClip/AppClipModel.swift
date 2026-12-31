@@ -25,6 +25,9 @@ final class AppClipModel {
     /// Whether the sender's friend request leaves with the first action. Nothing leaves before.
     var isFriendRequestWanted: Bool = true
 
+    /// How many times a link was read since the App Clip opened: no two requests are the same one.
+    private var attemptCount: Int = 0
+
     private let reader: AppClipBookReader
 
     init(reader: AppClipBookReader) {
@@ -125,9 +128,9 @@ final class AppClipModel {
             show(.failed(.unsupportedLink), webURL: link.webURL)
             return
         }
-        let attempt: Int = (request?.attempt ?? 0) + 1
         show(.loading, webURL: link.webURL)
-        request = .init(link: link, attempt: attempt)
+        attemptCount += 1
+        request = .init(link: link, attempt: attemptCount)
     }
 
     /// Puts `state` on screen with nothing left of what was there before.

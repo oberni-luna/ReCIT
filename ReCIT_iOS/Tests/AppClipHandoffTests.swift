@@ -45,6 +45,47 @@ struct AppClipHandoffTests {
         }
     }
 
+    @Test
+    func `the link of an earlier build loads, with nothing done`() throws {
+        let link: URL = try #require(URL(string: "https://link.exlibris.lunabee.ovh/entity/isbn:9782070612758"))
+
+        withSuite { suite in
+            UserDefaults(suiteName: suite)?.set(link, forKey: "AppClipHandoff.link")
+
+            #expect(AppClipHandoff.load(fromSuite: suite) == .init(link: link, hasActed: false))
+        }
+    }
+
+    @Test
+    func `what was done stays with its link, and goes with it`() throws {
+        let link: URL = try #require(URL(string: "https://link.exlibris.lunabee.ovh/entity/isbn:9782070612758"))
+        let other: URL = try #require(URL(string: "https://link.exlibris.lunabee.ovh/entity/wd:Q191949"))
+        let deepLink: DeepLink = try #require(DeepLink(url: link))
+
+        withSuite { suite in
+            AppClipHandoff.open(link, inSuite: suite)
+            AppClipHandoff.markActed(on: deepLink, inSuite: suite)
+            AppClipHandoff.open(link, inSuite: suite)
+            #expect(AppClipHandoff.load(fromSuite: suite) == .init(link: link, hasActed: true))
+
+            AppClipHandoff.open(other, inSuite: suite)
+            AppClipHandoff.markActed(on: deepLink, inSuite: suite)
+            #expect(AppClipHandoff.load(fromSuite: suite) == .init(link: other, hasActed: false))
+        }
+    }
+
+    @Test
+    func `clearing leaves nothing behind`() throws {
+        let link: URL = try #require(URL(string: "https://link.exlibris.lunabee.ovh/entity/isbn:9782070612758"))
+
+        withSuite { suite in
+            AppClipHandoff(link: link, hasActed: true).save(inSuite: suite)
+            AppClipHandoff.clear(inSuite: suite)
+
+            #expect(UserDefaults.standard.persistentDomain(forName: suite)?.isEmpty ?? true)
+        }
+    }
+
     private func withSuite(_ body: (String) -> Void) {
         let suite: String = "test.appClipHandoff.\(UUID().uuidString)"
         defer { UserDefaults.standard.removePersistentDomain(forName: suite) }

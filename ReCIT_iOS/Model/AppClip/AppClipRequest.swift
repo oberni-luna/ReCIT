@@ -9,7 +9,7 @@ import Foundation
 
 /// One attempt at opening a link: a second link, or « Réessayer », makes another one, and what
 /// answers the first is then dropped.
-struct AppClipRequest: Equatable, Sendable {
+struct AppClipRequest: Hashable, Sendable {
     let link: DeepLink
     let attempt: Int
 }

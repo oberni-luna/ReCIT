@@ -47,6 +47,18 @@ private extension AppClipRootView {
 }
 
 #Preview {
+    let clip: AppClipModel = .init(
+        reader: .init(apiService: APIService(env: .production, session: .cookieless))
+    )
+    let auth: AuthModel = .init(authService: .init(config: .init(keychainKey: "preview")))
     AppClipRootView()
-        .environment(AppClipModel(reader: .init(apiService: APIService(env: .production, session: .cookieless))))
+        .environment(clip)
+        .environment(auth)
+        .environment(
+            AppClipActionModel(
+                clip: clip,
+                authModel: auth,
+                writer: .init(apiService: APIService(env: .production))
+            )
+        )
 }

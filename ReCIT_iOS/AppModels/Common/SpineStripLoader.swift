@@ -50,9 +50,11 @@ actor SpineStripLoader {
     func strip(forEditionUri uri: String, url: URL) async -> Strip? {
         if let cached = cache[uri] { return cached }
 
-        guard let (data, _) = try? await URLSession.shared.data(from: url),
-              let uiImage: UIImage = .init(data: data),
-              let cgImage = uiImage.cgImage else {
+        guard
+            let (data, _) = try? await URLSession.shared.identifiedData(from: url),
+            let uiImage: UIImage = .init(data: data),
+            let cgImage = uiImage.cgImage
+        else {
             return nil
         }
 

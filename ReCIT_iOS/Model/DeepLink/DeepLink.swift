@@ -16,10 +16,13 @@ import Foundation
 /// the download page links to it, because Safari does not hand the app a link to the page it shows.
 ///
 /// A path segment is decoded before it is read, and ends up in a query string: a segment that is
-/// not a whole match of what inventaire.io allows makes the URL no link at all.
+/// not a whole match of what inventaire.io allows makes the URL no link at all. A query parameter
+/// is held to the same rules, but one that fails them is only left out: the page still opens.
 enum DeepLink: Equatable, Sendable {
     /// A book, a work or an author, by its inventaire.io uri: `isbn:…`, `wd:…`, `inv:…`.
-    case entity(uri: String)
+    /// `from` is the username of who sent the link, `item` the id of their copy of the book.
+    /// Anyone can write either one in a link: they prove nothing about who sent it.
+    case entity(uri: String, from: String? = nil, item: String? = nil)
     /// A reader, by their username, in whatever case it was typed.
     case user(username: String)
     /// A group, by its slug.
@@ -47,11 +50,13 @@ enum DeepLink: Equatable, Sendable {
         components.scheme = "https"
         components.host = Self.host
         components.path = path
+        components.queryItems = queryItems
         guard let url = components.url, DeepLink(url: url) == self else { return nil }
         return url
     }
 
-    /// The same page on inventaire.io: where the link goes when the app cannot open it.
+    /// The same page on inventaire.io: where the link goes when the app cannot open it. Without the
+    /// link's parameters, which only the app reads.
     var webURL: URL? {
         URL(string: "https://inventaire.io\(Self.inventairePath(of: path))")
     }
@@ -61,14 +66,32 @@ enum DeepLink: Equatable, Sendable {
         let components: [String] = url.pathComponents.filter { $0 != "/" }
         let link: DeepLink? = switch (url.scheme, url.host()) {
         case ("https", Self.host):
-            Self.list(at: components) ?? Self.page(at: components)
+            Self.list(at: components) ?? Self.page(at: components, of: url)
         case (Self.scheme, "invite"):
-            Self.page(at: ["invite"] + components)
+            Self.page(at: ["invite"] + components, of: url)
         default:
             nil
         }
         guard let link else { return nil }
         self = link
+    }
+
+    /// The entity `uri` names, with the parameters a link can carry: one that is not a whole match
+    /// of inventaire.io's rule is left out, alone.
+    /// - Parameters:
+    ///   - uri: The entity's inventaire.io uri, kept as it is.
+    ///   - sender: The username of who sends the link.
+    ///   - copyId: The id of their copy of the book.
+    static func entity(
+        uri: String,
+        sentBy sender: String?,
+        copyId: String?
+    ) -> DeepLink {
+        .entity(
+            uri: uri,
+            from: sender.flatMap { $0.wholeMatch(of: username) == nil ? nil : $0 },
+            item: copyId.flatMap { isCouchId($0) ? $0 : nil }
+        )
     }
 
     /// The same page on inventaire.io for a URL on the app's domain, link or not: its path and
@@ -109,7 +132,7 @@ private extension DeepLink {
     /// The page's path, the same on the app's domain and on inventaire.io.
     var path: String {
         switch self {
-        case let .entity(uri):
+        case let .entity(uri, _, _):
             "/entity/\(uri)"
         case let .user(username):
             "/users/\(username)"
@@ -126,6 +149,17 @@ private extension DeepLink {
         case let .invite(username):
             "/invite/\(username)"
         }
+    }
+
+    /// The link's parameters, `from` then `item`; `nil` when it has none, so that the URL ends on
+    /// its path.
+    var queryItems: [URLQueryItem]? {
+        guard case let .entity(_, from, item) = self else { return nil }
+        let parameters: [(name: String, value: String?)] = [("from", from), ("item", item)]
+        let queryItems: [URLQueryItem] = parameters.compactMap { name, value in
+            value.map { .init(name: name, value: $0) }
+        }
+        return queryItems.isEmpty ? nil : queryItems
     }
 
     /// The path of the same page on inventaire.io: an invitation is the inviting reader's page.
@@ -149,14 +183,22 @@ private extension DeepLink {
     }
 
     /// `entity/<uri>`, `users/<username>`, `groups/<slug>`, `items/<id>`, `shelves/<id>`,
-    /// `invite/<username>`: a page named by one segment.
-    static func page(at components: [String]) -> DeepLink? {
+    /// `invite/<username>`: a page named by one segment. An entity also takes the parameters of
+    /// `url`'s query, the first of each name.
+    static func page(
+        at components: [String],
+        of url: URL
+    ) -> DeepLink? {
         guard components.count == 2 else { return nil }
 
         let value: String = components[1]
         switch components[0] {
         case "entity" where value.wholeMatch(of: /(?:isbn|wd|inv):[A-Za-z0-9-]+/) != nil:
-            return .entity(uri: value)
+            return .entity(
+                uri: value,
+                sentBy: parameter("from", of: url),
+                copyId: parameter("item", of: url)
+            )
         case "users" where value.wholeMatch(of: Self.username) != nil:
             return .user(username: value)
         case "groups" where value.wholeMatch(of: Self.slug) != nil:
@@ -170,6 +212,16 @@ private extension DeepLink {
         default:
             return nil
         }
+    }
+
+    static func parameter(
+        _ name: String,
+        of url: URL
+    ) -> String? {
+        URLComponents(url: url, resolvingAgainstBaseURL: false)?
+            .queryItems?
+            .first { $0.name == name }?
+            .value
     }
 
     /// A document id in inventaire.io's CouchDB: 32 lower-case hexadecimal digits.

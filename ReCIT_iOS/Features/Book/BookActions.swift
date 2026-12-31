@@ -113,10 +113,18 @@ struct BookActionsModifier: ViewModifier {
                             // already are: the framework's own menus read that way, and an accent on
                             // the icons alone made every line look like a link. See `foregroundDefault`.
                             Group {
-                                // The edition, whoever's copy this is: the link names a book, not a copy.
+                                // The edition, whoever's copy this is: the link names a book, and my
+                                // copy only beside it, when someone else could borrow it.
                                 Section {
-                                    DeepLinkShareLink(.entity(uri: edition.uri), subject: edition.title)
-                                        .accessibilityIdentifier(AccessibilityID.share)
+                                    DeepLinkShareLink(
+                                        .book(
+                                            uri: edition.uri,
+                                            sentBy: userModel.myUser,
+                                            copy: edition.borrowableCopy(from: userModel.myUser)
+                                        ),
+                                        subject: edition.title
+                                    )
+                                    .accessibilityIdentifier(AccessibilityID.share)
                                 }
                                 menuContent(edition: edition)
                             }

@@ -8,18 +8,20 @@
 import SwiftData
 import SwiftUI
 
-/// « Partager » on the selected element: the link opens the list on this element, with the
-/// element's title as subject. Absent on a list of mine visible to me alone, and on an element
-/// the server has not created yet.
+/// « Partager » on the selected element: the link opens the book, or in a list of authors the list
+/// on this element, with the element's title as subject. Absent on a list of mine visible to me
+/// alone, and on an element the server has not created yet.
 struct ListShareRow: View {
     let item: EntityListItem
     let list: EntityList
     let isMine: Bool
 
+    @Environment(UserModel.self) private var userModel: UserModel
+
     var body: some View {
         if list.isShareable(isMine: isMine) {
             ListElementReader(uri: item.uri, listType: list.type) { entity in
-                DeepLinkShareLink(.list(id: list._id, elementId: item._id), subject: entity?.title ?? "")
+                DeepLinkShareLink(item.shareLink(in: list, sentBy: userModel.myUser), subject: entity?.title ?? "")
                     .labelStyle(.titleOnly)
                     .textStyle(.action300)
                     .foregroundStyle(.foregroundTinted)
@@ -49,5 +51,6 @@ private extension ListShareRow {
             ListShareRow(item: item, list: list, isMine: true)
         }
     }
+    .environment(UserModel(apiService: APIService(env: .production)))
     .modelContainer(for: [Work.self, Author.self], inMemory: true)
 }

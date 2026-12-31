@@ -327,6 +327,62 @@ struct DeepLinkTests {
     }
 
     @Test
+    func `an entity link carries who sent it and their copy`() throws {
+        let path: String = "https://link.exlibris.lunabee.ovh/entity/isbn:9782070360024"
+        let uri: String = "isbn:9782070360024"
+        let links: [String: DeepLink] = [
+            path: .entity(uri: uri),
+            "\(path)?from=ada_l": .entity(uri: uri, from: "ada_l"),
+            "\(path)?item=\(Self.itemId)": .entity(uri: uri, item: Self.itemId),
+            "\(path)?from=ada_l&item=\(Self.itemId)": .entity(uri: uri, from: "ada_l", item: Self.itemId),
+            "\(path)?from=Ana%C3%AFs&item=\(Self.itemId)": .entity(uri: uri, from: "Anaïs", item: Self.itemId)
+        ]
+
+        for (string, link) in links {
+            let url: URL = try #require(URL(string: string))
+            #expect(DeepLink(url: url) == link, "\(string)")
+            #expect(link.url?.absoluteString == string)
+        }
+    }
+
+    @Test
+    func `a parameter outside inventaire.io's rule is left out alone and the book still opens`() throws {
+        let queries: [String: DeepLink] = [
+            "from=a%26autocreate=true": .entity(uri: "wd:Q535"),
+            "item=zzz": .entity(uri: "wd:Q535"),
+            "from=&item=": .entity(uri: "wd:Q535"),
+            "from&item": .entity(uri: "wd:Q535"),
+            "from=%FF": .entity(uri: "wd:Q535"),
+            "sender=ada_l": .entity(uri: "wd:Q535"),
+            "from=ada_l&item=zzz": .entity(uri: "wd:Q535", from: "ada_l"),
+            "from=ada_l&item=\(Self.itemId)%7C\(Self.itemId)": .entity(uri: "wd:Q535", from: "ada_l"),
+            "from=ada.l&item=\(Self.itemId)": .entity(uri: "wd:Q535", item: Self.itemId)
+        ]
+
+        for (query, link) in queries {
+            let url: URL = try #require(URL(string: "https://link.exlibris.lunabee.ovh/entity/wd:Q535?\(query)"))
+            #expect(DeepLink(url: url) == link, "\(query)")
+        }
+    }
+
+    @Test
+    func `the first of a repeated parameter is the one read even when it is left out`() throws {
+        let path: String = "https://link.exlibris.lunabee.ovh/entity/wd:Q535"
+        let valid: URL = try #require(URL(string: "\(path)?from=ada_l&from=grace_h"))
+        let invalid: URL = try #require(URL(string: "\(path)?from=a&from=grace_h"))
+
+        #expect(DeepLink(url: valid) == .entity(uri: "wd:Q535", from: "ada_l"))
+        #expect(DeepLink(url: invalid) == .entity(uri: "wd:Q535"))
+    }
+
+    @Test
+    func `the page on inventaire.io does not carry the link's parameters`() {
+        let link: DeepLink = .entity(uri: "wd:Q535", from: "ada_l", item: Self.itemId)
+
+        #expect(link.webURL?.absoluteString == "https://inventaire.io/entity/wd:Q535")
+    }
+
+    @Test
     func `a value no link can carry builds no link`() {
         let links: [DeepLink] = [
             .list(id: "optimistic:\(Self.listId)", elementId: nil),

@@ -35,6 +35,8 @@ struct WorkActionsModifier: ViewModifier {
     /// inside a `Menu`'s content does not present reliably.
     @State private var creationRequest: ContainerCreationRequest?
 
+    @Environment(UserModel.self) private var userModel: UserModel
+
     func body(content: Content) -> some View {
         placed(content)
             .containerCreationSheet($creationRequest)
@@ -50,7 +52,7 @@ struct WorkActionsModifier: ViewModifier {
                         // Glyphs in the label colour rather than the app's green — see BookActions.
                         Group {
                             Section {
-                                DeepLinkShareLink(.entity(uri: workUri), subject: title)
+                                DeepLinkShareLink(.book(uri: workUri, sentBy: userModel.myUser), subject: title)
                                     .accessibilityIdentifier(AccessibilityID.share)
                             }
                             menuContent

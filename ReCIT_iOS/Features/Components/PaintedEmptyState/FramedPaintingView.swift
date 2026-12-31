@@ -25,6 +25,7 @@ struct FramedPaintingView: View {
     private static let accessibilityIdentifier: String = "e2e.emptyState.painting"
 
     private let painting: EmptyStatePainting
+    private var isLit: Bool = false
 
     init(_ painting: EmptyStatePainting) {
         self.painting = painting
@@ -54,6 +55,7 @@ struct FramedPaintingView: View {
         Image(painting.assetName)
             .resizable()
             .scaledToFit()
+            .paintingLightSweep(isLit)
             .overlay {
                 Rectangle()
                     .stroke(DesignSystem.Color.paintingMatBevel.color, lineWidth: 1)
@@ -95,6 +97,15 @@ struct FramedPaintingView: View {
         .multilineTextAlignment(.center)
         .fixedSize(horizontal: false, vertical: true)
         .accessibilityHidden(true)
+    }
+}
+
+extension FramedPaintingView {
+    /// Crosses the canvas with light, as a screen that is loading does (`PaintingLightSweep`).
+    func lightSweep(_ isActive: Bool = true) -> Self {
+        var copy: Self = self
+        copy.isLit = isActive
+        return copy
     }
 }
 

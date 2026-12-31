@@ -45,6 +45,8 @@ public extension DesignSystem {
         case paintingMat
         /// The hairline where the passe-partout's bevel meets the painting.
         case paintingMatBevel
+        /// The warm light that crosses a painting while its screen is loading.
+        case paintingLight
 
         case clear
 
@@ -132,6 +134,10 @@ public extension DesignSystem {
             // A veil, so it darkens the mat by the same step whatever the mode.
             case .paintingMatBevel:
                 .black.opacity(0.18)
+            // Sunlight through Hammershøi's windows, not interface: the same warm veil in light
+            // and in dark, laid over the canvas only. Figma has no variable for it.
+            case .paintingLight:
+                .init(red: 255 / 255, green: 244 / 255, blue: 220 / 255).opacity(0.4)
             }
         }
 

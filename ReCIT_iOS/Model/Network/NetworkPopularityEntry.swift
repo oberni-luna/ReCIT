@@ -8,7 +8,7 @@
 import Foundation
 
 /// A work or an author as the network scores it.
-nonisolated struct NetworkPopularityEntry: Identifiable, Equatable, Sendable {
+nonisolated struct NetworkPopularityEntry: Identifiable, Codable, Equatable, Sendable {
     /// The work's or the author's uri.
     let uri: String
     /// The friends who hold it, the one who added it last first.

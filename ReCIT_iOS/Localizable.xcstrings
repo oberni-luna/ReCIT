@@ -185,6 +185,40 @@
         }
       }
     },
+    "activity.loading.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ex-libris is gathering what’s going around your network."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ex-libris rassemble ce qui circule dans ton réseau."
+          }
+        }
+      }
+    },
+    "activity.loading.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Looking around your network"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On fait le tour de ton réseau"
+          }
+        }
+      }
+    },
     "activity.podium.copies %lld" : {
       "extractionState" : "manual",
       "localizations" : {

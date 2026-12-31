@@ -10,9 +10,12 @@ import Foundation
 /// What Activité draws, worked out off the main actor and named by ids: no `@Model` crosses an
 /// actor (ADR 0009). `NetworkActivityContent` reads back, on the main context, the few models
 /// these ids name.
-nonisolated struct NetworkActivityDigest: Equatable, Sendable {
+///
+/// `Codable` because `NetworkActivityDigestCache` keeps the last one on disk, so that a launch
+/// draws Activité at once rather than waiting seconds for the builder.
+nonisolated struct NetworkActivityDigest: Codable, Equatable, Sendable {
     /// A work or an author of Activité, scored and named.
-    struct Entity: Equatable, Sendable {
+    struct Entity: Codable, Equatable, Sendable {
         let kind: NetworkPopularityKind
         let entry: NetworkPopularityEntry
         /// Its place in the palmarès, from 1.
@@ -26,13 +29,13 @@ nonisolated struct NetworkActivityDigest: Equatable, Sendable {
     }
 
     /// A list of my network, and whom it is shown under.
-    struct RecentList: Equatable, Sendable {
+    struct RecentList: Codable, Equatable, Sendable {
         let listId: String
         let owner: ListOwner
     }
 
     /// Whom a list is shown under.
-    enum ListOwner: Equatable, Sendable {
+    enum ListOwner: Codable, Equatable, Sendable {
         /// The friend who made it, by `_id`.
         case friend(String)
         /// The group I share with its maker, by id.

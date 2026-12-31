@@ -49,8 +49,9 @@ sign the user out because one call failed.
 ## Decision
 
 One file speaks HTTP, cookies and keychain: `Features/Authentication/Service/AuthService.swift`.
-Nothing else in the app touches any of the three. Every decision it makes that is not I/O lives
-in a pure type under `Model/Authentication/`, tested without a network.
+Nothing else in the app touches any of the three, with one exception beside it: `AppClipSessionImport`,
+which moves the App Clip's session under the app's key before `AuthService` exists. Every decision
+it makes that is not I/O lives in a pure type under `Model/Authentication/`, tested without a network.
 
 ```
 LoginView / CreateAccountView / ForgotPasswordView / ProfileView
@@ -199,6 +200,36 @@ An entry that cannot be read is deleted rather than re-failing at every launch, 
 are filtered by name on the way **out** as well as in, so an entry written by an older build
 under a wider rule cannot widen what counts as a session today.
 
+### The App Clip's session (#214)
+
+The App Clip signs in with the same `AuthService`, under a key of its own: `Env.appClipKeychainKey`
+(`asso.recits.auth.cookies.clip` / `….clip.dev`). Never the app's key: the app's entry survives an
+uninstall, so an old session would hide the App Clip's, and the App Clip cannot read it anyway.
+
+An App Clip never updates its keychain entry in place: `Keychain.saveOrUpdate` deletes it and adds
+it again. iOS hands the app only the entries tagged as an App Clip's, and `SecItemUpdate` drops
+that tag.
+
+At launch, `ReCIT.init` runs `AppClipSessionImport` **before** it builds `AuthService`:
+
+- An App Clip entry that is readable, unexpired and names a user is copied under the app's key, in
+  place of any older session, then deleted.
+- Unreadable, expired or anonymous: deleted, and the app's own session stays.
+- The keychain refuses the write: the App Clip's entry waits for the next launch.
+
+iOS lets the app read the App Clip's entry through two entitlements. The App Clip carries
+`com.apple.developer.parent-application-identifiers`. Xcode adds
+`com.apple.developer.associated-appclip-app-identifiers` to the app **when it archives it**, so the
+handoff is tested on TestFlight, not from a plain Xcode run.
+Proven on an iPhone with TestFlight, for one opening of the App Clip with build 1.14.0 (28),
+2026-12-30, and for two openings before the install with build 1.14.0 (30), 2026-12-31.
+
+The App Group `group.studio.lunabee.nouveau-recit` carries `AppClipHandoff`: the link the App Clip
+was opened with, and `hasActed`, whether the reader acted on it. Never who they are, never a cookie
+nor a password.
+
+### The end-to-end scenario
+
 The end-to-end scenario needs the opposite of all this — a guaranteed signed-out first step —
 which is why `UITestHooks.prepareLaunch()` wipes the keychain entry, the jar, the onboarding
 answers and the store when the app is launched with `-uitest -uitest-reset`, before `AuthService`
@@ -207,8 +238,8 @@ is built. It is compiled out of Release entirely.
 ## Consequences
 
 - **One place to change.** Anything about sessions — a new endpoint, a rotated cookie name, a
-  second server — is `AuthService.Config` plus `AuthService`. Nothing else imports `Security` or
-  touches `HTTPCookieStorage`.
+  second server — is `AuthService.Config` plus `AuthService`. Outside that folder, only
+  `UITestHooks` touches the keychain and `HTTPCookieStorage`, to reset them.
 - **Every classification is testable without a network**, and is tested: `AuthFailure`,
   `PostSignupSession`, `FieldAvailability`, `PasswordResetOutcome`, `SessionExpiry`,
   `SessionCookie`. `AuthServiceTests` covers the I/O over `MockURLProtocol`, with a per-test
@@ -228,10 +259,12 @@ is built. It is compiled out of Release entirely.
 
 1. A call made before there is a user goes through `publicAPIService` / `URLSession.cookieless`.
 2. Nothing outside `AuthService` reads or writes cookies, the keychain, or decides who is signed
-   in. Ask `AuthModel`.
+   in. Ask `AuthModel`. `AppClipSessionImport` is the one exception, once, at launch.
 3. A `*Model` that meets a `401` lets it out. `refreshUserData` is where a dead session is turned
    into a sign-out; a model that swallows it turns it into a spinner.
 4. A new server answer worth a sentence is a case on the pure type, not an `if` in the service.
+5. The App Clip never writes under the app's keychain key, and the import runs before `AuthService`
+   is built.
 
 ## See also
 

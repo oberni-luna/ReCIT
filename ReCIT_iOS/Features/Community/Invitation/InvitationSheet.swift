@@ -68,18 +68,9 @@ struct InvitationSheet: View {
         .accessibilityIdentifier(AccessibilityID.sheet)
     }
 
-    /// Asks for the friendship, or accepts theirs: inventaire.io makes it either way, and the
-    /// acceptance also syncs their books. Both optimistic, so the profile behind already says so.
     private func befriend() {
-        switch user.relation {
-        case .none:
-            userModel.requestRelation(with: user, modelContext: modelContext)
-        case .requestReceived:
-            InvitationAnswer(userModel: userModel, modelContext: modelContext, snackBar: snackBar)
-                .accept(user)
-        case .friend, .requestSent:
-            break
-        }
+        InvitationAnswer(userModel: userModel, modelContext: modelContext, snackBar: snackBar)
+            .befriend(user)
         dismiss()
     }
 }

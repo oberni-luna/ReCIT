@@ -53,7 +53,7 @@ line over the button if it failed. Backing out of the App Store's own sheet says
   `AboutInventaireShelfTag` (`.shelfPaper`), `AboutInventaireValueRow`, `AboutInventaireLinks`,
   `AboutInventaireLinkRow`.
 - **`AppIconTile`** (`Features/Components/`) — the icon drawn as a tile: `icon.json`'s cream gradient and the
-  `BooksOnShelf` illustration, now also an image asset (600 px, `Assets.xcassets/images/BooksOnShelf`).
+  `BooksOnShelf` illustration, now also an image asset (600 px, `Resources/AppAssets.xcassets/images/BooksOnShelf`).
 - **`AppVersion`** (`Model/Utils/`) — `CFBundleShortVersionString` and `CFBundleVersion` from an Info.plist
   dictionary; **`ProfileVersionFooter`** writes them.
 - **`DonationModel`** (`AppModels/Donation/`) — `@Observable @MainActor`, built in `RootView` and injected like the

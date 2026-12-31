@@ -41,6 +41,7 @@ extension View {
 struct BookActionsModifier: ViewModifier {
     @Environment(InventoryModel.self) private var inventoryModel
     @Environment(UserModel.self) private var userModel
+    @Environment(SyncStatusStore.self) private var syncStatus: SyncStatusStore
     @Environment(\.modelContext) private var modelContext
     @Environment(\.snackBar) private var snackBar
 
@@ -53,11 +54,13 @@ struct BookActionsModifier: ViewModifier {
     /// What the menu asks to create. Held here rather than by the menu: a `.sheet` placed
     /// inside a `Menu`'s content does not present reliably.
     @State private var creationRequest: ContainerCreationRequest?
+    @State private var shownQRCode: BookQRCode?
 
     private var inventoryAddition: BookInventoryAddition {
         .init(
             inventoryModel: inventoryModel,
             userModel: userModel,
+            syncStatus: syncStatus,
             modelContext: modelContext,
             snackBar: snackBar
         )
@@ -86,6 +89,9 @@ struct BookActionsModifier: ViewModifier {
                 }
             }
             .containerCreationSheet($creationRequest)
+            .sheet(item: $shownQRCode) { book in
+                BookQRCodeSheet(book)
+            }
             .confirmationDialog(
                 "inventory.item.delete_confirm",
                 isPresented: $showDeleteConfirmation,
@@ -113,10 +119,21 @@ struct BookActionsModifier: ViewModifier {
                             // already are: the framework's own menus read that way, and an accent on
                             // the icons alone made every line look like a link. See `foregroundDefault`.
                             Group {
-                                // The edition, whoever's copy this is: the link names a book, not a copy.
+                                // The edition, whoever's copy this is: the link names a book, and my
+                                // copy only beside it, when someone else could borrow it.
                                 Section {
-                                    DeepLinkShareLink(.entity(uri: edition.uri), subject: edition.title)
+                                    let link: DeepLink = .book(
+                                        uri: edition.uri,
+                                        sentBy: userModel.myUser,
+                                        copy: edition.borrowableCopy(from: userModel.myUser)
+                                    )
+                                    DeepLinkShareLink(link, subject: edition.title)
                                         .accessibilityIdentifier(AccessibilityID.share)
+                                    BookQRCodeButton(
+                                        link,
+                                        title: edition.title,
+                                        shownCode: $shownQRCode
+                                    )
                                 }
                                 menuContent(edition: edition)
                             }
@@ -188,12 +205,14 @@ struct BookActionsModifier: ViewModifier {
 
             listMenu(edition: edition)
 
-            Button("action.add_to_inventory", systemImage: "plus") {
-                Task {
-                    await inventoryAddition.add(edition)
+            if inventoryAddition.isOffered(for: edition) {
+                Button("action.add_to_inventory", systemImage: "plus") {
+                    Task {
+                        await inventoryAddition.add(edition)
+                    }
                 }
+                .accessibilityIdentifier(AccessibilityID.addToInventory)
             }
-            .accessibilityIdentifier("e2e.book.addToInventory")
         }
     }
 
@@ -244,6 +263,7 @@ struct BookActionsModifier: ViewModifier {
 
 private extension BookActionsModifier {
     enum AccessibilityID {
+        static let addToInventory: String = "e2e.book.addToInventory"
         static let share: String = "e2e.book.share"
     }
 }

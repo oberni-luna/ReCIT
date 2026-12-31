@@ -14,10 +14,29 @@ import Foundation
 import Security
 
 enum Keychain {
+    static let isAppClip: Bool = Bundle.main.object(forInfoDictionaryKey: "NSAppClip") != nil
 
     /// Adds or updates a `kSecClassGenericPassword` entry for the given key.
+    ///
+    /// iOS tags the entries an App Clip adds, and hands only those to the app installed afterwards.
+    /// `SecItemUpdate` drops that tag, so an App Clip deletes its entry and adds it again.
+    ///
+    /// - Parameters:
+    ///   - key: The entry's service and account.
+    ///   - data: What the entry holds from now on.
+    ///   - replacing: Whether an existing entry gives way to a new one instead of being updated in place.
+    /// - Returns: The status of the last keychain call made.
     @discardableResult
-    static func saveOrUpdate(key: String, data: Data) -> OSStatus {
+    static func saveOrUpdate(
+        key: String,
+        data: Data,
+        replacing: Bool = isAppClip
+    ) -> OSStatus {
+        if replacing {
+            let deletion: OSStatus = delete(key: key)
+            guard deletion == errSecSuccess || deletion == errSecItemNotFound else { return deletion }
+        }
+
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: key,

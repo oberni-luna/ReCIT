@@ -89,7 +89,7 @@ sleep 3
 curl -fsS -o /dev/null -w "AASA %{http_code} %{content_type}\n" "https://$HOST/.well-known/apple-app-site-association"
 curl -fsS -o /dev/null -w "assetlinks %{http_code} %{content_type}\n" "https://$HOST/.well-known/assetlinks.json"
 
-# What a person without the app gets: the download page on an app path (expect 200, and yes three
+# What a person without the app gets: the download page on an app path (expect 200, and yes four
 # times), inventaire.io on any other (expect 302), and the page's stylesheet (expect text/css).
 PERSON="Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1"
 status="$(curl -sS -A "$PERSON" -o "$BUILD/landing.html" -w "%{http_code}" "https://$HOST/entity/isbn:9782070360024")"
@@ -99,7 +99,8 @@ holds() {
 echo "person $status /entity/isbn:9782070360024:" \
     "App Store $(holds "https://apps.apple.com/app/id6795534325")," \
     "Google Play $(holds "https://play.google.com/store/apps/details?id=studio.lunabee.exlibris.android")," \
-    "banner $(holds '<meta name="apple-itunes-app" content="app-id=6795534325')"
+    "banner $(holds '<meta name="apple-itunes-app" content="app-id=6795534325')," \
+    "App Clip $(holds 'app-clip-bundle-id=studio.lunabee.nouveau-recit.Clip, app-clip-display=card')"
 curl -sS -A "$PERSON" -o /dev/null -w "other path %{http_code} -> %{redirect_url}\n" "https://$HOST/about"
 curl -fsS -A "$PERSON" -o /dev/null -w "stylesheet %{http_code} %{content_type}\n" "https://$HOST/og/landing.css"
 

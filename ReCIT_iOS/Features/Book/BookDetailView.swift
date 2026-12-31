@@ -20,6 +20,7 @@ struct BookDetailView: View {
     @Environment(UserModel.self) private var userModel
     @Environment(GenreEnrichmentModel.self) private var genreEnrichmentModel
     @Environment(InventoryModel.self) private var inventoryModel: InventoryModel
+    @Environment(SyncStatusStore.self) private var syncStatus: SyncStatusStore
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
     @Environment(\.snackBar) private var snackBar: SnackBarAction
@@ -39,12 +40,17 @@ struct BookDetailView: View {
 
     @Binding var path: NavigationPath
 
+    /// Who sent the link this opening comes from, by username; `nil` for any other way in.
+    private let senderUsername: String?
+
     init(
         anchor: BookAnchor,
+        senderUsername: String? = nil,
         path: Binding<NavigationPath>
     ) {
         _viewModel = State(initialValue: .init(anchor: anchor))
         _path = path
+        self.senderUsername = senderUsername
     }
 
     private var loadedEdition: Edition? {
@@ -58,6 +64,7 @@ struct BookDetailView: View {
         .init(
             inventoryModel: inventoryModel,
             userModel: userModel,
+            syncStatus: syncStatus,
             modelContext: modelContext,
             snackBar: snackBar
         )
@@ -89,7 +96,12 @@ struct BookDetailView: View {
                 // stay one surface — and the cards stop following the system's grey.
                 List {
                     Group {
-                        headerSection(edition: edition)
+                        BookHeaderSection(
+                            edition: edition,
+                            tags: genres(of: edition),
+                            senderUsername: senderUsername,
+                            entityDestination: $nextEntityDestination
+                        )
                         addToInventorySection(edition: edition)
                         otherEditionsSection()
                         communitySection(edition: edition)
@@ -149,35 +161,14 @@ struct BookDetailView: View {
         }
     }
 
-    @ViewBuilder
-    func headerSection(edition: Edition) -> some View {
-        Section {
-            EntitySummaryView(
-                entityUri: edition.uri,
-                otherEntityUri: edition.works.first?.uri,
-                tags: genres(of: edition)
-            )
-
-            EntityAuthorsView(
-                authors: edition.authors.sorted(by: { $0.name < $1.name }),
-                entityDestination: $nextEntityDestination
-            )
-        } header: {
-            EntityHeaderView(
-                title: edition.title,
-                subtitle: edition.subtitle,
-                imageUrl: edition.image
-            )
-        }
-    }
-
     /// « Ajouter à l'inventaire », for an edition with no copy in the store, mine or anyone's: once
     /// someone I know has it, « Dans la communauté » takes its place and the « … » menu still
     /// adds it. Gone by itself once inventaire.io has created my copy.
     @ViewBuilder
     func addToInventorySection(edition: Edition) -> some View {
-        if iOwn(edition) == nil && othersItems(of: edition).isEmpty {
-            BookAddToInventorySection {
+        let isAdding: Bool = inventoryAddition.isAdding(edition)
+        if isAdding || inventoryAddition.isOffered(for: edition), othersItems(of: edition).isEmpty {
+            BookAddToInventorySection(isRunning: isAdding) {
                 await inventoryAddition.add(edition)
             }
         }

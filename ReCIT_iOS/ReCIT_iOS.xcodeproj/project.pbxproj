@@ -15,6 +15,11 @@
 		09F415792F203469000D3E4D /* AsyncAlgorithms in Frameworks */ = {isa = PBXBuildFile; productRef = 09F415782F203469000D3E4D /* AsyncAlgorithms */; };
 		507BE6B82F3B5592003AF5B3 /* Nuke in Frameworks */ = {isa = PBXBuildFile; productRef = 507BE6B72F3B5592003AF5B3 /* Nuke */; };
 		AA00111300000000000000AA /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = AA00111100000000000000AA /* Localizable.xcstrings */; };
+		C11B2140000000000000000F /* Env.swift in Sources */ = {isa = PBXBuildFile; fileRef = 09ACF44D2E5E07EB00D59BC0 /* Env.swift */; };
+		C11B21400000000000000010 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 098A61E02E54CA160032185B /* Assets.xcassets */; };
+		C11B21400000000000000011 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = AA00111100000000000000AA /* Localizable.xcstrings */; };
+		C11B21800000000000000001 /* Nuke in Frameworks */ = {isa = PBXBuildFile; productRef = C11B21800000000000000002 /* Nuke */; };
+		C11B21400000000000000012 /* ReCIT_Clip.app in Embed App Clips */ = {isa = PBXBuildFile; fileRef = C11B21400000000000000002 /* ReCIT_Clip.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -32,7 +37,28 @@
 			remoteGlobalIDString = 094FD19B2E4A38D40023705A;
 			remoteInfo = ReCIT_iOS;
 		};
+		C11B21400000000000000009 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 094FD1942E4A38D40023705A /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = C11B21400000000000000001;
+			remoteInfo = ReCIT_Clip;
+		};
 /* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		C11B21400000000000000007 /* Embed App Clips */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "$(CONTENTS_FOLDER_PATH)/AppClips";
+			dstSubfolderSpec = 16;
+			files = (
+				C11B21400000000000000012 /* ReCIT_Clip.app in Embed App Clips */,
+			);
+			name = "Embed App Clips";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		094FD19C2E4A38D40023705A /* ReCIT_iOS.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ReCIT_iOS.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -43,7 +69,149 @@
 		09ACF44D2E5E07EB00D59BC0 /* Env.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Env.swift; sourceTree = "<group>"; };
 		09E2FF4630545DC8003A3B82 /* ReCIT-iOS-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "ReCIT-iOS-Info.plist"; sourceTree = "<group>"; };
 		AA00111100000000000000AA /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+		C11B21400000000000000002 /* ReCIT_Clip.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ReCIT_Clip.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		C11B21400000000000000014 /* Exceptions for "AppModels" folder in "ReCIT_Clip" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				AppClip/AppClipActionModel.swift,
+				AppClip/AppClipActionWriter.swift,
+				AppClip/AppClipBookReader.swift,
+				AppClip/AppClipModel.swift,
+				AppClip/AppClipRecommendationService.swift,
+				Common/OkStatusDTO.swift,
+				Duplicates/ItemsTotalDTO.swift,
+				"Entity/APIServicing+Entities.swift",
+				"Entity/APIServicing+Extract.swift",
+				Entity/EditionCandidateDTO.swift,
+				Entity/WorkEditionResolver.swift,
+				"Inventory/APIServicing+Items.swift",
+				"Inventory/EntityResultDTO+Claims.swift",
+				Inventory/EntityResultDTO.swift,
+				Inventory/ExtractDTO.swift,
+				Inventory/ItemsDTO.swift,
+				"Inventory/NewItemDTO+Addition.swift",
+				Inventory/NewItemDTO.swift,
+				Inventory/WorkEditionsDTO.swift,
+				"List/APIServicing+Lists.swift",
+				List/ListDTO.swift,
+				Service/APIService.swift,
+				Service/APIServicing.swift,
+				Service/NetworkError.swift,
+				"Service/URLSession+Cookieless.swift",
+				"Service/URLSession+UserAgent.swift",
+				"User/APIServicing+Relations.swift",
+				"User/APIServicing+Username.swift",
+				User/RelationActionPayload.swift,
+				"User/UserDTO+Avatar.swift",
+				User/UserDTO.swift,
+				User/UserNetworkDTO.swift,
+				User/UserSettingsDTO.swift,
+			);
+			target = C11B21400000000000000001 /* ReCIT_Clip */;
+		};
+		C11B21400000000000000015 /* Exceptions for "Features" folder in "ReCIT_Clip" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Authentication/Model/AuthModel.swift,
+				Authentication/Service/AuthService.swift,
+				Authentication/Service/Keychain.swift,
+				Authentication/View/AuthActionsBackground.swift,
+				Authentication/View/AuthActionsBar.swift,
+				Authentication/View/AuthAlternative.swift,
+				Authentication/View/AuthDestination.swift,
+				Authentication/View/AuthField.swift,
+				Authentication/View/AuthLead.swift,
+				Authentication/View/AuthScreenCopy.swift,
+				Authentication/View/CreateAccountView.swift,
+				Authentication/View/LoginView.swift,
+				Components/AsyncButton.swift,
+				Components/AvatarFallbackView.swift,
+				Components/AvatarKind.swift,
+				Components/AvatarMetrics.swift,
+				Components/AvatarThumbnail.swift,
+				Components/CachedAsyncImage.swift,
+				Components/CellThumbnail.swift,
+				Components/CoverZoom.swift,
+				Components/EmptyStateView.swift,
+				Components/FailureBanner.swift,
+				Components/FormActionBar.swift,
+				Components/FullScreenCoverCaption.swift,
+				Components/FullScreenCoverCaptionView.swift,
+				Components/FullScreenCoverImage.swift,
+				Components/FullScreenCoverSource.swift,
+				Components/FullScreenCoverView.swift,
+				Components/PaintedEmptyState/EmptyStatePainting.swift,
+				Components/PaintedEmptyState/PaintedEmptyStateButton.swift,
+				Components/PaintedEmptyState/PaintedEmptyStateButtonLabel.swift,
+				Components/SenderCard.swift,
+				EntityBrowser/Author/EntityAuthorLabel.swift,
+				EntityBrowser/EntityHeaderView.swift,
+				EntityBrowser/EntityImageView.swift,
+				EntityBrowser/EntitySummaryText.swift,
+				Profile/Account/AccountToggleLabel.swift,
+			);
+			target = C11B21400000000000000001 /* ReCIT_Clip */;
+		};
+		C11B21400000000000000016 /* Exceptions for "Model" folder in "ReCIT_Clip" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				AppClip/AppClipAccountRequest.swift,
+				AppClip/AppClipAction.swift,
+				AppClip/AppClipActionFailure.swift,
+				AppClip/AppClipAuthor.swift,
+				AppClip/AppClipBook.swift,
+				AppClip/AppClipConfirmation.swift,
+				AppClip/AppClipFailure.swift,
+				AppClip/AppClipFriendRequestOutcome.swift,
+				AppClip/AppClipProgress.swift,
+				AppClip/AppClipRequest.swift,
+				AppClip/AppClipSender.swift,
+				AppClip/AppClipState.swift,
+				Authentication/AuthFailure.swift,
+				Authentication/FieldAvailability.swift,
+				Authentication/PasswordResetOutcome.swift,
+				Authentication/PostSignupSession.swift,
+				Authentication/SessionCookie.swift,
+				Authentication/SessionExpiry.swift,
+				Books/EditionRelevance.swift,
+				Books/EditionTitle.swift,
+				Books/EntityLabel.swift,
+				Books/WikidataProperty.swift,
+				DeepLink/AppClipHandoff.swift,
+				DeepLink/DeepLink.swift,
+				DeepLink/LinkedEntityType.swift,
+				UserData/EntityListType.swift,
+				UserData/ListVisibility.swift,
+				UserData/TransactionType.swift,
+				UserData/UserRelation.swift,
+				UserData/VisibilityAttributes.swift,
+				Utils/AbsoluteImageURL.swift,
+				Utils/AppVersion.swift,
+				"Utils/Array+Split.swift",
+				Utils/ContentLanguage.swift,
+				Utils/FullScreenImageURL.swift,
+				Utils/ReaderInitials.swift,
+			);
+			target = C11B21400000000000000001 /* ReCIT_Clip */;
+		};
+		C11B21400000000000000017 /* Exceptions for "Resources" folder in "ReCIT_Clip" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				AppIcon.icon,
+			);
+			target = C11B21400000000000000001 /* ReCIT_Clip */;
+		};
+		C11B21400000000000000018 /* Exceptions for "Clip" folder in "ReCIT_Clip" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				"ReCIT-Clip-Info.plist",
+			);
+			target = C11B21400000000000000001 /* ReCIT_Clip */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		094FD1AE2E4A38D60023705A /* Tests */ = {
@@ -58,27 +226,47 @@
 		};
 		09A2B7C32F4F8B890004A85C /* AppModels */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				C11B21400000000000000014 /* Exceptions for "AppModels" folder in "ReCIT_Clip" target */,
+			);
 			path = AppModels;
 			sourceTree = "<group>";
 		};
 		09ACF4122E5CA38300D59BC0 /* Features */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				C11B21400000000000000015 /* Exceptions for "Features" folder in "ReCIT_Clip" target */,
+			);
 			path = Features;
 			sourceTree = "<group>";
 		};
 		09DA6CF83058896100D06957 /* Resources */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				C11B21400000000000000017 /* Exceptions for "Resources" folder in "ReCIT_Clip" target */,
+			);
 			path = Resources;
 			sourceTree = "<group>";
 		};
 		09FCBD0B2EBE58F600A33F35 /* Model */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				C11B21400000000000000016 /* Exceptions for "Model" folder in "ReCIT_Clip" target */,
+			);
 			path = Model;
 			sourceTree = "<group>";
 		};
 		507BE3F92F3B508F003AF5B3 /* DesignSystem */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = DesignSystem;
+			sourceTree = "<group>";
+		};
+		C11B21400000000000000006 /* Clip */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				C11B21400000000000000018 /* Exceptions for "Clip" folder in "ReCIT_Clip" target */,
+			);
+			path = Clip;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -109,6 +297,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		C11B21400000000000000004 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C11B21800000000000000001 /* Nuke in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -132,6 +328,7 @@
 				09FCBD0B2EBE58F600A33F35 /* Model */,
 				09ACF4122E5CA38300D59BC0 /* Features */,
 				507BE3F92F3B508F003AF5B3 /* DesignSystem */,
+				C11B21400000000000000006 /* Clip */,
 				094FD1AE2E4A38D60023705A /* Tests */,
 				094FD1B82E4A38D60023705A /* UITests */,
 				090719A12F2505CB000D8913 /* Frameworks */,
@@ -145,6 +342,7 @@
 				094FD19C2E4A38D40023705A /* ReCIT_iOS.app */,
 				094FD1AB2E4A38D60023705A /* ReCIT_iOSTests.xctest */,
 				094FD1B52E4A38D60023705A /* ReCIT_iOSUITests.xctest */,
+				C11B21400000000000000002 /* ReCIT_Clip.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -159,11 +357,13 @@
 				094FD1982E4A38D40023705A /* Sources */,
 				094FD1992E4A38D40023705A /* Frameworks */,
 				094FD19A2E4A38D40023705A /* Resources */,
+				C11B21400000000000000007 /* Embed App Clips */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 				D4AF77D22F237E82EA99C6AD /* PBXTargetDependency */,
+				C11B21400000000000000008 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				09A2B7C32F4F8B890004A85C /* AppModels */,
@@ -231,6 +431,31 @@
 			productReference = 094FD1B52E4A38D60023705A /* ReCIT_iOSUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
 		};
+		C11B21400000000000000001 /* ReCIT_Clip */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C11B2140000000000000000E /* Build configuration list for PBXNativeTarget "ReCIT_Clip" */;
+			buildPhases = (
+				C11B21400000000000000003 /* Sources */,
+				C11B21400000000000000004 /* Frameworks */,
+				C11B21400000000000000005 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				C11B2140000000000000000B /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				507BE3F92F3B508F003AF5B3 /* DesignSystem */,
+				C11B21400000000000000006 /* Clip */,
+			);
+			name = ReCIT_Clip;
+			packageProductDependencies = (
+				C11B21800000000000000002 /* Nuke */,
+			);
+			productName = ReCIT_Clip;
+			productReference = C11B21400000000000000002 /* ReCIT_Clip.app */;
+			productType = "com.apple.product-type.application.on-demand-install-capable";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -251,6 +476,9 @@
 					094FD1B42E4A38D60023705A = {
 						CreatedOnToolsVersion = 26.0;
 						TestTargetID = 094FD19B2E4A38D40023705A;
+					};
+					C11B21400000000000000001 = {
+						CreatedOnToolsVersion = 27.3;
 					};
 				};
 			};
@@ -279,6 +507,7 @@
 				094FD19B2E4A38D40023705A /* ReCIT_iOS */,
 				094FD1AA2E4A38D60023705A /* ReCIT_iOSTests */,
 				094FD1B42E4A38D60023705A /* ReCIT_iOSUITests */,
+				C11B21400000000000000001 /* ReCIT_Clip */,
 			);
 		};
 /* End PBXProject section */
@@ -304,6 +533,15 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C11B21400000000000000005 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C11B21400000000000000010 /* Assets.xcassets in Resources */,
+				C11B21400000000000000011 /* Localizable.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -333,6 +571,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		C11B21400000000000000003 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C11B2140000000000000000F /* Env.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -357,6 +603,15 @@
 		D4AF77D22F237E82EA99C6AD /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			productRef = 308C31CBAB2D75BBD84E1DDC /* SwiftLintBuildToolPlugin */;
+		};
+		C11B2140000000000000000B /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			productRef = C11B2140000000000000000A /* SwiftLintBuildToolPlugin */;
+		};
+		C11B21400000000000000008 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = C11B21400000000000000001 /* ReCIT_Clip */;
+			targetProxy = C11B21400000000000000009 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -493,7 +748,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = "ReCIT-iOS.entitlements";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 27;
+				CURRENT_PROJECT_VERSION = 28;
 				DEVELOPMENT_TEAM = VH79XGK7M2;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -511,7 +766,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.13.2;
+				MARKETING_VERSION = 1.14.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "studio.lunabee.nouveau-recit";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -534,7 +789,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = "ReCIT-iOS.entitlements";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 27;
+				CURRENT_PROJECT_VERSION = 28;
 				DEVELOPMENT_TEAM = VH79XGK7M2;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -552,7 +807,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.13.2;
+				MARKETING_VERSION = 1.14.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "studio.lunabee.nouveau-recit";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -648,6 +903,84 @@
 			};
 			name = Release;
 		};
+		C11B2140000000000000000C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = "Clip/ReCIT-Clip.entitlements";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 28;
+				DEVELOPMENT_TEAM = VH79XGK7M2;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Clip/ReCIT-Clip-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "Ex-libris";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.14.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "studio.lunabee.nouveau-recit.Clip";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		C11B2140000000000000000D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = "Clip/ReCIT-Clip.entitlements";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 28;
+				DEVELOPMENT_TEAM = VH79XGK7M2;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Clip/ReCIT-Clip-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "Ex-libris";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.14.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "studio.lunabee.nouveau-recit.Clip";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -683,6 +1016,15 @@
 			buildConfigurations = (
 				094FD1C62E4A38D60023705A /* Debug */,
 				094FD1C72E4A38D60023705A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		C11B2140000000000000000E /* Build configuration list for PBXNativeTarget "ReCIT_Clip" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C11B2140000000000000000C /* Debug */,
+				C11B2140000000000000000D /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
@@ -767,6 +1109,16 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 913DB1AA1BA516CF2B673012 /* XCRemoteSwiftPackageReference "SwiftLintPlugins" */;
 			productName = "plugin:SwiftLintBuildToolPlugin";
+		};
+		C11B2140000000000000000A /* SwiftLintBuildToolPlugin */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 913DB1AA1BA516CF2B673012 /* XCRemoteSwiftPackageReference "SwiftLintPlugins" */;
+			productName = "plugin:SwiftLintBuildToolPlugin";
+		};
+		C11B21800000000000000002 /* Nuke */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 507BE6B62F3B5592003AF5B3 /* XCRemoteSwiftPackageReference "Nuke" */;
+			productName = Nuke;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

@@ -42,7 +42,15 @@
 import SwiftUI
 
 struct CreateAccountView: View {
+    /// How long a field stays quiet before it is checked. Long enough that a name is not queried
+    /// letter by letter — the availability endpoints allow one request a second and answer `429`
+    /// past that, which `FieldAvailability` reads as "we do not know" rather than as a refusal,
+    /// but a screen that spends its budget on prefixes learns nothing about the whole word.
+    private static let checkDelay: Duration = .milliseconds(600)
+
     let authModel: AuthModel
+    var copy: AuthScreenCopy = .createAccount
+    var alternative: AuthAlternative?
 
     @State private var username: String = ""
     @State private var email: String = ""
@@ -55,17 +63,17 @@ struct CreateAccountView: View {
     /// retyped — an error about the text that used to be there is worse than no error at all.
     @State private var failure: AuthFailure?
 
-    /// How long a field stays quiet before it is checked. Long enough that a name is not queried
-    /// letter by letter — the availability endpoints allow one request a second and answer `429`
-    /// past that, which `FieldAvailability` reads as "we do not know" rather than as a refusal,
-    /// but a screen that spends its budget on prefixes learns nothing about the whole word.
-    private static let checkDelay: Duration = .milliseconds(600)
-
     var body: some View {
         // One arrangement, and not `ViewThatFits` — see the note in `LoginView`: under a keyboard
         // it rebuilds the `TextField` in another branch and the field loses focus as it is tapped.
-        ScrollView {
-            form
+        ScrollViewReader { proxy in
+            ScrollView {
+                form
+            }
+            // Under a raised keyboard the bar may stand over it: a failure is brought into sight.
+            .onChange(of: failure) {
+                withAnimation { proxy.scrollTo(failureAnchor) }
+            }
         }
         .safeAreaInset(edge: .bottom, spacing: .zero) {
             actionsBar
@@ -94,13 +102,7 @@ struct CreateAccountView: View {
 
     private var form: some View {
         VStack(alignment: .leading, spacing: .large) {
-            // `foregroundDefault`, not `foregroundSecondary`: on `green/900` the secondary grey
-            // gives 4.1:1, under AA for a sentence at this size.
-            Text("signup.subtitle")
-                .textStyle(.content300)
-                .foregroundStyle(.foregroundDefault)
-                .tint(.foregroundTinted)
-                .frame(maxWidth: .infinity, alignment: .leading)
+            AuthLead(copy)
 
             AuthField(
                 label: "login.username",
@@ -111,6 +113,7 @@ struct CreateAccountView: View {
                 isOnTinted: true,
                 text: $username
             )
+            .id(AccessibilityID.username)
 
             AuthField(
                 label: "signup.email",
@@ -122,6 +125,7 @@ struct CreateAccountView: View {
                 isOnTinted: true,
                 text: $email
             )
+            .id(AccessibilityID.email)
 
             AuthField(
                 label: "login.password",
@@ -131,6 +135,7 @@ struct CreateAccountView: View {
                 isOnTinted: true,
                 text: $password
             )
+            .id(AccessibilityID.password)
 
             // The failures that belong to no field — an unreachable server, a status nobody
             // planned for. They still have to be said somewhere, and the foot of the form is
@@ -140,6 +145,8 @@ struct CreateAccountView: View {
                     .textStyle(.content300)
                     .foregroundStyle(.foregroundError)
                     .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityIdentifier(AccessibilityID.failure)
+                    .id(AccessibilityID.failure)
             }
 
             Spacer(minLength: .zero)
@@ -151,28 +158,23 @@ struct CreateAccountView: View {
     }
 
     private var actionsBar: some View {
-        VStack(spacing: .medium) {
-            AsyncButton(
-                action: createAccount,
-                actionOptions: [.showProgressView],
-                label: {
-                    Text("signup.button.create")
-                        .frame(maxWidth: .infinity)
-                }
-            )
-            .buttonStyle(.primary())
-            .disabled(!canSubmit)
+        AuthActionsBar(
+            copy: copy,
+            alternative: alternative,
+            canSubmit: canSubmit,
+            submitIdentifier: AccessibilityID.submit,
+            onSubmit: createAccount
+        )
+    }
 
-            Text("signup.footnote")
-                .textStyle(.footnote200)
-                .foregroundStyle(.foregroundSecondary)
-                .tint(.foregroundTinted)
-                .multilineTextAlignment(.center)
+    /// Where the failure is said: under the field it names, else at the foot of the form.
+    private var failureAnchor: String {
+        switch failure?.signupField {
+        case .username: AccessibilityID.username
+        case .email: AccessibilityID.email
+        case .password: AccessibilityID.password
+        case nil: AccessibilityID.failure
         }
-        .readableWidth()
-        .padding(.horizontal, .medium)
-        .padding(.vertical, .large)
-        .background { AuthActionsBackground() }
     }
 
     /// Only what is already known to be wrong holds the button back. A check that never came
@@ -228,6 +230,16 @@ struct CreateAccountView: View {
         } catch {
             failure = error
         }
+    }
+}
+
+private extension CreateAccountView {
+    enum AccessibilityID {
+        static let submit: String = "auth.createAccount.submit"
+        static let username: String = "auth.createAccount.username"
+        static let email: String = "auth.createAccount.email"
+        static let password: String = "auth.createAccount.password"
+        static let failure: String = "auth.createAccount.failure"
     }
 }
 

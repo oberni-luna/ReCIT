@@ -231,8 +231,8 @@ struct NewBookFlowView: View {
             _ = try await inventoryModel.postNewItem(
                 modelContext: modelContext,
                 entityUri: uri,
-                transaction: .inventorying,
-                visibility: [.friends],
+                transaction: NewItemDTO.additionTransaction,
+                visibility: NewItemDTO.additionVisibility,
                 forUser: user
             )
 

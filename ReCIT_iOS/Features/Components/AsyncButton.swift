@@ -9,6 +9,8 @@ import SwiftUI
 struct AsyncButton<Label: View>: View {
     var action: () async -> Void
     var actionOptions = Set(ActionOption.allCases)
+    /// Whether the action is already under way without this button having been touched.
+    var isRunning: Bool = false
     @ViewBuilder var label: () -> Label
 
     @State private var isDisabled = false
@@ -40,15 +42,15 @@ struct AsyncButton<Label: View>: View {
             },
             label: {
                 ZStack {
-                    label().opacity(showProgressView ? 0 : 1)
+                    label().opacity(showProgressView || isRunning ? 0 : 1)
 
-                    if showProgressView {
+                    if showProgressView || isRunning {
                         ProgressView()
                     }
                 }
             }
         )
-        .disabled(isDisabled)
+        .disabled(isDisabled || isRunning)
     }
 }
 

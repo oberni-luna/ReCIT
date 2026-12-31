@@ -99,6 +99,10 @@ final class UITestHooks {
 
         Keychain.delete(key: Env.production.keychainKey)
         Keychain.delete(key: Env.development.keychainKey)
+        Keychain.delete(key: Env.production.appClipKeychainKey)
+        Keychain.delete(key: Env.development.appClipKeychainKey)
+
+        AppClipHandoff.clear()
 
         let jar: HTTPCookieStorage = .shared
         for cookie in jar.cookies ?? [] {

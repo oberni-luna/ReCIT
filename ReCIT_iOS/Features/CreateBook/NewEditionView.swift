@@ -45,7 +45,7 @@ struct NewEditionView: View {
         DesignSystem.Form {
             if let failure {
                 Section {
-                    CreateBookFailureBanner(failure: failure)
+                    FailureBanner(failure: failure)
                 }
                 .listRowSeparator(.hidden)
                 .listSectionSeparator(.hidden)

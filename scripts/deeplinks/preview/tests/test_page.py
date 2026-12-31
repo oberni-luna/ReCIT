@@ -116,6 +116,18 @@ class RenderTests(unittest.TestCase):
                 with self.subTest(heading=preview.heading, expected=expected):
                     self.assertIn(expected, html)
 
+    def test_only_a_book_s_own_page_shows_the_app_clip_card(self) -> None:
+        book: str = render(replace(BOOK, opens_app_clip=True), BOOK_URLS)
+
+        self.assertIn(
+            f'<meta name="apple-itunes-app" content="app-id=6795534325, app-argument={URLS.page}, '
+            'app-clip-bundle-id=studio.lunabee.nouveau-recit.Clip, app-clip-display=card">',
+            book
+        )
+        for preview in (GENERIC, LIST, BOOK):
+            with self.subTest(heading=preview.heading):
+                self.assertNotIn("app-clip", render(preview, URLS))
+
     def test_escapes_every_text_and_url_the_page_shows(self) -> None:
         hostile: str = '<script>alert("x")</script>'
         preview: Preview = Preview(hostile, hostile, heading=hostile, kicker=hostile, detail=hostile)

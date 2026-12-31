@@ -64,6 +64,11 @@ final class SyncStatusStore {
     /// In-launch phase for domains that have not yet completed a first sync.
     private var activePhases: [Domain: Phase] = [:]
 
+    /// Whether the sync of my inventory has ended since the session opened, landed or not. Not
+    /// persisted, and no more than that: what the inventory holds is `User.lastInventorySync`'s
+    /// to say.
+    private(set) var hasMyInventorySyncEnded: Bool = false
+
     /// The claim of the running `UserDataSync`, `nil` while none runs. Not observed: no screen
     /// shows it.
     @ObservationIgnored private var refreshClaim: RefreshClaim?
@@ -126,6 +131,13 @@ final class SyncStatusStore {
         activePhases[domain] = .failed
     }
 
+    /// Records that the sync of my inventory has ended, landed or not, unless `claim` has been
+    /// released since: the session has then changed, and the inventory was another reader's.
+    func markMyInventorySyncEnded(_ claim: RefreshClaim) {
+        guard refreshClaim == claim else { return }
+        hasMyInventorySyncEnded = true
+    }
+
     /// Claims the one `UserDataSync` that may run at a time. `nil` while another holds the claim:
     /// two side by side would sync every inventory twice, each in its own background context.
     func beginRefresh() -> RefreshClaim? {
@@ -147,6 +159,7 @@ final class SyncStatusStore {
     /// refresh claim too: the next session's sync starts without waiting for the old one to end.
     func reset() {
         refreshClaim = nil
+        hasMyInventorySyncEnded = false
         activePhases.removeAll()
         completedDomains.removeAll()
         persist()

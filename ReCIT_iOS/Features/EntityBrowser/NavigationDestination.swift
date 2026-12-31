@@ -12,7 +12,9 @@ import SwiftData
 enum NavigationDestination: Equatable, Hashable, Identifiable {
     case author(uri: String)
     case work(uri: String)
-    case book(anchor: BookAnchor)
+    /// One book. `senderUsername` is who sent the Ex-libris link it is opened by, when the link
+    /// names them: true of this opening only, and `nil` for every other way in.
+    case book(anchor: BookAnchor, senderUsername: String? = nil)
     case user(user: User)
     case transaction(transaction: UserTransaction)
     case allTransactions
@@ -69,8 +71,8 @@ enum NavigationDestination: Equatable, Hashable, Identifiable {
             return "author:\(uri)"
         case .work(let uri):
             return "work:\(uri)"
-        case .book(let anchor):
-            return "book:\(anchor.stableId)"
+        case let .book(anchor, senderUsername):
+            return senderUsername.map { "book:\(anchor.stableId):from:\($0)" } ?? "book:\(anchor.stableId)"
         case .user(let user):
             return "user:\(user._id)"
         case .transaction(let transaction):
@@ -169,8 +171,8 @@ extension NavigationDestination {
           AuthorDetailView(authorUri: uri, path: path)
       case .work(let uri):
           WorkEditionGatewayView(workUri: uri, path: path)
-      case .book(let anchor):
-          BookDetailView(anchor: anchor, path: path)
+      case let .book(anchor, senderUsername):
+          BookDetailView(anchor: anchor, senderUsername: senderUsername, path: path)
       case .user(let user):
           UserDetailView(user: user, path: path)
       case .transaction(let transaction):

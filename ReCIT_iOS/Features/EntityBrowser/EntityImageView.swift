@@ -6,7 +6,6 @@
 //
 
 import SwiftUI
-import SwiftData
 
 struct EntityImageView<Content: View>: View {
     @Environment(\.colorScheme) var colorScheme

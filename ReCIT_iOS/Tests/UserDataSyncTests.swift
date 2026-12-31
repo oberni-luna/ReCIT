@@ -45,7 +45,8 @@ struct UserDataSyncTests {
         mock.stub("/api/groups", json: #"{"groups":[]}"#)
         // Everything else answers 404: each step fails on its own, and the next one still runs.
 
-        await makeSync(mock, syncStatus: syncStatus, defaults: defaults).run(modelContext: context)
+        let claim: SyncStatusStore.RefreshClaim = try #require(syncStatus.beginRefresh())
+        await makeSync(mock, syncStatus: syncStatus, defaults: defaults).run(claim: claim, modelContext: context)
 
         let endpoints: [String] = mock.recordedRequests.map(\.endpoint)
         let steps: [String] = [
@@ -73,7 +74,8 @@ struct UserDataSyncTests {
         mock.stub("/api/user", json: #"{"_id":"me","username":"me"}"#)
         mock.stub("/api/groups", error: URLError(.notConnectedToInternet))
 
-        await makeSync(mock, syncStatus: syncStatus, defaults: defaults).run(modelContext: context)
+        let claim: SyncStatusStore.RefreshClaim = try #require(syncStatus.beginRefresh())
+        await makeSync(mock, syncStatus: syncStatus, defaults: defaults).run(claim: claim, modelContext: context)
 
         #expect(syncStatus.phase(.groups) == .failed)
         #expect(SyncStatusStore(defaults: defaults).hasCompletedFirstSync(.groups) == false)
@@ -88,7 +90,8 @@ struct UserDataSyncTests {
         let mock: MockAPIService = .init()
         mock.stub("/api/user", error: URLError(.notConnectedToInternet))
 
-        await makeSync(mock, syncStatus: syncStatus, defaults: defaults).run(modelContext: context)
+        let claim: SyncStatusStore.RefreshClaim = try #require(syncStatus.beginRefresh())
+        await makeSync(mock, syncStatus: syncStatus, defaults: defaults).run(claim: claim, modelContext: context)
 
         #expect(syncStatus.phase(.community) == .failed)
         #expect(syncStatus.phase(.groups) == .failed)

@@ -70,7 +70,7 @@ Design: Figma, page `Empty screens`, section `Écrans vides · Œuvres` (`1321:5
 - `DeepLinkShareLink` gains a `title(_:)` modifier and is still the only `ShareLink` in the app.
 - `TabRouter.openNetwork()` is deleted: its only caller was the rest-state invitation of Recherche.
 - Tokens, code only: `paintingMat`, `paintingMatBevel`, `Shadow.paintingFrame`, `Shadow.paintingMatInner`.
-- Assets: `Assets.xcassets/EmptyStates/`, 9 `painting.*` JPEGs from Wikimedia Commons (q85, 2400 px max) and
+- Assets: `Resources/AppAssets.xcassets/EmptyStates/`, 9 `painting.*` JPEGs from Wikimedia Commons (q85, 2400 px max) and
   `painting.frame` (oak / walnut, @2x and @3x, 13 pt border).
 - Removed:
   - `ShelfEmptyStateErrand` and `ShelfEmptyStateAction`;

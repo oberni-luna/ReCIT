@@ -25,16 +25,8 @@ struct EntityAuthorsView: View {
                 entityDestination = NavigationDestination.author(uri: author.uri)
             } label: {
                 NavigationLink(value: UUID()) {
-                    HStack(alignment: .center, spacing: .small) {
-                        Group {
-                            CellThumbnail(imageUrl: author.image, cornerRadius: .full)
-
-                            Text(author.name)
-                                .textStyle(.content400Bold)
-                                .multilineTextAlignment(.leading)
-                        }
-                    }
-                    .foregroundStyle(.foregroundDefault)
+                    EntityAuthorLabel(author.name, imageUrl: author.image)
+                        .foregroundStyle(.foregroundDefault)
                 }
             }
         } else {
@@ -42,17 +34,9 @@ struct EntityAuthorsView: View {
                 HStack(spacing: .sMedium) {
                     ForEach(authors) { author in
                         NavigationLink(value: NavigationDestination.author(uri: author.uri)) {
-                            HStack(alignment: .center, spacing: .small) {
-                                Group {
-                                    CellThumbnail(imageUrl: author.image, cornerRadius: .full, size: .small)
-
-                                    Text(author.name)
-                                        .textStyle(.content400Bold)
-                                        .lineLimit(2)
-                                        .multilineTextAlignment(.leading)
-                                        .fixedSize(horizontal: false, vertical: true)
-                                }
-                            }
+                            EntityAuthorLabel(author.name, imageUrl: author.image)
+                                .lineLimit(2)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
                         .frame(maxWidth: 200)
                     }

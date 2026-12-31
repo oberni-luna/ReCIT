@@ -179,8 +179,9 @@ actor ImageLoader {
         pipeline.cache[request]?.image
     }
 
+    /// Every picture is public, so none is asked for with the session's cookies (ADR 0008).
     private func downloadImage(from url: URL) async throws -> UIImage {
-        let (data, _): (Data, URLResponse) = try await URLSession.shared.identifiedData(from: url)
+        let (data, _): (Data, URLResponse) = try await URLSession.cookieless.identifiedData(from: url)
         guard !Task.isCancelled else { throw ImageLoaderError.canceled }
         guard let uiImage = UIImage(data: data, scale: 1.0) else { throw ImageLoaderError.undecodable }
         guard !Task.isCancelled else { throw ImageLoaderError.canceled }

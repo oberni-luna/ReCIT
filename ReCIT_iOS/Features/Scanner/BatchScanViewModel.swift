@@ -162,8 +162,8 @@ final class BatchScanViewModel {
                 _ = try await inventoryModel.postNewItem(
                     modelContext: modelContext,
                     entityUri: book.uri,
-                    transaction: .inventorying,
-                    visibility: [.friends],
+                    transaction: NewItemDTO.additionTransaction,
+                    visibility: NewItemDTO.additionVisibility,
                     forUser: user
                 )
                 machine.apply(.addFinished)

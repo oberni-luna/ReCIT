@@ -20,10 +20,10 @@ extension NavigationDestination {
     /// screen for. Its own `uri` rather than the one linked: a merged `inv:` entity answers under the
     /// uri it was merged into.
     init?(linkedEntity entity: EntityResultDTO) {
-        switch entity.type {
-        case "edition":
+        switch LinkedEntityType(of: entity) {
+        case .edition:
             self = .book(anchor: .edition(uri: entity.uri))
-        case "work":
+        case .work:
             // A work is not a book: the book screen picks the edition, as it does for a search
             // result (ADR 0002, Move 3). The label fills the header while it does.
             self = .book(
@@ -33,9 +33,9 @@ extension NavigationDestination {
                     imageUrl: nil
                 )
             )
-        case "human":
+        case .person:
             self = .author(uri: entity.uri)
-        default:
+        case nil:
             return nil
         }
     }
@@ -92,5 +92,14 @@ extension NavigationDestination {
         }
         let shelf: Shelf? = try? await shelfModel.fetchShelf(id: id, ownedByOneOf: owners, modelContext: modelContext)
         return shelf.map { .shelf(id: $0._id) }
+    }
+
+    /// The same screen, naming who sent the link that opens it when it is a Fiche livre; any other
+    /// screen says nothing of it.
+    /// - Parameter username: The username the link carries, if any.
+    /// - Returns: The screen to open.
+    func sent(by username: String?) -> NavigationDestination {
+        guard case let .book(anchor, _) = self else { return self }
+        return .book(anchor: anchor, senderUsername: username)
     }
 }

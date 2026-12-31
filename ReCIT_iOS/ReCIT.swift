@@ -5,12 +5,15 @@
 //  Created by Olivier Berni on 11/08/2025.
 //
 
+import OSLog
 import SwiftUI
 import SwiftData
 import TipKit
 
 @main
 struct ReCIT: App {
+    private static let logger: Logger = .init(subsystem: "asso.recits", category: "appClip")
+
     /// `nil` while running unit tests: the app must not spin up its own
     /// on-disk `ModelContainer`, otherwise it coexists with the containers the
     /// tests create and SwiftData traps on duplicate schema registration.
@@ -26,7 +29,12 @@ struct ReCIT: App {
 
         DesignSystem.start()
         Self.startTips()
-        _authModel = State(initialValue: .init(authService: .init(config: .init())))
+        let authConfig: AuthService.Config = .init()
+        // Before `AuthService` is built, which restores whatever session the app's key holds.
+        if !Self.isRunningTests {
+            Self.receiveAppClip(into: authConfig)
+        }
+        _authModel = State(initialValue: .init(authService: .init(config: authConfig)))
         sharedModelContainer = Self.isRunningTests ? nil : Self.makeModelContainer()
     }
 
@@ -64,6 +72,12 @@ struct ReCIT: App {
             || NSClassFromString("XCTest") != nil
     }
 
+    /// Takes over what the App Clip left behind when the app was installed from it.
+    private static func receiveAppClip(into config: AuthService.Config) {
+        AppClipSessionImport(into: config).run()
+        logger.info("App Clip handoff present: \(AppClipHandoff.load() != nil, privacy: .public)")
+    }
+
     private static func makeModelContainer() -> ModelContainer {
         let schema: Schema = .init([
             InventoryItem.self,
@@ -83,9 +97,8 @@ struct ReCIT: App {
             // previous schema with this one.
             StoredGroup.self
         ])
-        let modelConfiguration: ModelConfiguration = .init(schema: schema, isStoredInMemoryOnly: false)
         do {
-            return try ModelContainer(for: schema, configurations: [modelConfiguration])
+            return try ModelContainer(for: schema, configurations: [.appStore(schema: schema)])
         } catch {
             fatalError("Could not create ModelContainer: \(error)")
         }

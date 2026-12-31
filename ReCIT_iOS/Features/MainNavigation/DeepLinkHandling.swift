@@ -81,7 +81,7 @@ struct DeepLinkHandling: ViewModifier {
     /// Whether the screen the link names was found, and opened.
     private func openInApp(_ link: DeepLink) async -> Bool {
         switch link {
-        case let .entity(uri):
+        case let .entity(uri, _, _):
             return open(await destination(forLinkedURI: uri), on: .search)
         case let .user(username):
             return await openLinkedUser(username: username, isInvitation: false)

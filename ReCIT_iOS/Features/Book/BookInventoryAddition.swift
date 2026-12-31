@@ -16,9 +16,31 @@ import SwiftUI
 struct BookInventoryAddition {
     let inventoryModel: InventoryModel
     let userModel: UserModel
+    let syncStatus: SyncStatusStore
     let modelContext: ModelContext
     let snackBar: SnackBarAction
 
+    /// Whether the book screen and the « … » menu offer to add `edition`. Never while my user is
+    /// unknown: nothing then tells my copy from someone else's.
+    func isOffered(for edition: Edition) -> Bool {
+        guard let myUser = userModel.myUser else { return false }
+        let isInStore: Bool = edition.items.contains { $0.isStillInTheStore && $0.ownerId == myUser._id }
+        let rule: BookAdditionRule = .init(
+            isFirstSyncRunning: inventoryModel.firstSyncProgress[myUser._id] != nil,
+            hasBeenSynced: myUser.lastInventorySync != nil,
+            hasSyncEnded: syncStatus.hasMyInventorySyncEnded,
+            ownsCopy: isInStore || inventoryModel.isKnownHeld(editionURI: edition.uri, userID: myUser._id),
+            isBeingAdded: isAdding(edition)
+        )
+        return rule.isOffered
+    }
+
+    /// Whether `edition` is being added right now, from here or from elsewhere.
+    func isAdding(_ edition: Edition) -> Bool {
+        inventoryModel.editionsBeingAdded.contains(edition.uri)
+    }
+
+    /// Adds a copy of `edition`, unless inventaire.io already has one of mine or cannot say.
     func add(_ edition: Edition) async {
         guard let myUser = userModel.myUser else {
             show(String(localized: "edition.error.no_user"))
@@ -26,14 +48,16 @@ struct BookInventoryAddition {
         }
 
         do {
-            _ = try await inventoryModel.postNewItem(
-                modelContext: modelContext,
-                entityUri: edition.uri,
-                transaction: NewItemDTO.additionTransaction,
-                visibility: NewItemDTO.additionVisibility,
-                forUser: myUser
+            let outcome: BookAdditionOutcome = try await inventoryModel.addBook(
+                editionURI: edition.uri,
+                forUser: myUser,
+                modelContext: modelContext
             )
-            show(String(localized: "edition.added_to_inventory"))
+            switch outcome {
+            case .added: show(String(localized: "edition.added_to_inventory"))
+            case .alreadyHeld: show(String(localized: "edition.already_in_inventory"))
+            case .ignored: break
+            }
         } catch {
             snackBar.show { SnackBarView.error(error) }
         }

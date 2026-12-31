@@ -14,7 +14,7 @@ extension RootView {
         Task {
             guard authModel.isAuthenticated, let claim = syncStatus.beginRefresh() else { return }
             defer { syncStatus.endRefresh(claim) }
-            await userDataSync.run(modelContext: modelContext)
+            await userDataSync.run(claim: claim, modelContext: modelContext)
         }
     }
 

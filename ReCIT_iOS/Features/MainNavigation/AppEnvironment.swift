@@ -17,6 +17,7 @@ import SwiftUI
 struct AppEnvironment: ViewModifier {
     let authModel: AuthModel
     let router: TabRouter
+    let arrival: AppClipArrivalModel
     let userModel: UserModel
     let listModel: ListModel
     let entityModel: EntityModel
@@ -64,6 +65,7 @@ struct AppEnvironment: ViewModifier {
             .environment(donationModel)
             .environment(authModel)
             .environment(router)
+            .environment(arrival)
             // The same sync pull-to-refresh runs, for a screen with nothing to pull: « Tout »'s
             // « Réessayer ».
             .environment(\.syncUserData, syncUserData)

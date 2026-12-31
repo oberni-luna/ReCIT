@@ -41,6 +41,7 @@ extension View {
 struct BookActionsModifier: ViewModifier {
     @Environment(InventoryModel.self) private var inventoryModel
     @Environment(UserModel.self) private var userModel
+    @Environment(SyncStatusStore.self) private var syncStatus: SyncStatusStore
     @Environment(\.modelContext) private var modelContext
     @Environment(\.snackBar) private var snackBar
 
@@ -58,6 +59,7 @@ struct BookActionsModifier: ViewModifier {
         .init(
             inventoryModel: inventoryModel,
             userModel: userModel,
+            syncStatus: syncStatus,
             modelContext: modelContext,
             snackBar: snackBar
         )
@@ -196,12 +198,14 @@ struct BookActionsModifier: ViewModifier {
 
             listMenu(edition: edition)
 
-            Button("action.add_to_inventory", systemImage: "plus") {
-                Task {
-                    await inventoryAddition.add(edition)
+            if inventoryAddition.isOffered(for: edition) {
+                Button("action.add_to_inventory", systemImage: "plus") {
+                    Task {
+                        await inventoryAddition.add(edition)
+                    }
                 }
+                .accessibilityIdentifier(AccessibilityID.addToInventory)
             }
-            .accessibilityIdentifier("e2e.book.addToInventory")
         }
     }
 
@@ -252,6 +256,7 @@ struct BookActionsModifier: ViewModifier {
 
 private extension BookActionsModifier {
     enum AccessibilityID {
+        static let addToInventory: String = "e2e.book.addToInventory"
         static let share: String = "e2e.book.share"
     }
 }

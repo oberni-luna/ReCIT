@@ -30,11 +30,7 @@ struct AppClipActionWriter {
         of editionURI: String,
         readerID: String
     ) async throws -> Bool {
-        let copies: ItemsTotalDTO? = try await apiService.fetchData(
-            fromEndpoint: "/api/items/by-user-and-entities?user=\(readerID)&uris=\(editionURI)&limit=1"
-        )
-        guard let copies else { throw NetworkError.badResponse }
-        return copies.total > 0
+        try await apiService.holdsCopy(of: editionURI, userID: readerID)
     }
 
     /// Adds a copy of the edition to my inventory, with the app's own settings.

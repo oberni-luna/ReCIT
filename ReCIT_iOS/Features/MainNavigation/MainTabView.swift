@@ -90,6 +90,7 @@ struct MainTabView: View {
     /// The tab on screen, and the empty shelf's way into the search field. Owned by `RootView`,
     /// where an Ex-libris link opened signed out waits for the tabs to exist.
     @Environment(TabRouter.self) private var router: TabRouter
+    @Environment(AppClipArrivalModel.self) private var arrival: AppClipArrivalModel
     /// The book being pressed on the bookshelf, if any. Owned here because the focus overlay
     /// it drives has to reach over the nav bar and the tab bar. See ADR 0006.
     @State private var shelfFocus: ShelfFocusModel = .init()
@@ -137,7 +138,8 @@ struct MainTabView: View {
         }
         // The first-launch accueil, over the built app rather than instead of it: the
         // composition root would have to choose before the user is known. See PRD 0007.
-        .onboardingWelcome(user: userModel.myUser)
+        // Not on a launch that opens the App Clip's book: it would cover it.
+        .onboardingWelcome(user: arrival.hasArrivedWithLink ? nil : userModel.myUser)
         .onChange(of: errorReporter.lastFailure?.id) { _, _ in
             if let failure = errorReporter.lastFailure {
                 snackBar.show { SnackBarView.error(failure.error) }

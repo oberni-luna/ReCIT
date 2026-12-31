@@ -2974,6 +2974,23 @@
         }
       }
     },
+    "action.show_qr_code" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show QR code"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Montrer le QR code"
+          }
+        }
+      }
+    },
     "action.submit" : {
       "localizations" : {
         "en" : {
@@ -3788,6 +3805,57 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Autres éditions"
+          }
+        }
+      }
+    },
+    "book.qr_code.hint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The phone’s camera opens the book, even without Ex-libris."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’appareil photo du téléphone ouvre le livre, même sans Ex-libris."
+          }
+        }
+      }
+    },
+    "book.qr_code.label %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QR code for %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QR code de %@"
+          }
+        }
+      }
+    },
+    "book.qr_code.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QR code"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QR code"
           }
         }
       }

@@ -37,3 +37,4 @@ One book screen over Work, Edition and InventoryItem. Editions are inventaire.io
 - [0096 « Partager », with an Ex-libris link](features/0096-share-links.md) — first entry of the Fiche livre's and the Œuvre's « … », a share icon on the Auteur·ice; a book always shares its edition
 - [0111 A shared book says who sent it](features/0111-sender-of-a-shared-book.md) — « Partagé par » under the title of a book opened from a link, with « Ajouter à mes ami·es »
 - [0114 The App Clip's book, once the app is installed](features/0114-shared-book-after-install.md) — « Ajouter à l'inventaire » waits for my inventory and asks inventaire.io first
+- [0112 A book's QR code](features/0112-book-qr-code.md) — « Montrer le QR code », the link of « Partager » as a code

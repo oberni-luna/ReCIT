@@ -7,7 +7,9 @@
 
 import Foundation
 
-/// What may be done with the shared book from the App Clip. Every action needs an account.
-enum AppClipAction: Hashable, Sendable {
+/// What may be done with the shared book from the App Clip, in the order it is offered. Every
+/// action needs an account.
+enum AppClipAction: CaseIterable, Hashable, Sendable {
+    case addToRecommendations
     case addToInventory
 }

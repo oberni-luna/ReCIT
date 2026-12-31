@@ -10,6 +10,7 @@ import Foundation
 
 /// inventaire.io's answers about one invented book: an edition, its work, its author, who sent it.
 enum AppClipFixture {
+    static let title: String = "Le jardin"
     static let editionURI: String = "isbn:9780000000002"
     static let workURI: String = "wd:Q100"
     static let authorURI: String = "wd:Q200"
@@ -29,7 +30,7 @@ enum AppClipFixture {
 
     static let book: AppClipBook = .init(
         uri: editionURI,
-        title: "Le jardin",
+        title: title,
         subtitle: "Un hiver",
         coverURL: "https://test.local/img/entities/cover",
         workURIs: [workURI]

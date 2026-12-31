@@ -45,6 +45,7 @@ final class AppClipActionFixture {
             clip: clip,
             authModel: authModel,
             writer: .init(apiService: api),
+            recommendationService: .init(apiService: api),
             appGroup: suite
         )
         api.stub("/api/user", json: #"{"_id":"me","username":"alix"}"#)
@@ -73,10 +74,17 @@ final class AppClipActionFixture {
         #"{"friends":\#(friends),"userRequested":\#(userRequested),"otherRequested":\#(otherRequested),"network":[]}"#
     }
 
+    /// Touches `action` without waiting for its end: it has gone as far as it can when this returns.
+    func touch(_ action: AppClipAction) async -> Task<Void, Never> {
+        let task: Task<Void, Never> = .init { await model.perform(action) }
+        for _ in 0..<100 { await Task.yield() }
+        return task
+    }
+
     func open(_ path: String = "entity/\(AppClipFixture.editionURI)?from=Camille") async throws {
         guard let url = URL(string: "https://link.exlibris.lunabee.ovh/\(path)") else { throw URLError(.badURL) }
         AppClipHandoff.open(url, inSuite: suite)
-        clip.open(url)
+        clip.open(url, isDone: model.progress.hasActed)
         await clip.load()
     }
 }

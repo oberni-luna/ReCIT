@@ -44,9 +44,10 @@ struct EditEditionView: View {
         DesignSystem.Form {
             if let failure {
                 Section {
-                    CreateBookFailureBanner(
+                    FailureBanner(
                         title: failure.editionEditTitle,
-                        explanation: failure.editionEditExplanation
+                        explanation: failure.editionEditExplanation,
+                        accessibilityIdentifier: FailureBanner.createBookIdentifier
                     )
                 }
                 .listRowSeparator(.hidden)

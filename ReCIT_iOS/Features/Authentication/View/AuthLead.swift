@@ -47,7 +47,7 @@ struct AuthLead: View {
         .init(
             lead: "app_clip.account.inventory.lead \("L'Étranger")",
             coverURL: "https://inventaire.io/img/entities/cover",
-            submit: "app_clip.account.inventory.create"
+            submit: "app_clip.account.create_and_add"
         )
     )
     .padding(.all, .medium)

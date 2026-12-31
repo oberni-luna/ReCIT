@@ -18,6 +18,12 @@ struct AppClipBook: Equatable, Sendable {
     /// The works the edition is of, one for most books.
     let workURIs: [String]
 
+    /// The work a list would take. `nil` for an edition of several: a list holds works, and which
+    /// one is not asked here.
+    var listableWorkURI: String? {
+        workURIs.count == 1 ? workURIs.first : nil
+    }
+
     /// The title, or « Sans titre ».
     var displayTitle: String {
         title ?? String(localized: "book.untitled")

@@ -8,7 +8,7 @@
 import SwiftUI
 
 /// The « Partagé par » card's rows: who sent the link, and whether to ask them as a friend. The
-/// request itself waits for the first action, and the switch leaves with it.
+/// request itself waits for the action, and the switch leaves with it.
 struct AppClipSenderRows: View {
     private let sender: AppClipSender
 
@@ -56,7 +56,8 @@ private extension AppClipSenderRows {
         AppClipActionModel(
             clip: clip,
             authModel: .init(authService: .init(config: .init(keychainKey: "preview"))),
-            writer: .init(apiService: APIService(env: .production))
+            writer: .init(apiService: APIService(env: .production)),
+            recommendationService: .init(apiService: APIService(env: .production))
         )
     )
 }

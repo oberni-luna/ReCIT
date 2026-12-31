@@ -19,7 +19,7 @@ nonisolated struct AppClipHandoff: Equatable, Sendable {
 
     let link: URL
     /// Whether something was done with the link's book, which takes an account: today, adding it
-    /// to the inventory. Absent from what an earlier build left, and then `false`.
+    /// to the inventory or to a list. Absent from what an earlier build left, and then `false`.
     var hasActed: Bool = false
 
     static func load(fromSuite suite: String = appGroup) -> AppClipHandoff? {

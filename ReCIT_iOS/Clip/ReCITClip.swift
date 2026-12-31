@@ -35,7 +35,8 @@ struct ReCITClip: App {
             initialValue: .init(
                 clip: model,
                 authModel: authModel,
-                writer: .init(apiService: APIService(env: .production))
+                writer: .init(apiService: APIService(env: .production)),
+                recommendationService: .init(apiService: APIService(env: .production))
             )
         )
     }
@@ -49,7 +50,7 @@ struct ReCITClip: App {
                 .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { activity in
                     keepLink(of: activity)
                     if let url = activity.webpageURL {
-                        model.open(url)
+                        model.open(url, isDone: actionModel.progress.hasActed)
                     }
                 }
                 .task {

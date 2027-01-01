@@ -17,8 +17,15 @@ public class AuthModel {
     public var isAuthenticated: Bool = false
     public var username: String = ""
 
-    init(authService: AuthService) {
+    /// Told each time the session is given up. In the app, it signs the App Clip out too.
+    private let onSignOut: () -> Void
+
+    init(
+        authService: AuthService,
+        onSignOut: @escaping () -> Void = {}
+    ) {
         self.authService = authService
+        self.onSignOut = onSignOut
         isAuthenticated = authService.isLoggedIn()
     }
 
@@ -77,6 +84,7 @@ public class AuthModel {
         await authService.logout()
         self.isAuthenticated = false
         self.username = ""
+        onSignOut()
     }
 
     /// Drops the session this app is holding without telling the server.
@@ -88,5 +96,6 @@ public class AuthModel {
         authService.forgetSession()
         self.isAuthenticated = false
         self.username = ""
+        onSignOut()
     }
 }

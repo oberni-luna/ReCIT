@@ -119,6 +119,7 @@
 			membershipExceptions = (
 				Authentication/Model/AccountFormModel.swift,
 				Authentication/Model/AuthModel.swift,
+				Authentication/Service/AppClipSignOut.swift,
 				Authentication/Service/AuthService.swift,
 				Authentication/Service/Keychain.swift,
 				Authentication/View/AccountFormView.swift,

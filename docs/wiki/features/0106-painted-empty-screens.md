@@ -20,7 +20,7 @@ Design: Figma, page `Empty screens`, section `Écrans vides · Œuvres` (`1321:5
 | Inventaire | no book and no étagère, after the first sync | Strandgade, soleil sur le plancher (1901) | « Scanner un livre » · « Rechercher un livre » |
 | Listes | no list, mine or my network's | Intérieur au chevalet, Bredgade 25 (1912) | « Créer une liste » |
 | Réseau · Activité | no friend, no group | Soleil dans le salon III (1903) | « Ajouter des ami·es » · « Trouver un groupe » |
-| Réseau · Ami·es | no friend; invitations stay above | Ida lisant une lettre (1899) | « Ajouter des ami·es » · « Inviter des ami·es » |
+| Réseau · Ami·es | no friend; invitations stay above | Ida lisant une lettre (1899) | « Inviter des ami·es » · « Ajouter des ami·es » |
 | Réseau · Groupes | no group; invitations and requests stay above | Les quatre pièces (1914) | « Trouver un groupe » · « Créer un groupe » |
 | Recherche | at rest, no recent search | Les Hautes Fenêtres (1913) | none |
 | Étagère (Livres) | no book on it | Poussière dansant dans les rayons du soleil (1900) | « Ajouter des livres » |
@@ -46,7 +46,8 @@ Design: Figma, page `Empty screens`, section `Écrans vides · Œuvres` (`1321:5
 - **Inviting friends.** « Inviter des ami·es » on the empty Ami·es and in « Ajouter des ami·es »
   (« Pas encore sur inventaire.io ? », while searching) opens the system share sheet. It shares my own profile
   link `link.exlibris.lunabee.ovh/users/<me>` with the subject « Rejoins-moi sur Ex-libris ». Before my user
-  is known, the button is absent. Groups keep « Inviter par e-mail » ([0100](0100-email-invitations.md)).
+  is known, the button is absent. On the empty Ami·es it is the primary button, above « Ajouter des ami·es »
+  ([#232](https://github.com/oberni-luna/ReCIT/issues/232)). Groups keep « Inviter par e-mail » ([0100](0100-email-invitations.md)).
 - **What stays from [0021](0021-empty-shelf-first-steps.md).** With books but no étagère, the « Ranger » card stays.
   Its heading now uses the painted states' title style (`.title50`), wraps on two lines and uses tutoiement. The card keeps a populated shelf's height at default sizes and grows taller when large text needs room, the tag still on the plank. With étagères but no book, the normal screen stays: header, carousel, « Tous les livres ».
   The `.scan` errand is gone.
@@ -58,9 +59,9 @@ Design: Figma, page `Empty screens`, section `Écrans vides · Œuvres` (`1321:5
 - `Features/Components/PaintedEmptyState/`:
   - `EmptyStatePainting`, an enum of the 9 paintings with asset, title, year and museum;
   - `FramedPaintingView`;
-  - `PaintedEmptyStateView`, with `primaryAction`, `secondaryAction`, `secondaryShare` and `paintingHidden`
+  - `PaintedEmptyStateView`, with `primaryAction`, `primaryShare`, `secondaryAction` and `paintingHidden`
     modifiers;
-  - `PaintedEmptyStateButton`;
+  - `PaintedEmptyStateButton`, an action, and `PaintedEmptyStateSlotButton`, an action or a share, for the two slots;
   - `PaintedEmptyStateSection`, for use in a `List`;
   - `PaintedEmptyStatePage`, a centred scroll page;
   - `ReadOnlyPaintedEmptyState`, for a friend's étagère or liste, with its pure rule `ReadOnlyEmptyCollection` in `Model/EmptyState/`.

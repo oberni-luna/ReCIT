@@ -14,16 +14,11 @@ import SwiftUI
 /// mounting it decides where it goes. `EmptyStateView` stays for the other absences (no result, an
 /// empty Présentation).
 struct PaintedEmptyStateView: View {
-    private enum Secondary {
-        case action(EmptyStateView.Action)
-        case share(DeepLink, title: LocalizedStringResource, subject: String, identifier: String?)
-    }
-
     private let painting: EmptyStatePainting
     private let title: LocalizedStringResource
     private let message: LocalizedStringResource
-    private var primaryAction: EmptyStateView.Action?
-    private var secondary: Secondary?
+    private var primary: PaintedEmptyStateSlotButton?
+    private var secondary: PaintedEmptyStateSlotButton?
     private var showsPainting: Bool = true
 
     init(
@@ -58,27 +53,15 @@ struct PaintedEmptyStateView: View {
             .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, .small)
 
-            if primaryAction != nil || secondary != nil {
+            if primary != nil || secondary != nil {
                 VStack(spacing: .sMedium) {
-                    if let primaryAction {
-                        PaintedEmptyStateButton(primaryAction)
+                    if let primary {
+                        primary
                             .buttonStyle(.primary())
                     }
-                    switch secondary {
-                    case let .action(action):
-                        PaintedEmptyStateButton(action)
+                    if let secondary {
+                        secondary
                             .buttonStyle(.secondary())
-                    case let .share(link, title, subject, identifier?):
-                        DeepLinkShareLink(link, subject: subject)
-                            .title(title)
-                            .buttonStyle(.secondary())
-                            .accessibilityIdentifier(identifier)
-                    case let .share(link, title, subject, nil):
-                        DeepLinkShareLink(link, subject: subject)
-                            .title(title)
-                            .buttonStyle(.secondary())
-                    case nil:
-                        EmptyView()
                     }
                 }
             }
@@ -92,39 +75,39 @@ extension PaintedEmptyStateView {
     /// The button that does what the empty screen is waiting for.
     func primaryAction(_ action: EmptyStateView.Action?) -> Self {
         var copy: Self = self
-        copy.primaryAction = action
+        copy.primary = action.map { .init($0) }
         return copy
     }
 
-    /// A second way in, drawn quieter than the first.
-    func secondaryAction(_ action: EmptyStateView.Action?) -> Self {
-        var copy: Self = self
-        copy.secondary = action.map(Secondary.action)
-        return copy
-    }
-
-    /// A second way in that shares `link` through the system's share sheet, drawn as
-    /// `secondaryAction` is, which it replaces. Absent when `link` is `nil` or cannot be built.
+    /// The first button as a share of `link` through the system's share sheet, drawn as
+    /// `primaryAction` is, which it replaces. Absent when `link` is `nil` or cannot be built.
     /// - Parameters:
     ///   - link: What the shared link opens.
     ///   - title: The button's label.
     ///   - subject: The share's subject and its preview's title.
     ///   - accessibilityIdentifier: The button's identifier, for UI tests.
-    func secondaryShare(
+    func primaryShare(
         _ link: DeepLink?,
         title: LocalizedStringResource,
         subject: String,
         accessibilityIdentifier: String? = nil
     ) -> Self {
         var copy: Self = self
-        copy.secondary = link.map {
-            .share(
-                $0,
+        copy.primary = link.map {
+            .init(
+                sharing: $0,
                 title: title,
                 subject: subject,
-                identifier: accessibilityIdentifier
+                accessibilityIdentifier: accessibilityIdentifier
             )
         }
+        return copy
+    }
+
+    /// A second way in, drawn quieter than the first.
+    func secondaryAction(_ action: EmptyStateView.Action?) -> Self {
+        var copy: Self = self
+        copy.secondary = action.map { .init($0) }
         return copy
     }
 
@@ -167,12 +150,12 @@ extension PaintedEmptyStateView {
         title: "empty_state.friends.title",
         message: "empty_state.friends.message"
     )
-    .primaryAction(.init(title: "empty_state.action.add_friends") {})
-    .secondaryShare(
+    .primaryShare(
         .user(username: "lea"),
         title: "empty_state.action.invite_friends",
         subject: String(localized: "empty_state.friends.share.subject")
     )
+    .secondaryAction(.init(title: "empty_state.action.add_friends") {})
 }
 
 #Preview("Sans bouton") {

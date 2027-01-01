@@ -36,7 +36,7 @@ On an iPhone without Ex-libris, a book link opens an App Clip: the book, readabl
   thinning in build 30).
 - Server (`scripts/deeplinks/`): `appclips` in the association file, the App Clip card in a book page's banner tag.
 - `AppClipActionModel` runs an action, the account it waits for, then the friend request. `AppClipActionWriter` reads
-  and writes with the session. `LoginView` and `CreateAccountView` are the app's, with `AuthScreenCopy`.
+  and writes with the session. The account screen is the app's, `AuthWallView` ([0115](0115-one-account-screen-on-the-wall.md)).
 - An action waits for the one before, even from another link: never two lists, never two copies.
 - `AppClipRecommendationService` reads every list before it creates one. `APIServicing+Lists` is shared with
   `ListModel`, `FailureBanner` with « Nouveau livre ».

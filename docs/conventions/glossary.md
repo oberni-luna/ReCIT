@@ -47,7 +47,7 @@ One precise screen. Team names, in the discussion language. UI projects only.
 
 | Name | Also | Code | Means |
 |---|---|---|---|
-| Accueil | welcome, onboarding | `WelcomeView` | pre-login screen, wall of covers → [[features/0011-ex-libris-pre-login-onboarding]] |
+| Accueil | welcome, onboarding | `AuthWallView` | pre-login screen, wall of covers, and its account form in two tabs → [[features/0115-one-account-screen-on-the-wall]] |
 | Inventaire | Étagères tab | `ShelvesView` | shelf carousel + « Tous les livres » |
 | Listes | — | `EntityListView` | my lists, then « Dans mon réseau » (friends and groups) |
 | Liste | list detail | `EntityListDetail` | one list as a cover flow, Livres / Présentation |

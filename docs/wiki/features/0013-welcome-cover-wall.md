@@ -1,5 +1,8 @@
 # 0013 — Le mur de couvertures de l'écran d'accueil
 
+> Depuis [0115](0115-one-account-screen-on-the-wall.md), l'accueil et le formulaire de compte sont un seul écran,
+> `AuthWallView`, devant ce mur. `WelcomeView` n'existe plus et tout l'écran reste sombre.
+
 Livré le 2026-09-05 depuis le PRD `docs/wiki/prd/0011-welcome-cover-wall.md` (supprimé — voir l'histoire
 git), en quatre issues : 0068 (le mur peint), 0069 (le défilement), 0070 (les vraies couvertures),
 0071 (la mémoire). Maquette retenue : `B3 · Accueil · Plein écran illustré` du fichier Figma

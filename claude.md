@@ -28,7 +28,7 @@ ReCIT_iOS/                       # Xcode project root (also where you `cd` to bu
 │   ├── SearchResult/, Transaction/, Utils/
 ├── Features/                    # One folder per screen/flow (the bulk of the SwiftUI code)
 │   ├── MainNavigation/          # RootView, MainTabView — top-level entry + tab host
-│   ├── Authentication/          # AuthModel/AuthService/LoginView (session cookies in Keychain)
+│   ├── Authentication/          # AuthModel/AuthService/AuthWallView (session cookies in Keychain)
 │   ├── EntityBrowser/           # NavigationDestination enum + Author/Work/Edition detail screens
 │   ├── Lists/, Inventory/, Transactions/, Search/, Community/, Profile/, Works/
 │   └── Components/              # Cross-feature widgets (AsyncButton, CachedAsyncImage, SnackBar…)
@@ -363,3 +363,4 @@ This project does **not** use CloudKit, so the standard SwiftData rules apply: `
 - [0113 A book in an App Clip, without installing the app](docs/wiki/features/0113-app-clip.md) — a book link on an iPhone without the app opens the book and its sender, no account needed; « Ajouter aux recommandations » and « Ajouter à mon inventaire » ask for an account only then, the friend request leaves with the first; the session passes to the app at install (ADR 0008); tested on TestFlight, link server not deployed
 - [0114 The App Clip's book, once the app is installed](docs/wiki/features/0114-shared-book-after-install.md) — the first launch opens signed in on the App Clip's book after a waiting screen of 10 s at most; the store stays in the app's container (`ModelConfiguration.appStore`), never ship #214 without it; every add asks inventaire.io first, so no second copy; tested on TestFlight, e2e not run
 - [0112 A book's QR code](docs/wiki/features/0112-book-qr-code.md) — « Montrer le QR code » under « Partager » opens a sheet with the link of « Partager » as a code, always dark on white; CoreImage, no package; iOS only, e2e not run
+- [0115 One account screen, on the wall of covers](docs/wiki/features/0115-one-account-screen-on-the-wall.md) — welcome, sign-in and sign-up in one screen over a wall that stays still, « Créer un compte » | « Se connecter » in lens tabs, « Continuer » pinned; the App Clip shows it too, with the book and why an account is needed; a `UITextField` keeps the keyboard still, its focus never changed inside `updateUIView`; tested by the user on an iPhone, e2e not run

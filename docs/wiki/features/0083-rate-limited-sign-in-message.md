@@ -25,7 +25,7 @@ went wrong, with no hint that waiting is the fix. `scripts/e2e.sh` met it on eve
   (wait) — and everything else is one sentence.
 - The rule of [ADR 0008](../adr/0008-session-login-signup-keychain.md) holds: the server's own English prose
   (« Too many requests. See https://api.inventaire.io ») is carried for the log, never rendered.
-- No view changed: `LoginView` and `CreateAccountView` read only `message` and `signupField`, and the only exhaustive
+- No view changed: `LoginView` and `CreateAccountView` (now `AccountFormModel`, [0115](0115-one-account-screen-on-the-wall.md)) read only `message` and `signupField`, and the only exhaustive
   switches are in `AuthFailure.swift`.
 - `PasswordResetOutcome` (every answer reads as sent, by design) and `FieldAvailability` (a `429` is `undetermined`,
   by design) are untouched.

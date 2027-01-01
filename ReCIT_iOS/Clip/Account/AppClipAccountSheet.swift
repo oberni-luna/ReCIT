@@ -7,16 +7,18 @@
 
 import SwiftUI
 
-/// The account an action needs, over the book: « Créer un compte », and « Se connecter » one level
-/// further, never more. The app's own two screens, which say what the action is.
+/// The account an action needs, over the book: the app's own signed-out screen, whose bar says
+/// which book it is for and why.
 struct AppClipAccountSheet: View {
+    private static let forgotPasswordURL: URL? = .init(string: "https://inventaire.io/login/forgot-password")
+
     private let request: AppClipAccountRequest
     private let book: AppClipBook
 
-    @State private var path: [AuthDestination]
-
     @Environment(\.dismiss) private var dismiss: DismissAction
+    @Environment(\.openURL) private var openURL: OpenURLAction
     @Environment(AuthModel.self) private var authModel: AuthModel
+    @Environment(CoverWallModel.self) private var coverWall: CoverWallModel
 
     init(
         _ request: AppClipAccountRequest,
@@ -24,51 +26,46 @@ struct AppClipAccountSheet: View {
     ) {
         self.request = request
         self.book = book
-        _path = State(initialValue: request.opensOnSignIn ? [.signIn] : [])
     }
 
     var body: some View {
-        NavigationStack(path: $path) {
-            CreateAccountView(
-                authModel: authModel,
-                copy: request.action.createAccountCopy(for: book),
-                alternative: .init(title: "app_clip.account.have_account") { path = [.signIn] }
-            )
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("action.close", systemImage: "xmark") {
-                        dismiss()
-                    }
-                    .accessibilityIdentifier(AccessibilityID.close)
-                }
-            }
-            .navigationDestination(for: AuthDestination.self) { _ in
-                LoginView(
-                    authModel: authModel,
-                    copy: request.action.signInCopy(for: book),
-                    alternative: .init(title: "login.button.create_account") { path = [] }
-                )
-            }
-        }
+        AuthWallView(
+            authModel: authModel,
+            coverWall: coverWall,
+            isLinkWaiting: false,
+            reason: .init(
+                sentence: request.action.accountReason(for: book),
+                coverURL: book.coverURL,
+                onClose: { dismiss() }
+            ),
+            openingOn: request.opensOnSignIn ? .signIn : nil,
+            onForgotPassword: askForResetLink
+        )
         .presentationDetents([.large])
-        .presentationDragIndicator(.visible)
-        // As `AuthFlowView` pins them: these screens are green in both system appearances.
+        // Only the bar's cross closes it: a swipe would lose what is typed. No handle, then, which
+        // would promise one.
+        .presentationDragIndicator(.hidden)
+        .interactiveDismissDisabled()
+        // As `AuthFlowView` pins it: this screen is green in both system appearances.
         .preferredColorScheme(.dark)
     }
-}
 
-private extension AppClipAccountSheet {
-    enum AccessibilityID {
-        static let close: String = "appClip.account.close"
+    /// On inventaire.io's own page: the App Clip has no screen for it.
+    private func askForResetLink() {
+        if let url = Self.forgotPasswordURL {
+            openURL(url)
+        }
     }
 }
 
-#Preview("Créer un compte") {
+#Preview("Accueil") {
     AppClipAccountSheet(.init(action: .addToInventory, opensOnSignIn: false), book: .mock())
         .environment(AuthModel(authService: .init(config: .init(keychainKey: "preview"))))
+        .environment(CoverWallModel(apiService: APIService(env: .production, session: .cookieless)))
 }
 
 #Preview("Se connecter") {
     AppClipAccountSheet(.init(action: .addToInventory, opensOnSignIn: true), book: .mock())
         .environment(AuthModel(authService: .init(config: .init(keychainKey: "preview"))))
+        .environment(CoverWallModel(apiService: APIService(env: .production, session: .cookieless)))
 }

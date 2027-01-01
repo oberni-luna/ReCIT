@@ -352,6 +352,108 @@
         }
       }
     },
+    "auth.button.continue" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuer"
+          }
+        }
+      }
+    },
+    "auth.password.hide" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Masquer"
+          }
+        }
+      }
+    },
+    "auth.password.hide.accessibility" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide password"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Masquer le mot de passe"
+          }
+        }
+      }
+    },
+    "auth.password.reveal" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voir"
+          }
+        }
+      }
+    },
+    "auth.password.reveal.accessibility" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show password"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher le mot de passe"
+          }
+        }
+      }
+    },
+    "auth.signup.footnote" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your account and your books are hosted by [inventaire.io](https://inventaire.io/). By continuing, you accept its terms."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre compte et vos livres sont hébergés par [inventaire.io](https://inventaire.io/). En continuant, vous acceptez ses conditions."
+          }
+        }
+      }
+    },
     "empty_state.action.add_friends" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1957,6 +2059,23 @@
         }
       }
     },
+    "welcome.button.join" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Join Ex-libris"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rejoindre Ex-libris"
+          }
+        }
+      }
+    },
     "🥲" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -3039,57 +3158,6 @@
         }
       }
     },
-    "app_clip.account.create.footnote" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your account is hosted by [inventaire.io](https://inventaire.io/). By continuing, you accept its terms."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ton compte est hébergé par [inventaire.io](https://inventaire.io/). En continuant, tu acceptes ses conditions."
-          }
-        }
-      }
-    },
-    "app_clip.account.create_and_add" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Create and add"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Créer et ajouter"
-          }
-        }
-      }
-    },
-    "app_clip.account.have_account" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "I already have an account"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "J’ai déjà un compte"
-          }
-        }
-      }
-    },
     "app_clip.account.inventory.lead %@" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3120,40 +3188,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pour ajouter «\u202F%@\u202F» à tes recommandations."
-          }
-        }
-      }
-    },
-    "app_clip.account.sign_in.footnote" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Forgotten password? Reset it on [inventaire.io](https://inventaire.io/login/forgot-password)."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mot de passe oublié\u202F? La réinitialisation se fait sur [inventaire.io](https://inventaire.io/login/forgot-password)."
-          }
-        }
-      }
-    },
-    "app_clip.account.sign_in_and_add" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sign in and add"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Se connecter et ajouter"
           }
         }
       }
@@ -14355,22 +14389,6 @@
         }
       }
     },
-    "login.subtitle" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sign in to your [inventaire.io](https://inventaire.io/) account."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Connectez-vous à votre compte [inventaire.io](https://inventaire.io/)."
-          }
-        }
-      }
-    },
     "login.title" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -19012,23 +19030,6 @@
         }
       }
     },
-    "signup.button.create" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Create my account"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Créer mon compte"
-          }
-        }
-      }
-    },
     "signup.email" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -19127,40 +19128,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ce nom d'utilisateur·ice est déjà pris."
-          }
-        }
-      }
-    },
-    "signup.footnote" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "By continuing, you accept the [inventaire.io](https://inventaire.io/) terms."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En continuant, vous acceptez les conditions d'[inventaire.io](https://inventaire.io/)."
-          }
-        }
-      }
-    },
-    "signup.subtitle" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "You are creating an account on [inventaire.io](https://inventaire.io/): that is where your books will be hosted."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vous créez un compte sur [inventaire.io](https://inventaire.io/) : c'est là que vos livres seront hébergés."
           }
         }
       }

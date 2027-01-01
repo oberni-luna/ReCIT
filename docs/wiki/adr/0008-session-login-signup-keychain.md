@@ -54,7 +54,7 @@ which moves the App Clip's session under the app's key before `AuthService` exis
 it makes that is not I/O lives in a pure type under `Model/Authentication/`, tested without a network.
 
 ```
-LoginView / CreateAccountView / ForgotPasswordView / ProfileView
+AccountFormModel / ForgotPasswordView / ProfileView
         │  (typed throws AuthFailure, or a non-throwing outcome)
         ▼
 AuthModel                    @Observable @MainActor, holds `isAuthenticated`

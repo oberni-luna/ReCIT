@@ -2,6 +2,9 @@
 
 Shipped on 2026-08-28 from PRD `docs/wiki/prd/0010-ex-libris-pre-login-onboarding.md` (deleted — git history).
 
+> The welcome, sign-in and sign-up screens described here became one screen in
+> [0115](0115-one-account-screen-on-the-wall.md). The pure types, the endpoints and the reset sheet still hold.
+
 ## What it does
 
 A logged-out launch now opens on a welcome screen that says what the app is for — organise your books,

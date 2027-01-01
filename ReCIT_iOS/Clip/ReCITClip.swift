@@ -18,6 +18,7 @@ struct ReCITClip: App {
     @State private var authModel: AuthModel
     @State private var model: AppClipModel
     @State private var actionModel: AppClipActionModel
+    @State private var coverWall: CoverWallModel
 
     init() {
         DesignSystem.start()
@@ -29,6 +30,9 @@ struct ReCITClip: App {
             reader: .init(apiService: APIService(env: .production, session: .cookieless))
         )
         _authModel = State(initialValue: authModel)
+        _coverWall = State(
+            initialValue: .init(apiService: APIService(env: .production, session: .cookieless))
+        )
         _model = State(initialValue: model)
         // This one carries the session: it only writes once there is somebody to write for.
         _actionModel = State(
@@ -47,6 +51,7 @@ struct ReCITClip: App {
                 .environment(authModel)
                 .environment(model)
                 .environment(actionModel)
+                .environment(coverWall)
                 .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { activity in
                     keepLink(of: activity)
                     if let url = activity.webpageURL {

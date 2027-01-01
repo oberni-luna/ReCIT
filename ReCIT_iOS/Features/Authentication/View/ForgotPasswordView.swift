@@ -44,7 +44,7 @@ struct ForgotPasswordView: View {
     @Environment(\.snackBar) var snackBar
 
     var body: some View {
-        // One arrangement, and not `ViewThatFits` — see the note in `LoginView`: under a keyboard
+        // One arrangement, and not `ViewThatFits` — under a keyboard
         // it rebuilds the `TextField` in another branch and the field loses focus as it is tapped.
         ScrollView {
             form
@@ -77,9 +77,7 @@ struct ForgotPasswordView: View {
             AuthField(
                 label: "signup.email",
                 contentType: .emailAddress,
-                isSecure: false,
                 keyboardType: .emailAddress,
-                isOnTinted: true,
                 text: $email
             )
 

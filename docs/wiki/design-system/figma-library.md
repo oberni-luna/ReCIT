@@ -2,6 +2,27 @@
 
 Miroir Figma du design system iOS. **Le code Swift est la source de vérité** ; Figma en est le reflet.
 
+- **Connexion · mur fixe — livré le 2027-01-01 (tâche #235), avec les champs séparés de `S2`** (section `1403:1510`, page `Accueil & compte`,
+  sous les trois pistes) : la piste B reprise. Le mur de couvertures de l'accueil ne bouge pas, tout change devant lui :
+  nom, accroche et promesse de l'accueil montent, le bouton plein devient « Continuer », les onglets puis le formulaire
+  arrivent. Pas d'icône de l'app. `W1` Accueil (`1403:1514`), `W2` à mi-chemin (`1403:1590`), `W3` Créer un compte
+  (`1403:1698`), `W4` Se connecter (`1403:1803`), `W5` et `W6` clavier levé (`1403:1914`, `1403:2089`). Prototype
+  « Connexion · mur fixe », en Smart Animate depuis `W1`. Libellés au vouvoiement, comme l'accueil livré. Dessous, deux essais
+  de formulaire dans le style du champ retouché par Olivier sur `W3` (`1401:9328`) : `S1` une carte à séparateurs
+  (`1404:1840`, clavier levé `1404:1954`, erreurs `1405:2140`), `S2` champs séparés (`1404:2139`, clavier levé `1404:2249`, erreurs `1405:2261`). Un composant
+  nouveau, posé dans la section : `Field / Voilé` (`1404:1835`, `Style` ∈ Seul, Groupé × `État` ∈ Repos, Actif, Erreur,
+  `Label`, `Value`, `Erreur`, `Bouton Voir`, `Action`). L'erreur est en corail `#FFA399`, écrit en dur dans Figma,
+  `red/200` dans le code : `foreground/error` ne se lit pas assez sur le vert (2,3:1). Dans le code, le premier bouton est
+  « Rejoindre Ex-libris » et « Se connecter » passe dessous, à l'inverse de `W1`. L'App Clip n'a pas de maquette à jour.
+- **Connexion et compte à onglets — proposition du 2026-12-31** (section `Connexion et compte · onglets` `1389:199`, page
+  `Accueil & compte`, en bas de la page) : « Créer un compte » et « Se connecter » deviennent deux onglets d'un même écran,
+  sous un en-tête repliable comme le profil d'un·e ami·e, avec « Continuer » épinglé en bas. Trois pistes, seul l'en-tête
+  change : `A · L'étagère` (`A1` `1389:502` à `A6` `1389:926`), `B · Le mur de livres` (`B1` `1389:982` à `B5`
+  `1389:1423`), `C · L'ex-libris` (`C1` `1389:1553` à `C6` `1389:1996`, le nom tapé s'écrit sur l'étiquette). Dans
+  chacune : créer un compte, se connecter, replié clavier levé, puis les deux mêmes états dans l'App Clip ; A et C ont un
+  écran sombre, B est toujours sombre. Composants, posés dans la section : `Auth / Header · A` (`1389:259`), `· B`
+  (`1389:421`), `· C` (`1389:495`, propriété `Nom`), `Contexte` ∈ App, App Clip × `État` ∈ Repos, Replié. Onglets :
+  `Profile / Tabs`, deux onglets masqués. Rien d'implémenté.
 - **Partage d'un livre et App Clip — proposition du 2026-12-30** (page `Partage d'un livre` `1369:944`, sprint « Partage de
   livre », tâches #214 à #221) : quatre sections et le matériel App Store Connect, clair, plus un écran sombre.
   - `Dans l'app` (`1371:639`) : menu « … » (`S1` `1371:641`), QR code (`S2` `1371:833`), livre reçu (`R1` pas ami·es

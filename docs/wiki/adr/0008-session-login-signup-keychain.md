@@ -49,8 +49,9 @@ sign the user out because one call failed.
 ## Decision
 
 One file speaks HTTP, cookies and keychain: `Features/Authentication/Service/AuthService.swift`.
-Nothing else in the app touches any of the three, with one exception beside it: `AppClipSessionImport`,
-which moves the App Clip's session under the app's key before `AuthService` exists. Every decision
+Nothing else in the app touches any of the three, with two exceptions beside it: `AppClipSessionImport`,
+which moves the App Clip's session under the app's key before `AuthService` exists, and
+`AppClipSignOut`, which deletes the App Clip's keychain entry when the app signs out. Every decision
 it makes that is not I/O lives in a pure type under `Model/Authentication/`, tested without a network.
 
 ```
@@ -228,6 +229,12 @@ The App Group `group.studio.lunabee.nouveau-recit` carries `AppClipHandoff`: the
 was opened with, and `hasActed`, whether the reader acted on it. Never who they are, never a cookie
 nor a password.
 
+**Signing out of the app signs the App Clip out**, never the other way round. The App Clip has cookies
+of its own, which the app cannot reach and the server cannot revoke. So `AuthModel.logout()` and
+`forgetSession()` call `AppClipSignOut.request()`: it deletes the App Clip's keychain entry and leaves
+a flag in the App Group. The App Clip takes the flag at launch and each time it comes back to the
+front, and calls its own `forgetSession()`. The flag says nothing of who signed out.
+
 ### The end-to-end scenario
 
 The end-to-end scenario needs the opposite of all this — a guaranteed signed-out first step —
@@ -259,7 +266,7 @@ is built. It is compiled out of Release entirely.
 
 1. A call made before there is a user goes through `publicAPIService` / `URLSession.cookieless`.
 2. Nothing outside `AuthService` reads or writes cookies, the keychain, or decides who is signed
-   in. Ask `AuthModel`. `AppClipSessionImport` is the one exception, once, at launch.
+   in. Ask `AuthModel`. `AppClipSessionImport`, once at launch, and `AppClipSignOut` are the exceptions.
 3. A `*Model` that meets a `401` lets it out. `refreshUserData` is where a dead session is turned
    into a sign-out; a model that swallows it turns it into a spinner.
 4. A new server answer worth a sentence is a case on the pure type, not an `if` in the service.

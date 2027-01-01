@@ -34,7 +34,12 @@ struct ReCIT: App {
         if !Self.isRunningTests {
             Self.receiveAppClip(into: authConfig)
         }
-        _authModel = State(initialValue: .init(authService: .init(config: authConfig)))
+        _authModel = State(
+            initialValue: .init(
+                authService: .init(config: authConfig),
+                onSignOut: AppClipSignOut().request
+            )
+        )
         sharedModelContainer = Self.isRunningTests ? nil : Self.makeModelContainer()
     }
 

@@ -32,6 +32,7 @@ On an iPhone without Ex-libris, a book link opens an App Clip: the book, readabl
 - `AppClipModel` holds the screen's state, `AppClipBookReader` the public reads, without cookie nor SwiftData.
   `Model/AppClip/` holds the values, tested by the app's test target.
 - Its session has a keychain key of its own, handed to the app at install: [ADR 0008](../adr/0008-session-login-signup-keychain.md).
+- Signing out of the app, or deleting the account, signs the App Clip out too (`AppClipSignOut`). Never the reverse.
 - Images only the app uses live in `Resources/AppAssets.xcassets`, to keep the App Clip under 15 MB (12.7 MB before
   thinning in build 30).
 - Server (`scripts/deeplinks/`): `appclips` in the association file, the App Clip card in a book page's banner tag.

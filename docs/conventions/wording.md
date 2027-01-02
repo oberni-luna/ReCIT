@@ -32,6 +32,8 @@ Ex-libris parle comme un libraire attentif : phrases courtes, tutoiement, le voc
 
 On tutoie dans l'app, une fois qu'elle est téléchargée ; avant, on vouvoie : la page web publique des liens partagés reste au « vous », sauf la page d'invitation, qui tutoie parce qu'elle vient d'un·e ami·e (2027-01-02). Tout le catalogue iOS y est passé le 2027-01-01, l'app Android le 2027-01-02 ; le « vous » n'y reste que pour plusieurs personnes (« aucun·e de vous deux »).
 
+Pour demander un tap, on écrit « Appuie sur », jamais « Touche » : « Appuie sur une œuvre pour la modifier » (2027-01-02).
+
 <!-- to review -->
 
 **Validated examples** — strings the user rewrote, `before → after · situation`. Max 12, 2 per situation. Read them before `wording/tones.md`: this project's voice beats the generic tone.

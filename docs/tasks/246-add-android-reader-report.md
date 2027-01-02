@@ -1,6 +1,6 @@
 ---
 issue: 246
-status: todo
+status: to-test
 wiki: [[account-and-profile]], [[android]], [[0017-report-user-generated-content]]
 note: Android catch-up with iOS, asked by Olivier on 2027-01-02, to run unattended. Spec written by Claude from the iOS feature docs, without a question round.
 created: 2027-01-02
@@ -25,8 +25,18 @@ Rules shared by the sprint:
 
 ## Implementation
 
+stacked on: wa/197-add-android-invite-link @ b50ca4ff
+
+- Draft: `data/report/ReportMailDraft.kt` (pure, optional Échange id) and `ReportText.kt`. Menu line and mail app: `ui/common/ReportMail.kt` (`ReportMenuItem`, `Context.openReportMail`).
+- Last line of the « … » of someone else's profile, friend or not. `ACTION_SENDTO`, no manifest `<queries>`; no mail app → snackbar with the address.
+- Same words as iOS, « Membre signalé·e » included, though the glossary avoids « membre » for a reader: to change on both platforms together.
+- Doubt: an emulator without a mail app may show the system's own message instead of the snackbar.
+- Build: `:app:assembleDebug :app:testDebugUnitTest` green, 837 tests.
+
 ## Review
 
 ## Verification
+
+Build and unit tests only. On screen: see the sprint test branch run.
 
 ## Feedback

@@ -27,6 +27,10 @@ class UserViewModel(private val container: AppContainer, val userId: String) : V
 
     val myUserId: StateFlow<String?> = container.users.myUserId
 
+    /** Who a « Signalement » says it comes from. */
+    val myUsername: StateFlow<String?> = container.users.myUser.map { it?.username }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
     val items: StateFlow<List<ItemRow>> = container.inventory.observeItemsOf(userId)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 

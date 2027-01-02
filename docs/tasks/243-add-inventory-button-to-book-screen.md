@@ -1,6 +1,6 @@
 ---
 issue: 243
-status: to-test
+status: to-close
 wiki: [[book-and-editions]], [[android]], [[0107-add-to-inventory-from-the-book-screen]]
 note: Android catch-up with iOS, asked by Olivier on 2027-01-02, to run unattended. Spec written by Claude from the iOS feature docs, without a question round.
 created: 2027-01-02
@@ -33,6 +33,10 @@ Rules shared by the sprint:
 - Build: `:app:assembleDebug :app:testDebugUnitTest :e2e:assembleDebug` green, 829 tests.
 
 ## Review
+
+- Round `validation`, one verifier, four lenses: two findings, fixed, re-verified clean.
+- 🟠 correctness: after a successful add the button could show its label again before it went. `BookViewModel.copies` reads the copies again when an add ends.
+- 🟡 style: `BookAdditionButton` has its own file.
 
 ## Verification
 

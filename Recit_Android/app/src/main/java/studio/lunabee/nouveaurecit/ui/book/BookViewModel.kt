@@ -167,9 +167,14 @@ class BookViewModel(
 
     private val membership: Flow<Pair<List<MembershipEntry>, List<MembershipEntry>>> = combine(actions.myShelves, actions.myLists) { s, l -> s to l }
 
-    /** The copies, with what « Ajouter à l'inventaire » reads beside them: whether my inventory is read, and the editions being added. */
-    private val copies: Flow<Triple<EditionOwnership, Boolean, Set<String>>> =
-        combine(actions.ownership, actions.isInventoryRead, actions.editionsBeingAdded, ::Triple)
+    /**
+     * The copies, with what « Ajouter à l'inventaire » reads beside them: whether my inventory is read, and the editions
+     * being added. The copies are queried again whenever those change: an add that ends is only seen with the copy it
+     * left in the store, so the button goes from its spinner without showing its label again.
+     */
+    private val copies: Flow<Triple<EditionOwnership, Boolean, Set<String>>> = actions.editionsBeingAdded.flatMapLatest { beingAdded ->
+        combine(actions.ownership, actions.isInventoryRead) { owned, isInventoryRead -> Triple(owned, isInventoryRead, beingAdded) }
+    }
 
     private val content: Flow<BookUiState> = combine(editionWithWorks, authors, copies, summary, membership) { edition, authorList, (owned, isInventoryRead, beingAdded), summaryState, (shelfEntries, listEntries) ->
         BookUiState(

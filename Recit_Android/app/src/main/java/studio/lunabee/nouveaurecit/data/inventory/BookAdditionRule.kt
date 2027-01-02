@@ -1,8 +1,5 @@
 package studio.lunabee.nouveaurecit.data.inventory
 
-/** « Ajouter à l'inventaire » on the book screen: not there, waiting for a tap, or spinning. */
-enum class BookAdditionButton { Absent, Offered, Running }
-
 /**
  * `BookAdditionRule` and the book screen's own condition on iOS: whether « Ajouter à l'inventaire » shows,
  * for an edition neither I nor anyone in the store has. A friend's copy of another edition does not count.

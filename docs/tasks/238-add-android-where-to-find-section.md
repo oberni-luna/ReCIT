@@ -1,6 +1,6 @@
 ---
 issue: 238
-status: todo
+status: to-test
 wiki: [[lists]], [[android]], [[0090-where-to-find-a-book]], [[0072-android-transaction-request]]
 note: Android port of iOS #81. Started from « the Recyclivre and Chez mon libraire links do not exist on Android ». Grilled 2027-01-02.
 created: 2027-01-02
@@ -67,8 +67,19 @@ Out of scope: Custom Tabs, other bookshops, links on the Fiche livre, an e2e ste
 
 ## Implementation
 
+- Links: `data/book/Bookshop.kt` (`searchUrl`, `URLEncoder` then `+` → `%20`; a bare `?` is `%3F`, where iOS leaves it, equivalent). Row `ui/common/ExternalLinkRow.kt`, logo 28 dp in a 48 dp column so titles start where the pseudos do. `ui/lists/BookshopLink.kt` = titles, subtitles, logos. Logos in `drawable-nodpi/`.
+- Copies: `data/inventory/WorkCopies.kt` carries its work uri, so the copies of the previous book never show under the next; `EntityListViewModel` follows the selection with `observeItemsOfWorks`. Until Room answers, only the links show. `ListElementRowModel.firstAuthor` added.
+- Request: `data/transactions/TransactionRequestRule.kt`; `ui/book/FriendItemRow.kt` replaces `CommunityItemRow` on the Fiche livre and in the list. In `ui/book/`, not `ui/common/` as planned: its menu, `ActionsDropdown`, lives there. Each screen hosts `TransactionRequestSheet` outside its `LazyColumn`.
+- `MenuLine.Action.isEnabled`: a disabled line is dimmed and wraps.
+- Section: `ui/lists/ListWhereToFindSection.kt`, cross-fade keyed on the work uri. « Ajouté le … » in `ListSelectedTitle`; « Retirer de la liste » absent from read-only lists.
+- No Room change.
+- Tests: `BookshopTest` (5), `WorkCopiesTest` (5), `TransactionRequestRuleTest` (3).
+- Build: `./gradlew :app:assembleDebug :app:testDebugUnitTest` → BUILD SUCCESSFUL, 816 tests, 0 failures.
+
 ## Review
 
 ## Verification
+
+manual validation — not run by agent
 
 ## Feedback

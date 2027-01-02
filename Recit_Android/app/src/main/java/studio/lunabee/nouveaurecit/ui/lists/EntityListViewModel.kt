@@ -18,10 +18,12 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import studio.lunabee.nouveaurecit.data.EntityRepository
+import studio.lunabee.nouveaurecit.data.InventoryRepository
 import studio.lunabee.nouveaurecit.data.ListRepository
 import studio.lunabee.nouveaurecit.data.db.EntityListEntity
 import studio.lunabee.nouveaurecit.data.db.EntityListItemEntity
 import studio.lunabee.nouveaurecit.data.db.ListWithElements
+import studio.lunabee.nouveaurecit.data.inventory.WorkCopies
 import studio.lunabee.nouveaurecit.data.lists.CoverFlowSelection
 import studio.lunabee.nouveaurecit.data.lists.ListArrivalFocus
 import studio.lunabee.nouveaurecit.data.lists.ListMoveDestination
@@ -49,7 +51,8 @@ class EntityListViewModel(
     private val reducesMotion: Boolean,
     private val lists: ListRepository,
     private val entities: EntityRepository,
-    myUserId: StateFlow<String?>,
+    private val inventory: InventoryRepository,
+    private val myUserId: StateFlow<String?>,
 ) : ViewModel() {
     /** [isLoaded] is false until Room has answered once, so "not read yet" is not "gone". */
     data class State(
@@ -67,6 +70,8 @@ class EntityListViewModel(
          * creator rather than passed in — a list cannot lie about whose it is.
          */
         val isReadOnly: Boolean = false,
+        /** « Où trouver ce livre ? » for the selected work; `null` in a list of authors. */
+        val whereToFind: WhereToFind? = null,
     ) {
         val selectedRow: ListElementRowModel? get() = rows.firstOrNull { it.uri == selectedUri }
     }
@@ -94,7 +99,18 @@ class EntityListViewModel(
     private val _arrival: MutableStateFlow<ListArrivalFocus> = MutableStateFlow(ListArrivalFocus.on(focusUri))
     val arrival: StateFlow<ListArrivalFocus> = _arrival.asStateFlow()
 
-    val state: StateFlow<State> = combine(content, selection, lists.observeMyLists(), isMoving, myUserId) { current, selected, all, moving, myId ->
+    /** The selected work's copies, in any edition; `null` in a list of anything but works. */
+    private val selectedCopies: Flow<WorkCopies?> = combine(content, selection) { current, selected ->
+        selected.selected.takeIf { current.list?.type == EntityListType.Work }
+    }.distinctUntilChanged().flatMapLatest { uri ->
+        if (uri == null) {
+            flowOf(null)
+        } else {
+            combine(inventory.observeItemsOfWorks(listOf(uri)), myUserId) { copies, myId -> WorkCopies(uri, copies, myId) }
+        }
+    }
+
+    private val listState: Flow<State> = combine(content, selection, lists.observeMyLists(), isMoving, myUserId) { current, selected, all, moving, myId ->
         val list: EntityListEntity? = current.list
         val uri: String? = selected.selected
         val isReadOnly: Boolean = list != null && !list.isCreatedByMe(myId)
@@ -117,6 +133,10 @@ class EntityListViewModel(
             isMoving = moving,
             isReadOnly = isReadOnly,
         )
+    }
+
+    val state: StateFlow<State> = combine(listState, selectedCopies) { current, copies ->
+        current.copy(whereToFind = whereToFind(current, copies))
     }.stateIn(viewModelScope, SharingStarted.Eagerly, State())
 
     init {
@@ -199,6 +219,13 @@ class EntityListViewModel(
         _arrival.update { it.select(result.selected) }
     }
 
+    /** [copies] may still be those of the book just left: they are then not shown. */
+    private fun whereToFind(state: State, copies: WorkCopies?): WhereToFind? {
+        if (state.list?.type != EntityListType.Work) return null
+        val row: ListElementRowModel = state.selectedRow ?: return null
+        return WhereToFind(row.uri, row.title, row.firstAuthor, copies?.takeIf { it.workUri == row.uri })
+    }
+
     private fun rowsOf(entry: ListWithElements?): Flow<List<ListElementRowModel>> {
         if (entry == null) return flowOf(emptyList())
         val elements: List<EntityListItemEntity> = ListsPresentation.orderedElements(entry.elements)
@@ -207,13 +234,15 @@ class EntityListViewModel(
         return when (entry.list.type) {
             EntityListType.Work -> entities.entities.observeWorksWithAuthors(uris).map { works ->
                 val byUri: Map<String, ListElementRowModel> = works.associate { entry ->
+                    val authorNames: List<String> = entry.authors.map { it.name }.filter { it.isNotEmpty() }
                     entry.work.uri to ListElementRowModel(
                         uri = entry.work.uri,
                         title = entry.work.title,
                         subtitle = entry.work.subtitle,
                         image = entry.work.image,
                         comment = "",
-                        authors = entry.authors.map { it.name }.filter { it.isNotEmpty() }.joinToString(", ").ifEmpty { null },
+                        authors = authorNames.joinToString(", ").ifEmpty { null },
+                        firstAuthor = authorNames.firstOrNull(),
                     )
                 }
                 elements.mapNotNull { element -> byUri[element.uri]?.with(element) }

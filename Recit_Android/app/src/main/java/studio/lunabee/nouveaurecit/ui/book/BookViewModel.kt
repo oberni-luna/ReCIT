@@ -28,6 +28,7 @@ import studio.lunabee.nouveaurecit.data.lists.BookListEntry
 import studio.lunabee.nouveaurecit.data.lists.NetworkListOwner
 import studio.lunabee.nouveaurecit.data.model.TransactionType
 import studio.lunabee.nouveaurecit.data.model.UserRelation
+import studio.lunabee.nouveaurecit.data.transactions.TransactionRequestRule
 import studio.lunabee.nouveaurecit.data.transactions.TransactionRequestTarget
 import studio.lunabee.nouveaurecit.network.NetworkError
 import studio.lunabee.nouveaurecit.ui.lists.ListRowFeed
@@ -51,6 +52,10 @@ data class BookUiState(
 ) {
     /** Listes hold works: an edition behind several works offers no list menu at all. */
     val singleWorkUri: String? get() = works.singleOrNull()?.uri
+
+    /** Whether the friends' copies may be asked for: [myItem] is the only copy of mine, so its owner is who I am. */
+    val requestRule: TransactionRequestRule
+        get() = TransactionRequestRule(listOfNotNull(myItem) + othersItems, myItem?.item?.ownerId)
 
     /** What the « … » menu reads; `null` until the edition is on screen. */
     val actions: BookActionsState?

@@ -107,4 +107,11 @@
     <string name="list_info_visibility">Visible par</string>
     <string name="list_info_created">Créée le</string>
     <string name="list_info_updated">Modifiée le</string>
+
+    <!-- « Où trouver ce livre ? » (iOS feature 0090) -->
+    <string name="list_where_to_find_header">Où trouver ce livre\u202F?</string>
+    <string name="list_where_to_find_recyclivre_title">Trouver sur Recyclivre</string>
+    <string name="list_where_to_find_recyclivre_subtitle">Pour l’acheter d’occasion</string>
+    <string name="list_where_to_find_chez_mon_libraire_title">Trouver sur Chez mon libraire</string>
+    <string name="list_where_to_find_chez_mon_libraire_subtitle">Pour le réserver dans une librairie indépendante près de chez toi</string>
 </resources>

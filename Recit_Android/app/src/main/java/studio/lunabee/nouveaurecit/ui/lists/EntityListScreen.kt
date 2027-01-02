@@ -1,10 +1,13 @@
 package studio.lunabee.nouveaurecit.ui.lists
 
 import androidx.compose.animation.Crossfade
+import androidx.compose.animation.ExperimentalAnimationApi
+import androidx.compose.animation.core.updateTransition
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -63,12 +66,14 @@ import studio.lunabee.nouveaurecit.ui.common.rememberReducesMotion
 import studio.lunabee.nouveaurecit.ui.navigation.DeepLink
 import studio.lunabee.nouveaurecit.ui.navigation.Destination
 import studio.lunabee.nouveaurecit.ui.navigation.Navigator
+import studio.lunabee.nouveaurecit.ui.transactions.TransactionRequestSheet
 
 /**
  * `EntityListDetail` + `ListCoverFlowScreen` (iOS feature 0060): a list of works or of authors as one
  * screen in two halves — the cover flow on top, the element facing the reader below: its title and
- * authors, « Mon commentaire », « Retirer de la liste » and the day it was added. Moving to another book
- * cross-fades that block while the covers follow the finger.
+ * authors and the day it was added, « Mon commentaire », « Retirer de la liste », then, for a work, « Où
+ * trouver ce livre ? » (iOS feature 0090). Moving to another book cross-fades that block while the covers
+ * follow the finger.
  *
  * A friend's list (iOS feature 0064) opens read-only: no « Modifier », no add bar, no « Déplacer », no
  * « Retirer de la liste »; their comment, when they wrote one, reads as text.
@@ -86,7 +91,7 @@ import studio.lunabee.nouveaurecit.ui.navigation.Navigator
 fun EntityListScreen(destination: Destination.EntityList, navigator: Navigator) {
     val reducesMotion: Boolean = rememberReducesMotion()
     val viewModel: EntityListViewModel = recitViewModel(key = destination.id) {
-        EntityListViewModel(destination.id, destination.focusUri, reducesMotion, it.lists, it.entities, it.users.myUserId)
+        EntityListViewModel(destination.id, destination.focusUri, reducesMotion, it.lists, it.entities, it.inventory, it.users.myUserId)
     }
     val state: EntityListViewModel.State by viewModel.state.collectAsStateWithLifecycle()
     val arrival: ListArrivalFocus by viewModel.arrival.collectAsStateWithLifecycle()
@@ -294,6 +299,7 @@ private fun listDetailTabs(type: EntityListType, count: Int): List<CapsuleTab> =
     }
 }
 
+@OptIn(ExperimentalAnimationApi::class)
 @Composable
 private fun ListCoverFlowContent(
     list: EntityListEntity,
@@ -309,9 +315,11 @@ private fun ListCoverFlowContent(
     val genericError: String = stringResource(R.string.error_generic)
     val movedTo: String = stringResource(R.string.list_detail_moved_to_named)
     val scope: CoroutineScope = rememberCoroutineScope()
+    var requestsItem: String? by rememberSaveable { mutableStateOf(null) }
     val open: (String) -> Unit = { uri -> navigator.push(if (isAuthor) Destination.Author(uri) else Destination.Work(uri)) }
     LazyColumn(
         modifier = Modifier.fillMaxSize().imePadding(),
+        contentPadding = PaddingValues(bottom = Spacing.large),
         verticalArrangement = Arrangement.spacedBy(Spacing.medium),
     ) {
         item(key = "cover-flow") {
@@ -373,39 +381,38 @@ private fun ListCoverFlowContent(
                 ListShareRow(url = elementUrl, subject = selected.title)
             }
         }
-        item(key = "remove") {
-            val row: ListElementRowModel? = state.selectedRow
-            Column(verticalArrangement = Arrangement.spacedBy(Spacing.small)) {
-                if (!state.isReadOnly) {
-                    ListCard(
-                        onClick = {
-                            if (row != null) {
-                                scope.launch { viewModel.remove(row.uri) { messenger.showError(genericError, it.localizedMessage) } }
-                            }
-                        },
-                    ) {
-                        Text(stringResource(R.string.list_detail_remove), style = RecitTheme.typography.action300, color = RecitTheme.colors.foregroundError)
-                    }
+        if (!state.isReadOnly) {
+            item(key = "remove") {
+                ListCard(
+                    onClick = {
+                        if (selected != null) {
+                            scope.launch { viewModel.remove(selected.uri) { messenger.showError(genericError, it.localizedMessage) } }
+                        }
+                    },
+                ) {
+                    Text(stringResource(R.string.list_detail_remove), style = RecitTheme.typography.action300, color = RecitTheme.colors.foregroundError)
                 }
-                Crossfade(targetState = row, label = "list.added") { shown ->
-                    if (shown != null && shown.created > 0) {
-                        Text(
-                            stringResource(R.string.list_detail_added, Formatting.longDate(shown.created)),
-                            style = RecitTheme.typography.footnote200,
-                            color = RecitTheme.colors.foregroundSecondary,
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier.fillMaxWidth().padding(bottom = Spacing.large),
-                        )
-                    }
+            }
+        }
+        state.whereToFind?.let { whereToFind ->
+            item(key = "where-to-find") {
+                // Keyed on the work: its copies landing, or a sync, redraws the section without a fade.
+                updateTransition(whereToFind, label = "list.where-to-find").Crossfade(contentKey = WhereToFind::workUri) { shown ->
+                    ListWhereToFindSection(
+                        whereToFind = shown,
+                        onOpenFriend = { navigator.push(Destination.User(it)) },
+                        onRequest = { requestsItem = it },
+                    )
                 }
             }
         }
     }
+    requestsItem?.let { itemId -> TransactionRequestSheet(itemId = itemId, onDismiss = { requestsItem = null }) }
 }
 
 /**
- * `ListSelectedTitle`: the element's title, and who wrote it — or what inventaire.io says an author is. When
- * the list has just arrived on it from a book screen ([isArrivedOn]), TalkBack moves to it.
+ * `ListSelectedTitle`: the element's title, who wrote it — or what inventaire.io says an author is — and the
+ * day it was added. When the list has just arrived on it from a book screen ([isArrivedOn]), TalkBack moves to it.
  */
 @Composable
 private fun ListSelectedTitle(row: ListElementRowModel, isArrivedOn: Boolean) {
@@ -426,6 +433,14 @@ private fun ListSelectedTitle(row: ListElementRowModel, isArrivedOn: Boolean) {
         Text(row.title, style = RecitTheme.typography.content400Bold, color = RecitTheme.colors.foregroundDefault, textAlign = TextAlign.Center)
         (row.authors ?: row.subtitle)?.takeIf { it.isNotBlank() }?.let {
             Text(it, style = RecitTheme.typography.content300, color = RecitTheme.colors.foregroundSecondary, textAlign = TextAlign.Center)
+        }
+        if (row.created > 0) {
+            Text(
+                stringResource(R.string.list_detail_added, Formatting.longDate(row.created)),
+                style = RecitTheme.typography.footnote200,
+                color = RecitTheme.colors.foregroundSecondary,
+                textAlign = TextAlign.Center,
+            )
         }
     }
 }

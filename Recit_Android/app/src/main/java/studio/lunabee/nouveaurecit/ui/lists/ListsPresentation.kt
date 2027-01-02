@@ -34,6 +34,8 @@ data class ListElementRowModel(
     val image: String?,
     val comment: String,
     val authors: String? = null,
+    /** The first of a work's authors, whom a bookshop is searched with. */
+    val firstAuthor: String? = null,
     /** The element's own id — `optimistic:…` until the server has created it. */
     val elementId: String = "",
     /** When it was added, in epoch milliseconds. */

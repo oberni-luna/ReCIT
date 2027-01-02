@@ -4,7 +4,7 @@ SCAN YOUR BOOKS
 Point the camera at the barcodes: books are added one after another, without closing the camera. A book inventaire.io doesn't know yet? Create it in a few fields, with a photo of its cover.
 
 FILE THEM ON YOUR SHELVES
-Find your books on shelves drawn from their covers. "Ranger mes livres" lets you drag them from one shelf to another, and nothing is saved until you say so.
+Find your books on shelves drawn from their covers. "Sort my books" lets you drag them from one shelf to another, and nothing is saved until you say so.
 
 SEARCH FOR ANY BOOK
 One field searches your books, your friends' books and the whole inventaire.io catalogue: works, editions and authors.
@@ -23,4 +23,4 @@ Ex-libris is built on inventaire.io, a free and collaborative project whose bibl
 
 Free, with no ads.
 
-The app is in French.
+The app is in English and French.

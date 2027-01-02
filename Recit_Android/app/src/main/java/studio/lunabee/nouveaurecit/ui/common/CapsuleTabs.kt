@@ -62,6 +62,29 @@ fun CapsuleTabs(
     pagerState: PagerState,
     modifier: Modifier = Modifier,
 ) {
+    val scope: CoroutineScope = rememberCoroutineScope()
+    CapsuleTabs(
+        tabs = tabs,
+        selectedIndex = pagerState.currentPage,
+        position = { pagerState.currentPage + pagerState.currentPageOffsetFraction },
+        onSelect = { index -> scope.launch { pagerState.animateScrollToPage(index) } },
+        modifier = modifier,
+    )
+}
+
+/**
+ * The same tabs over anything but a pager: [position] is where the capsule is, read as it is drawn, and
+ * [capsule] its colour, for a ground the tinted one does not show on.
+ */
+@Composable
+fun CapsuleTabs(
+    tabs: List<CapsuleTab>,
+    selectedIndex: Int,
+    position: () -> Float,
+    onSelect: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+    capsule: Color = RecitTheme.colors.backgroundTinted,
+) {
     val style: TextStyle = RecitTheme.typography.action200
     val measurer: TextMeasurer = rememberTextMeasurer()
     val density: Density = LocalDensity.current
@@ -72,18 +95,30 @@ fun CapsuleTabs(
         }
     }
     BoxWithConstraints(modifier) {
-        CapsuleTabsRow(tabs, pagerState, CapsuleTabsLayout.wordPadding(wordWidths, maxWidth))
+        CapsuleTabsRow(
+            tabs = tabs,
+            selectedIndex = selectedIndex,
+            position = position,
+            onSelect = onSelect,
+            capsule = capsule,
+            wordPadding = CapsuleTabsLayout.wordPadding(wordWidths, maxWidth),
+        )
     }
 }
 
 @Composable
-private fun CapsuleTabsRow(tabs: List<CapsuleTab>, pagerState: PagerState, wordPadding: Dp) {
-    val scope: CoroutineScope = rememberCoroutineScope()
+private fun CapsuleTabsRow(
+    tabs: List<CapsuleTab>,
+    selectedIndex: Int,
+    position: () -> Float,
+    onSelect: (Int) -> Unit,
+    capsule: Color,
+    wordPadding: Dp,
+) {
     val scrollState: ScrollState = rememberScrollState()
     val spans: SnapshotStateMap<Int, Pair<Float, Float>> = remember { mutableStateMapOf() }
-    val capsule: Color = RecitTheme.colors.backgroundTinted
-    LaunchedEffect(pagerState, scrollState) {
-        snapshotFlow { spans[pagerState.currentPage]?.takeIf { scrollState.maxValue > 0 } }.filterNotNull().collectLatest { (left, width) ->
+    LaunchedEffect(selectedIndex, scrollState) {
+        snapshotFlow { spans[selectedIndex]?.takeIf { scrollState.maxValue > 0 } }.filterNotNull().collectLatest { (left, width) ->
             scrollState.animateScrollTo(CapsuleTabsLayout.centeredScroll(left, width, scrollState.viewportSize))
         }
     }
@@ -92,11 +127,11 @@ private fun CapsuleTabsRow(tabs: List<CapsuleTab>, pagerState: PagerState, wordP
             .horizontalScroll(scrollState, enabled = scrollState.maxValue > 0)
             .selectableGroup()
             .drawBehind {
-                val position: Float = (pagerState.currentPage + pagerState.currentPageOffsetFraction).coerceIn(0f, tabs.lastIndex.toFloat())
-                val lower: Int = floor(position).toInt()
+                val at: Float = position().coerceIn(0f, tabs.lastIndex.toFloat())
+                val lower: Int = floor(at).toInt()
                 val from: Pair<Float, Float> = spans[lower] ?: return@drawBehind
                 val to: Pair<Float, Float> = spans[minOf(lower + 1, tabs.lastIndex)] ?: from
-                val fraction: Float = position - lower
+                val fraction: Float = at - lower
                 val left: Float = from.first + (to.first - from.first) * fraction
                 val width: Float = from.second + (to.second - from.second) * fraction
                 drawRoundRect(
@@ -108,14 +143,14 @@ private fun CapsuleTabsRow(tabs: List<CapsuleTab>, pagerState: PagerState, wordP
             },
     ) {
         tabs.forEachIndexed { index, tab ->
-            val isSelected: Boolean = pagerState.currentPage == index
+            val isSelected: Boolean = selectedIndex == index
             Row(
                 horizontalArrangement = Arrangement.spacedBy(DotGap),
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
                     .onPlaced { spans[index] = it.positionInParent().x to it.size.width.toFloat() }
                     .clip(CircleShape)
-                    .clickable(role = Role.Tab) { scope.launch { pagerState.animateScrollToPage(index) } }
+                    .clickable(role = Role.Tab) { onSelect(index) }
                     .semantics {
                         contentDescription = tab.description
                         selected = isSelected

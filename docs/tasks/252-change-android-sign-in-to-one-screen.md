@@ -1,6 +1,6 @@
 ---
 issue: 252
-status: todo
+status: to-test
 wiki: [[account-and-profile]], [[android]], [[0115-one-account-screen-on-the-wall]]
 note: Android catch-up with iOS, asked by Olivier on 2027-01-02, to run unattended. Spec written by Claude from the iOS feature docs, without a question round.
 created: 2027-01-02
@@ -29,8 +29,20 @@ Rules shared by the sprint:
 
 ## Implementation
 
+- One screen, `ui/auth/AuthWallScreen.kt`, its form `AccountForm` (pure, tested) and `AccountFormViewModel`. `WelcomeScreen`, `SignInScreen`, `CreateAccountScreen` and `AuthComponents` are gone. `CapsuleTabs` gains an overload without a pager.
+- No session code changed (ADR 0008).
+- « Continuer » is held back only by a field known to be wrong, as on iOS; it used to wait for both live checks.
+- Keys removed from `values/strings.xml`, to remove from #244's `values-en/` by whichever lands second: `welcome_footnote`, `login_subtitle`, `signup_subtitle`, `signup_button_create`, `signup_footnote`.
+- e2e sign-in reads `e2e.welcome.signIn`, `e2e.login.submit`, `e2e.login.failure`. Compiled, not run.
+- Divergences from iOS: gaps tighten with the keyboard up; no fade above « Continuer »; typed text survives a rotation, not the process's death.
+- Not tested: the view model's wiring (delay, cancel, resend).
+- Doubt: three fields and « Continuer » with the keyboard up on a 360×640 dp phone.
+- Build: `:app:assembleDebug :app:testDebugUnitTest :e2e:assembleDebug` green, 834 tests.
+
 ## Review
 
 ## Verification
+
+Build and unit tests only. On screen: see the sprint test branch run.
 
 ## Feedback

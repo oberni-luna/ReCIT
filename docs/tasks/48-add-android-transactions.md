@@ -1,6 +1,6 @@
 ---
 issue: 48
-status: todo
+status: to-test
 wiki: [[network]], [[android]], [[0086-a-friends-transactions-tab]], [[0072-android-transaction-request]]
 note: Android catch-up with iOS, asked by Olivier on 2027-01-02, to run unattended. Spec written by Claude from the iOS feature docs, without a question round.
 created: 2027-01-02
@@ -34,8 +34,21 @@ Rules shared by the sprint:
 
 ## Implementation
 
+stacked on: wa/246-add-android-reader-report @ cdceb45b
+
+- Data: `data/TransactionRepository.kt`, `data/transactions/*`; Room 3 → 4 by AutoMigration, two new tables. Screens: `ui/transactions/*`, `ui/network/UserTransactionsPage.kt`.
+- Unread: in inventaire.io's source, `read.<role> = true` means that side has read. iOS has it inverted; Android follows the server, and opening an Échange marks it as read (`PUT mark-as-read`), silently when it fails.
+- A gift or a sale ends at `confirmed`: the server takes `returned` for a loan only. On Android it goes to « Terminés » without « Terminer ». iOS still offers a « Terminer » that the server refuses: a fix to open there.
+- Other divergences from iOS: « X a confirmé la réception » names the requester; an Échange whose copy is not in the store still shows, from the server's snapshot; writes on one Échange leave one after the other; after a request the snackbar offers « Voir »; « Tous les échanges » has an empty state.
+- `CapsuleTabs`: four tabs do not fit 360 dp at iOS's padding, so the words' padding shrinks from 12 to 4 dp, then the row scrolls. Holds for every `CapsuleTabs`.
+- Not done: the count of ongoing Échanges on the account deletion screen; Listes can stay on « Synchronisation… » offline, as before.
+- The migration was compared by schema, not run on a device.
+- Build: `:app:assembleDebug :app:testDebugUnitTest :e2e:assembleDebug` green, 877 tests.
+
 ## Review
 
 ## Verification
+
+Build and unit tests only. On screen: see the sprint test branch run.
 
 ## Feedback

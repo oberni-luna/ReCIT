@@ -21,6 +21,11 @@ object Formatting {
     fun longDate(epochMillis: Double, locale: Locale = TextLocale.current): String =
         longDate(Instant.ofEpochMilli(epochMillis.toLong()).atZone(zone).toLocalDate(), locale)
 
+    /** « 3 oct. 2026, 14:05 », in the phone's language — when a message of an Échange was written. */
+    fun dateTime(epochMillis: Double): String =
+        Instant.ofEpochMilli(epochMillis.toLong()).atZone(zone)
+            .format(DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT))
+
     /** « octobre 2026 » — `Membre depuis %@`. */
     fun monthYear(epochMillis: Double, locale: Locale = TextLocale.current): String =
         Instant.ofEpochMilli(epochMillis.toLong()).atZone(zone).toLocalDate()

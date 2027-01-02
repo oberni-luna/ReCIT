@@ -33,6 +33,7 @@ import studio.lunabee.nouveaurecit.data.groups.PreferencesGroupRequestLedger
 import studio.lunabee.nouveaurecit.data.shelves.RoomShelfMembershipStore
 import studio.lunabee.nouveaurecit.data.shelves.ShelfMembership
 import studio.lunabee.nouveaurecit.data.sorting.SortSession
+import studio.lunabee.nouveaurecit.data.transactions.RoomTransactionStore
 import studio.lunabee.nouveaurecit.data.user.AccountRepository
 import studio.lunabee.nouveaurecit.data.user.ProfileRepository
 import studio.lunabee.nouveaurecit.data.user.RequestPacer
@@ -117,8 +118,14 @@ class AppContainer(context: Context) {
     val lists: ListRepository = ListRepository(api, database, optimisticRunner, users.myUserId)
     val search: SearchRepository = SearchRepository(api)
 
-    /** Asking a friend for a copy (feature 0072). Nothing stored: the rest of the transactions is not ported. */
-    val transactions: TransactionRepository = TransactionRepository(api)
+    /** My Échanges with other readers, from the request to its end. */
+    val transactions: TransactionRepository = TransactionRepository(
+        api = api,
+        store = RoomTransactionStore(database),
+        runner = optimisticRunner,
+        myUserId = users.myUserId,
+        fetchReaders = users::fetchMissing,
+    )
     val coverWall: CoverWallRepository = CoverWallRepository(publicApi, preferences)
 
     /** Publishing into inventaire.io's open database (feature 0020). Never optimistic. */
@@ -143,6 +150,7 @@ class AppContainer(context: Context) {
         shelves = shelves,
         inventory = inventory,
         lists = lists,
+        transactions = transactions,
         sortSession = sortSession,
         syncStatus = syncStatus,
     )

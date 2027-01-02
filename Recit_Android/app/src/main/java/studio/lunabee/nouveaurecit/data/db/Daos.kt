@@ -360,3 +360,33 @@ interface ListDao {
     @Query("SELECT COUNT(*) FROM lists WHERE creatorId IS NULL OR creatorId = :myId")
     fun observeMyCount(myId: String?): Flow<Int>
 }
+
+@Dao
+interface TransactionDao {
+    @Transaction
+    @Query("SELECT * FROM transactions")
+    fun observeAll(): Flow<List<TransactionRow>>
+
+    @Transaction
+    @Query("SELECT * FROM transactions WHERE id = :id")
+    fun observe(id: String): Flow<TransactionRow?>
+
+    @Query("SELECT * FROM transactions WHERE id = :id")
+    suspend fun get(id: String): TransactionEntity?
+
+    @Query("SELECT * FROM transaction_messages WHERE transactionId = :transactionId")
+    suspend fun messages(transactionId: String): List<TransactionMessageEntity>
+
+    @Upsert
+    suspend fun upsert(transactions: List<TransactionEntity>)
+
+    @Upsert
+    suspend fun upsertMessages(messages: List<TransactionMessageEntity>)
+
+    @Query("DELETE FROM transaction_messages WHERE id IN (:ids)")
+    suspend fun deleteMessages(ids: List<String>)
+
+    /** The messages go with their Échange. */
+    @Query("DELETE FROM transactions")
+    suspend fun deleteAll()
+}

@@ -222,6 +222,7 @@ class UserRepository(
             db.inventoryDao().deleteAll()
             db.shelfDao().deleteAll()
             db.listDao().deleteAll()
+            db.transactionDao().deleteAll()
             dao.deleteAll()
             if (includingEntities) {
                 with(db.entityDao()) {

@@ -242,7 +242,7 @@ private fun BookContent(
         // tab bar already stands there.
         item(key = "navigation-bar") { Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars)) }
     }
-    requestsItem?.let { itemId -> TransactionRequestSheet(itemId = itemId, onDismiss = { requestsItem = null }) }
+    requestsItem?.let { itemId -> TransactionRequestSheet(itemId = itemId, onPush = navigator::push, onDismiss = { requestsItem = null }) }
 }
 
 /**

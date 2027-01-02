@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Close
@@ -40,6 +41,7 @@ import studio.lunabee.nouveaurecit.designsystem.CellThumbnail
 import studio.lunabee.nouveaurecit.designsystem.RecitTheme
 import studio.lunabee.nouveaurecit.designsystem.SectionHeader
 import studio.lunabee.nouveaurecit.designsystem.Spacing
+import studio.lunabee.nouveaurecit.designsystem.SyncingInlineRow
 import studio.lunabee.nouveaurecit.designsystem.ThumbnailShape
 import studio.lunabee.nouveaurecit.designsystem.ThumbnailSize
 import studio.lunabee.nouveaurecit.ui.common.RecitLargeTopBar
@@ -48,17 +50,18 @@ import studio.lunabee.nouveaurecit.ui.navigation.Destination
 import studio.lunabee.nouveaurecit.ui.navigation.LocalTabRouter
 import studio.lunabee.nouveaurecit.ui.navigation.Navigator
 import studio.lunabee.nouveaurecit.ui.navigation.TabRouter
+import studio.lunabee.nouveaurecit.ui.transactions.TransactionsFeed
+import studio.lunabee.nouveaurecit.ui.transactions.transactionItems
 
 /**
  * `ProfileView`: the account, « Réglages » with « Compte et connexion » and « Notifications par e-mail »
- * (feature 0055), « À propos d’inventaire.io » (feature 0034), signing out, the door to deleting the
+ * (feature 0055), my Échanges under way with the way to all of them, « À propos d’inventaire.io » (feature 0034), signing out, the door to deleting the
  * account (feature 0017) under signing out, and the version. Rows run full width on the sheet's raised
  * background, as the rest of the Android app does.
  *
  * It lives in the profile sheet (feature 0038), closed by « Fermer » at the top left. Signing out
  * needs no navigation: the root swaps the tabs, sheet included, for the welcome screen as soon as the
- * session goes, and forgets the user on the way (feature 0025). The current-transactions section and
- * the debug section of iOS are not ported.
+ * session goes, and forgets the user on the way (feature 0025). The debug section of iOS is not ported.
  */
 @Composable
 fun ProfileScreen(navigator: Navigator) {
@@ -67,6 +70,7 @@ fun ProfileScreen(navigator: Navigator) {
     val itemCount: Int by viewModel.itemCount.collectAsStateWithLifecycle()
     val shelfCount: Int by viewModel.shelfCount.collectAsStateWithLifecycle()
     val listCount: Int by viewModel.listCount.collectAsStateWithLifecycle()
+    val transactions: TransactionsFeed? by viewModel.transactions.collectAsStateWithLifecycle()
     val isSigningOut: Boolean by viewModel.isSigningOut.collectAsStateWithLifecycle()
     val scrollBehavior: TopAppBarScrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val router: TabRouter = LocalTabRouter.current
@@ -117,6 +121,7 @@ fun ProfileScreen(navigator: Navigator) {
                     )
                 }
             }
+            transactions?.let { feed: TransactionsFeed -> profileTransactionsItems(feed, navigator) }
             item(key = "about") {
                 ProfileLinkRow(
                     text = stringResource(R.string.profile_about_inventaire),
@@ -181,6 +186,32 @@ private fun UserHeader(user: UserEntity, itemCount: Int, shelfCount: Int, listCo
                 Text(bio, style = RecitTheme.typography.content300, color = RecitTheme.colors.foregroundDefault)
             }
         }
+    }
+}
+
+/** `ProfileTransactionsSection`: the Échanges under way, then the way to all of them. */
+private fun LazyListScope.profileTransactionsItems(feed: TransactionsFeed, navigator: Navigator) {
+    item(key = "transactions-header") { SectionHeader(title = stringResource(R.string.transactions_current)) }
+    when {
+        feed.isSyncing -> item(key = "transactions-syncing") {
+            SyncingInlineRow(message = stringResource(R.string.sync_loading), modifier = Modifier.padding(horizontal = Spacing.medium))
+        }
+        feed.sections.current.isEmpty() -> item(key = "transactions-empty") {
+            Text(
+                text = stringResource(R.string.transactions_current_empty),
+                style = RecitTheme.typography.content300,
+                color = RecitTheme.colors.foregroundDefault,
+                modifier = Modifier.padding(Spacing.medium),
+            )
+        }
+        else -> transactionItems(feed.sections.current, feed.myUserId) { navigator.push(Destination.Transaction(it)) }
+    }
+    item(key = "transactions-all") {
+        ProfileLinkRow(
+            text = stringResource(R.string.transactions_title),
+            onClick = { navigator.push(Destination.AllTransactions) },
+            modifier = Modifier.testTag("e2e.profile.transactions"),
+        )
     }
 }
 

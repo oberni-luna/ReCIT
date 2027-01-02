@@ -8,11 +8,13 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import studio.lunabee.nouveaurecit.data.transactions.TransactionAction
+import studio.lunabee.nouveaurecit.data.transactions.TransactionState
 import java.io.File
 
 /**
- * The exported schemas `AutoMigration(2, 3)` is derived from: version 3 only adds `inventory_items.notes`,
- * a `NOT NULL` column with a default, so a database of version 2 upgrades without losing a row. No
+ * The exported schemas the last auto-migrations are derived from: version 3 only adds `inventory_items.notes`,
+ * a `NOT NULL` column with a default, and version 4 two tables, so neither upgrade loses a row. No
  * `MigrationTestHelper` here — it needs an instrumented test, which the project does not run.
  */
 class AppDatabaseSchemaTest {
@@ -42,5 +44,23 @@ class AppDatabaseSchemaTest {
         val notes: JsonObject = itemsAfter.getValue("notes")
         assertEquals("true", notes.getValue("notNull").jsonPrimitive.content)
         assertEquals("''", notes.getValue("defaultValue").jsonPrimitive.content)
+    }
+
+    @Test
+    fun version_4_only_adds_the_tables_of_the_transactions() {
+        val before: Map<String, JsonObject> = tables(3)
+        val after: Map<String, JsonObject> = tables(4)
+        assertEquals(before, after - setOf("transactions", "transaction_messages"))
+        assertEquals(before.keys + setOf("transactions", "transaction_messages"), after.keys)
+    }
+
+    @Test
+    fun the_actions_of_a_transaction_survive_their_column() {
+        val actions: List<TransactionAction> = listOf(
+            TransactionAction(TransactionState.Requested, 1_700_000_000_000.0),
+            TransactionAction(TransactionState.Cancelled, 1_700_000_005_000.0),
+        )
+        val converters: Converters = Converters()
+        assertEquals(actions, converters.toTransactionActions(converters.fromTransactionActions(actions)))
     }
 }

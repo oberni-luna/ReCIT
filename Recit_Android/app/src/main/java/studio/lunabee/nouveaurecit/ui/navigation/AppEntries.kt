@@ -29,6 +29,8 @@ import studio.lunabee.nouveaurecit.ui.profile.edit.EditProfileScreen
 import studio.lunabee.nouveaurecit.ui.search.FriendsLatestBooksScreen
 import studio.lunabee.nouveaurecit.ui.search.LocalSearchResultsScreen
 import studio.lunabee.nouveaurecit.ui.search.SearchScreen
+import studio.lunabee.nouveaurecit.ui.transactions.AllTransactionsScreen
+import studio.lunabee.nouveaurecit.ui.transactions.TransactionScreen
 
 /**
  * `viewForDestination(_:)`: the one place a [Destination] becomes a screen. Every tab's
@@ -55,6 +57,8 @@ fun EntryProviderScope<NavKey>.appEntries(navigator: Navigator) {
     entry<Destination.GroupMembers> { GroupMembersScreen(it, navigator) }
     entry<Destination.FindGroups> { FindGroupsScreen(navigator) }
     entry<Destination.InviteToGroup> { InviteToGroupScreen(it, navigator) }
+    entry<Destination.AllTransactions> { AllTransactionsScreen(navigator) }
+    entry<Destination.Transaction> { TransactionScreen(it, navigator) }
     entry<Destination.DeleteAccount> { DeleteAccountScreen(navigator) }
     entry<Destination.AboutInventaire> { AboutInventaireScreen(navigator) }
     entry<Destination.EditProfile> { EditProfileScreen(navigator) }

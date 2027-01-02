@@ -407,7 +407,7 @@ private fun ListCoverFlowContent(
             }
         }
     }
-    requestsItem?.let { itemId -> TransactionRequestSheet(itemId = itemId, onDismiss = { requestsItem = null }) }
+    requestsItem?.let { itemId -> TransactionRequestSheet(itemId = itemId, onPush = navigator::push, onDismiss = { requestsItem = null }) }
 }
 
 /**

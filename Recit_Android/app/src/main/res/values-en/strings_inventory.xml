@@ -22,12 +22,8 @@
     <string name="shelves_all_books">All books · %1$d</string>
 
     <!-- Empty shelf (feature 0021) -->
-    <string name="shelf_empty_scan_heading">First step: add your books</string>
-    <string name="shelf_empty_scan_body">Scan the ones you have at hand, or look them up by title.</string>
     <string name="shelf_empty_sort_heading">Next step: shelve your books</string>
     <string name="shelf_empty_sort_body">Your books are here. Now give them a place on your shelves.</string>
-    <string name="shelf_empty_action_search_title">Search</string>
-    <string name="shelf_empty_action_search_detail">by title or author</string>
     <string name="shelf_empty_action_add_title">Add books</string>
     <string name="shelf_empty_action_add_detail">from your inventory</string>
 
@@ -47,8 +43,6 @@
     <string name="inventory_search_placeholder">Search</string>
     <string name="inventory_search_recents_section">Recent searches</string>
     <string name="inventory_search_recents_clear">Clear</string>
-    <string name="inventory_search_recents_empty_title">No recent searches</string>
-    <string name="inventory_search_recents_empty_message">Your recent searches will appear here.</string>
     <string name="inventory_search_local_section">In my books and my friends’</string>
     <string name="inventory_search_see_all">See all</string>
     <string name="inventory_search_remote_section">Search on inventaire.io</string>
@@ -65,8 +59,6 @@
     <string name="inventory_search_results_humans">Authors · %1$d</string>
     <string name="inventory_search_friends_section">At my friends\'</string>
     <string name="inventory_search_friends_section_cover">%1$s, %2$s’s copy</string>
-    <string name="inventory_search_friends_section_invite_title">Find readers</string>
-    <string name="inventory_search_friends_section_invite_detail">Your friends’ books will show here.</string>
 
     <!-- Shelf screen -->
     <string name="shelf_detail_edit">Edit</string>

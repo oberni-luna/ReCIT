@@ -10,7 +10,6 @@
     <string name="network_add_friends">Add friends</string>
     <string name="network_friends">Friends</string>
     <string name="network_profile_invitations">Invitations</string>
-    <string name="network_profile_network_empty">No friends yet</string>
 
     <!-- Invitations -->
     <string name="network_invitation_accept">Accept</string>

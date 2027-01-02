@@ -37,4 +37,14 @@ class SyncStatusTest {
         status.reset()
         assertFalse(status.hasCompletedFirstSync(SyncStatus.Domain.Community).first())
     }
+
+    @Test
+    fun a_failure_settles_its_domain_and_no_other_and_a_refresh_does_not_unsettle_it() = runTest {
+        val status = SyncStatus()
+        status.mark(SyncStatus.Domain.Lists, SyncStatus.State.Failed)
+        status.mark(SyncStatus.Domain.Lists, SyncStatus.State.Running)
+
+        assertTrue(status.hasSettled(SyncStatus.Domain.Lists).first())
+        assertFalse(status.hasSettled(SyncStatus.Domain.NetworkLists).first())
+    }
 }

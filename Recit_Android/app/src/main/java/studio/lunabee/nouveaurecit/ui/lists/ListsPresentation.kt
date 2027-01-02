@@ -1,11 +1,6 @@
 package studio.lunabee.nouveaurecit.ui.lists
 
 import androidx.annotation.PluralsRes
-import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.withStyle
 import studio.lunabee.nouveaurecit.R
 import studio.lunabee.nouveaurecit.data.db.EntityListItemEntity
 import studio.lunabee.nouveaurecit.data.db.ListWithElements
@@ -128,11 +123,4 @@ object ListsPresentation {
 
     /** The form refuses an empty name only when it files a work into the new list, as on iOS. */
     fun canSubmit(isFiling: Boolean, name: String): Boolean = !isFiling || name.isNotBlank()
-
-    /** The `**bold**` markdown the iOS catalogue carries, as an [AnnotatedString]. */
-    fun boldMarkdown(text: String): AnnotatedString = buildAnnotatedString {
-        text.split("**").forEachIndexed { index, part ->
-            if (index % 2 == 1) withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(part) } else append(part)
-        }
-    }
 }

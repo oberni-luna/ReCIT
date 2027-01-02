@@ -82,13 +82,4 @@ class ListsPresentationTest {
         assertTrue(ListsPresentation.canSubmit(isFiling = true, name = "À lire"))
         assertTrue(ListsPresentation.canSubmit(isFiling = false, name = ""))
     }
-
-    @Test
-    fun bold_markdown_drops_the_markers_and_bolds_the_span() {
-        val text = ListsPresentation.boldMarkdown("**Une étagère** range les livres.")
-        assertEquals("Une étagère range les livres.", text.text)
-        assertEquals(1, text.spanStyles.size)
-        assertEquals(0, text.spanStyles.single().start)
-        assertEquals("Une étagère".length, text.spanStyles.single().end)
-    }
 }

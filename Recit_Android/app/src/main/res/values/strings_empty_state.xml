@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The painted empty screens: « empty_state.* » and « painting.* » of iOS's Localizable.xcstrings. -->
+<resources>
+    <string name="empty_state_action_invite_friends">Inviter des ami·es</string>
+    <string name="empty_state_action_scan_book">Scanner un livre</string>
+    <string name="empty_state_action_search_book">Rechercher un livre</string>
+    <string name="empty_state_activity_message">Quand tes ami·es et tes groupes ajoutent des livres ou créent des listes, le livre du mois, les nouveautés et le palmarès s’affichent ici.</string>
+    <string name="empty_state_activity_title">Le palmarès de ton réseau</string>
+    <string name="empty_state_add_books_message">Une étagère se remplit avec les livres de ton inventaire. Scanne ceux que tu as en main, ou cherche-les par leur titre.</string>
+    <string name="empty_state_friends_message">Ajoute les personnes avec qui tu échanges des livres\u202f: tu verras ce qu’elles possèdent, et pourras leur en emprunter un.</string>
+    <string name="empty_state_friends_title">Tes ami·es lecteur·ices</string>
+    <string name="empty_state_groups_message">Un groupe réunit des lecteur·ices qui mettent leurs livres en commun\u202f: un club, une famille, un immeuble.</string>
+    <string name="empty_state_groups_title">Tes groupes</string>
+    <string name="empty_state_inventory_message">Scanne ceux que tu as en main, ou cherche-les par leur titre.</string>
+    <string name="empty_state_inventory_title">Première étape\u202f: ajouter tes livres</string>
+    <string name="empty_state_list_friend_message">%1$s n’a pas encore ajouté de livre à cette liste.</string>
+    <string name="empty_state_list_message">Ajoute les livres qu’elle doit réunir, à lire, à offrir ou à conseiller. Chacun pourra porter ton commentaire.</string>
+    <string name="empty_state_list_nobody_message">Aucun livre n’a encore été ajouté à cette liste.</string>
+    <string name="empty_state_lists_message">Tes envies de lecture ont leur place ici\u202f: les livres à lire, à acheter, à offrir.</string>
+    <string name="empty_state_painting_accessibility_label">Peinture\u202f: %1$s, %2$s, %3$s</string>
+    <string name="empty_state_painting_provenance">%1$s · domaine public</string>
+    <string name="empty_state_search_message">Un titre, un nom d’auteur·ice, un ISBN. Les livres de tes ami·es s’afficheront ici aussi.</string>
+    <string name="empty_state_search_title">Cherche un livre</string>
+    <string name="empty_state_shelf_friend_message">%1$s n’a pas encore rangé de livre sur cette étagère.</string>
+    <string name="empty_state_shelf_message">Choisis dans ton inventaire les livres à y ranger.</string>
+    <string name="empty_state_shelf_nobody_message">Personne n’a encore rangé de livre sur cette étagère.</string>
+    <string name="painting_drawing_room_title">Soleil dans le salon III</string>
+    <string name="painting_easel_title">Intérieur au chevalet, Bredgade 25</string>
+    <string name="painting_four_rooms_title">Les quatre pièces</string>
+    <string name="painting_letter_title">Ida lisant une lettre</string>
+    <string name="painting_museum_getty">J. Paul Getty Museum, Los Angeles</string>
+    <string name="painting_museum_nationalmuseum">Nationalmuseum, Stockholm</string>
+    <string name="painting_museum_ordrupgaard">Ordrupgaard, Charlottenlund</string>
+    <string name="painting_museum_orsay">Musée d’Orsay, Paris</string>
+    <string name="painting_museum_private">Collection particulière</string>
+    <string name="painting_museum_smk">Statens Museum for Kunst, Copenhague</string>
+    <string name="painting_reading_lady_title">Intérieur, femme lisant</string>
+    <string name="painting_rest_title">Repos</string>
+    <string name="painting_strandgade_title">Intérieur, Strandgade, soleil sur le plancher</string>
+    <string name="painting_sunbeams_title">Poussière dansant dans les rayons du soleil</string>
+    <string name="painting_tall_windows_title">Les Hautes Fenêtres</string>
+</resources>

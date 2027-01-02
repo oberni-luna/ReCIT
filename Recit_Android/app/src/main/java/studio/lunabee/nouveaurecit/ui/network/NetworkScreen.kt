@@ -57,6 +57,9 @@ import studio.lunabee.nouveaurecit.ui.common.LargeTitleRefreshBox
 import studio.lunabee.nouveaurecit.ui.common.LocalMessenger
 import studio.lunabee.nouveaurecit.ui.common.Messenger
 import studio.lunabee.nouveaurecit.ui.common.RecitLargeTopBar
+import studio.lunabee.nouveaurecit.ui.common.emptystate.EmptyStatePainting
+import studio.lunabee.nouveaurecit.ui.common.emptystate.PaintedEmptyState
+import studio.lunabee.nouveaurecit.ui.common.emptystate.PaintedEmptyStateAction
 import studio.lunabee.nouveaurecit.ui.common.inviteLinkSharing
 import studio.lunabee.nouveaurecit.ui.common.recitViewModel
 import studio.lunabee.nouveaurecit.ui.lists.ListRowFeed
@@ -65,12 +68,15 @@ import studio.lunabee.nouveaurecit.ui.navigation.Destination
 import studio.lunabee.nouveaurecit.ui.navigation.Navigator
 import studio.lunabee.nouveaurecit.ui.network.activity.ActivityBackdrop
 import studio.lunabee.nouveaurecit.ui.network.activity.ActivitySections
+import studio.lunabee.nouveaurecit.ui.network.activity.NetworkAbsence
 import studio.lunabee.nouveaurecit.ui.network.activity.NetworkActivity
 import studio.lunabee.nouveaurecit.ui.network.activity.NetworkActivityFeed
 import studio.lunabee.nouveaurecit.ui.network.activity.activityBackdropUrl
+import studio.lunabee.nouveaurecit.ui.network.activity.networkAbsence
 import studio.lunabee.nouveaurecit.ui.network.groups.CreateGroupSheet
 import studio.lunabee.nouveaurecit.ui.network.groups.GroupsSegment
 import studio.lunabee.nouveaurecit.ui.network.groups.RowDivider
+import studio.lunabee.nouveaurecit.ui.network.groups.groupsSegmentState
 import studio.lunabee.nouveaurecit.ui.profile.ProfileAvatarButton
 import studio.lunabee.nouveaurecit.ui.profile.ProfileViewModel
 
@@ -81,9 +87,24 @@ class NetworkViewModel(private val container: AppContainer) : ViewModel() {
     val friends: StateFlow<List<UserEntity>> = container.users.observeByRelation(UserRelation.Friend)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    val communityState: StateFlow<SyncStatus.State?> = container.syncStatus.domains
-        .map { it[SyncStatus.Domain.Community] }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+    /** What Amis shows, read with Room's own answer: [friends]' empty start is not « no friend ». */
+    val friendsState: StateFlow<FriendsSectionState> = combine(
+        container.users.observeByRelation(UserRelation.Friend),
+        container.syncStatus.hasSettled(SyncStatus.Domain.Community),
+    ) { friends, hasSettled -> friendsSectionState(hasSettled, friends.size) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), FriendsSectionState.Syncing)
+
+    /** What Activité says while [activity] is `null`. */
+    val absence: StateFlow<NetworkAbsence> = combine(
+        container.syncStatus.hasSettled(SyncStatus.Domain.Community),
+        combine(
+            container.groups.myGroups,
+            container.groups.hasLoaded,
+            container.syncStatus.domains.map { it[SyncStatus.Domain.Groups] },
+            ::groupsSegmentState,
+        ),
+        ::networkAbsence,
+    ).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), NetworkAbsence.Syncing)
 
     /** Each friend's first-sync state, keyed by id — the bar under their name. */
     val syncStates: StateFlow<Map<String, FirstSyncState>> =
@@ -139,7 +160,7 @@ class NetworkViewModel(private val container: AppContainer) : ViewModel() {
      * and the featured cover tinting every segment come from it. `null` while I have neither friends nor groups.
      */
     private val feed: SharedFlow<NetworkActivityFeed?> = combine(
-        // Room's own answer, not [friends]: its empty start would draw the invitation for a frame.
+        // Room's own answer, not [friends]: its empty start would draw the empty state for a frame.
         combine(
             container.users.observeByRelation(UserRelation.Friend),
             container.groups.myGroups.map { it.mine },
@@ -160,8 +181,8 @@ class NetworkViewModel(private val container: AppContainer) : ViewModel() {
         .images(feed.map { it?.recentLists?.take(NetworkActivityFeed.RECENT_LISTS_LIMIT)?.map(NetworkListEntry::list).orEmpty() })
 
     /**
-     * What Activité draws: `null` without friends and groups — the invitation —, and nothing in any section until the
-     * store has answered, so the invitation never flashes in before my network does.
+     * What Activité draws: `null` without friends and groups — the empty state —, and nothing in any section until the
+     * store has answered, so the empty state never flashes in before my network does.
      */
     val activity: StateFlow<NetworkActivity?> = combine(feed, listCovers) { feed, covers ->
         feed?.activity(now = System.currentTimeMillis().toDouble(), listCovers = covers)
@@ -256,33 +277,29 @@ fun NetworkScreen(navigator: Navigator) {
 }
 
 /**
- * `NetworkActivityView` — Réseau › Activité: the syncing row while my network is first read, the invitation tag
- * when I have neither friends nor groups, else the sections.
+ * `NetworkActivityView` — Réseau › Activité: the syncing row while my network is first read, a sentence when my
+ * groups could not be, the painting when I have neither friends nor groups, else the sections.
  */
 @Composable
 private fun ActivitySegment(viewModel: NetworkViewModel, activity: NetworkActivity?, navigator: Navigator) {
-    val community: SyncStatus.State? by viewModel.communityState.collectAsStateWithLifecycle()
-    ActivitySections(
-        activity = activity,
-        isSyncing = activity == null && friendsSectionState(community, friendCount = 0) == FriendsSectionState.Syncing,
-        navigator = navigator,
-    )
+    val absence: NetworkAbsence by viewModel.absence.collectAsStateWithLifecycle()
+    ActivitySections(activity = activity, absence = absence, navigator = navigator)
 }
 
 /**
  * `FriendsSegmentView` — Réseau › Amis. The invitations waiting on me come first (inventaire.io
- * notifies nobody, so the app is where they are found), then my friends, then finding or inviting one more —
+ * notifies nobody, so the app is where they are found), then my friends, then finding or inviting one more, under a
+ * painting while I have none (feature 0106) —
  * [onInviteFriend] is `null` while no link can carry my name.
  */
 @Composable
 private fun FriendsSegment(viewModel: NetworkViewModel, navigator: Navigator, onInviteFriend: (() -> Unit)?) {
     val invitations: List<UserEntity> by viewModel.invitations.collectAsStateWithLifecycle()
     val friends: List<UserEntity> by viewModel.friends.collectAsStateWithLifecycle()
-    val community: SyncStatus.State? by viewModel.communityState.collectAsStateWithLifecycle()
     val syncStates: Map<String, FirstSyncState> by viewModel.syncStates.collectAsStateWithLifecycle()
     val messenger: Messenger = LocalMessenger.current
     val context: Context = LocalContext.current
-    val sectionState: FriendsSectionState = friendsSectionState(community, friends.size)
+    val sectionState: FriendsSectionState by viewModel.friendsState.collectAsStateWithLifecycle()
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -315,6 +332,12 @@ private fun FriendsSegment(viewModel: NetworkViewModel, navigator: Navigator, on
             }
         }
 
+        if (sectionState == FriendsSectionState.Empty) {
+            item(key = "friends-empty") {
+                NoFriend(onInviteFriend = onInviteFriend, onAddFriends = { navigator.push(Destination.AddFriends) })
+            }
+            return@LazyColumn
+        }
         item(key = "friends-header") {
             if (sectionState == FriendsSectionState.Friends) {
                 CountedSectionHeader(
@@ -333,10 +356,7 @@ private fun FriendsSegment(viewModel: NetworkViewModel, navigator: Navigator, on
                         message = stringResource(R.string.sync_loading),
                         modifier = Modifier.padding(horizontal = Spacing.medium),
                     )
-                    FriendsSectionState.Empty -> {
-                        PlainRow(stringResource(R.string.network_profile_network_empty))
-                        LinkRow(stringResource(R.string.network_add_friends)) { navigator.push(Destination.AddFriends) }
-                    }
+                    FriendsSectionState.Empty -> Unit
                     FriendsSectionState.Friends -> friends.forEachIndexed { index, friend ->
                         if (index > 0) RowDivider()
                         ReaderCell(
@@ -366,4 +386,18 @@ private fun FriendsSegment(viewModel: NetworkViewModel, navigator: Navigator, on
             }
         }
     }
+}
+
+/** Inviting comes first, and is left out while no link can carry my name. */
+@Composable
+private fun NoFriend(onInviteFriend: (() -> Unit)?, onAddFriends: () -> Unit) {
+    PaintedEmptyState(
+        painting = EmptyStatePainting.Letter,
+        title = stringResource(R.string.empty_state_friends_title),
+        message = stringResource(R.string.empty_state_friends_message),
+        primary = onInviteFriend?.let {
+            PaintedEmptyStateAction(stringResource(R.string.empty_state_action_invite_friends), "e2e.friends.empty.share", it)
+        },
+        secondary = PaintedEmptyStateAction(stringResource(R.string.network_add_friends), "e2e.profile.addFriends", onAddFriends),
+    )
 }

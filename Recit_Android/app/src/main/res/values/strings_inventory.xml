@@ -22,12 +22,8 @@
     <string name="shelves_all_books">Tous les livres · %1$d</string>
 
     <!-- Empty shelf (feature 0021) -->
-    <string name="shelf_empty_scan_heading">Première étape : ajouter tes livres</string>
-    <string name="shelf_empty_scan_body">Scanne ceux que tu as en main, ou cherche-les par leur titre.</string>
     <string name="shelf_empty_sort_heading">Étape suivante : ranger tes livres</string>
     <string name="shelf_empty_sort_body">Tes livres sont là. Il reste à leur faire une place sur des étagères.</string>
-    <string name="shelf_empty_action_search_title">Rechercher</string>
-    <string name="shelf_empty_action_search_detail">par titre ou auteur·ice</string>
     <string name="shelf_empty_action_add_title">Ajouter des livres</string>
     <string name="shelf_empty_action_add_detail">depuis ton inventaire</string>
 
@@ -48,8 +44,6 @@
     <string name="inventory_search_placeholder">Rechercher</string>
     <string name="inventory_search_recents_section">Recherches récentes</string>
     <string name="inventory_search_recents_clear">Effacer</string>
-    <string name="inventory_search_recents_empty_title">Aucune recherche récente</string>
-    <string name="inventory_search_recents_empty_message">Tes recherches récentes apparaîtront ici.</string>
     <string name="inventory_search_local_section">Dans mes livres et chez mes ami·es</string>
     <string name="inventory_search_see_all">Tout voir</string>
     <string name="inventory_search_remote_section">Chercher sur inventaire.io</string>
@@ -66,8 +60,6 @@
     <string name="inventory_search_results_humans">Auteur·ices · %1$d</string>
     <string name="inventory_search_friends_section">Chez mes ami·es</string>
     <string name="inventory_search_friends_section_cover">%1$s, chez %2$s</string>
-    <string name="inventory_search_friends_section_invite_title">Trouver des lecteur·ices</string>
-    <string name="inventory_search_friends_section_invite_detail">Les livres de tes ami·es s\'afficheront ici.</string>
 
     <!-- Shelf screen -->
     <string name="shelf_detail_edit">Modifier</string>

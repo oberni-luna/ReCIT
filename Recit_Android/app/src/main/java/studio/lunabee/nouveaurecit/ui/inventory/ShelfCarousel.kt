@@ -26,8 +26,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.LibraryBooks
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.QrCodeScanner
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -45,6 +43,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -318,12 +317,11 @@ private fun ShelfLabel(text: String, maxWidth: Dp, onClick: () -> Unit, modifier
 }
 
 /**
- * `ShelfEmptyStateView` (feature 0021): the step the user is at, written above the plank, and the
- * paper tags that take it. With no book yet, « Scanner » opens the scan flow and « Rechercher » the
- * search; with books but no étagère, « Ranger mes livres » opens the sorting surface.
+ * `ShelfEmptyStateView` (feature 0021): books but no étagère — the next step written above the plank, and the paper
+ * tag that takes it, « Ranger mes livres ». Without a book either, the Inventaire shows its painting instead.
  */
 @Composable
-internal fun EmptyShelfCard(ownsBooks: Boolean, onScan: () -> Unit, onSearch: () -> Unit, onSort: () -> Unit) {
+internal fun EmptyShelfCard(onSort: () -> Unit) {
     BoxWithConstraints(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
         val width: Dp = maxWidth * ShelfCardMetrics.CARD_WIDTH_FRACTION
         val metrics = ShelfCardMetrics(width.value)
@@ -338,47 +336,27 @@ internal fun EmptyShelfCard(ownsBooks: Boolean, onScan: () -> Unit, onSearch: ()
                 verticalArrangement = Arrangement.spacedBy(Spacing.xSmall),
             ) {
                 Text(
-                    text = stringResource(if (ownsBooks) R.string.shelf_empty_sort_heading else R.string.shelf_empty_scan_heading),
-                    style = RecitTheme.typography.content400Bold,
+                    text = stringResource(R.string.shelf_empty_sort_heading),
+                    style = RecitTheme.typography.title50,
                     color = RecitTheme.colors.foregroundDefault,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.semantics { heading() },
                 )
                 Text(
-                    text = stringResource(if (ownsBooks) R.string.shelf_empty_sort_body else R.string.shelf_empty_scan_body),
+                    text = stringResource(R.string.shelf_empty_sort_body),
                     style = RecitTheme.typography.content300,
                     color = RecitTheme.colors.foregroundSecondary,
                     textAlign = TextAlign.Center,
                 )
             }
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                if (ownsBooks) {
-                    ShelfActionTag(
-                        icon = Icons.AutoMirrored.Filled.LibraryBooks,
-                        title = stringResource(R.string.shelf_empty_action_sort_title),
-                        detail = stringResource(R.string.shelf_empty_action_sort_detail),
-                        onClick = onSort,
-                        modifier = Modifier.padding(bottom = Spacing.xxSmall),
-                    )
-                } else {
-                    Row(
-                        modifier = Modifier.padding(bottom = Spacing.xxSmall),
-                        horizontalArrangement = Arrangement.spacedBy(Spacing.sMedium),
-                    ) {
-                        ShelfActionTag(
-                            icon = Icons.Default.QrCodeScanner,
-                            title = stringResource(R.string.shelf_empty_action_scan_title),
-                            detail = stringResource(R.string.shelf_empty_action_scan_detail),
-                            onClick = onScan,
-                        )
-                        ShelfActionTag(
-                            icon = Icons.Default.Search,
-                            title = stringResource(R.string.shelf_empty_action_search_title),
-                            detail = stringResource(R.string.shelf_empty_action_search_detail),
-                            onClick = onSearch,
-                        )
-                    }
-                }
+                ShelfActionTag(
+                    icon = Icons.AutoMirrored.Filled.LibraryBooks,
+                    title = stringResource(R.string.shelf_empty_action_sort_title),
+                    detail = stringResource(R.string.shelf_empty_action_sort_detail),
+                    onClick = onSort,
+                    modifier = Modifier.padding(bottom = Spacing.xxSmall).testTag("e2e.shelves.empty.sort"),
+                )
                 Plank(width = width, height = metrics.plankHeight.dp)
             }
         }

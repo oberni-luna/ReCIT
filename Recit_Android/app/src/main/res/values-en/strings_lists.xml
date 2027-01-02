@@ -11,12 +11,7 @@
 
     <!-- Empty tab (feature 0022) -->
     <string name="lists_empty_heading">No list yet</string>
-    <string name="lists_empty_body">Your reading wishes belong here.</string>
-    <string name="lists_empty_explain_title">List or shelf?</string>
-    <string name="lists_empty_explain_shelf">**A shelf** holds the books you have.</string>
-    <string name="lists_empty_explain_list">**A list** remembers the ones you don’t: those you’d like to buy, those you’d like to read, those someone recommended…</string>
     <string name="lists_empty_action_create_title">Create a list</string>
-    <string name="lists_empty_action_create_detail">to read, to buy, to give</string>
 
     <!-- Row counts (feature 0024) -->
     <string name="list_count_empty">Empty</string>

@@ -26,4 +26,17 @@ class DonationPriceTest {
     fun theCurrencyIsTheStoresWhateverThePhonesLanguage() {
         assertEquals("€4.99", label(4_990_000, "EUR", Locale.US))
     }
+
+    @Test
+    fun aRegionWhoseCurrencyHasNoCentsKeepsThoseOfTheStores() {
+        assertEquals("4,99 €", label(4_990_000, "EUR", Locale.forLanguageTag("fr-SN")))
+        assertEquals("€4.99", label(4_990_000, "EUR", Locale.forLanguageTag("ja-JP")))
+        assertEquals("5 €", label(5_000_000, "EUR", Locale.forLanguageTag("fr-SN")))
+    }
+
+    @Test
+    fun aCurrencyWithoutCentsGetsNone() {
+        assertEquals("¥500", label(500_000_000, "JPY", Locale.US))
+        assertEquals("$5", label(5_000_000, "USD", Locale.US))
+    }
 }

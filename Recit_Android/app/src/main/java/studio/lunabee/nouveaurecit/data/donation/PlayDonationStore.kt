@@ -1,6 +1,5 @@
 package studio.lunabee.nouveaurecit.data.donation
 
-import android.app.Activity
 import android.content.Context
 import android.util.Log
 import com.android.billingclient.api.BillingClient
@@ -13,6 +12,7 @@ import com.android.billingclient.api.ConsumeParams
 import com.android.billingclient.api.PendingPurchasesParams
 import com.android.billingclient.api.ProductDetails
 import com.android.billingclient.api.Purchase
+import com.android.billingclient.api.PurchasesResult
 import com.android.billingclient.api.QueryProductDetailsParams
 import com.android.billingclient.api.QueryPurchasesParams
 import com.android.billingclient.api.consumePurchase
@@ -53,21 +53,26 @@ class PlayDonationStore(context: Context) : DonationStore {
             }
         }.toMap()
 
-    override suspend fun purchases(): List<DonationPurchase> {
-        val client: BillingClient = connectedClient() ?: return emptyList()
+    override suspend fun purchases(): List<DonationPurchase>? {
+        val client: BillingClient = connectedClient() ?: return null
         val params: QueryPurchasesParams = QueryPurchasesParams.newBuilder().setProductType(ProductType.INAPP).build()
-        return client.queryPurchasesAsync(params).purchasesList.mapNotNull(::donationPurchase)
+        val answer: PurchasesResult = client.queryPurchasesAsync(params)
+        if (!answer.billingResult.isOk) {
+            Log.w(TAG, "purchases failed: ${answer.billingResult.responseCode} ${answer.billingResult.debugMessage}")
+            return null
+        }
+        return answer.purchasesList.mapNotNull(::donationPurchase)
     }
 
     /** The product is asked for again: Google Play refuses a purchase made on details that have gone stale. */
-    override suspend fun launchPurchase(activity: Activity, productId: String): Boolean {
-        val details: ProductDetails = productDetails(listOf(productId)).firstOrNull() ?: return false
+    override suspend fun preparePurchase(productId: String): PurchaseSheet? {
+        val details: ProductDetails = productDetails(listOf(productId)).firstOrNull() ?: return null
         val product: BillingFlowParams.ProductDetailsParams = BillingFlowParams.ProductDetailsParams.newBuilder()
             .setProductDetails(details)
             .apply { details.oneTimePurchaseOfferDetails?.offerToken?.let(::setOfferToken) }
             .build()
         val params: BillingFlowParams = BillingFlowParams.newBuilder().setProductDetailsParamsList(listOf(product)).build()
-        return withContext(Dispatchers.Main) { client.launchBillingFlow(activity, params) }.isOk
+        return PurchaseSheet { activity -> client.launchBillingFlow(activity, params).isOk }
     }
 
     override suspend fun consume(purchase: DonationPurchase) {

@@ -20,6 +20,7 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -32,6 +33,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import java.util.Locale
+import kotlinx.coroutines.CompletableDeferred
 import studio.lunabee.nouveaurecit.R
 import studio.lunabee.nouveaurecit.data.donation.DonationPrice
 import studio.lunabee.nouveaurecit.data.donation.DonationTier
@@ -54,6 +56,11 @@ fun SupportSheet(viewModel: SupportViewModel) {
     val prices: Map<DonationTier, DonationPrice> by viewModel.prices.collectAsStateWithLifecycle()
     val locale: Locale = LocalConfiguration.current.locales[0]
     val activity: Activity? = LocalActivity.current
+    val activityRequest: CompletableDeferred<Activity>? by viewModel.activityRequest.collectAsStateWithLifecycle()
+
+    LaunchedEffect(activityRequest, activity) {
+        activity?.let { activityRequest?.complete(it) }
+    }
 
     CoversTabs()
     ModalBottomSheet(
@@ -104,7 +111,7 @@ fun SupportSheet(viewModel: SupportViewModel) {
                 if (state.closing == null) {
                     PrimaryButton(
                         text = stringResource(R.string.support_donate, prices[state.selection]?.label(locale).orEmpty()),
-                        onClick = { activity?.let(viewModel::donate) },
+                        onClick = viewModel::donate,
                         isLoading = state.isDonating,
                         modifier = Modifier.testTag("e2e.support.donate"),
                     )

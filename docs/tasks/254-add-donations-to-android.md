@@ -1,6 +1,6 @@
 ---
 issue: 254
-status: to-test
+status: to-close
 wiki: [[account-and-profile]], [[android]], [[0034-profile-about-and-support]]
 note: Android catch-up with iOS, asked by Olivier on 2027-01-02, to run unattended. Spec written by Claude from the iOS feature docs, without a question round.
 created: 2027-01-02
@@ -34,12 +34,21 @@ Rules shared by the sprint:
 - The three consumables do not exist in the Play Console: the card stays hidden until they do.
 - Purchases left unconsumed are checked at every launch, off the main thread, 10 s at most. Prices are asked only when the Profil opens, and not once the card is put away.
 - Titles are iOS's current ones, « Don en attente » and « Merci », not the « Presque ! » quoted in the criteria.
-- Wording to confirm: Ex-libris's half pays « les comptes Apple et Google », where iOS names Apple's alone.
-- One flag for the cross and a donation, where iOS has two. After a failure, unconsumed purchases are consumed: Google Play does not sell again a product still held.
+- Wording to confirm: Ex-libris's half pays « les comptes Apple et Google », where iOS names Apple's alone. And « Don en attente » is also what the sheet says when Google Play's failed and Google Play cannot be asked whether it took the donation: no sentence of its own exists for that.
+- One flag for the cross and a donation, where iOS has two. After a failure, Google Play is asked what it holds before anything is said: a donation paid is thanked and consumed, and a product still held would not be sold again.
 - Not tested: the real billing client, only compiled. No purchase was made. Nothing seen on screen, the products being absent.
-- Build: `:app:assembleDebug :app:testDebugUnitTest :app:minifyReleaseWithR8 :e2e:assembleDebug` green, 840 tests.
+- Build: `:app:assembleDebug :app:testDebugUnitTest :app:minifyReleaseWithR8 :e2e:assembleDebug` green, 1055 tests.
 
 ## Review
+
+### Round `validation` — 2027-01-02
+
+Five findings, all fixed:
+- 🟠 [correctness] `DonationRepository`: a donation paid or pending was announced as failed → what Google Play holds is settled first, and « failed » is said only if the tier is not there; if Google Play cannot be asked, the donation is pending.
+- 🟠 [correctness] `SupportViewModel`: closing and reopening the sheet allowed a second payment → the repository refuses a donation while one is under way; closing before Google Play's sheet opens calls it off, after, the purchase carries on and is consumed.
+- 🟠 [correctness] `DonationPrice`: 4,99 € read « 5 € » in a region whose currency has no cents → the digits are those of the price's own currency.
+- 🟡 [correctness] `PlayDonationStore`: an OK without a purchase left « Donner » spinning → Google Play is asked what it holds, then the donation ends.
+- 🟡 [correctness] `SupportViewModel`: the Activity was held across a rotation → the sheet is got ready without one (`PurchaseSheet`), and the Activity on screen is asked for only to open it.
 
 ## Verification
 

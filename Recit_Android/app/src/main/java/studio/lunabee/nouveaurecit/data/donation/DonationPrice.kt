@@ -10,11 +10,12 @@ data class DonationPrice(val amountMicros: Long, val currencyCode: String) {
     /** « 5 € » rather than « 5,00 € »; a price that does have cents keeps them, « 4,99 € ». */
     fun label(locale: Locale): String {
         val format: NumberFormat = NumberFormat.getCurrencyInstance(locale)
-        format.currency = Currency.getInstance(currencyCode)
-        if (amountMicros % MICROS_PER_UNIT == 0L) {
-            format.minimumFractionDigits = 0
-            format.maximumFractionDigits = 0
-        }
+        val currency: Currency = Currency.getInstance(currencyCode)
+        format.currency = currency
+        // The format keeps the digits of the region's own currency: without cents, 4,99 € would read « 5 € » in Senegal.
+        val fractionDigits: Int = if (amountMicros % MICROS_PER_UNIT == 0L) 0 else currency.defaultFractionDigits
+        format.minimumFractionDigits = fractionDigits
+        format.maximumFractionDigits = fractionDigits
         return format.format(BigDecimal.valueOf(amountMicros, MICROS_SCALE))
     }
 

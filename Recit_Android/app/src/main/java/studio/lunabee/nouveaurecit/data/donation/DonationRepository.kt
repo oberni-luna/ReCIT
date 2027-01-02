@@ -17,6 +17,8 @@ import kotlinx.coroutines.launch
  * App-scoped, because a purchase can be made while no donation sheet is open: a pending one approved hours
  * later, or one the app was killed in the middle of. Google Play refunds a purchase left unconsumed three days,
  * hence [start], at each launch.
+ *
+ * Confined to the main thread, as [scope] must be: that is what makes the check for a donation under way safe.
  */
 class DonationRepository(
     private val store: DonationStore,
@@ -33,12 +35,16 @@ class DonationRepository(
         !isPutAway && prices.isNotEmpty()
     }
 
+    /** The last donation asked for. It is under way until its outcome is known, whatever became of the sheet it came from. */
     private var ongoing: OngoingDonation? = null
+
+    /** Whether Google Play's own sheet was opened and has not said how it ended: from there, nothing calls a donation off. */
+    val isGooglePlayOpen: Boolean get() = ongoing?.let { it.isLaunched && it.isUnderWay } == true
 
     /** Listens to the store, and consumes what an earlier launch left unconsumed. */
     fun start() {
         scope.launch { store.updates.collect(::receive) }
-        scope.launch { settleLeftovers() }
+        scope.launch { store.purchases()?.forEach { settle(it) } }
     }
 
     /** Asks for the three prices, unless they are known or the card that needs them is put away. */
@@ -50,12 +56,28 @@ class DonationRepository(
         if (byTier.size == DonationTier.entries.size) _prices.value = byTier
     }
 
-    /** Opens Google Play's sheet for [tier] over [activity], and waits for how it ends. */
-    suspend fun donate(activity: Activity, tier: DonationTier): DonationOutcome {
+    /**
+     * Opens Google Play's sheet for [tier] over the Activity [currentActivity] answers with, asked only once the sheet
+     * is ready, and waits for how it ends. Null, and nothing opened, while another donation is under way.
+     *
+     * Cancelled before Google Play's sheet opens, it opens none. Cancelled after, the donation carries on without its
+     * caller, and stays under way until Google Play answers.
+     */
+    suspend fun donate(tier: DonationTier, currentActivity: suspend () -> Activity): DonationOutcome? {
+        if (ongoing?.isUnderWay == true) return null
         val donation: OngoingDonation = OngoingDonation(tier)
         ongoing = donation
-        if (!store.launchPurchase(activity, tier.productId)) return DonationOutcome.Failed
-        return donation.outcome.await()
+        try {
+            val sheet: PurchaseSheet? = store.preparePurchase(tier.productId)
+            if (sheet == null) {
+                scope.launch { endOnWhatIsHeld(donation) }
+            } else {
+                open(sheet, donation, currentActivity())
+            }
+            return donation.outcome.await()
+        } finally {
+            if (!donation.isLaunched) donation.outcome.cancel()
+        }
     }
 
     /** In the application scope: closing the Profil at once must not bring the card back. */
@@ -63,20 +85,33 @@ class DonationRepository(
         scope.launch { card.putAway() }
     }
 
+    /** A purchase of the same tier may have come in meanwhile, and ended the donation: it is not to be paid twice. */
+    private fun open(sheet: PurchaseSheet, donation: OngoingDonation, activity: Activity) {
+        if (!donation.isUnderWay) return
+        donation.isLaunched = true
+        if (!sheet.open(activity)) scope.launch { endOnWhatIsHeld(donation) }
+    }
+
     private suspend fun receive(update: DonationUpdate) {
+        val launched: OngoingDonation? = ongoing?.takeIf { it.isLaunched }
         when (update) {
-            is DonationUpdate.Purchases -> update.purchases.forEach { settle(it) }
-            DonationUpdate.Cancelled -> ongoing?.outcome?.complete(DonationOutcome.Cancelled)
-            DonationUpdate.Failed -> {
-                ongoing?.outcome?.complete(DonationOutcome.Failed)
-                // Google Play refuses to sell again a product whose last purchase is unconsumed: the next press works.
-                settleLeftovers()
-            }
+            // Google Play can say a purchase was made without saying which.
+            is DonationUpdate.Purchases ->
+                if (update.purchases.isEmpty()) endOnWhatIsHeld(launched) else update.purchases.forEach { settle(it) }
+            DonationUpdate.Cancelled -> launched?.outcome?.complete(DonationOutcome.Cancelled)
+            DonationUpdate.Failed -> endOnWhatIsHeld(launched)
         }
     }
 
-    private suspend fun settleLeftovers() {
-        store.purchases().forEach { settle(it) }
+    /**
+     * Settles what Google Play holds, which ends [donation] if its tier is there, and only then calls it failed.
+     * Google Play also refuses to sell again a product whose last purchase is unconsumed: the next press works.
+     */
+    private suspend fun endOnWhatIsHeld(donation: OngoingDonation?) {
+        val held: List<DonationPurchase>? = store.purchases()
+        held?.forEach { settle(it) }
+        val mayHaveBeenPaid: Boolean = held == null && donation?.isLaunched == true
+        donation?.outcome?.complete(if (mayHaveBeenPaid) DonationOutcome.Pending else DonationOutcome.Failed)
     }
 
     /** Thanks before consuming: the money is taken, and a consumption that fails is made again at the next launch. */
@@ -94,5 +129,7 @@ class DonationRepository(
 
     private class OngoingDonation(val tier: DonationTier) {
         val outcome: CompletableDeferred<DonationOutcome> = CompletableDeferred()
+        var isLaunched: Boolean = false
+        val isUnderWay: Boolean get() = outcome.isActive
     }
 }

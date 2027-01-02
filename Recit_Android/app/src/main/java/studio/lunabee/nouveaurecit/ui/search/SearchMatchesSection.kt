@@ -63,17 +63,16 @@ internal fun <T> LazyListScope.searchMatchesSection(
 
 /** `SearchListsFriendsGroupsSections`: Listes, Ami·es, then Groupes, after the books. */
 internal fun LazyListScope.searchListsFriendsGroupsSections(
-    query: String,
     sections: LocalSearchSections,
     onPush: (Destination) -> Unit,
 ) {
-    searchMatchesSection(LocalSearchKind.Lists, query, sections.lists, id = { it.id }, onPush = onPush) {
+    searchMatchesSection(LocalSearchKind.Lists, sections.query, sections.lists, id = { it.id }, onPush = onPush) {
         SearchListRow(row = it, background = RecitTheme.colors.backgroundGroupedCell, onPush = onPush)
     }
-    searchMatchesSection(LocalSearchKind.Friends, query, sections.friends, id = { it.id }, onPush = onPush) {
+    searchMatchesSection(LocalSearchKind.Friends, sections.query, sections.friends, id = { it.id }, onPush = onPush) {
         SearchFriendRow(user = it, progress = sections.syncProgress[it.id], onPush = onPush)
     }
-    searchMatchesSection(LocalSearchKind.Groups, query, sections.groups, id = { it.id }, onPush = onPush) {
+    searchMatchesSection(LocalSearchKind.Groups, sections.query, sections.groups, id = { it.id }, onPush = onPush) {
         SearchGroupRow(group = it, myUserId = sections.myUserId, onPush = onPush)
     }
 }

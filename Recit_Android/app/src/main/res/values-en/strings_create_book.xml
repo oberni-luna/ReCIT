@@ -7,7 +7,6 @@
 -->
 <resources>
     <string name="create_book_row_action">Create this book on inventaire.io</string>
-    <!-- Recherche's « Aucun résultat » on inventaire.io (iOS inventory.search.results.empty.add_book). -->
 
     <string name="create_book_title">New book</string>
     <string name="create_book_search_empty_title">Which book is it?</string>

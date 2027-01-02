@@ -1,6 +1,6 @@
 ---
 issue: 247
-status: to-test
+status: to-close
 wiki: [[search]], [[android]], [[0098-lists-friends-and-groups-in-search]]
 note: Android catch-up with iOS, asked by Olivier on 2027-01-02, to run unattended. Spec written by Claude from the iOS feature docs, without a question round.
 created: 2027-01-02
@@ -35,9 +35,19 @@ Rules shared by the sprint:
 - Lists are mine and my friends' only, my groups' stay out, as on iOS.
 - Divergences from iOS: accents and case folded with `Merges.fold`; groups are in memory, so they are missing until the first sync ends.
 - Doubts to check on screen: a jump when the sections arrive just after the books; the « Ajouter une édition » card in dark.
-- Build: `:app:assembleDebug :app:testDebugUnitTest :e2e:assembleDebug` green, 836 tests.
+- Build: `:app:assembleDebug :app:testDebugUnitTest :e2e:assembleDebug` green, 922 tests.
 
 ## Review
+
+### Round `validation` — 2027-01-02
+
+Five findings, all fixed.
+
+- 🟠 `LocalSearchFeed.kt` — matching ran on the main thread at every keystroke → **fixed**: `flowOn(Dispatchers.Default)` before `shareIn`, `ListRowFeed.images` still on the main scope; the query is folded once for all the lists (`ListsPresentation.nameMatcher`), and `Merges.fold` no longer compiles its `Regex` at each call.
+- 🟡 `SearchContent.kt` — sections of the previous query showed under the new one → **fixed**: `LocalSearchSections` carries its `query`, `answering(query)` draws them only for the same word, a few letters shorter or longer, so they do not blink while typing; « Tout voir » opens on the query its rows answer.
+- 🟡 `SearchContent.kt` — « Ajouter une édition » was drawn before inventaire.io answered → **fixed**: only when `RemoteSearchState.hasAnswered` (`Loaded`, results or none).
+- 🟡 `LocalSearchFeed.kt` — the friends were read twice from the store → **fixed**: the inner `combine` hands them on with the lists.
+- 🟡 `values-en/strings_create_book.xml` — orphan comment → **fixed**: deleted.
 
 ## Verification
 

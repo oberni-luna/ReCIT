@@ -62,13 +62,18 @@ object ListsPresentation {
      * Lists sorted by name, kept when their name contains [query] — case- and accent-insensitive,
      * the `localizedStandardContains` of iOS. A blank query keeps them all.
      */
-    fun filter(lists: List<ListWithElements>, query: String): List<ListWithElements> =
-        lists.sortedBy { Merges.fold(it.list.name) }.filter { nameMatches(it.list.name, query) }
+    fun filter(lists: List<ListWithElements>, query: String): List<ListWithElements> {
+        val matches: (String) -> Boolean = nameMatcher(query)
+        return lists.sortedBy { Merges.fold(it.list.name) }.filter { matches(it.list.name) }
+    }
 
-    /** Whether a list named [name] is kept by the search [query]: case- and accent-insensitive, a blank query keeps all. */
-    fun nameMatches(name: String, query: String): Boolean {
+    /**
+     * Whether the search [query] keeps a list's name: case- and accent-insensitive, a blank query keeps all. [query]
+     * is folded once, for every name asked about.
+     */
+    fun nameMatcher(query: String): (String) -> Boolean {
         val folded: String = Merges.fold(query)
-        return folded.isEmpty() || Merges.fold(name).contains(folded)
+        return { name -> folded.isEmpty() || Merges.fold(name).contains(folded) }
     }
 
     /**

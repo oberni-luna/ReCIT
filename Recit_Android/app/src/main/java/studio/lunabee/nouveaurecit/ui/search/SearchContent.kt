@@ -117,7 +117,7 @@ internal fun SearchContent(
                 searchMatchesSection(LocalSearchKind.Books, localQuery, local, id = { it.item.id }, onPush = onPush) {
                     SearchBookRow(row = it, myUserId = myUserId, onPush = onPush)
                 }
-                searchListsFriendsGroupsSections(localQuery, localSections, onPush)
+                localSections.answering(localQuery)?.let { searchListsFriendsGroupsSections(it, onPush) }
             }
             if (phase is SearchPhase.Suggesting) {
                 suggestions(phase.query, onSuggestion)
@@ -175,16 +175,13 @@ private fun LazyListScope.remote(
                 modifier = Modifier.padding(horizontal = Spacing.medium, vertical = Spacing.small),
             )
         }
-        RemoteSearchState.Sign.NoResult -> {
-            item(key = "remote.empty") {
-                EmptyState(
-                    title = stringResource(R.string.inventory_search_results_empty_title),
-                    message = stringResource(R.string.inventory_search_results_empty_message, query),
-                    icon = Icons.Default.Search,
-                    modifier = Modifier.fillMaxWidth().padding(top = Spacing.large),
-                )
-            }
-            addEdition(query, onAddBook)
+        RemoteSearchState.Sign.NoResult -> item(key = "remote.empty") {
+            EmptyState(
+                title = stringResource(R.string.inventory_search_results_empty_title),
+                message = stringResource(R.string.inventory_search_results_empty_message, query),
+                icon = Icons.Default.Search,
+                modifier = Modifier.fillMaxWidth().padding(top = Spacing.large),
+            )
         }
         RemoteSearchState.Sign.Failure -> item(key = "remote.failure") {
             EmptyState(
@@ -202,13 +199,11 @@ private fun LazyListScope.remote(
             val humans: List<SearchResult> = state.results.filter { it.type == SearchResult.Type.Humans }
             resultGroup(SearchResult.Type.Works.raw, R.string.inventory_search_results_works, works, onPush)
             resultGroup(SearchResult.Type.Humans.raw, R.string.inventory_search_results_humans, humans, onPush)
-            addEdition(query, onAddBook)
         }
     }
-}
-
-private fun LazyListScope.addEdition(query: String, onAddBook: (String) -> Unit) {
-    item(key = "remote.addEdition") { SearchAddEditionRow(onClick = { onAddBook(query) }) }
+    if (state.hasAnswered) {
+        item(key = "remote.addEdition") { SearchAddEditionRow(onClick = { onAddBook(query) }) }
+    }
 }
 
 private fun LazyListScope.resultGroup(

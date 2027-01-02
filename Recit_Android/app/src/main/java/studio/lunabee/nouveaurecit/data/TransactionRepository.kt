@@ -4,7 +4,9 @@ import android.util.Log
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import studio.lunabee.nouveaurecit.data.db.TransactionEntity
 import studio.lunabee.nouveaurecit.data.db.TransactionMessageEntity
 import studio.lunabee.nouveaurecit.data.db.TransactionRow
@@ -13,6 +15,7 @@ import studio.lunabee.nouveaurecit.data.transactions.TransactionAction
 import studio.lunabee.nouveaurecit.data.transactions.TransactionEvent
 import studio.lunabee.nouveaurecit.data.transactions.TransactionStore
 import studio.lunabee.nouveaurecit.data.transactions.TransactionTransition
+import studio.lunabee.nouveaurecit.data.transactions.TransactionWrites
 import studio.lunabee.nouveaurecit.network.ApiService
 import studio.lunabee.nouveaurecit.network.NetworkError
 import studio.lunabee.nouveaurecit.network.dto.OkStatusDto
@@ -44,23 +47,40 @@ class TransactionRepository(
     private val fetchReaders: suspend (Set<String>) -> Unit,
 ) {
     private val lastWrites: MutableMap<String, Job> = mutableMapOf()
+    private val writes: TransactionWrites = TransactionWrites()
 
-    /** Every Échange whose two readers are known: one has no row without them. */
-    fun observeAll(): Flow<List<TransactionRow>> = store.observeAll().map { rows -> rows.filter { it.owner != null && it.requester != null } }
+    /** Held while a sync checks what was written to and stores the rest, and while a write shows. */
+    private val storing: Mutex = Mutex()
+
+    /** Every Échange of mine whose two readers are known: one has no row without them. */
+    fun observeAll(): Flow<List<TransactionRow>> = combine(store.observeAll(), myUserId) { rows, me ->
+        rows.filter { it.owner != null && it.requester != null && it.transaction.role(me) != null }
+    }
 
     fun observe(id: String): Flow<TransactionRow?> = store.observe(id)
 
-    /** `GET /api/transactions`, then each one's messages. An Échange written to since the sync began is left alone. */
+    /**
+     * `GET /api/transactions`, then each one's messages. An Échange written to since the sync began is left alone,
+     * and nothing is stored once the reader it began for has signed out.
+     */
     suspend fun syncTransactions() {
-        val settledWrites: Map<String, Job> = lastWrites.filterValues { !it.isActive }
-        fun isUntouched(id: String): Boolean = lastWrites[id] === settledWrites[id]
+        val me: String? = myUserId.value
+        val start: TransactionWrites.Moment = writes.now()
 
         val dtos: List<TransactionDto> = api.get<TransactionsDto>(TRANSACTIONS_PATH).transactions
+        if (myUserId.value != me) return
         fetchReaders(dtos.flatMap { listOf(it.owner, it.requester) }.toSet())
-        store.upsert(dtos.filter { isUntouched(it.id) }.map { Merges.transaction(store.get(it.id), it) })
+        storing.withLock {
+            if (myUserId.value != me) return
+            val now: TransactionWrites.Moment = writes.now()
+            store.upsert(dtos.filter { start.isUntouched(it.id, now) }.map { Merges.transaction(store.get(it.id), it) })
+        }
         for (dto in dtos) {
             val messages: List<TransactionMessageEntity> = fetchMessages(dto.id)
-            if (isUntouched(dto.id)) storeMessages(dto.id, messages)
+            storing.withLock {
+                if (myUserId.value != me) return
+                if (start.isUntouched(dto.id, writes.now())) storeMessages(dto.id, messages)
+            }
         }
     }
 
@@ -158,17 +178,24 @@ class TransactionRepository(
         reportsFailure: Boolean = true,
     ): Job {
         val earlierWrite: Job? = lastWrites[transactionId]
-        val job: Job = runner.run(
-            apply = apply,
-            revert = revert,
-            request = {
-                earlierWrite?.join()
-                request()
-            },
-            reconcile = reconcile,
-            stillThere = { store.get(transactionId) != null },
-            reportsFailure = reportsFailure,
-        )
+        writes.begin(transactionId)
+        val job: Job = try {
+            runner.run(
+                apply = { storing.withLock { apply() } },
+                revert = revert,
+                request = {
+                    earlierWrite?.join()
+                    request()
+                },
+                reconcile = reconcile,
+                stillThere = { store.get(transactionId) != null },
+                reportsFailure = reportsFailure,
+            )
+        } catch (error: Throwable) {
+            writes.end(transactionId)
+            throw error
+        }
+        job.invokeOnCompletion { writes.end(transactionId) }
         lastWrites[transactionId] = job
         return job
     }

@@ -1,6 +1,6 @@
 ---
 issue: 48
-status: to-test
+status: to-close
 wiki: [[network]], [[android]], [[0086-a-friends-transactions-tab]], [[0072-android-transaction-request]]
 note: Android catch-up with iOS, asked by Olivier on 2027-01-02, to run unattended. Spec written by Claude from the iOS feature docs, without a question round.
 created: 2027-01-02
@@ -46,6 +46,12 @@ stacked on: wa/246-add-android-reader-report @ cdceb45b
 - Build: `:app:assembleDebug :app:testDebugUnitTest :e2e:assembleDebug` green, 877 tests.
 
 ## Review
+
+Round `validation`, 2027-01-02. Three findings, all fixed.
+
+- 🟠 [correctness] A sync in flight at sign-out stored the former reader's Échanges again, and the next account saw them → the sync stops once its reader has changed, and `observeAll()` keeps only mine. Tested.
+- 🟡 [correctness] A write landing between a sync's check and its storing was overwritten → `TransactionWrites` counts the writes from before they show, and check and storing hold one lock. Tested.
+- 🟡 [correctness] `Formatting.dateTime` used the phone's language → the app's, as its neighbours.
 
 ## Verification
 

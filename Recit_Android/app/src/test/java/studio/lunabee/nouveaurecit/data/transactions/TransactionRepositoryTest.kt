@@ -7,6 +7,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
@@ -30,6 +31,7 @@ import studio.lunabee.nouveaurecit.data.db.TransactionMessageEntity
 import studio.lunabee.nouveaurecit.data.model.TransactionType
 import studio.lunabee.nouveaurecit.network.ApiService
 import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.TimeUnit
 
 /** `TransactionModelTests`: the sync and the optimistic writes against a local server, the store in memory. */
 class TransactionRepositoryTest {
@@ -248,20 +250,21 @@ class TransactionRepositoryTest {
         assertTrue(errors.isEmpty())
     }
 
-    @Test
-    fun a_sync_begun_before_a_write_does_not_put_the_older_state_back() = runTest {
-        val sharedStore: InMemoryTransactionStore = store
-        lateinit var writing: TransactionRepository
+    /** [repository], with [whenReadersAreFetched] run once the transactions have arrived and before they are stored. */
+    private fun repository(whenReadersAreFetched: suspend () -> Unit): TransactionRepository {
         val client: OkHttpClient = OkHttpClient.Builder()
             .addInterceptor { chain ->
                 val redirected = chain.request().url.newBuilder().scheme("http").host(server.hostName).port(server.port).build()
                 chain.proceed(chain.request().newBuilder().url(redirected).build())
             }
             .build()
-        // The readers are fetched once the transactions have arrived and before they are stored: the write lands there.
-        writing = TransactionRepository(ApiService(client), sharedStore, OptimisticRunner(scope, ErrorReporter()), myUserId) {
-            writing.markAsRead("t1")?.join()
-        }
+        return TransactionRepository(ApiService(client), store, OptimisticRunner(scope, ErrorReporter()), myUserId) { whenReadersAreFetched() }
+    }
+
+    @Test
+    fun a_sync_begun_before_a_write_does_not_put_the_older_state_back() = runTest {
+        lateinit var writing: TransactionRepository
+        writing = repository { writing.markAsRead("t1")?.join() }
         store.upsert(listOf(transactionEntity(isReadByRequester = false)))
         answer("""{"transactions":[${json(readByRequester = false)}]}""")
         answer("""{"ok":true}""")
@@ -270,5 +273,39 @@ class TransactionRepositoryTest {
         writing.syncTransactions()
 
         assertEquals(true, store.get("t1")?.isRead("me"))
+    }
+
+    @Test
+    fun a_sync_begun_while_a_write_is_unanswered_leaves_it_alone() = runTest {
+        store.upsert(listOf(transactionEntity(isReadByRequester = false)))
+        server.enqueue(MockResponse.Builder().code(200).body("""{"ok":true}""").headersDelay(300, TimeUnit.MILLISECONDS).build())
+        answer("""{"transactions":[${json(readByRequester = false)}]}""")
+        answer(messagesJson())
+
+        val write: Job? = repository.markAsRead("t1")
+        withContext(Dispatchers.IO) { server.takeRequest() }
+        repository.syncTransactions()
+        write?.join()
+
+        assertEquals(true, store.get("t1")?.isRead("me"))
+    }
+
+    @Test
+    fun a_sync_that_lands_after_signing_out_stores_nothing() = runTest {
+        answer("""{"transactions":[${json()}]}""")
+
+        repository { myUserId.value = null }.syncTransactions()
+
+        assertNull(store.get("t1"))
+        assertEquals(1, server.requestCount)
+    }
+
+    @Test
+    fun only_my_own_transactions_are_listed() = runTest {
+        store.upsert(listOf(transactionEntity()))
+        assertEquals(1, repository.observeAll().first().size)
+
+        myUserId.value = "someone-else"
+        assertTrue(repository.observeAll().first().isEmpty())
     }
 }

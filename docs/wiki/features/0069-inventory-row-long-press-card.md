@@ -44,3 +44,11 @@ The row of « Tous les livres » now **lifts as a card**: its margins, the page'
 - No unit test: the change is rendering only.
 - The end-to-end scenario was not run.
 - Android not touched.
+
+## Since then
+
+- **2027-01-02 — « Tous les livres » is a `List`**, no longer a `LazyVStack`, because the stack froze the app. A
+  stack estimates the height of the rows it has not built; with rows of uneven heights, SwiftUI laid Inventaire out
+  with the estimate then the real height, forever, while it sat behind a book and its author. Do not go back to a
+  lazy stack here. `standsAlone` stays: the row still carries its own margins and card. The étagères' header sits in
+  the list's first cell with `.labelStyle(.compact)`, since a list widens the icon column of the labels inside it.

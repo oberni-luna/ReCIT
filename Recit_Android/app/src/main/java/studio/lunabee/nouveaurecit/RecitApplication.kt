@@ -12,6 +12,7 @@ class RecitApplication : Application(), SingletonImageLoader.Factory {
     override fun onCreate() {
         super.onCreate()
         container = AppContainer(this)
+        container.donations.start()
     }
 
     override fun newImageLoader(context: PlatformContext): ImageLoader = container.imageLoader(context)

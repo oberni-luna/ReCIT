@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Donations to Ex-libris: `support.*` of ReCIT_iOS/Localizable.xcstrings, with Google Play for the App Store. -->
+<resources>
+    <string name="support_card_title">A coffee for Ex-libris?</string>
+    <string name="support_card_body">Free and ad-free, thanks to you.</string>
+    <string name="support_card_share" formatted="false">50% for inventaire.io</string>
+    <string name="support_card_donate">Donate</string>
+    <string name="support_card_dismiss">Hide</string>
+
+    <string name="support_sheet_title">Donate</string>
+    <string name="support_headline">Support Ex-libris</string>
+    <string name="support_tagline">Free and ad-free, Ex-libris adds to an open bibliographic database. Every donation is split equally with inventaire.io.</string>
+    <string name="support_split_app">The app’s development, its hosting, the Apple and Google developer accounts.</string>
+    <string name="support_split_inventaire">The association that hosts your books and the shared database.</string>
+    <string name="support_amounts">Choose an amount</string>
+    <string name="support_tier_coffee">a coffee</string>
+    <string name="support_tier_paperback">a paperback</string>
+    <string name="support_tier_hardcover">a hardcover</string>
+    <string name="support_reassurance">A one-off donation, no subscription. Every feature stays available whether you give or not. Paid through Google Play, which takes its commission.</string>
+    <string name="support_donate">Give %1$s</string>
+    <string name="support_failed">The donation did not go through.</string>
+
+    <string name="support_thanks_title">Thank you</string>
+    <string name="support_thanks_body">Your donation keeps Ex-libris free, and helps inventaire.io host your books.</string>
+    <string name="support_pending_title">Donation pending</string>
+    <string name="support_pending_body">Your donation is waiting for approval. It will count as soon as it is given.</string>
+</resources>

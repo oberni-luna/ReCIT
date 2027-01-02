@@ -15,8 +15,8 @@
     <string name="groups_find">Trouver un groupe</string>
     <string name="groups_create">Créer un groupe</string>
     <string name="groups_empty_title">Aucun groupe pour l’instant</string>
-    <string name="groups_empty_message">Un groupe réunit des lecteur·ices qui mettent leurs livres en commun : un club, une famille, un immeuble. Rejoignez-en un, ou créez le vôtre.</string>
-    <string name="groups_load_failed">Vos groupes n’ont pas pu être chargés. Tirez vers le bas pour réessayer.</string>
+    <string name="groups_empty_message">Un groupe réunit des lecteur·ices qui mettent leurs livres en commun : un club, une famille, un immeuble. Rejoins-en un, ou crée le tien.</string>
+    <string name="groups_load_failed">Tes groupes n’ont pas pu être chargés. Tire vers le bas pour réessayer.</string>
     <string name="groups_invited_by">Invitation de %1$s</string>
     <plurals name="groups_members_count">
         <item quantity="one">%1$d membre</item>
@@ -24,9 +24,9 @@
         <item quantity="other">%1$d membres</item>
     </plurals>
     <plurals name="groups_requests_pending">
-        <item quantity="one">%1$d demande à examiner</item>
-        <item quantity="many">%1$d demandes à examiner</item>
-        <item quantity="other">%1$d demandes à examiner</item>
+        <item quantity="one">%1$d demande à valider</item>
+        <item quantity="many">%1$d demandes à valider</item>
+        <item quantity="other">%1$d demandes à valider</item>
     </plurals>
 
     <!-- Where I stand in a group -->
@@ -39,7 +39,7 @@
     <string name="groups_access_open">Ouvert à tout le monde</string>
     <string name="groups_access_on_request">Sur demande</string>
     <string name="groups_detail_load_failed">Ce groupe n’a pas pu être chargé</string>
-    <string name="groups_detail_load_failed_message">Vérifiez votre connexion, puis revenez-y.</string>
+    <string name="groups_detail_load_failed_message">Vérifie ta connexion, puis reviens-y.</string>
     <string name="groups_requests_to_review">Demandes à valider</string>
     <string name="groups_members">Membres</string>
     <plurals name="groups_members_see_all">
@@ -55,23 +55,23 @@
 
     <!-- What I can do from where I stand -->
     <string name="groups_join">Rejoindre le groupe</string>
-    <string name="groups_join_note">Ce groupe est ouvert à tout le monde : vous en serez membre tout de suite.</string>
+    <string name="groups_join_note">Ce groupe est ouvert à tout le monde : tu en seras membre tout de suite.</string>
     <string name="groups_request">Demander à rejoindre</string>
-    <string name="groups_request_note">Un·e admin du groupe valide chaque demande. Tant qu’elle n’est pas acceptée, les livres du groupe vous restent fermés.</string>
+    <string name="groups_request_note">Un·e admin valide chaque demande. Tu verras les livres du groupe une fois la tienne acceptée.</string>
     <string name="groups_request_awaiting">Demande envoyée</string>
     <string name="groups_request_cancel">Annuler la demande</string>
     <string name="groups_leave">Quitter le groupe</string>
     <string name="groups_leave_confirm">Quitter « %1$s » ?</string>
-    <string name="groups_leave_last_admin">Vous êtes seul·e admin : nommez un·e autre admin avant de quitter le groupe.</string>
+    <string name="groups_leave_last_admin">Tu es seul·e admin\u202F: nomme quelqu’un d’autre avant de quitter le groupe.</string>
 
     <!-- Finding a group -->
     <string name="groups_search_prompt">Nom du groupe</string>
     <string name="groups_search_header">Groupes</string>
     <string name="groups_search_footer">Seuls les groupes visibles dans la recherche apparaissent ici.</string>
     <string name="groups_search_title">Trouver un groupe</string>
-    <string name="groups_search_explanation">Cherchez un groupe par son nom : un club de lecture, un quartier, un immeuble. Ouvrez-le pour le rejoindre, ou demander à le rejoindre.</string>
+    <string name="groups_search_explanation">Cherche un groupe par son nom : un club de lecture, un quartier, un immeuble. Ouvre-le pour le rejoindre, ou demander à le rejoindre.</string>
     <string name="groups_search_no_results">Aucun groupe trouvé</string>
-    <string name="groups_search_no_results_message">Aucun groupe visible ne répond à « %1$s ».</string>
+    <string name="groups_search_no_results_message">Aucun groupe visible ne correspond à «\u202F%1$s\u202F».</string>
 
     <!-- Running a group -->
     <string name="groups_settings">Réglages du groupe</string>
@@ -86,12 +86,12 @@
     <string name="groups_invite">Inviter des ami·es</string>
     <string name="groups_invite_action">Inviter</string>
     <string name="groups_invite_already_member">Déjà membre</string>
-    <string name="groups_invite_declined">A décliné</string>
-    <string name="groups_invite_friends">Vos ami·es</string>
+    <string name="groups_invite_declined">A refusé</string>
+    <string name="groups_invite_friends">Tes ami·es</string>
     <string name="groups_invite_footer">Chaque membre peut inviter. L’invitation apparaît dans Réseau › Groupes de l’ami·e invité·e.</string>
     <string name="groups_invite_no_friends">Aucun·e ami·e à inviter</string>
-    <string name="groups_invite_no_friends_message">Les invitations vont à vos ami·es. Ajoutez-en depuis Réseau › Ami·es.</string>
-    <string name="groups_invite_prompt">Chercher parmi vos ami·es</string>
+    <string name="groups_invite_no_friends_message">Les invitations vont à tes ami·es. Ajoutes-en depuis Réseau › Ami·es.</string>
+    <string name="groups_invite_prompt">Chercher parmi tes ami·es</string>
 
     <!-- Creating a group, and its settings -->
     <string name="groups_form_new">Nouveau groupe</string>
@@ -105,8 +105,8 @@
     <string name="groups_form_open_on">Qui le souhaite entre sans attendre.</string>
     <string name="groups_form_open_off">Désactivé : chaque demande attend l’accord d’un·e admin.</string>
     <string name="groups_form_create">Créer le groupe</string>
-    <string name="groups_form_create_note">Vous en serez l’admin. Vous pourrez inviter vos ami·es dès sa création.</string>
-    <string name="groups_form_create_failed">inventaire.io n’a pas créé le groupe. Vérifiez votre connexion et réessayez dans un instant.</string>
+    <string name="groups_form_create_note">Tu en seras l’admin. Tu pourras inviter tes ami·es dès sa création.</string>
+    <string name="groups_form_create_failed">inventaire.io n’a pas créé le groupe. Vérifie ta connexion et réessaie dans un instant.</string>
     <string name="groups_form_address">Adresse : inventaire.io/groups/%1$s</string>
     <string name="groups_form_picture_add">Ajouter une photo</string>
     <string name="groups_form_picture_change">Modifier la photo</string>

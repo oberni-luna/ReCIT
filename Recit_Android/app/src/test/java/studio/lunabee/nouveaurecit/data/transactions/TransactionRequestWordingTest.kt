@@ -47,7 +47,7 @@ class TransactionRequestWordingTest {
         assertEquals(R.string.transaction_request_menu_lending, wording.menu)
         assertEquals("Emprunter à Anne", french("transaction_request_menu_lending", "Anne"))
         assertEquals("Emprunter Dune à Anne", french("transaction_request_title_lending", "Dune", "Anne"))
-        assertEquals("Vous souhaitez l'emprunter à Anne", french("transaction_desc_requester_lending", "Anne"))
+        assertEquals("Tu souhaites l'emprunter à Anne", french("transaction_desc_requester_lending", "Anne"))
         assertEquals("Demander à l'emprunter", french("transaction_request_submit_lending"))
     }
 
@@ -57,7 +57,7 @@ class TransactionRequestWordingTest {
         assertEquals(R.string.transaction_request_title_selling, wording.title)
         assertEquals("Acheter à Paul", french("transaction_request_menu_selling", "Paul"))
         assertEquals("Acheter Dune à Paul", french("transaction_request_title_selling", "Dune", "Paul"))
-        assertEquals("Vous souhaitez l'acheter à Paul", french("transaction_desc_requester_selling", "Paul"))
+        assertEquals("Tu souhaites l'acheter à Paul", french("transaction_desc_requester_selling", "Paul"))
         assertEquals("Demander à l'acheter", french("transaction_request_submit_selling"))
     }
 
@@ -67,7 +67,7 @@ class TransactionRequestWordingTest {
         assertEquals(R.string.transaction_desc_requester_giving, wording.sentence)
         assertEquals("Récupérer de Léa", french("transaction_request_menu_giving", "Léa"))
         assertEquals("Récupérer Dune de Léa", french("transaction_request_title_giving", "Dune", "Léa"))
-        assertEquals("Vous souhaitez le récupérer de Léa", french("transaction_desc_requester_giving", "Léa"))
+        assertEquals("Tu souhaites le récupérer de Léa", french("transaction_desc_requester_giving", "Léa"))
         assertEquals("Demander à le récupérer", french("transaction_request_submit_giving"))
     }
 

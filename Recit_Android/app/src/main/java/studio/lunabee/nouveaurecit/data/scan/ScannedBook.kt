@@ -21,7 +21,7 @@ data class ScannedBook(
         /** Drawn as a skeleton while a lookup runs, so the row keeps its height. */
         val Placeholder: ScannedBook = ScannedBook(
             uri = "",
-            title = "Le livre que vous scannez",
+            title = "Le livre que tu scannes",
             authors = listOf("Prénom Nom"),
             coverImageUrl = null,
             code = "",

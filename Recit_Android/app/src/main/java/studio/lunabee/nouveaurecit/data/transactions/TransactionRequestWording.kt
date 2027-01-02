@@ -18,7 +18,7 @@ enum class TransactionRequestWording(
     @StringRes val menu: Int,
     /** « Emprunter %1$s à %2$s » — the title, then the owner. */
     @StringRes val title: Int,
-    /** « Vous souhaitez l'emprunter à %1$s » — the owner, drawn in bold. */
+    /** « Tu souhaites l'emprunter à %1$s » — the owner, drawn in bold. */
     @StringRes val sentence: Int,
     @StringRes val messageHint: Int,
     @StringRes val submit: Int,

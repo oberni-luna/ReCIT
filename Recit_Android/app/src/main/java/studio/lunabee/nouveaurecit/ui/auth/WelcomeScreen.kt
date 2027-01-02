@@ -37,7 +37,7 @@ import studio.lunabee.nouveaurecit.ui.navigation.DeepLink
  * `WelcomeView`: what the app is for, before asking who you are (feature 0011). The covers of the
  * books last published on inventaire.io drift behind a green veil (feature 0013); the text sits on
  * the bottom of the screen, where the veil closes. An Ex-libris link opened signed out waits for the session, and
- * one line under the buttons says so, in the screen's « vous » (issue 143).
+ * one line under the buttons says so, in the app's « tu » (issue 143).
  */
 @Composable
 fun WelcomeScreen(onSignIn: () -> Unit, onCreateAccount: () -> Unit) {

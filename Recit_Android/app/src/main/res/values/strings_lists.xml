@@ -11,10 +11,10 @@
 
     <!-- Empty tab (feature 0022) -->
     <string name="lists_empty_heading">Pas encore de liste</string>
-    <string name="lists_empty_body">Vos envies de lecture ont leur place ici.</string>
+    <string name="lists_empty_body">Tes envies de lecture ont leur place ici.</string>
     <string name="lists_empty_explain_title">Liste ou étagère ?</string>
-    <string name="lists_empty_explain_shelf">**Une étagère** range les livres que vous avez.</string>
-    <string name="lists_empty_explain_list">**Une liste** garde en mémoire ceux que vous n’avez pas : ceux que vous aimeriez acheter, ceux que vous aimeriez lire, ceux qu’on vous a conseillés…</string>
+    <string name="lists_empty_explain_shelf">**Une étagère** range les livres que tu as.</string>
+    <string name="lists_empty_explain_list">**Une liste** garde en mémoire ceux que tu n’as pas : ceux que tu aimerais acheter, ceux que tu aimerais lire, ceux qu’on t’a conseillés…</string>
     <string name="lists_empty_action_create_title">Créer une liste</string>
     <string name="lists_empty_action_create_detail">à lire, à acheter, à offrir</string>
 
@@ -60,13 +60,13 @@
     <string name="list_add_search_prompt_author">Nom de l’auteur·ice</string>
     <string name="list_add_search_title_work">Trouver un livre</string>
     <string name="list_add_search_title_author">Trouver un·e auteur·ice</string>
-    <string name="list_add_search_explanation_work">Cherchez un titre ou un·e auteur·ice : dans vos livres et chez vos ami·es d’abord, puis sur inventaire.io.</string>
-    <string name="list_add_search_explanation_author">Cherchez un·e auteur·ice sur inventaire.io.</string>
+    <string name="list_add_search_explanation_work">Cherche un titre ou un·e auteur·ice : dans tes livres et chez tes ami·es d’abord, puis sur inventaire.io.</string>
+    <string name="list_add_search_explanation_author">Cherche un·e auteur·ice sur inventaire.io.</string>
     <string name="list_add_search_local">Dans mes livres et chez mes ami·es</string>
     <string name="list_add_search_works">Œuvres sur inventaire.io</string>
     <string name="list_add_search_humans">Auteur·ices sur inventaire.io</string>
     <string name="list_add_search_empty">Aucun résultat</string>
-    <string name="list_add_search_error">inventaire.io n’a pas répondu. Vérifiez votre connexion, puis réessayez.</string>
+    <string name="list_add_search_error">Le serveur n’a pas répondu. Vérifie ta connexion, puis réessaie.</string>
     <string name="list_add_action">Ajouter à la liste</string>
     <string name="list_add_in_list">Déjà dans la liste</string>
     <string name="list_add_mine">Dans mes livres</string>
@@ -80,7 +80,7 @@
     <string name="list_add_duplicate_continue">Continuer</string>
 
     <!-- Form -->
-    <string name="list_form_create_title">Créer une liste</string>
+    <string name="list_form_create_title">Nouvelle liste</string>
     <string name="list_form_edit_title">Modifier la liste</string>
     <string name="list_form_type">Type</string>
     <string name="list_form_name">Nom</string>

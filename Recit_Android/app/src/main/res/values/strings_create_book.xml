@@ -12,19 +12,19 @@
 
     <string name="create_book_title">Nouveau livre</string>
     <string name="create_book_search_empty_title">De quel livre s’agit-il ?</string>
-    <string name="create_book_search_empty_message_no_isbn">Cherchez le titre ou l’auteur·ice\u202F: si l’œuvre est déjà sur inventaire.io, il ne restera presque rien à saisir.</string>
-    <string name="create_book_search_empty_message">inventaire.io ne connaît pas encore l’ISBN %1$s. Cherchez le titre ou l’auteur·ice : si l’œuvre y est déjà, il ne restera presque rien à saisir.</string>
+    <string name="create_book_search_empty_message_no_isbn">Cherche le titre ou l’auteur·ice\u202F: si l’œuvre est déjà sur inventaire.io, il ne restera presque rien à saisir.</string>
+    <string name="create_book_search_empty_message">inventaire.io ne connaît pas encore l’ISBN %1$s. Cherche le titre ou l’auteur·ice : si l’œuvre y est déjà, il ne restera presque rien à saisir.</string>
 
     <string name="create_book_edition_title">Nouvelle édition</string>
-    <string name="create_book_edition_of_help">L’œuvre et son auteur·ice viennent d’inventaire.io : rien à ressaisir. Ce n’est pas elle ? Touchez-la pour revenir à la recherche, ou glissez-la pour la détacher.</string>
-    <string name="create_book_edition_new_work_help">Touchez la nouvelle œuvre pour la nommer et lui donner ses auteur·ices : elle est publiée avec cette édition.</string>
-    <string name="create_book_edition_no_work_help">Un livre est l’édition d’une œuvre : retrouvez-la, ou créez-la, pour publier.</string>
-    <string name="create_book_edition_title_help">Repris de l’œuvre. Corrigez-le s’il diffère de la couverture : une traduction, un sous-titre.</string>
+    <string name="create_book_edition_of_help">Ce n’est pas la bonne œuvre\u202F? Touche-la pour chercher à nouveau, ou glisse dessus pour la détacher de cette édition.</string>
+    <string name="create_book_edition_new_work_help">Appuie sur la nouvelle œuvre pour lui donner un nom et ses auteur·ices.</string>
+    <string name="create_book_edition_no_work_help">Un livre est l’édition d’une œuvre : retrouve-la, ou crée-la, pour publier.</string>
+    <string name="create_book_edition_title_help">Repris de l’œuvre. Corrige-le s’il diffère de la couverture : une traduction, un sous-titre.</string>
     <string name="create_book_isbn">ISBN, lu sur le code-barres</string>
     <string name="create_book_isbn_placeholder">Facultatif</string>
-    <string name="create_book_isbn_invalid">Cet ISBN n’est pas valide. Vérifiez ses chiffres.</string>
+    <string name="create_book_isbn_invalid">Cet ISBN n’est pas valide. Vérifie ses chiffres.</string>
     <string name="create_book_language">Langue, déduite de l’ISBN : %1$s</string>
-    <string name="create_book_public_notice">Ce livre rejoindra inventaire.io, la base ouverte : ce que vous écrivez ici sera public, et modifiable par les autres lecteur·ices.</string>
+    <string name="create_book_public_notice">Ce livre rejoindra inventaire.io, la base ouverte : ce que tu écris ici sera public, et modifiable par les autres lecteur·ices.</string>
     <string name="create_book_title_field">Titre de cette édition</string>
     <string name="create_book_publish">Publier et ajouter à mes livres</string>
     <string name="create_book_retry">Réessayer</string>
@@ -35,22 +35,22 @@
     <string name="create_book_author_field">Auteur·ice</string>
     <string name="create_book_author_create">Créer « %1$s »</string>
     <string name="create_book_author_existing">Déjà sur inventaire.io</string>
-    <string name="create_book_author_why_existing">Prenez l’auteur·ice déjà présent·e si c’est la bonne personne : c’est ce qui évite un doublon dans la base.</string>
+    <string name="create_book_author_why_existing">Choisis l’auteur·ice déjà présent·e si c’est la bonne personne, pour éviter de créer des doublons.</string>
     <string name="create_book_author_no_result">Aucun·e auteur·ice de ce nom sur inventaire.io pour l’instant.</string>
 
     <string name="create_book_work_title">Œuvre déjà connue</string>
     <string name="create_book_work_header">Sur inventaire.io</string>
-    <string name="create_book_work_lead">La recherche ne l’a pas proposée, mais inventaire.io la reconnaît à son titre et à son auteur·ice.</string>
-    <string name="create_book_work_what_you_publish">Ce que vous publiez</string>
+    <string name="create_book_work_lead">Elle porte le même titre et le même nom d’auteur·ice.</string>
+    <string name="create_book_work_what_you_publish">Ce que tu publies</string>
     <string name="create_book_work_one_more_edition">Une édition de cette œuvre</string>
     <string name="create_book_work_one_more_edition_help">Rien d’autre n’est créé : ni œuvre, ni auteur·ice.</string>
     <string name="create_book_work_another_book">Non, une autre œuvre</string>
-    <string name="create_book_work_another_book_help">Même titre, autre texte : la vôtre est créée à côté.</string>
+    <string name="create_book_work_another_book_help">Même titre, autre texte : la tienne est créée à côté.</string>
 
     <string name="create_book_failure_account_title">Contribuer demande un compte</string>
-    <string name="create_book_failure_account_body">Votre session inventaire.io a expiré. Rien n’a été créé. Reconnectez-vous, puis publiez ce livre.</string>
+    <string name="create_book_failure_account_body">Ta session inventaire.io a expiré. Rien n’a été créé. Reconnecte-toi, puis publie ce livre.</string>
     <string name="create_book_failure_refused_title">inventaire.io a refusé ce livre</string>
     <string name="create_book_failure_refused_body">Rien n’a été créé. L’ISBN ou le titre ne sont peut-être pas acceptés tels quels — ce livre peut être ajouté sur inventaire.io même.</string>
     <string name="create_book_failure_network_title">La publication n’est pas passée</string>
-    <string name="create_book_failure_network_body">inventaire.io n’a pas répondu. Rien n’a été créé là-bas, et rien n’est perdu ici : ce que vous avez écrit est gardé, et réessayer ne fait pas de doublon.</string>
+    <string name="create_book_failure_network_body">Le serveur n’a pas répondu. Tu peux réessayer quand tu veux.</string>
 </resources>

@@ -12,7 +12,7 @@
     <string name="edit_edition_title_header">Titre</string>
     <string name="edit_edition_subtitle_field">Sous-titre de cette édition</string>
     <string name="edit_edition_cover_header">Couverture et ISBN</string>
-    <string name="edit_edition_cover_footer">Touchez la couverture pour la remplacer ou la retirer. L’ISBN ne se change pas d’ici : c’est par lui que le livre est retrouvé au scan.</string>
+    <string name="edit_edition_cover_footer">Appuie sur la couverture pour la remplacer ou la retirer. L’ISBN ne se change pas d’ici\u202F: c’est l’info que tu as scannée.</string>
     <string name="edit_edition_isbn">ISBN</string>
     <string name="edit_edition_isbn10">ISBN-10</string>
     <string name="edit_edition_isbn13">ISBN-13</string>
@@ -20,13 +20,13 @@
 
     <string name="edit_edition_works_add">Ajouter une œuvre</string>
     <string name="edit_edition_works_detach">Détacher</string>
-    <string name="edit_edition_works_empty_help">Une édition est celle d’une œuvre au moins : ajoutez-en une pour pouvoir enregistrer.</string>
-    <string name="edit_edition_works_help">Touchez une œuvre pour la modifier. Glissez-la vers la gauche pour la détacher de cette édition. Un recueil en réunit plusieurs.</string>
-    <string name="edit_edition_works_new_help">Touchez la nouvelle œuvre pour lui donner un·e auteur·ice : elle ne se crée pas sans.</string>
+    <string name="edit_edition_works_empty_help">Une édition est celle d’une œuvre au moins : ajoutes-en une pour pouvoir enregistrer.</string>
+    <string name="edit_edition_works_help">Touche une œuvre pour la modifier. Glisse-la vers la gauche pour la détacher de cette édition. Un recueil en réunit plusieurs.</string>
+    <string name="edit_edition_works_new_help">Touche la nouvelle œuvre pour lui donner un·e auteur·ice : elle ne se crée pas sans.</string>
     <string name="edit_edition_work_add_author">Ajouter un·e auteur·ice</string>
     <string name="edit_edition_work_new_author">Créé·e sur inventaire.io à l’enregistrement</string>
     <string name="edit_edition_work_search_empty_title">De quelle œuvre est-ce une édition ?</string>
-    <string name="edit_edition_work_search_empty_message">Cherchez son titre ou son auteur·ice. Si l’œuvre n’est pas sur inventaire.io, vous pourrez la créer.</string>
+    <string name="edit_edition_work_search_empty_message">Cherche son titre ou son auteur·ice. Si l’œuvre n’est pas sur inventaire.io, tu pourras la créer.</string>
 
     <string name="edit_edition_publication_header">Publication</string>
     <string name="edit_edition_publication_footer">Maison d’édition et collection se choisissent parmi celles d’inventaire.io, ou se créent. Une année seule suffit pour la date.</string>
@@ -35,15 +35,15 @@
     <string name="edit_edition_contributors_header">Ont aussi fait cette édition</string>
     <string name="edit_edition_contributors_footer">Les auteur·ices de l’œuvre sont dans « Édition de ». Ici, celles et ceux qui ont fait cette édition-ci. Chaque rôle peut en nommer plusieurs.</string>
     <string name="edit_edition_databases_header">Bases bibliographiques</string>
-    <string name="edit_edition_databases_footer">BnF, Open Library, SUDOC, VIAF… vingt-deux bases en tout. Glissez un identifiant pour le retirer.</string>
+    <string name="edit_edition_databases_footer">BnF, Open Library, SUDOC, VIAF… vingt-deux bases en tout. Glisse un identifiant pour le retirer.</string>
     <string name="edit_edition_databases_add">Ajouter un identifiant</string>
     <string name="edit_edition_links_header">Sur le web</string>
-    <string name="edit_edition_links_footer">Site officiel, blog, réseaux sociaux. Glissez un lien pour le retirer.</string>
+    <string name="edit_edition_links_footer">Site officiel, blog, réseaux sociaux. Glisse un lien pour le retirer.</string>
     <string name="edit_edition_links_add">Ajouter un lien</string>
 
     <!-- The pages it pushes -->
     <string name="edit_edition_values_add">Ajouter</string>
-    <string name="edit_edition_values_footer">Glissez vers la gauche pour retirer.</string>
+    <string name="edit_edition_values_footer">Glisse vers la gauche pour retirer.</string>
     <string name="edit_edition_date_precision">Précision</string>
     <string name="edit_edition_date_year">Année</string>
     <string name="edit_edition_date_month">Mois</string>
@@ -58,22 +58,22 @@
     <string name="edit_work_title">Modifier l’œuvre</string>
     <string name="edit_work_header">L’œuvre</string>
     <string name="edit_work_add_other_author">Ajouter un·e autre auteur·ice</string>
-    <string name="edit_work_new_help">Nommez qui l’a écrite : l’œuvre se crée avec ses auteur·ices, à l’enregistrement de l’édition.</string>
+    <string name="edit_work_new_help">Nomme qui l’a écrite : l’œuvre se crée avec ses auteur·ices, à l’enregistrement de l’édition.</string>
 
     <string name="entity_picker_prompt">Rechercher</string>
     <string name="entity_picker_existing">Déjà sur inventaire.io</string>
-    <string name="entity_picker_why_existing">Choisir une entrée existante évite de créer un double, que seul·e un·e admin pourrait fusionner.</string>
+    <string name="entity_picker_why_existing">Choisis une entrée existante pour éviter un doublon, que seul·e un·e admin pourrait fusionner.</string>
     <string name="entity_picker_create">Créer « %1$s »</string>
     <string name="entity_picker_no_result">Rien de ce nom sur inventaire.io.</string>
-    <string name="entity_picker_collection_needs_publisher">Une collection se crée sous sa maison d’édition : choisissez d’abord la maison d’édition.</string>
+    <string name="entity_picker_collection_needs_publisher">Une collection se crée sous sa maison d’édition : choisis d’abord la maison d’édition.</string>
 
     <!-- What a save that did not land in full says -->
     <string name="edit_edition_failure_account_title">Modifier demande un compte</string>
-    <string name="edit_edition_failure_account_body">Votre session inventaire.io a expiré. Reconnectez-vous, puis enregistrez : ce que vous avez écrit est gardé.</string>
+    <string name="edit_edition_failure_account_body">Ta session inventaire.io a expiré. Reconnecte-toi, puis enregistre : ce que tu as écrit est gardé.</string>
     <string name="edit_edition_failure_refused_title">inventaire.io a refusé cette modification</string>
     <string name="edit_edition_failure_refused_body">Le titre ou la couverture ne sont peut-être pas acceptés tels quels — cette édition peut aussi être modifiée sur inventaire.io même.</string>
     <string name="edit_edition_failure_network_title">L’enregistrement n’est pas passé</string>
-    <string name="edit_edition_failure_network_body">inventaire.io n’a pas répondu. Ce que vous avez écrit est gardé ici, et réessayer n’envoie que ce qui n’est pas passé.</string>
+    <string name="edit_edition_failure_network_body">inventaire.io n’a pas répondu. Ce que tu as écrit est gardé ici, et réessayer n’envoie que ce qui n’est pas passé.</string>
 
     <!-- The catalogue's properties -->
     <string name="edition_property_publisher">Maison d’édition</string>
@@ -97,7 +97,7 @@
     <string name="edition_property_cover_artist">Illustration de couverture</string>
     <string name="edition_property_preface">Préface</string>
     <string name="edition_property_afterword">Postface</string>
-    <string name="edition_property_editor">Direction éditoriale</string>
+    <string name="edition_property_editor">Éditeur·ice</string>
 
     <string name="edition_property_bnf">BnF</string>
     <string name="edition_property_open_library">Open Library</string>
@@ -155,21 +155,21 @@
 
     <string name="create_book_search_prompt">Titre ou auteur·ice</string>
     <string name="create_book_search_results">Œuvres sur inventaire.io</string>
-    <string name="create_book_search_why_existing">Prenez l’œuvre dont ce livre est une édition, même si c’est une traduction ou une autre couverture : c’est ce qui évite un doublon.</string>
+    <string name="create_book_search_why_existing">Choisis l’œuvre dont ce livre est une édition, même si c’est une traduction ou une autre couverture.</string>
     <string name="create_book_search_none_match">Aucune ne correspond : créer l’œuvre</string>
     <string name="create_book_search_create">Créer l’œuvre « %1$s »</string>
-    <string name="create_book_search_no_result">Aucune œuvre de ce nom sur inventaire.io. Vérifiez l’orthographe, ou cherchez l’auteur·ice, avant d’en créer une.</string>
+    <string name="create_book_search_no_result">Aucune œuvre de ce nom sur inventaire.io. Vérifie l’orthographe, ou cherche l’auteur·ice, avant d’en créer une.</string>
 
     <string name="create_book_notice_title">Données bibliographiques</string>
-    <string name="create_book_notice_body">Œuvres, éditions et auteur·ices viennent de Wikidata et de la base d’inventaire.io. Ce que vous saisissez devient public, sous licence CC0, et modifiable par tout le monde.</string>
+    <string name="create_book_notice_body">Œuvres, éditions et auteur·ices viennent de Wikidata et de la base d’inventaire.io. Ce que tu saisis devient public, sous licence CC0, et modifiable par tout le monde.</string>
     <string name="create_book_notice_learn_more">En savoir plus</string>
 
     <string name="create_book_help_what">Ce que c’est</string>
     <string name="create_book_help_what_body">Elles décrivent les œuvres, les éditions, les auteur·ices et les maisons d’édition : les « entités » d’inventaire.io.</string>
     <string name="create_book_help_from">D’où elles viennent</string>
     <string name="create_book_help_from_body">Surtout de Wikidata, la base ouverte qui sert Wikipédia. Ce qui y manque, inventaire.io le crée dans sa propre base, sous licence CC0.</string>
-    <string name="create_book_help_publish">Ce que vous publiez</string>
-    <string name="create_book_help_publish_body">Ce que vous saisissez est public dès l’envoi, et modifiable par tout le monde. L’améliorer, c’est améliorer Wikidata et les projets qui s’en servent.</string>
+    <string name="create_book_help_publish">Ce que tu publies</string>
+    <string name="create_book_help_publish_body">Ce que tu saisis est public dès l’envoi, et modifiable par tout le monde. L’améliorer, c’est améliorer Wikidata et les projets qui s’en servent.</string>
     <string name="create_book_help_further">Aller plus loin</string>
     <string name="create_book_help_wiki">Les données sur le wiki d’inventaire.io</string>
     <string name="create_book_help_chat">Poser une question sur le chat du projet</string>

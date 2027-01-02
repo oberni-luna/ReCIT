@@ -20,4 +20,7 @@ sealed class GroupTransitionError : Exception() {
 
     /** The last admin cannot leave while there are members left. */
     class LastAdmin : GroupTransitionError()
+
+    /** A group with another admin cannot be emptied, and so not deleted: no one can remove an admin. */
+    class OtherAdmins : GroupTransitionError()
 }

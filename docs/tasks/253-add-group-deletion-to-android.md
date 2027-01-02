@@ -1,6 +1,6 @@
 ---
 issue: 253
-status: todo
+status: to-test
 wiki: [[network]], [[android]], [[0056-deleting-a-group]]
 note: Android catch-up with iOS, asked by Olivier on 2027-01-02, to run unattended. Spec written by Claude from the iOS feature docs, without a question round.
 created: 2027-01-02
@@ -25,8 +25,17 @@ Rules shared by the sprint:
 
 ## Implementation
 
+- `GroupRepository.deleteGroup`: a fresh read, each member removed, then leave; stops at the first refusal and reads the group again. Not optimistic. It runs in the application's scope, so leaving the app's screen does not cut it halfway.
+- `ReaderGroup.canDelete`, `GroupTransitionError.OtherAdmins`; the « … » moved to `GroupMenu.kt`, the deletion's state to `GroupDeletion.kt`.
+- As on iOS, the rest of the screen stays tappable while it runs.
+- Doubt: if the read after a refusal fails too, the screen keeps members already removed.
+- Mock server only, never run on inventaire.io.
+- Build: `:app:assembleDebug :app:testDebugUnitTest` green, 825 tests.
+
 ## Review
 
 ## Verification
+
+Build and unit tests only. On screen: see the sprint test branch run.
 
 ## Feedback

@@ -1,6 +1,6 @@
 ---
 issue: 245
-status: to-test
+status: to-close
 wiki: [[book-and-editions]], [[android]], [[0111-sender-of-a-shared-book]], [[0112-book-qr-code]]
 note: Android catch-up with iOS, asked by Olivier on 2027-01-02, to run unattended. Spec written by Claude from the iOS feature docs, without a question round.
 created: 2027-01-02
@@ -41,6 +41,12 @@ stacked on: wa/243-add-inventory-button-to-book-screen @ 91d16e13, wa/197-add-an
 - Build: `:app:assembleDebug :app:testDebugUnitTest :e2e:assembleDebug` green, 862 tests.
 
 ## Review
+
+Round `validation`, 2027-01-02. Three minor findings, all fixed.
+
+- 🟡 [correctness] Two fast taps on « Ajouter à mes ami·es » could send the friend request twice → `UserRepository.requestRelation` ignores a request already under way.
+- 🟡 [correctness] A relations sync that had completed was forgotten once a later one failed, so the card did not show → `SyncStatus` keeps the domains completed since launch, tested.
+- 🟡 [style] Two imports out of order in `BookScreen.kt` → moved.
 
 ## Verification
 

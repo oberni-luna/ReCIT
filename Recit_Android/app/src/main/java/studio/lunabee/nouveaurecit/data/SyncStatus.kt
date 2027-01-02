@@ -6,7 +6,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.runningReduce
 import kotlinx.coroutines.flow.update
 
 /**
@@ -29,16 +28,13 @@ class SyncStatus {
     private val _firstSyncProgress: MutableStateFlow<Map<String, Progress>> = MutableStateFlow(emptyMap())
     val firstSyncProgress: StateFlow<Map<String, Progress>> = _firstSyncProgress.asStateFlow()
 
-    /**
-     * Whether [domain] has been read since its collection began, at least once: a later refresh, or one that fails,
-     * does not take it back.
-     */
-    fun hasCompletedFirstSync(domain: Domain): Flow<Boolean> = domains
-        .map { it[domain] == State.Completed }
-        .runningReduce { hasCompleted, isCompleted -> hasCompleted || isCompleted }
-        .distinctUntilChanged()
+    private val completedDomains: MutableStateFlow<Set<Domain>> = MutableStateFlow(emptySet())
+
+    /** Whether [domain] has been read since launch, at least once: a later refresh, or one that fails, does not take it back. */
+    fun hasCompletedFirstSync(domain: Domain): Flow<Boolean> = completedDomains.map { domain in it }.distinctUntilChanged()
 
     fun mark(domain: Domain, state: State) {
+        if (state == State.Completed) completedDomains.update { it + domain }
         _domains.update { it + (domain to state) }
     }
 
@@ -60,6 +56,7 @@ class SyncStatus {
 
     fun reset() {
         _domains.value = emptyMap()
+        completedDomains.value = emptySet()
         _firstSyncProgress.value = emptyMap()
     }
 }

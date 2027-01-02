@@ -9,7 +9,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 import studio.lunabee.nouveaurecit.data.db.AppDatabase
 import studio.lunabee.nouveaurecit.data.db.UserEntity
 import studio.lunabee.nouveaurecit.data.groups.GroupPeople
@@ -33,6 +35,9 @@ class UserRepository(
     private val preferences: UserPreferences,
 ) : GroupPeople, MyProfileStore {
     private val dao = db.userDao()
+
+    /** Whose friend request is being sent. */
+    private val relationsRequested: MutableStateFlow<Set<String>> = MutableStateFlow(emptySet())
 
     private val _myUserId: MutableStateFlow<String?> = MutableStateFlow(null)
 
@@ -149,7 +154,16 @@ class UserRepository(
         return ids.mapNotNull(byId::get)
     }
 
-    suspend fun requestRelation(userId: String) = changeRelation(userId, UserRelation.RequestSent, "request")
+    /** Asks [userId] to be a friend, once: a request already under way for them is not sent again. */
+    suspend fun requestRelation(userId: String) {
+        val previous: Set<String> = relationsRequested.getAndUpdate { it + userId }
+        if (userId in previous) return
+        try {
+            changeRelation(userId, UserRelation.RequestSent, "request").join()
+        } finally {
+            relationsRequested.update { it - userId }
+        }
+    }
 
     suspend fun cancelRelation(userId: String) = changeRelation(userId, UserRelation.None, "cancel")
 

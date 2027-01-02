@@ -23,7 +23,7 @@ public class UserTransaction: Identifiable, Equatable, Hashable {
     @Relationship(deleteRule: .cascade, inverse: \TransactionMessage.transaction) var messages: [TransactionMessage]
 
     var isCurrent: Bool {
-        !state.isFinished
+        !state.isFinished(for: type)
     }
 
     var lastActionDate: Date {
@@ -54,13 +54,16 @@ public class UserTransaction: Identifiable, Equatable, Hashable {
         case declined
         case cancelled
 
-        /// A transaction in one of these states is over: no further transition is
-        /// possible and users can no longer act on it.
-        var isFinished: Bool {
+        /// Whether a transaction of that type is over in this state: no further transition is
+        /// possible and users can no longer act on it. Once confirmed, only a copy lent is still
+        /// to come back: inventaire.io refuses `returned` on one given or sold.
+        func isFinished(for type: TransactionType) -> Bool {
             switch self {
             case .returned, .declined, .cancelled:
                 true
-            case .requested, .accepted, .confirmed:
+            case .confirmed:
+                type != .lending
+            case .requested, .accepted:
                 false
             }
         }
@@ -71,6 +74,8 @@ public class UserTransaction: Identifiable, Equatable, Hashable {
         var timestamp: Date
     }
 
+    /// Per side, `true` once that side has read the transaction, as inventaire.io keeps it: each
+    /// message and state change sets its author's side to `true` and the other one to `false`.
     struct MessageReadStatus: Codable, Equatable {
         var owner: Bool
         var requester: Bool
@@ -115,7 +120,7 @@ extension UserTransaction {
         messages: [TransactionMessage] = [],
         state: TransactionState = .requested,
         actions: [TransactionAction] = [],
-        readStatus: MessageReadStatus = .init(owner: false, requester: false)
+        readStatus: MessageReadStatus = .init(owner: true, requester: true)
     ) -> UserTransaction {
         .init(
             _id: id,

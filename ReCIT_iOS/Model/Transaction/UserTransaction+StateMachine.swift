@@ -16,7 +16,7 @@ extension UserTransaction {
 
     /// Every transition the given user can currently trigger, in table order.
     func availableTransitions(for user: User) -> [TransactionTransition] {
-        TransactionStateMachine.available(from: state, role: role(for: user))
+        TransactionStateMachine.available(for: type, from: state, role: role(for: user))
     }
 
     /// The primary "forward" transition to surface as the default action, if any

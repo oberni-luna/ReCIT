@@ -14,10 +14,10 @@ transactions », mixed with everyone else's. Now a friend's profile has a fourth
   to me still has no tabs.
 - **The count** is every Échange with that friend, in both directions (they own the copy or I do), in any state.
 - **A tinted dot after « Échanges • N »** while one of those Échanges is unread on my side. It follows the same
-  rule as the dot on a row (see « Not done » below).
-- **The page has two sections**, as « Toutes les transactions » has: « En cours » (requested, accepted, confirmed),
-  then « Terminés » (returned, declined, cancelled). Each is sorted by last action, newest first. An empty section
-  is not shown.
+  rule as the dot on a row (see « Corrected on 2027-01-02 » below).
+- **The page has two sections**, as « Toutes les transactions » has: « En cours » (requested, accepted, and a
+  confirmed loan), then « Terminés » (returned, declined, cancelled, and a confirmed gift or sale). Each is sorted
+  by last action, newest first. An empty section is not shown.
 - **The rows are `TransactionCellView` unchanged**, sentence included (« Vous souhaitez l'emprunter à Camille »),
   even though it repeats the name and stays in the present tense for a finished Échange. One cell for the whole app.
 - A row opens the Échange screen on the profile's navigation path. Back returns to the Échanges tab.
@@ -55,7 +55,7 @@ transactions », mixed with everyone else's. Now a friend's profile has a fourth
   `ScrollViewReader`. A `SpatialTapGesture` picks a word in the scrolling row, through `LensTabTrack.index(at:)`.
   `wordPadding(_:)` sets the room around each word; the profile asks for `.small`.
 - `UserTransaction.isRead(by:)` (`UserTransaction+ReadStatus.swift`) holds the rule `TransactionCellView` had
-  inline, so the row and the tab's dot share it. Behaviour unchanged.
+  inline, so the row and the tab's dot share it.
 - `UserTransaction.mock(...)` for previews and tests.
 - Strings, fr and en: `user.tab.transactions`, `user.tab.transactions %lld`,
   `user.tab.transactions.accessibility %lld`, `user.tab.transactions.unread`, `user.transactions.current`,
@@ -64,11 +64,28 @@ transactions », mixed with everyone else's. Now a friend's profile has a fourth
   newest first, empty, the unread rule on my side only), `UserProfileTabTests` (four pages for a friend, three for
   me), `LensTabTrackTests` (a tap picks the word under it), `ProfileHeaderCollapseTests` on the new signature.
 
+## Corrected on 2027-01-02
+
+Both rules were checked in inventaire.io's source (`server/models/transaction.ts`,
+`server/controllers/transactions/lib/transactions.ts`).
+
+- **The unread dot was inverted.** `read.<role> = true` means that side has read: a message or a state change sets
+  its author's side to `true` and the other one to `false`. `UserTransaction.isRead(by:)` now returns my side's flag
+  as it is, and `true` for someone on neither side.
+- **Opening an Échange marks it as read**: `TransactionModel.markAsRead` (`TransactionModel+ReadStatus.swift`), my
+  side only, optimistic, through `PUT /api/transactions/mark-as-read`. Nothing is sent when it is read already. A
+  failure puts the dot back and shows nothing (`optimistic(…, reportsFailure: false)`). `TransactionDetailView` asks
+  on opening and again when a sync brings a new `_rev`, so a refusal is not asked again in a loop.
+- **A confirmed gift or sale is finished.** inventaire.io accepts `returned` on a `lending` transaction only, so
+  « Terminer » always failed on the two others. `TransactionState.isFinished(for:)` and
+  `TransactionStateMachine.available(for:from:role:)` now take the type: a confirmed gift or sale goes to
+  « Terminés » and its screen has no action bar. A loan is unchanged.
+- The web-service calls of `TransactionModel` moved to `TransactionModel+Requests.swift`.
+
 ## Not done / owed
 
-- **`isRead` may be inverted.** The rule says "read" when my side's server `read` flag is `false`, while the app
-  creates its requests with `requester: true`. The dot may show on Échanges that are read, on the rows and on the
-  tab. Kept as is; to check against inventaire.io.
+- The three corrections above are covered by unit tests only: not seen on a simulator, e2e was not run, nothing was
+  sent to inventaire.io.
 - **SwiftLint against CLAUDE.md**: `explicit_type_interface` makes `UserTransactionsTabTitle` write
   `@Environment(UserModel.self) private var userModel: UserModel`, which CLAUDE.md's "no type annotation on SwiftUI
   environments" forbids. One of the two has to give.

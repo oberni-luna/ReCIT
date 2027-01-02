@@ -12,6 +12,10 @@ Shipping it to the Play Store is #20.
 Left out on purpose: Wikidata ([0070](0070-wikidata-account-and-editing.md)) and 0075's lens. The tabs are a plain
 sliding capsule.
 
+> Since [0120](0120-android-wikidata-editing.md), Wikidata works and people are edited too. Since
+> [0125](0125-android-transactions.md), a friend's profile has a fourth tab, « Échanges • N ». Since
+> [0118](0118-android-in-english.md), the app is also in English.
+
 ## What it does
 
 **A friend's profile** opens on a header holding their picture at 96 dp and their name. Under it, a capsule:

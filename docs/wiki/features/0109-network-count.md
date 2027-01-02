@@ -1,7 +1,7 @@
 # How big my network is, under Réseau's title
 
 Closed on 2026-12-21, task [#202](https://github.com/oberni-luna/ReCIT/issues/202), PR #211, sprint « Réseau ».
-iOS only.
+iOS only; the Android port is [0126](0126-android-network-counts-and-menus.md).
 
 Réseau says how many books and lists my network holds, mine included: « 1 236 livres • 17 listes »
 (« 1,236 books • 17 lists »). The same line on Activité, Ami·es and Groupes.
@@ -41,6 +41,5 @@ Réseau says how many books and lists my network holds, mine included: « 1 236 
 
 ## Not done
 
-- Android.
 - Seen only through the build and the unit tests: whether iOS 26 draws a blank line for an empty subtitle is
   still to be checked on screen.

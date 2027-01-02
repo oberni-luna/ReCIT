@@ -11,6 +11,9 @@ were scaffolding and were never committed; they were numbered past every number 
 The one 1.7.0 change not ported is the duplicates review's lighter re-read after a merge (`82c639f`): Android has no
 duplicates review ([0051](0051-edition-duplicates.md)).
 
+> Since [0128](0128-android-edition-duplicates.md), Android has the duplicates review, and reads the editions it holds
+> again once a day. Since [0118](0118-android-in-english.md), the app is also in English.
+
 ## What it does
 
 **The removal swipes are red.** « Retirer de … » on an étagère and in « Ranger mes livres », and « Supprimer » on the
@@ -58,6 +61,15 @@ comment is written. Both ways in add one book and close, and the list lands on i
   A book the list holds raises « Ce livre est déjà dans « … » », with « Le voir » and « Continuer ». An unknown
   edition, or one without a work, is said on the row and nothing more.
 - From either, an edition of several works asks « Laquelle ajouter à « … » ? », with « Toutes les œuvres » last.
+
+**Since 2027-01-02, a lookup that failed can be retried** (bug fix, task
+[#155](https://github.com/oberni-luna/ReCIT/issues/155), PR [#265](https://github.com/oberni-luna/ReCIT/pull/265)). In
+the list's scanner, a failure, a lookup of more than ten seconds or an edition that came back without its works now says
+« Introuvable pour l'instant », with « Réessayer », which looks the same barcode up again (`ListScanFinding`,
+`ListScanSession.retry`). A barcode inventaire.io does not know keeps its message, without a button. An edition that
+really has no work offers a retry that never succeeds, as on iOS. The same fix ports
+[0078](0078-book-row-names-three-authors.md): every `BookRow` names three authors at most, then « et N autres »
+(`AuthorNamesSummary`). Covered by `ListScanSessionTest` and `AuthorNamesSummaryTest`; not seen on screen in the task.
 
 **Moving to another list.** « Déplacer dans une autre liste » opens a menu of the user's other lists of the same
 type, sorted by name. A list that already holds the book is greyed, with « Déjà dans cette liste » under its name.

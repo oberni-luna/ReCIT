@@ -30,5 +30,6 @@ the line limit.
 ## Not done
 
 - `ShelfFocusBookCell`, the book screen and the lists still show every name.
-- Android: its `BookRow` already cuts the authors to one line with an ellipsis, so it was left as it is.
+- Android: its `BookRow` cut the authors to one line with an ellipsis, so it was left as it was. Since #155 it names
+  three authors at most too, see [0062](0062-android-catches-up-with-1-7-0.md).
 - Installed on an iPhone. No screenshot was taken and e2e was not run.

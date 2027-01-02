@@ -96,5 +96,5 @@ was shipped, struck where it no longer holds.
 - **`EditWorkView`** still carries the Wikidata footer (`edit_work.wikidata_help`) for a work it no longer
   receives.
 - **Dark mode of the sheet** is Wikimedia's own. Figma `W2` is light only.
-- **Android** not ported.
+- **Android**: the editing ported since in [0120](0120-android-wikidata-editing.md); no account linking there.
 - **e2e not run.**

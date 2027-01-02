@@ -56,76 +56,58 @@ struct ShelvesContent: View {
     var body: some View {
         GeometryReader { geo in
             let cardWidth: CGFloat = ShelfCardMetrics.carouselCardWidth(containerWidth: geo.size.width)
-            ScrollView {
-                if syncState != .synced {
-                    InventorySyncBanner(title: "sync.inventory.mine.title", state: syncState)
-                        .padding(.all, .medium)
-                        // The inventory's page is white, so the card is the secondary
-                        // grey that lists sit on — the maquette's white on grey, inverted.
-                        .background(.backgroundSecondary)
-                        .clipShape(.rect(cornerRadius: DesignSystem.CornerRadius.medium))
-                        .padding(.horizontal, .medium)
-                        .padding(.top, .small)
-                        .accessibilityIdentifier("e2e.shelves.syncBanner")
-                }
-
+            Group {
                 // Held back until the first sync is over: a store still filling would tell a
                 // reader with three hundred books to go and scan them.
                 if syncState == .synced && myItems.isEmpty && shelves.isEmpty {
-                    PaintedEmptyStateView(
-                        .strandgade,
-                        title: "empty_state.inventory.title",
-                        message: "empty_state.inventory.message"
-                    )
-                    .primaryAction(
-                        .init(
-                            title: "empty_state.action.scan_book",
-                            accessibilityIdentifier: AccessibilityID.scan
-                        ) {
-                            sortFlow.presentScanning()
-                        }
-                    )
-                    .secondaryAction(
-                        .init(
-                            title: "empty_state.action.search_book",
-                            accessibilityIdentifier: AccessibilityID.search
-                        ) {
-                            router.openSearch()
-                        }
-                    )
-                    .padding(.vertical, .large)
-                    // Centred in the page when it fits, from the top when Dynamic Type makes it
-                    // taller than the screen.
-                    .frame(minHeight: geo.size.height)
-                } else {
-                    ShelfSectionHeader(
-                        title: String(localized: "shelves.header"),
-                        actionTitle: String(localized: "action.add"),
-                        action: { isCreatingShelf = true }
-                    )
-                    .padding(.top, .medium)
-                    // One or the other, never both: with no étagère there is nothing to
-                    // page through, so the empty shelf stands in place of the carousel.
-                    if shelves.isEmpty {
-                        // Books, and no étagère to put them on: the card asks to arrange them.
-                        if syncState == .synced {
-                            ShelfEmptyStateView(width: cardWidth) {
-                                sortFlow.presentSorting()
+                    ScrollView {
+                        PaintedEmptyStateView(
+                            .strandgade,
+                            title: "empty_state.inventory.title",
+                            message: "empty_state.inventory.message"
+                        )
+                        .primaryAction(
+                            .init(
+                                title: "empty_state.action.scan_book",
+                                accessibilityIdentifier: AccessibilityID.scan
+                            ) {
+                                sortFlow.presentScanning()
                             }
-                            .accessibilityIdentifier(AccessibilityID.emptyCard)
-                            // Centred: alone on the screen, a card parked where the
-                            // carousel's first one would be read as off-centre. The
-                            // first real étagère lands a little further left, at the
-                            // same height — a sideways step, not a jump.
-                            .frame(maxWidth: .infinity)
-                        }
-                    } else {
-                        shelvesCarousel(cardWidth: cardWidth)
+                        )
+                        .secondaryAction(
+                            .init(
+                                title: "empty_state.action.search_book",
+                                accessibilityIdentifier: AccessibilityID.search
+                            ) {
+                                router.openSearch()
+                            }
+                        )
+                        .padding(.vertical, .large)
+                        // Centred in the page when it fits, from the top when Dynamic Type makes it
+                        // taller than the screen.
+                        .frame(minHeight: geo.size.height)
                     }
-
-                    ShelfSectionHeader(title: String(localized: "shelves.all_books_header \(myItems.count)"))
-                        .padding(.top, .large)
-                    allBooksList(columns: Self.allBooksColumnCount(containerWidth: geo.size.width))
+                } else {
+                    // A `List`, never a `LazyVStack`: a stack estimates the height of the rows it
+                    // has not built. With rows of uneven heights, SwiftUI laid the page out with
+                    // the estimate then the real height, forever, behind a book and its author,
+                    // and the app froze.
+                    List {
+                        Group {
+                            VStack {
+                                shelvesHeader(cardWidth: cardWidth)
+                            }
+                            .frame(maxWidth: .infinity)
+                            .padding(.bottom, .small)
+                            .labelStyle(.compact)
+                            allBooksRows(columns: Self.allBooksColumnCount(containerWidth: geo.size.width))
+                        }
+                        .listRowInsets(.init())
+                        .listRowSeparator(.hidden)
+                        .listRowBackground(DesignSystem.Color.backgroundDefault.color)
+                    }
+                    .listStyle(.plain)
+                    .environment(\.defaultMinListRowHeight, 0)
                 }
             }
             // Frozen while a shelf is being scrubbed, so the slide can't scroll the page.
@@ -172,19 +154,63 @@ struct ShelvesContent: View {
         containerWidth > twoColumnThreshold ? 2 : 1
     }
 
+    /// What stands above the books: the sync's banner, and the étagères with their header.
+    @ViewBuilder
+    private func shelvesHeader(cardWidth: CGFloat) -> some View {
+        if syncState != .synced {
+            InventorySyncBanner(title: "sync.inventory.mine.title", state: syncState)
+                .padding(.all, .medium)
+                // The inventory's page is white, so the card is the secondary
+                // grey that lists sit on — the maquette's white on grey, inverted.
+                .background(.backgroundSecondary)
+                .clipShape(.rect(cornerRadius: DesignSystem.CornerRadius.medium))
+                .padding(.horizontal, .medium)
+                .padding(.top, .small)
+                .accessibilityIdentifier(AccessibilityID.syncBanner)
+        }
+
+        ShelfSectionHeader(
+            title: String(localized: "shelves.header"),
+            actionTitle: String(localized: "action.add"),
+            action: { isCreatingShelf = true }
+        )
+        .padding(.top, .medium)
+        // One or the other, never both: with no étagère there is nothing to
+        // page through, so the empty shelf stands in place of the carousel.
+        if shelves.isEmpty {
+            // Books, and no étagère to put them on: the card asks to arrange them.
+            if syncState == .synced {
+                ShelfEmptyStateView(width: cardWidth) {
+                    sortFlow.presentSorting()
+                }
+                .accessibilityIdentifier(AccessibilityID.emptyCard)
+                // Centred: alone on the screen, a card parked where the
+                // carousel's first one would be read as off-centre. The
+                // first real étagère lands a little further left, at the
+                // same height — a sideways step, not a jump.
+                .frame(maxWidth: .infinity)
+            }
+        } else {
+            shelvesCarousel(cardWidth: cardWidth)
+        }
+
+        ShelfSectionHeader(title: String(localized: "shelves.all_books_header \(myItems.count)"))
+            .padding(.top, .large)
+    }
+
     /// Every book I own, newest first. One column on a phone; side by side, one rule under each
     /// row, on a wide screen. No swipe on either: a book leaves an étagère from the étagère's
     /// own screen, and the cell's menu covers the rest.
     @ViewBuilder
-    private func allBooksList(columns: Int) -> some View {
+    private func allBooksRows(columns: Int) -> some View {
         if columns > 1 {
-            LazyVStack(alignment: .leading, spacing: 0) {
-                // Keyed on the row's first book by its persistent id, which stays readable on a
-                // copy deleted mid-sync where its `_id` would not (issue 0065).
-                ForEach(bookRows(columns: columns), id: \.first?.id) { row in
+            // Keyed on the row's first book by its persistent id, which stays readable on a
+            // copy deleted mid-sync where its `_id` would not (issue 0065).
+            ForEach(bookRows(columns: columns), id: \.first?.id) { row in
+                VStack(alignment: .leading, spacing: 0) {
                     HStack(alignment: .top, spacing: 0) {
                         ForEach(row) { item in
-                            bookLink(item)
+                            bookButton(item)
                         }
                         // A short last row keeps its book in the first column, at its width.
                         if row.count < columns {
@@ -196,9 +222,9 @@ struct ShelvesContent: View {
                 }
             }
         } else {
-            LazyVStack(alignment: .leading, spacing: 0) {
-                ForEach(myItems) { item in
-                    bookLink(item)
+            ForEach(myItems) { item in
+                VStack(alignment: .leading, spacing: 0) {
+                    bookButton(item)
                     Divider()
                         .padding(.leading, .medium)
                 }
@@ -213,8 +239,11 @@ struct ShelvesContent: View {
         }
     }
 
-    private func bookLink(_ item: InventoryItem) -> some View {
-        NavigationLink(value: NavigationDestination.book(anchor: .item(item))) {
+    /// A button rather than a `NavigationLink`, to which a list row adds a chevron.
+    private func bookButton(_ item: InventoryItem) -> some View {
+        Button {
+            path.append(NavigationDestination.book(anchor: .item(item)))
+        } label: {
             InventoryCell(
                 item: item,
                 filterParameter: .userInventory,
@@ -232,5 +261,6 @@ private extension ShelvesContent {
         static let emptyCard: String = "e2e.shelves.emptyCard"
         static let scan: String = "e2e.shelves.empty.scan"
         static let search: String = "e2e.shelves.empty.search"
+        static let syncBanner: String = "e2e.shelves.syncBanner"
     }
 }

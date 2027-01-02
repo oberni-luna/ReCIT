@@ -50,12 +50,10 @@
     <string name="welcome_tagline">Tes livres, et ceux qui voyagent.</string>
     <string name="welcome_pitch">Organise tes livres, partage-les avec tes proches.</string>
     <string name="welcome_link_waiting">Connecte-toi pour ouvrir ce lien.</string>
-    <string name="welcome_footnote">Ton compte et tes livres sont hébergés par inventaire.io, la base open data.</string>
 
     <!-- Sign in -->
     <string name="login_button_signin">Se connecter</string>
     <string name="login_button_create_account">Créer un compte</string>
-    <string name="login_subtitle">Connecte-toi à ton compte inventaire.io.</string>
     <string name="login_username">Nom d\'utilisateur·ice</string>
     <string name="login_password">Mot de passe</string>
     <string name="login_button_forgot_password">Mot de passe oublié ?</string>
@@ -66,10 +64,7 @@
     <string name="auth_error_generic">Désolé, le serveur ne répond pas. Peux-tu réessayer plus tard\u202F?</string>
 
     <!-- Sign up -->
-    <string name="signup_subtitle">Tu crées un compte sur inventaire.io : c\'est là que tes livres seront hébergés.</string>
     <string name="signup_email">Adresse e-mail</string>
-    <string name="signup_button_create">Créer mon compte</string>
-    <string name="signup_footnote">En continuant, tu acceptes les conditions d\'inventaire.io.</string>
     <string name="signup_error_username_taken">Ce nom d\'utilisateur·ice est déjà pris.</string>
     <string name="signup_error_username_invalid">Ce nom d\'utilisateur·ice ne peut pas être utilisé. Essaies-en un autre.</string>
     <string name="signup_error_email_taken">Un compte utilise déjà cette adresse e-mail.</string>

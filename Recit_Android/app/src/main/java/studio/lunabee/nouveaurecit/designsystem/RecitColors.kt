@@ -146,6 +146,7 @@ object Primitive {
     val Green800: Color = Color(0xFF3A5A40)
     val Green900: Color = Color(0xFF344E41)
     val Red100: Color = Color(0xFFF1E4DB)
+    val Red200: Color = Color(0xFFFFA399)
     val Red400: Color = Color(0xFFE14D4D)
     val Red800: Color = Color(0xFF821F1F)
     val Yellow300: Color = Color(0xFFFDF1A8)

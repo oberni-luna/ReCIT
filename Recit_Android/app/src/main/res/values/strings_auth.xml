@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The account screen, on the wall of covers (feature 0115). French values of ReCIT_iOS/Localizable.xcstrings,
+  keys with '.' turned into '_'.
+-->
+<resources>
+    <string name="welcome_button_join">Rejoindre Ex-libris</string>
+    <string name="auth_welcome_footnote">Les derniers livres partagés sur inventaire.io\u00A0: la base open data, qui héberge ton compte, tes livres et ceux de tes proches.</string>
+
+    <string name="auth_button_continue">Continuer</string>
+    <string name="auth_password_reveal">Voir</string>
+    <string name="auth_password_reveal_accessibility">Afficher le mot de passe</string>
+    <string name="auth_password_hide">Masquer</string>
+    <string name="auth_password_hide_accessibility">Masquer le mot de passe</string>
+    <string name="auth_signup_footnote">Ton compte et tes livres sont hébergés par inventaire.io. En continuant, tu acceptes ses conditions.</string>
+</resources>

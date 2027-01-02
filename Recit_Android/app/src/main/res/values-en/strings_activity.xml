@@ -5,7 +5,6 @@
 -->
 <resources>
     <string name="network_segment_activity">Activity</string>
-    <string name="network_add_friend">Add a friend</string>
 
     <!-- À la une -->
     <string name="activity_featured_caption">Book of the month</string>

@@ -10,9 +10,7 @@
 
     <!-- The Groupes segment -->
     <string name="groups_invitations">Invitations</string>
-    <string name="groups_mine">My groups</string>
     <string name="groups_requests_sent">Requests sent</string>
-    <string name="groups_find">Find a group</string>
     <string name="groups_create">Create a group</string>
     <string name="groups_empty_title">No group yet</string>
     <string name="groups_empty_message">A group brings together readers who pool their books: a club, a family, a building. Join one, or create yours.</string>

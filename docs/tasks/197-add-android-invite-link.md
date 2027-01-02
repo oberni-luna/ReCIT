@@ -1,6 +1,6 @@
 ---
 issue: 197
-status: to-test
+status: to-close
 wiki: [[network]], [[android]], [[0108-personal-invite-link]]
 note: Android catch-up with iOS, asked by Olivier on 2027-01-02, to run unattended. Spec written by Claude from the iOS feature docs, without a question round.
 created: 2027-01-02
@@ -41,6 +41,9 @@ Rules shared by the sprint:
 - Build: `:app:assembleDebug :app:testDebugUnitTest` green, 829 tests.
 
 ## Review
+
+- Round `validation`, one verifier, four lenses: one finding, fixed, re-verified clean.
+- 🟡 correctness: an unreadable `exlibris://invite/…` was queued as a waiting link, so the welcome screen asked to sign in for nothing and a valid waiting link was lost. `MainActivity.receive` queues only what `DeepLink.parse` reads.
 
 ## Verification
 

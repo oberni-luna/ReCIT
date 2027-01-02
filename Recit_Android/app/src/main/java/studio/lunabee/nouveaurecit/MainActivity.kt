@@ -50,15 +50,17 @@ class MainActivity : ComponentActivity() {
 
     /**
      * Hands the shell the URL [intent] carries. One on the links' domain that is no link at all goes straight to the
-     * same page on inventaire.io in the browser, signed in or not, as it would without the app, and never waits.
+     * same page on inventaire.io in the browser, signed in or not, as it would without the app, and never waits. Any
+     * other URL that is no link — an `exlibris://invite/…` no username can be read from — is dropped.
      */
     private fun receive(intent: Intent?) {
         val url: String = intent?.dataString ?: return
-        val webUrl: String? = url.takeIf { DeepLink.parse(it) == null }?.let(DeepLink::inventaireUrl)
-        if (webUrl == null) {
+        if (DeepLink.parse(url) != null) {
             (application as RecitApplication).container.incomingLinks.receive(url)
         } else {
-            runCatching { startActivity(Intent(Intent.ACTION_VIEW, webUrl.toUri())) }
+            DeepLink.inventaireUrl(url)?.let { webUrl: String ->
+                runCatching { startActivity(Intent(Intent.ACTION_VIEW, webUrl.toUri())) }
+            }
         }
     }
 }

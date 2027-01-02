@@ -32,13 +32,16 @@ struct UserItemCellView: View {
                         .textStyle(.content400Bold)
                         .foregroundStyle(.foregroundDefault)
 
-                    HStack(alignment: .firstTextBaseline, spacing: .small) {
-                        Text("inventory.item.since_date \(item.created.formatted(date: .abbreviated, time: .omitted))")
-                            .textStyle(.content300)
-                            .foregroundStyle(.foregroundSecondary)
-
-                        item.transaction.label
-                            .labelStyle(.tag)
+                    // Neither ever wraps: the tag goes under the date when both do not fit on a line.
+                    ViewThatFits(in: .horizontal) {
+                        HStack(alignment: .firstTextBaseline, spacing: .small) {
+                            UserItemSinceDate(date: item.created)
+                            UserItemTransactionTag(transaction: item.transaction)
+                        }
+                        VStack(alignment: .leading, spacing: .xSmall) {
+                            UserItemSinceDate(date: item.created)
+                            UserItemTransactionTag(transaction: item.transaction)
+                        }
                     }
                 }
             }

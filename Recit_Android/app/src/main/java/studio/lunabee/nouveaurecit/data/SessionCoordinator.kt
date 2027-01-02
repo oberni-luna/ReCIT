@@ -74,12 +74,12 @@ class SessionCoordinator(
         sync(SyncStatus.Domain.Groups) { groups.syncMyGroups(me.id) }
         sync(SyncStatus.Domain.Lists) { lists.syncLists(me) }
         sync(SyncStatus.Domain.Transactions) { transactions.syncTransactions() }
-        // Outside the tracking: the Lists tab's placeholder waits on my lists alone.
+        // On its own: the Lists tab shows my lists without waiting for these.
         // After the groups: their members are read from those held in memory.
-        runCatching {
+        sync(SyncStatus.Domain.NetworkLists) {
             val myGroups: List<ReaderGroup> = groups.myGroups.first().mine
             lists.syncNetworkLists(NetworkListCreators.of(users.friends().map { it.id }, myGroups, me.id))
-        }.onFailure { Log.w(TAG, "network lists", it) }
+        }
         syncFriendsInventories()
     }
 

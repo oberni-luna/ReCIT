@@ -1,6 +1,6 @@
 ---
 issue: 250
-status: todo
+status: to-test
 wiki: [[platform-and-design]], [[android]], [[0106-painted-empty-screens]]
 note: Android catch-up with iOS, asked by Olivier on 2027-01-02, to run unattended. Spec written by Claude from the iOS feature docs, without a question round.
 created: 2027-01-02
@@ -32,8 +32,20 @@ Rules shared by the sprint:
 
 ## Implementation
 
+stacked on: wa/248-add-counts-and-menus-to-android-reseau @ 7b214ba3, wa/247-add-people-and-lists-to-android-search @ 40d51ffb
+
+- `ui/common/emptystate/`, `FullScreenPicture.kt`, `FullScreenCaption.kt`. Paintings in `drawable-nodpi` (WebP), walnut frame in `drawable-night-nodpi`, 1.9 MB in all.
+- Against flashes: a painted state fades in after 150 ms; Listes waits for my network's lists (`SyncStatus.Domain.NetworkLists`), Activité for friends and groups.
+- Keys removed from `values/`, to remove from #244's `values-en/` by whichever lands second: `shelf_empty_scan_{heading,body}`, `shelf_empty_action_{search,scan}_{title,detail}`, `lists_empty_body`, `lists_empty_explain_{title,shelf,list}`, `lists_empty_action_create_detail`, `inventory_search_recents_empty_{title,message}`, `inventory_search_friends_section_invite_{title,detail}`, `groups_empty_{title,message}`, `network_profile_network_empty`.
+- e2e: the Activité step reads `e2e.activity.empty.addFriends`. Compiled, not run.
+- Divergences from iOS: a publisher list keeps the plain empty state; painting titles in a synthesized italic; the Plein écran opens without the zoom out of the frame; a list whose works are still being fetched is blank.
+- Doubt: an empty étagère opened from a link over another overlay opens the scanner under the link dialog.
+- Build: `:app:assembleDebug :app:testDebugUnitTest :e2e:assembleDebug` green, 866 tests.
+
 ## Review
 
 ## Verification
+
+Build and unit tests only. On screen: see the sprint test branch run.
 
 ## Feedback

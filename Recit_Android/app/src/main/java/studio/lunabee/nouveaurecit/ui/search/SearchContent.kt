@@ -3,10 +3,13 @@ package studio.lunabee.nouveaurecit.ui.search
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -48,16 +51,20 @@ import studio.lunabee.nouveaurecit.designsystem.TintedTextButton
 import studio.lunabee.nouveaurecit.designsystem.groupedCell
 import studio.lunabee.nouveaurecit.ui.common.BookRow
 import studio.lunabee.nouveaurecit.ui.common.LargeTitleRefreshBox
+import studio.lunabee.nouveaurecit.ui.common.emptystate.EmptyStatePainting
+import studio.lunabee.nouveaurecit.ui.common.emptystate.PaintedEmptyState
+import studio.lunabee.nouveaurecit.ui.common.emptystate.PaintedEmptyStatePage
 import studio.lunabee.nouveaurecit.ui.navigation.BookAnchor
 import studio.lunabee.nouveaurecit.ui.navigation.Destination
 
 /**
  * `SearchContent` (features 0014, 0037): what the Recherche tab shows for each [SearchPhase] — at
- * rest the recents, then what the phone holds — books, lists, friends, groups (iOS feature 0098) —, the
+ * rest the recents, or a painting without any (feature 0106), then what the phone holds — books, lists, friends, groups (iOS feature 0098) —, the
  * three suggestions, and inventaire.io's results closed by « Ajouter une édition ».
  *
  * Every section is an inset-grouped card on [RecitColors.backgroundGrouped] (feature 0039).
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun SearchContent(
     phase: SearchPhase,
@@ -76,11 +83,13 @@ internal fun SearchContent(
 ) {
     val shownRecents: List<String> = if (phase == SearchPhase.Recents) recents else emptyList()
     if (phase == SearchPhase.Recents && shownRecents.isEmpty()) {
-        Box(Modifier.fillMaxSize().background(RecitTheme.colors.backgroundGrouped), contentAlignment = Alignment.Center) {
-            EmptyState(
-                title = stringResource(R.string.inventory_search_recents_empty_title),
-                message = stringResource(R.string.inventory_search_recents_empty_message),
-                icon = Icons.Default.Search,
+        // Above the keyboard, which leaves no room for the painting.
+        PaintedEmptyStatePage(Modifier.background(RecitTheme.colors.backgroundGrouped).imePadding().testTag("e2e.searchRecents.empty")) {
+            PaintedEmptyState(
+                painting = EmptyStatePainting.TallWindows,
+                title = stringResource(R.string.empty_state_search_title),
+                message = stringResource(R.string.empty_state_search_message),
+                showsPainting = !WindowInsets.isImeVisible,
             )
         }
         return

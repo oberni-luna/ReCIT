@@ -37,6 +37,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -70,6 +71,7 @@ import coil3.compose.AsyncImage
 import coil3.compose.AsyncImagePainter
 import coil3.request.ImageRequest
 import coil3.request.crossfade
+import coil3.size.Precision
 import studio.lunabee.nouveaurecit.R
 import studio.lunabee.nouveaurecit.designsystem.RecitTheme
 import studio.lunabee.nouveaurecit.designsystem.Spacing
@@ -80,8 +82,9 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /*
- * iOS `FullScreenCoverView` + `FullScreenCoverImage` (features 0029, 0081 and 0085), the Plein écran: a
- * book's cover, or a reader's, a group's or an author's photo, alone over the screen it opened from and
+ * iOS `FullScreenCoverView` + `FullScreenCoverImage` (features 0029, 0081, 0085 and 0106), the Plein écran: a
+ * book's cover, a reader's, a group's or an author's photo, or an empty screen's painting with its caption, alone
+ * over the screen it opened from and
  * fitted to the whole of it. That screen shows through blurred under the theme's veil, or is hidden by
  * the veil made opaque when there is no blur to be had ([FullScreenBackdrop]). Double-tap to fill the
  * screen and again to fit it, pinch to look closer, drag to move around a magnified picture, swipe a
@@ -92,7 +95,7 @@ import kotlin.math.roundToInt
  * The memory-cache key the picture a Plein écran opens from is stored under, so that the Plein écran can
  * draw it on its first frame while the full-size image loads.
  */
-internal fun fullScreenMemoryCacheKey(url: String): String = "full-screen:$url"
+internal fun fullScreenMemoryCacheKey(url: String): String = FullScreenPicture.Remote(url).memoryCacheKey
 
 /** How long the veil behind the picture takes to come in, as on iOS. */
 private const val BackdropFadeMillis: Int = 300
@@ -103,6 +106,17 @@ private val BackdropBlurRadius: Dp = 30.dp
 /** The Plein écran of [url], which TalkBack reads as [contentDescription] — « Couverture », « Photo ». */
 @Composable
 internal fun FullScreenCoverDialog(url: String, contentDescription: String, onDismiss: () -> Unit) {
+    FullScreenCoverDialog(picture = FullScreenPicture.Remote(url), contentDescription = contentDescription, onDismiss = onDismiss)
+}
+
+/** The Plein écran of [picture], over its [caption] when it has one. */
+@Composable
+internal fun FullScreenCoverDialog(
+    picture: FullScreenPicture,
+    contentDescription: String,
+    onDismiss: () -> Unit,
+    caption: FullScreenCaption? = null,
+) {
     CoversTabs()
     Dialog(
         onDismissRequest = onDismiss,
@@ -117,7 +131,8 @@ internal fun FullScreenCoverDialog(url: String, contentDescription: String, onDi
         )
         ImmersiveDialogWindow(window = window, view = view, isDark = RecitTheme.colors.isDark)
         FullScreenCover(
-            url = url,
+            picture = picture,
+            caption = caption,
             contentDescription = contentDescription,
             backdrop = backdrop,
             onBackdropLevel = { level ->
@@ -176,11 +191,13 @@ private fun Window.blurBehind(radius: Int) {
 
 /**
  * The picture over the veil. [onBackdropLevel] is told how far in the veil is, from 0 to 1, each time
- * that changes — fading in, then out with a swipe down —, for the blur behind to follow it.
+ * that changes — fading in, then out with a swipe down —, for the blur behind to follow it. A [caption] hangs from
+ * the fitted picture's bottom edge, which leaves it room; it steps aside while the picture is magnified.
  */
 @Composable
 private fun FullScreenCover(
-    url: String,
+    picture: FullScreenPicture,
+    caption: FullScreenCaption?,
     contentDescription: String,
     backdrop: FullScreenBackdrop,
     onBackdropLevel: (Float) -> Unit,
@@ -198,17 +215,24 @@ private fun FullScreenCover(
     var screen: Size by remember { mutableStateOf(Size.Zero) }
     var intrinsic: Size by remember { mutableStateOf(Size.Unspecified) }
     var loading: Boolean by remember { mutableStateOf(true) }
+    var captionHeight: Int by remember { mutableIntStateOf(0) }
     val fade: Animatable<Float, *> = remember { Animatable(0f) }
 
     LaunchedEffect(Unit) {
         fade.animateTo(1f, tween(BackdropFadeMillis, easing = LinearOutSlowInEasing))
     }
-    LaunchedEffect(intrinsic, screen) {
+    // Kept free above the picture as well as under it, so the picture stays centred.
+    val captionGap: Float = with(LocalDensity.current) { Spacing.large.toPx() }
+    val captionReserve: Float = if (caption == null) 0f else (captionHeight + captionGap).coerceAtMost(screen.height / 3f)
+    val fitted: Size = remember(intrinsic, screen, captionReserve) {
         if (intrinsic.isSpecified && intrinsic.minDimension > 0f && screen.minDimension > 0f) {
-            val fitted: Size = intrinsic.times(ContentScale.Fit.computeScaleFactor(intrinsic, screen))
-            zoom = zoom.measure(fitted = fitted, screen = screen)
+            val room = Size(screen.width, screen.height - 2 * captionReserve)
+            intrinsic.times(ContentScale.Fit.computeScaleFactor(intrinsic, room))
+        } else {
+            Size.Zero
         }
     }
+    LaunchedEffect(fitted, screen) { zoom = zoom.measure(fitted = fitted, screen = screen) }
 
     // Followed at once under a finger, eased when a gesture ends or a double tap toggles.
     val shown: CoverZoom = zoom.pinching(pinch).panning(pan)
@@ -217,6 +241,7 @@ private fun FullScreenCover(
     val scale: Float by animateFloatAsState(shown.scale, floatSpec, label = "coverScale")
     val offset: Offset by animateOffsetAsState(shown.offset, offsetSpec, label = "coverOffset")
     val swiped: Float by animateFloatAsState(swipe, floatSpec, label = "coverSwipe")
+    val captionAlpha: Float by animateFloatAsState(if (shown.isZoomed) 0f else 1f, label = "captionAlpha")
     // Read where it is drawn, and by the blur behind, so the fade and the swipe redraw and recompose nothing.
     val backdropLevel: () -> Float = {
         val swipeFade: Float = if (screen.height > 0f) (swiped / screen.height * 2f).coerceIn(0f, 1f) else 0f
@@ -228,11 +253,10 @@ private fun FullScreenCover(
     }
 
     val context = LocalContext.current
-    val request: ImageRequest = remember(url) {
+    val request: ImageRequest = remember(picture) {
         ImageRequest.Builder(context)
-            .data(ImageUrl.fullScreen(url))
-            .placeholderMemoryCacheKey(fullScreenMemoryCacheKey(url))
-            .size(coil3.size.Size.ORIGINAL)
+            .fullScreen(picture)
+            .placeholderMemoryCacheKey(picture.memoryCacheKey)
             .crossfade(true)
             .build()
     }
@@ -318,11 +342,23 @@ private fun FullScreenCover(
                         scaleY = scale
                         translationX = offset.x
                         translationY = offset.y + swiped
-                    },
+                    }
+                    .padding(vertical = with(LocalDensity.current) { captionReserve.toDp() }),
             )
             if (loading) {
                 CircularProgressIndicator(color = RecitTheme.colors.foregroundSecondary)
             }
+        }
+        if (caption != null) {
+            FullScreenCaptionText(
+                caption = caption,
+                modifier = Modifier
+                    .onSizeChanged { captionHeight = it.height }
+                    .graphicsLayer {
+                        alpha = if (fitted == Size.Zero) 0f else captionAlpha * backdropLevel()
+                        translationY = (screen.height + fitted.height) / 2f + captionGap + swiped
+                    },
+            )
         }
         Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing), contentAlignment = Alignment.TopEnd) {
             // Light on the light veil, dark on the dark one: legible over either, and over the picture.
@@ -338,4 +374,12 @@ private fun FullScreenCover(
             }
         }
     }
+}
+
+/** The largest a shipped picture is, on its long side: asked for by name, since a `nodpi` one has no density to be drawn at its own size by. */
+private const val RESOURCE_LONG_SIDE: Int = 1600
+
+private fun ImageRequest.Builder.fullScreen(picture: FullScreenPicture): ImageRequest.Builder = when (picture) {
+    is FullScreenPicture.Remote -> data(ImageUrl.fullScreen(picture.url)).size(coil3.size.Size.ORIGINAL)
+    is FullScreenPicture.Resource -> data(picture.id).size(RESOURCE_LONG_SIDE).precision(Precision.INEXACT)
 }

@@ -171,4 +171,19 @@ object ShelfPalette {
     val ParchmentInk: Color = Color(0xFF3A2E24)
 }
 
+/** iOS's `paintingMat*` and `Shadow.painting*` tokens: a painting's mat and shades on an empty screen, in both appearances. */
+object PaintingPalette {
+    /** The off-white mat between a painting and its frame. */
+    val Mat: Color = Color(0xFFFAF8F3)
+
+    /** The hairline where the mat's bevel meets the painting. */
+    val MatBevel: Color = Color.Black.copy(alpha = 0.18f)
+
+    /** The frame's shade on the wall. */
+    val FrameShadow: Color = Color.Black.copy(alpha = 0.35f)
+
+    /** The frame's shade on the mat. */
+    val MatShadow: Color = Color.Black.copy(alpha = 0.3f)
+}
+
 val LocalRecitColors = staticCompositionLocalOf { RecitColors.Light }

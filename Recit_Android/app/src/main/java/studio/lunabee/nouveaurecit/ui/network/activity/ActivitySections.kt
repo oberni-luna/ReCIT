@@ -1,6 +1,5 @@
 package studio.lunabee.nouveaurecit.ui.network.activity
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -11,7 +10,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -19,16 +17,18 @@ import studio.lunabee.nouveaurecit.R
 import studio.lunabee.nouveaurecit.designsystem.RecitTheme
 import studio.lunabee.nouveaurecit.designsystem.Spacing
 import studio.lunabee.nouveaurecit.designsystem.SyncingInlineRow
+import studio.lunabee.nouveaurecit.ui.common.emptystate.EmptyStatePainting
+import studio.lunabee.nouveaurecit.ui.common.emptystate.PaintedEmptyState
+import studio.lunabee.nouveaurecit.ui.common.emptystate.PaintedEmptyStateAction
 import studio.lunabee.nouveaurecit.ui.navigation.BookAnchor
 import studio.lunabee.nouveaurecit.ui.navigation.Destination
 import studio.lunabee.nouveaurecit.ui.navigation.LocalTabRouter
 import studio.lunabee.nouveaurecit.ui.navigation.Navigator
 import studio.lunabee.nouveaurecit.ui.navigation.TabRouter
-import studio.lunabee.nouveaurecit.ui.search.SearchFriendsInvitationTag
 
 /**
  * `NetworkActivityView` + `ActivitySections`: Réseau › Activité — the syncing row while my network is first read
- * ([isSyncing]), the invitation's paper tag alone when I have neither friends nor groups ([activity] `null`),
+ * ([isSyncing]), a painting alone when I have neither friends nor groups ([activity] `null`),
  * else À la une, Nouveautés, the palmarès and Listes récentes, each left out when empty.
  */
 @Composable
@@ -39,13 +39,11 @@ internal fun ActivitySections(activity: NetworkActivity?, isSyncing: Boolean, na
             isSyncing -> item(key = "syncing") {
                 SyncingInlineRow(message = stringResource(R.string.sync_loading), modifier = Modifier.padding(horizontal = Spacing.medium))
             }
-            activity == null -> item(key = "invitation") {
-                Box(Modifier.fillMaxWidth().padding(vertical = Spacing.large), contentAlignment = Alignment.Center) {
-                    SearchFriendsInvitationTag(
-                        onClick = { navigator.push(Destination.AddFriends) },
-                        modifier = Modifier.testTag("e2e.activity.invitation"),
-                    )
-                }
+            activity == null -> item(key = "empty") {
+                NoNetwork(
+                    onAddFriends = { navigator.push(Destination.AddFriends) },
+                    onFindGroup = { navigator.push(Destination.FindGroups) },
+                )
             }
             else -> {
                 val featured: ActivityFeatured? = activity.featured
@@ -91,6 +89,17 @@ internal fun ActivitySections(activity: NetworkActivity?, isSyncing: Boolean, na
             }
         }
     }
+}
+
+@Composable
+private fun NoNetwork(onAddFriends: () -> Unit, onFindGroup: () -> Unit) {
+    PaintedEmptyState(
+        painting = EmptyStatePainting.DrawingRoom,
+        title = stringResource(R.string.empty_state_activity_title),
+        message = stringResource(R.string.empty_state_activity_message),
+        primary = PaintedEmptyStateAction(stringResource(R.string.network_add_friends), "e2e.activity.empty.addFriends", onAddFriends),
+        secondary = PaintedEmptyStateAction(stringResource(R.string.network_join_group), "e2e.activity.empty.findGroups", onFindGroup),
+    )
 }
 
 /** `ActivitySectionHeader`: a section's title, and what acts on it at the trailing edge — « Tout voir », or the palmarès' toggle. */

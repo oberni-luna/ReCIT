@@ -959,7 +959,7 @@ class E2EScenarioTest {
             "e2e.activity.latestBook" to "les nouveautés",
             "e2e.activity.podium.selection" to "le palmarès",
             "e2e.activity.list" to "les listes récentes",
-            "e2e.activity.invitation" to "l'invitation à ajouter des ami·es",
+            "e2e.activity.empty.addFriends" to "l'invitation à ajouter des ami·es",
         )
     }
 }

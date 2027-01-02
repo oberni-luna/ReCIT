@@ -13,10 +13,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -35,20 +32,21 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import studio.lunabee.nouveaurecit.R
 import studio.lunabee.nouveaurecit.designsystem.RecitSearchField
 import studio.lunabee.nouveaurecit.designsystem.RecitTheme
 import studio.lunabee.nouveaurecit.designsystem.SectionHeader
-import studio.lunabee.nouveaurecit.designsystem.ShelfPalette
 import studio.lunabee.nouveaurecit.designsystem.Spacing
 import studio.lunabee.nouveaurecit.designsystem.SyncingPlaceholder
-import studio.lunabee.nouveaurecit.designsystem.shelfPaper
 import studio.lunabee.nouveaurecit.ui.common.LargeTitleRefreshBox
 import studio.lunabee.nouveaurecit.ui.common.LocalMessenger
 import studio.lunabee.nouveaurecit.ui.common.Messenger
 import studio.lunabee.nouveaurecit.ui.common.RecitLargeTopBar
+import studio.lunabee.nouveaurecit.ui.common.emptystate.EmptyStatePainting
+import studio.lunabee.nouveaurecit.ui.common.emptystate.PaintedEmptyState
+import studio.lunabee.nouveaurecit.ui.common.emptystate.PaintedEmptyStateAction
+import studio.lunabee.nouveaurecit.ui.common.emptystate.PaintedEmptyStatePage
 import studio.lunabee.nouveaurecit.ui.common.recitViewModel
 import studio.lunabee.nouveaurecit.ui.navigation.Destination
 import studio.lunabee.nouveaurecit.ui.navigation.LocalTabRouter
@@ -57,8 +55,8 @@ import studio.lunabee.nouveaurecit.ui.navigation.TabRouter
 import studio.lunabee.nouveaurecit.ui.profile.ProfileAvatarButton
 
 /**
- * `EntityListView` — the Listes tab: the placeholder until the first lists sync, the empty state of
- * feature 0022 (`ListsEmptyStateView`), or the lists with their covers (feature 0024) in two sections
+ * `EntityListView` — the Listes tab: the placeholder until the first lists sync, the painting of
+ * feature 0106 with neither a list of mine nor one of my network's, or the lists with their covers (feature 0024) in two sections
  * (`ListsTabList`, feature 0068): « Mes listes » by name, swiped to delete, then « Dans mon réseau », my
  * friends' lists, read-only. The search filters both; pulled to refresh.
  */
@@ -67,6 +65,7 @@ import studio.lunabee.nouveaurecit.ui.profile.ProfileAvatarButton
 fun ListsScreen(navigator: Navigator) {
     val viewModel: ListsViewModel = recitViewModel { ListsViewModel(it.lists, it.users, it.groups, it.entities, it.session, it.syncStatus) }
     val hasSynced: Boolean by viewModel.hasSynced.collectAsState()
+    val hasSyncedNetwork: Boolean by viewModel.hasSyncedNetwork.collectAsState()
     val hasNoList: Boolean by viewModel.hasNoList.collectAsState()
     val showsHeaders: Boolean by viewModel.showsHeaders.collectAsState()
     val rows: ListsViewModel.Rows by viewModel.rows.collectAsState()
@@ -111,8 +110,8 @@ fun ListsScreen(navigator: Navigator) {
             modifier = Modifier.fillMaxSize().padding(padding),
         ) {
             when {
-                !hasSynced -> SyncingPlaceholder(message = stringResource(R.string.sync_loading))
-                hasNoList && query.isEmpty() -> ListsEmptyState(onCreate = { showsForm = true })
+                !hasSynced || (hasNoList && !hasSyncedNetwork) -> SyncingPlaceholder(message = stringResource(R.string.sync_loading))
+                hasNoList && query.isEmpty() -> EmptyLists(onCreate = { showsForm = true })
                 else -> LazyColumn(modifier = Modifier.fillMaxSize(), state = listState) {
                     item(key = "search") {
                         ListsSearchField(query = query, onQueryChange = viewModel::setQuery)
@@ -187,89 +186,14 @@ private fun ListsSearchField(query: String, onQueryChange: (String) -> Unit) {
     )
 }
 
-/** `ListsEmptyStateView`: the step in words, the tag that says what a list is, the tag that makes one. */
 @Composable
-private fun ListsEmptyState(onCreate: () -> Unit) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = Spacing.xLarge, vertical = Spacing.xLarge),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(Spacing.xLarge, Alignment.CenterVertically),
-    ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(Spacing.xSmall),
-        ) {
-            Text(
-                text = stringResource(R.string.lists_empty_heading),
-                style = RecitTheme.typography.content400Bold,
-                color = RecitTheme.colors.foregroundDefault,
-                textAlign = TextAlign.Center,
-            )
-            Text(
-                text = stringResource(R.string.lists_empty_body),
-                style = RecitTheme.typography.content300,
-                color = RecitTheme.colors.foregroundSecondary,
-                textAlign = TextAlign.Center,
-            )
-        }
-        ListsExplanationTag()
-        ListsCreateTag(onClick = onCreate)
-    }
-}
-
-/** `ListsExplanationTag`: the one paper in the app that is not a button. */
-@Composable
-private fun ListsExplanationTag() {
-    val title: String = stringResource(R.string.lists_empty_explain_title)
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .shelfPaper(title)
-            .padding(horizontal = Spacing.medium, vertical = Spacing.sMedium),
-        verticalArrangement = Arrangement.spacedBy(Spacing.small),
-    ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.small), verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.AutoMirrored.Filled.List, contentDescription = null, tint = ShelfPalette.LabelInk, modifier = Modifier.size(20.dp))
-            Text(title, style = RecitTheme.typography.content400Bold, color = ShelfPalette.LabelInk)
-        }
-        Text(
-            text = ListsPresentation.boldMarkdown(stringResource(R.string.lists_empty_explain_shelf)),
-            style = RecitTheme.typography.content300,
-            color = ShelfPalette.LabelInk,
-        )
-        Text(
-            text = ListsPresentation.boldMarkdown(stringResource(R.string.lists_empty_explain_list)),
-            style = RecitTheme.typography.content300,
-            color = ShelfPalette.LabelInk,
-        )
-    }
-}
-
-/** `ListsCreateTag`: « Créer une liste », on the same paper — the same form as the « + » of the bar. */
-@Composable
-private fun ListsCreateTag(onClick: () -> Unit) {
-    val title: String = stringResource(R.string.lists_empty_action_create_title)
-    Column(
-        modifier = Modifier
-            .shelfPaper(title)
-            .clickable(onClick = onClick)
-            .padding(horizontal = Spacing.medium, vertical = Spacing.sMedium),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(Spacing.xSmall),
-    ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xSmall), verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Default.Add, contentDescription = null, tint = ShelfPalette.LabelInk, modifier = Modifier.size(20.dp))
-            Text(title, style = RecitTheme.typography.content400Bold, color = ShelfPalette.LabelInk, maxLines = 1)
-        }
-        Text(
-            text = stringResource(R.string.lists_empty_action_create_detail),
-            style = RecitTheme.typography.footnote200,
-            color = ShelfPalette.LabelInk,
-            textAlign = TextAlign.Center,
-            maxLines = 2,
+private fun EmptyLists(onCreate: () -> Unit) {
+    PaintedEmptyStatePage {
+        PaintedEmptyState(
+            painting = EmptyStatePainting.Easel,
+            title = stringResource(R.string.lists_empty_heading),
+            message = stringResource(R.string.empty_state_lists_message),
+            primary = PaintedEmptyStateAction(stringResource(R.string.lists_empty_action_create_title), "e2e.lists.empty.create", onCreate),
         )
     }
 }

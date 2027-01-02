@@ -20,6 +20,4 @@
     <string name="scan_permission_open_settings">Ouvrir les paramètres</string>
 
     <string name="shelves_action_scan">Scanner</string>
-    <string name="shelf_empty_action_scan_title">Scanner</string>
-    <string name="shelf_empty_action_scan_detail">le code-barres d’un livre</string>
 </resources>

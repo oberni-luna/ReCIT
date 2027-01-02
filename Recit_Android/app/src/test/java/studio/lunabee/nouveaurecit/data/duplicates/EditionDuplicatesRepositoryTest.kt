@@ -4,8 +4,10 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
@@ -26,6 +28,9 @@ import studio.lunabee.nouveaurecit.data.OptimisticRunner
 import studio.lunabee.nouveaurecit.data.db.EditionEntity
 import studio.lunabee.nouveaurecit.network.ApiService
 import studio.lunabee.nouveaurecit.network.NetworkError
+import java.util.concurrent.CopyOnWriteArrayList
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * `EditionDuplicatesModelTests`, against a local server: every call is redirected from inventaire.io to it, so no
@@ -37,7 +42,7 @@ class EditionDuplicatesRepositoryTest {
 
     private val store: InMemoryEditionDuplicatesStore = InMemoryEditionDuplicatesStore(kept, gone)
     private val errors: ErrorReporter = ErrorReporter()
-    private val refreshed: MutableList<String> = mutableListOf()
+    private val refreshed: MutableList<String> = CopyOnWriteArrayList()
     private lateinit var server: MockWebServer
     private lateinit var repository: EditionDuplicatesRepository
 
@@ -95,6 +100,8 @@ class EditionDuplicatesRepositoryTest {
         assertEquals(1, server.requestCount)
         assertEquals(listOf("inv:A" to "wd:Q1"), store.folds)
         assertEquals(listOf(kept), store.all)
+        // Read again behind the answer, so not always there yet when it comes.
+        withTimeout(5.seconds) { while (refreshed.isEmpty()) delay(10.milliseconds) }
         assertEquals(listOf("wd:Q1"), refreshed)
     }
 

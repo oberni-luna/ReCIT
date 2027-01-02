@@ -1,5 +1,6 @@
 package studio.lunabee.nouveaurecit.ui.profile
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -50,12 +51,17 @@ import studio.lunabee.nouveaurecit.ui.navigation.Destination
 import studio.lunabee.nouveaurecit.ui.navigation.LocalTabRouter
 import studio.lunabee.nouveaurecit.ui.navigation.Navigator
 import studio.lunabee.nouveaurecit.ui.navigation.TabRouter
+import studio.lunabee.nouveaurecit.ui.support.SupportExLibrisCard
+import studio.lunabee.nouveaurecit.ui.support.SupportSheet
+import studio.lunabee.nouveaurecit.ui.support.SupportViewModel
 import studio.lunabee.nouveaurecit.ui.transactions.TransactionsFeed
 import studio.lunabee.nouveaurecit.ui.transactions.transactionItems
 
 /**
- * `ProfileView`: the account, « Réglages » with « Compte et connexion » and « Notifications par e-mail »
- * (feature 0055), my Échanges under way with the way to all of them, « À propos d’inventaire.io » (feature 0034), signing out, the door to deleting the
+ * `ProfileView`: the card asking for a donation (feature 0034), once Google Play sells the three amounts
+ * and until it is put away, the account, « Réglages » with « Compte et connexion » and « Notifications par e-mail »
+ * (feature 0055), my Échanges under way with the way to all of them, « À propos d’inventaire.io » (feature 0034),
+ * signing out, the door to deleting the
  * account (feature 0017) under signing out, and the version. Rows run full width on the sheet's raised
  * background, as the rest of the Android app does.
  *
@@ -66,6 +72,8 @@ import studio.lunabee.nouveaurecit.ui.transactions.transactionItems
 @Composable
 fun ProfileScreen(navigator: Navigator) {
     val viewModel: ProfileViewModel = recitViewModel { container -> ProfileViewModel(container) }
+    val supportViewModel: SupportViewModel = recitViewModel { container -> SupportViewModel(container.donations) }
+    val showsSupportCard: Boolean by supportViewModel.showsCard.collectAsStateWithLifecycle()
     val user: UserEntity? by viewModel.user.collectAsStateWithLifecycle()
     val itemCount: Int by viewModel.itemCount.collectAsStateWithLifecycle()
     val shelfCount: Int by viewModel.shelfCount.collectAsStateWithLifecycle()
@@ -96,8 +104,19 @@ fun ProfileScreen(navigator: Navigator) {
             contentPadding = PaddingValues(vertical = Spacing.medium),
         ) {
             user?.let { me: UserEntity ->
+                // The card shares the account's item: one of its own, inserted above the first visible item once
+                // Google Play answers, would land out of sight over the top of the list.
                 item(key = "header") {
-                    UserHeader(user = me, itemCount = itemCount, shelfCount = shelfCount, listCount = listCount)
+                    Column {
+                        AnimatedVisibility(visible = showsSupportCard) {
+                            SupportExLibrisCard(
+                                onDonate = supportViewModel::openSheet,
+                                onDismiss = supportViewModel::dismissCard,
+                                modifier = Modifier.padding(horizontal = Spacing.medium, vertical = Spacing.small),
+                            )
+                        }
+                        UserHeader(user = me, itemCount = itemCount, shelfCount = shelfCount, listCount = listCount)
+                    }
                 }
                 item(key = "editProfile") {
                     ProfileLinkRow(
@@ -160,6 +179,8 @@ fun ProfileScreen(navigator: Navigator) {
             }
         }
     }
+
+    SupportSheet(supportViewModel)
 }
 
 /** `UserHeaderView`: the portrait (or initials), the username, what the account holds, then my bio (feature 0055). */

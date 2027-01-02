@@ -1,6 +1,6 @@
 ---
 issue: 254
-status: todo
+status: to-test
 wiki: [[account-and-profile]], [[android]], [[0034-profile-about-and-support]]
 note: Android catch-up with iOS, asked by Olivier on 2027-01-02, to run unattended. Spec written by Claude from the iOS feature docs, without a question round.
 created: 2027-01-02
@@ -30,8 +30,19 @@ Rules shared by the sprint:
 
 ## Implementation
 
+- `data/donation/` (`PlayDonationStore` behind an interface), `ui/support/`. New library, `com.android.billingclient:billing-ktx` 9.2.1; the merged manifest gains `com.android.vending.BILLING`.
+- The three consumables do not exist in the Play Console: the card stays hidden until they do.
+- Purchases left unconsumed are checked at every launch, off the main thread, 10 s at most. Prices are asked only when the Profil opens, and not once the card is put away.
+- Titles are iOS's current ones, « Don en attente » and « Merci », not the « Presque ! » quoted in the criteria.
+- Wording to confirm: Ex-libris's half pays « les comptes Apple et Google », where iOS names Apple's alone.
+- One flag for the cross and a donation, where iOS has two. After a failure, unconsumed purchases are consumed: Google Play does not sell again a product still held.
+- Not tested: the real billing client, only compiled. No purchase was made. Nothing seen on screen, the products being absent.
+- Build: `:app:assembleDebug :app:testDebugUnitTest :app:minifyReleaseWithR8 :e2e:assembleDebug` green, 840 tests.
+
 ## Review
 
 ## Verification
+
+Build and unit tests only. On screen: see the sprint test branch run.
 
 ## Feedback

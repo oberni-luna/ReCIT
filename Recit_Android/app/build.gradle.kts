@@ -139,6 +139,7 @@ dependencies {
     implementation(libs.mlkit.barcode.scanning)
     implementation(libs.osmdroid.android)
     implementation(libs.zxing.core)
+    implementation(libs.play.billing.ktx)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)

@@ -183,12 +183,13 @@ class E2EScenarioTest {
             val title: String = rowTitle(first) ?: "?"
             first.click()
             driver.waitFor(By.desc(MORE), "l'écran du livre", E2EDriver.NETWORK_TIMEOUT)
-            val row: UiObject2 = runCatching { driver.scrollTo(By.res(OTHER_EDITIONS), "« Autres éditions »", maxSwipes = 6) }.getOrNull()
+            runCatching { driver.scrollTo(By.res(OTHER_EDITIONS), "« Autres éditions »", maxSwipes = 6) }.getOrNull()
                 ?: run {
                     openTab(TAB_INVENTORY)
                     return@step "« $title » est la seule édition de son œuvre : rien à ouvrir"
                 }
-            row.click()
+            // The book screen is still sliding in: a single tap can be lost. Its row gone, « Éditions de … » is open.
+            driver.tapUntil(By.res(OTHER_EDITIONS), "« Autres éditions »") { !driver.exists(By.res(OTHER_EDITIONS)) }
             driver.waitFor(By.res(WORK_EDITION), "une édition dans « Éditions de … »", E2EDriver.NETWORK_TIMEOUT * 2)
             val count: Int = driver.findAll(By.res(WORK_EDITION)).size
             openTab(TAB_INVENTORY)
@@ -328,7 +329,9 @@ class E2EScenarioTest {
         driver.step("Déconnexion", critical = false) {
             openTab(TAB_INVENTORY)
             driver.tap(By.desc(PROFILE), "l'avatar du profil")
-            driver.scrollTo(By.text(LOGOUT), LOGOUT).click()
+            driver.scrollTo(By.text(LOGOUT), LOGOUT)
+            // The list may still be moving from the swipe, and the tap then only stops it.
+            driver.tapUntil(By.text(LOGOUT), LOGOUT, E2EDriver.NETWORK_TIMEOUT) { driver.exists(By.res(WELCOME_SIGN_IN)) }
             driver.waitFor(By.res(WELCOME_SIGN_IN), "l'écran d'accueil", E2EDriver.NETWORK_TIMEOUT)
             "retour à l'écran d'accueil"
         }

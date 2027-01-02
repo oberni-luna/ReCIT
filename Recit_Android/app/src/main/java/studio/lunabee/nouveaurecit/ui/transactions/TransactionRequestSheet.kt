@@ -54,7 +54,7 @@ import studio.lunabee.nouveaurecit.ui.navigation.CoversTabs
 
 /**
  * `TransactionFormView` for a new request, full height: « Emprunter Dune à Anne », the sentence
- * « Vous souhaitez l'emprunter à **Anne** » where iOS had a « Type » picker the server ignored, the
+ * « Tu souhaites l'emprunter à **Anne** » where iOS had a « Type » picker the server ignored, the
  * required message with a hint for the type, and « Demander à l'emprunter ».
  *
  * The copy is read from the store by [itemId], so the sheet survives a configuration change with

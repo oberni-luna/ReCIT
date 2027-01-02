@@ -31,15 +31,15 @@
     <!-- À propos d'inventaire.io (feature 0034) -->
     <string name="about_title">À propos</string>
     <string name="about_headline">La bibliothèque derrière Ex-libris</string>
-    <string name="about_tagline">inventaire.io est une bibliothèque commune, libre et sans publicité. Ex-libris y range vos livres.</string>
+    <string name="about_tagline">inventaire.io est une bibliothèque commune, libre et sans publicité. Ex-libris y range tes livres.</string>
     <string name="about_value_commons_title">Une bibliothèque commune</string>
     <string name="about_value_commons_body">Chacun·e y inventorie ses livres et choisit qui les voit : ses ami·es, ses groupes, ou tout le monde.</string>
-    <string name="about_value_account_title">Votre compte est un compte inventaire.io</string>
-    <string name="about_value_account_body">Mêmes identifiants, mêmes livres : tout ce que vous rangez ici se retrouve sur inventaire.io, et inversement.</string>
+    <string name="about_value_account_title">Ton compte est un compte inventaire.io</string>
+    <string name="about_value_account_body">Mêmes identifiants, mêmes livres : tout ce que tu ranges ici se retrouve sur inventaire.io, et inversement.</string>
     <string name="about_value_data_title">Des données ouvertes</string>
     <string name="about_value_data_body">Titres, auteur·ices et éditions rejoignent une base libre, reliée à Wikidata, que chacun·e peut réutiliser.</string>
     <string name="about_value_software_title">Un logiciel libre, sans publicité</string>
-    <string name="about_value_software_body">Son code est public, il ne revend rien de vous, et il vit des dons de celles et ceux qui l’utilisent.</string>
+    <string name="about_value_software_body">Son code est public, il ne revend rien de toi, et il vit des dons de celles et ceux qui l’utilisent.</string>
     <string name="about_links">Aller plus loin</string>
     <string name="about_link_website">Visiter inventaire.io</string>
     <string name="about_link_data">Explorer les données ouvertes</string>
@@ -49,12 +49,12 @@
 
     <!-- Deleting the account (feature 0017) -->
     <string name="delete_account_title">Supprimer mon compte</string>
-    <string name="delete_account_intro">Cette action est définitive. En supprimant votre compte :</string>
-    <string name="delete_account_empty">Votre compte et tout ce qu\'il contient seront supprimés.</string>
+    <string name="delete_account_intro">Cette action est définitive. En supprimant ton compte :</string>
+    <string name="delete_account_empty">Ton compte et tout ce qu\'il contient seront supprimés.</string>
     <plurals name="delete_account_line_books">
-        <item quantity="one">%d livre sera retiré de votre inventaire</item>
-        <item quantity="many">%d livres seront retirés de votre inventaire</item>
-        <item quantity="other">%d livres seront retirés de votre inventaire</item>
+        <item quantity="one">%d livre sera retiré de ton inventaire</item>
+        <item quantity="many">%d livres seront retirés de ton inventaire</item>
+        <item quantity="other">%d livres seront retirés de ton inventaire</item>
     </plurals>
     <plurals name="delete_account_line_shelves">
         <item quantity="one">%d étagère sera supprimée</item>
@@ -66,11 +66,11 @@
         <item quantity="many">%d listes seront supprimées</item>
         <item quantity="other">%d listes seront supprimées</item>
     </plurals>
-    <string name="delete_account_hosting">Votre compte est hébergé par inventaire.io. Le supprimer ici le supprime aussi sur le site.</string>
-    <string name="delete_account_username_kept">Votre nom d\'utilisateur·ice restera réservé et ne pourra pas servir à un nouveau compte.</string>
+    <string name="delete_account_hosting">Ton compte est hébergé par inventaire.io. Le supprimer ici le supprime aussi sur le site.</string>
+    <string name="delete_account_username_kept">Ton nom d\'utilisateur·ice restera réservé et ne pourra pas servir à un nouveau compte.</string>
     <string name="delete_account_button">Supprimer mon compte</string>
     <string name="delete_account_confirm_title">Supprimer définitivement ?</string>
-    <string name="delete_account_confirm_message">Vos livres, étagères, listes et échanges seront supprimés. Cette action ne peut pas être annulée.</string>
+    <string name="delete_account_confirm_message">Tes livres, étagères, listes et échanges seront supprimés. Cette action ne peut pas être annulée.</string>
     <string name="delete_account_confirm_delete">Supprimer</string>
     <!-- Modifier le profil (feature 0055) -->
     <string name="profile_edit">Modifier le profil</string>
@@ -80,33 +80,33 @@
     <string name="edit_profile_photo_gallery">Choisir dans la galerie</string>
     <string name="edit_profile_photo_gravatar">Photo Gravatar</string>
     <string name="edit_profile_photo_remove">Retirer la photo</string>
-    <string name="edit_profile_photo_no_gravatar">Votre adresse n’a pas de photo Gravatar</string>
+    <string name="edit_profile_photo_no_gravatar">Ton adresse n’a pas de photo Gravatar</string>
     <string name="edit_profile_username">Nom d’utilisateur·ice</string>
     <string name="edit_profile_bio">Bio</string>
-    <string name="edit_profile_bio_placeholder">Quelques mots sur vous et vos livres</string>
+    <string name="edit_profile_bio_placeholder">Quelques mots sur toi et tes livres</string>
     <string name="edit_profile_bio_count">%1$d / %2$d</string>
-    <string name="edit_profile_public_footer">Nom d’utilisateur·ice\u202F: de 2 à 20 lettres, chiffres ou «\u202F_\u202F». Le nom, la photo et la bio sont publics, sur inventaire.io comme dans l’app de vos ami·es.</string>
+    <string name="edit_profile_public_footer">Nom d’utilisateur·ice\u202F: de 2 à 20 lettres, chiffres ou «\u202F_\u202F». Le nom, la photo et la bio sont publics, sur inventaire.io comme dans l’app de tes ami·es.</string>
     <string name="edit_profile_position_header">Position</string>
     <string name="edit_profile_position_add">Ajouter une position</string>
     <string name="edit_profile_position_edit">Modifier la position</string>
-    <string name="edit_profile_position_footer">Elle fait apparaître vos livres aux lecteur·ices et aux groupes proches. Elle est publique\u202F: placez-la à l’échelle du quartier, pas de votre porte.</string>
-    <string name="edit_profile_position_none">Sans position, vos livres n’apparaissent pas aux lecteur·ices proches. Vos ami·es les voient toujours.</string>
+    <string name="edit_profile_position_footer">Elle montre tes livres aux lecteur·ices et aux groupes proches. Elle est publique\u202F: vise ton quartier, pas ta porte.</string>
+    <string name="edit_profile_position_none">Sans position, tes livres n’apparaissent pas aux lecteur·ices proches. Tes ami·es les voient toujours.</string>
     <string name="edit_profile_failure_title">Le profil n’a pas été entièrement enregistré</string>
-    <string name="edit_profile_failure_picture">inventaire.io a refusé la photo, et rien n’a été envoyé après elle. Enregistrez à nouveau pour réessayer.</string>
-    <string name="edit_profile_failure_username">inventaire.io a refusé le nom d’utilisateur·ice. Ce qui le précédait est enregistré\u202F; enregistrez à nouveau pour envoyer le reste.</string>
-    <string name="edit_profile_failure_username_taken">Ce nom d’utilisateur·ice vient d’être pris. Choisissez-en un autre, puis enregistrez à nouveau.</string>
-    <string name="edit_profile_failure_bio">inventaire.io a refusé la bio. Ce qui la précédait est enregistré\u202F; enregistrez à nouveau pour envoyer le reste.</string>
-    <string name="edit_profile_failure_position">inventaire.io a refusé la position. Ce qui la précédait est enregistré\u202F; enregistrez à nouveau pour réessayer.</string>
+    <string name="edit_profile_failure_picture">inventaire.io a refusé la photo, et rien n’a été envoyé après elle. Enregistre à nouveau pour réessayer.</string>
+    <string name="edit_profile_failure_username">inventaire.io a refusé le nom d’utilisateur·ice. Ce qui le précédait est enregistré\u202F; enregistre à nouveau pour envoyer le reste.</string>
+    <string name="edit_profile_failure_username_taken">Ce nom d’utilisateur·ice vient d’être pris. Choisis-en un autre, puis enregistre à nouveau.</string>
+    <string name="edit_profile_failure_bio">inventaire.io a refusé la bio. Ce qui la précédait est enregistré\u202F; enregistre à nouveau pour envoyer le reste.</string>
+    <string name="edit_profile_failure_position">inventaire.io a refusé la position. Ce qui la précédait est enregistré\u202F; enregistre à nouveau pour réessayer.</string>
 
     <!-- Position (feature 0055) -->
     <string name="profile_position_title">Position</string>
-    <string name="profile_position_map">Carte de votre position</string>
-    <string name="profile_position_map_footer">Déplacez la carte pour poser l’épingle. L’app arrondit la position à un kilomètre environ avant de l’envoyer.</string>
+    <string name="profile_position_map">Carte de ta position</string>
+    <string name="profile_position_map_footer">Déplace la carte pour poser l’épingle. L’app arrondit la position à un kilomètre environ avant de l’envoyer.</string>
     <string name="profile_position_search">Chercher une ville ou une adresse</string>
     <string name="profile_position_search_empty">Aucun lieu trouvé</string>
     <string name="profile_position_confirm">Valider</string>
     <string name="profile_position_remove">Retirer ma position</string>
-    <string name="profile_position_remove_footer">Sans position, vos livres n’apparaissent plus aux lecteur·ices proches. Vos ami·es les voient toujours.</string>
+    <string name="profile_position_remove_footer">Sans position, tes livres n’apparaissent plus aux lecteur·ices proches. Tes ami·es les voient toujours.</string>
     <string name="profile_position_attribution">© les contributeur·ices d’OpenStreetMap</string>
 
     <!-- Réglages › Compte et connexion (feature 0055) -->
@@ -121,19 +121,19 @@
     <string name="account_language_footer">Celle des e-mails d’inventaire.io et des titres des œuvres quand une traduction existe. L’app, elle, suit la langue du téléphone.</string>
     <string name="account_visibility_header">Visibilité</string>
     <string name="account_fediverse">Visible sur le fédivers</string>
-    <string name="account_fediverse_detail">Mastodon et les autres réseaux du fédivers peuvent suivre les livres que vous rendez publics.</string>
+    <string name="account_fediverse_detail">Mastodon et les autres réseaux du fédivers peuvent suivre les livres que tu rends publics.</string>
     <string name="account_anonymize">Contributions anonymes</string>
     <string name="account_anonymize_detail">Seule l’équipe d’inventaire.io voit qui a modifié les données bibliographiques.</string>
     <string name="account_unconfirmed_title">Adresse e-mail non confirmée</string>
-    <string name="account_unconfirmed_body">Ouvrez le lien qu’inventaire.io vous a envoyé à %1$s pour la confirmer.</string>
+    <string name="account_unconfirmed_body">Ouvre le lien qu’inventaire.io t’a envoyé à %1$s pour la confirmer.</string>
     <string name="account_unconfirmed_resend">Renvoyer l’e-mail</string>
     <string name="account_unconfirmed_sent">E-mail de confirmation envoyé à %1$s</string>
     <string name="account_load_failed">inventaire.io ne répond pas</string>
-    <string name="account_load_failed_message">Vérifiez votre connexion, puis réessayez.</string>
+    <string name="account_load_failed_message">Vérifie ta connexion, puis réessaie.</string>
     <string name="change_email_title">Adresse e-mail</string>
     <string name="change_email_current">Adresse actuelle</string>
     <string name="change_email_new">Nouvelle adresse</string>
-    <string name="change_email_footer">Un e-mail de confirmation part vers la nouvelle adresse. C’est elle qui sert ensuite à vous connecter et à vous écrire.</string>
+    <string name="change_email_footer">Un e-mail de confirmation sera envoyé à la nouvelle adresse.</string>
     <string name="change_email_done">Lien de confirmation envoyé à %1$s</string>
     <string name="change_password_title">Mot de passe</string>
     <string name="change_password_current">Mot de passe actuel</string>
@@ -141,7 +141,7 @@
     <string name="change_password_footer">8 caractères au moins.</string>
     <string name="change_password_done">Mot de passe modifié</string>
     <string name="change_password_failure_current">Le mot de passe actuel est incorrect.</string>
-    <string name="change_password_failure_other">inventaire.io a refusé le nouveau mot de passe. Réessayez.</string>
+    <string name="change_password_failure_other">Le serveur a refusé le nouveau mot de passe. Réessaie.</string>
     <string name="change_password_forgot">Mot de passe oublié\u202F?</string>
     <string name="change_password_forgot_footer">inventaire.io envoie un lien de réinitialisation à %1$s.</string>
 
@@ -149,10 +149,10 @@
     <string name="profile_notification_settings">Notifications par e-mail</string>
     <string name="notifications_title">Notifications par e-mail</string>
     <string name="notifications_global">Recevoir des e-mails</string>
-    <string name="notifications_global_detail">Coupé, inventaire.io ne vous envoie plus aucune des notifications ci-dessous.</string>
+    <string name="notifications_global_detail">Si tu les coupes, inventaire.io n’envoie plus aucune des notifications ci-dessous.</string>
     <string name="notifications_summary_header">Résumé d’activité</string>
     <string name="notifications_summary">Les nouveautés de mon réseau</string>
-    <string name="notifications_summary_detail">Les livres que vos ami·es et vos groupes ont ajoutés.</string>
+    <string name="notifications_summary_detail">Les livres que tes ami·es et tes groupes ont ajoutés.</string>
     <string name="notifications_summary_periodicity">Fréquence</string>
     <plurals name="notifications_summary_every">
         <item quantity="one">Tous les jours</item>

@@ -7,7 +7,7 @@
 <resources>
     <string name="network_nav_network">Réseau</string>
 
-    <string name="network_add_friends">Ajouter des ami·es lecteur·ices</string>
+    <string name="network_add_friends">Ajouter des ami·es</string>
     <string name="network_friends">Ami·es</string>
     <string name="network_profile_invitations">Invitations</string>
     <string name="network_profile_network_empty">Aucun·e ami·e pour le moment</string>
@@ -15,59 +15,59 @@
     <!-- Invitations -->
     <string name="network_invitation_accept">Accepter</string>
     <string name="network_invitation_refuse">Refuser</string>
-    <string name="network_invitation_accepted">%1$s fait maintenant partie de votre réseau</string>
+    <string name="network_invitation_accepted">%1$s fait maintenant partie de ton réseau</string>
     <string name="network_invitation_refused">Invitation de %1$s refusée</string>
     <string name="network_invitation_received">Invitation reçue</string>
     <string name="network_invitation_accept_request">Accepter la demande</string>
-    <string name="network_invitation_explanation">%1$s vous a demandé de rejoindre son réseau. Refuser ne le prévient pas et ne l’empêche pas de redemander.</string>
+    <string name="network_invitation_explanation">%1$s t’a demandé de rejoindre son réseau. Si tu refuses, cette personne n’en saura rien et pourra redemander.</string>
     <string name="network_invitations">Invitations</string>
     <string name="network_invitations_all">Toutes les invitations</string>
     <string name="network_invitations_empty">Rien en attente</string>
-    <string name="network_invitations_empty_message">Les demandes que vous avez envoyées et les invitations reçues s’afficheront ici.</string>
+    <string name="network_invitations_empty_message">Les demandes que tu as envoyées et les invitations reçues s’afficheront ici.</string>
     <string name="network_invitations_received">Reçues</string>
     <string name="network_invitations_sent">Envoyées</string>
 
     <!-- Reader search -->
     <string name="network_search_prompt">Nom d’utilisateur·ice</string>
     <string name="network_search_header">Lecteur·ices</string>
-    <string name="network_search_title">Trouvez vos ami·es lecteur·ices</string>
-    <string name="network_search_explanation">Cherchez un·e lecteur·ice par son nom d’utilisateur·ice sur inventaire.io, puis envoyez-lui une demande. Son inventaire rejoindra le vôtre dès que la demande sera acceptée.</string>
+    <string name="network_search_title">Trouve tes ami·es</string>
+    <string name="network_search_explanation">Cherche une personne par son nom d’utilisateur·ice sur Ex-libris, puis envoie-lui une demande. Ses livres s’afficheront dès qu’elle aura accepté.</string>
     <string name="network_search_no_results">Aucun·e lecteur·ice de ce nom</string>
-    <string name="network_search_no_results_message">Personne sur inventaire.io ne répond à « %1$s ».</string>
+    <string name="network_search_no_results_message">Personne sur Ex-libris ne répond à «\u202F%1$s\u202F».</string>
     <string name="network_search_clear">Effacer</string>
     <string name="network_requests_pending">Demandes en cours</string>
 
     <!-- Relations -->
     <string name="network_add_to_network">Ajouter au réseau</string>
     <string name="network_add_reader">Ajouter %1$s</string>
-    <string name="network_reciprocal">Une fois la demande acceptée, chacun·e verra les livres de l’autre. inventaire.io ne connaît pas de sens unique : le réseau est réciproque.</string>
+    <string name="network_reciprocal">Une fois la demande acceptée, chacun·e verra les livres de l’autre.</string>
     <string name="network_request_sent">Envoyée</string>
     <string name="network_request_awaiting">Demande envoyée</string>
     <string name="network_request_cancel">Annuler la demande</string>
-    <string name="network_request_no_notification">%1$s ne reçoit aucune notification : la demande sera vue à la prochaine ouverture de l’app.</string>
-    <string name="network_request_title">Demande d’ajout</string>
-    <string name="network_request_explanation">%1$s trouvera votre demande dans ses invitations. Tant qu’elle n’est pas acceptée, aucun·e de vous deux ne voit l’inventaire de l’autre.</string>
+    <string name="network_request_no_notification">%1$s ne reçoit pas de notification et verra ta demande en ouvrant l’app.</string>
+    <string name="network_request_title">Demande d’ami·e</string>
+    <string name="network_request_explanation">%1$s trouvera ta demande dans ses invitations.</string>
     <string name="network_request_send">Envoyer la demande</string>
     <string name="network_remove">Retirer du réseau</string>
-    <string name="network_remove_confirm">Retirer %1$s de votre réseau ? Ses livres quittent votre inventaire, et la relation devra être redemandée.</string>
+    <string name="network_remove_confirm">Retirer %1$s de ton réseau\u202F? Ses livres ne s’afficheront plus. Pour revenir en arrière, il faudra refaire une demande.</string>
     <string name="network_private_inventory_title">Inventaire privé</string>
     <string name="network_private_inventory_message">Les livres de %1$s apparaîtront ici une fois la demande acceptée.</string>
 
     <!-- A user's profile (iOS features 0064, 0066, 0067) -->
     <string name="network_user_shelves_header">Étagères de %1$s</string>
-    <string name="network_inventory_empty">Oh, c’est vide ici</string>
+    <string name="network_inventory_empty">Rien ici pour l’instant</string>
     <string name="network_user_tab_inventory">Inventaire • %1$d</string>
     <plurals name="network_user_tab_inventory_description">
-        <item quantity="one">Inventaire, %1$d élément</item>
-        <item quantity="many">Inventaire, %1$d éléments</item>
-        <item quantity="other">Inventaire, %1$d éléments</item>
+        <item quantity="one">Inventaire, %1$d livre</item>
+        <item quantity="many">Inventaire, %1$d livres</item>
+        <item quantity="other">Inventaire, %1$d livres</item>
     </plurals>
     <string name="network_user_tab_lists">Listes • %1$d</string>
     <string name="network_user_tab_lists_description">Listes, %1$d</string>
     <string name="network_user_tab_lists_loading">Listes</string>
     <string name="network_user_tab_presentation">Présentation</string>
     <string name="network_user_lists_empty_title">%1$s n’a pas encore de liste</string>
-    <string name="network_user_lists_empty_message">Ses listes apparaîtront ici dès qu’il y en aura une. Vous pourrez les parcourir, pas les modifier.</string>
+    <string name="network_user_lists_empty_message">Ses listes apparaîtront ici dès qu’il y en aura une. Tu pourras les parcourir, pas les modifier.</string>
     <string name="network_user_lists_failed">Les listes de %1$s n’ont pas pu être chargées</string>
     <string name="network_user_presentation_empty">%1$s n’a pas encore écrit de présentation</string>
 

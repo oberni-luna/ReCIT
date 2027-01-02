@@ -140,7 +140,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "at %@'s"
+            "value" : "%@’s copy"
           }
         },
         "fr" : {
@@ -449,7 +449,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Votre compte et vos livres sont hébergés par [inventaire.io](https://inventaire.io/). En continuant, vous acceptez ses conditions."
+            "value" : "Ton compte et tes livres sont hébergés par [inventaire.io](https://inventaire.io/). En continuant, tu acceptes ses conditions."
           }
         }
       }
@@ -868,13 +868,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pick the books from your inventory that sit on it: they’ll show up here, on the plank."
+            "value" : "Pick books from your inventory to shelve here."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choisis dans ton inventaire les livres qui y sont rangés\u202F: ils s’afficheront ici, sur la planche."
+            "value" : "Choisis dans ton inventaire les livres à y ranger."
           }
         }
       }
@@ -930,7 +930,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cette fiche vit sur Wikidata : « Enregistrer » y publie vos modifications par le robot d’inventaire.io, qui cite votre compte."
+            "value" : "Cette fiche vit sur Wikidata : « Enregistrer » y publie tes modifications par le robot d’inventaire.io, qui cite ton compte."
           }
         }
       }
@@ -946,7 +946,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cette fiche vit sur Wikidata : « Enregistrer » y publie vos modifications, sous votre nom Wikidata."
+            "value" : "Cette fiche vit sur Wikidata : « Enregistrer » y publie tes modifications, sous ton nom Wikidata."
           }
         }
       }
@@ -978,7 +978,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aucune fiche Wikidata trouvée. Wikidata ne peut nommer que ses propres fiches : créez celle qui manque sur wikidata.org."
+            "value" : "Aucune fiche Wikidata trouvée. Wikidata ne peut nommer que ses propres fiches : crée celle qui manque sur wikidata.org."
           }
         }
       }
@@ -1901,7 +1901,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pour le réserver dans une librairie indépendante près de chez vous"
+            "value" : "Pour le réserver dans une librairie indépendante près de chez toi"
           }
         }
       }
@@ -1927,15 +1927,39 @@
       "comment" : "VoiceOver label of user.tab.inventory, read without its bullet.",
       "localizations" : {
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Inventory, %lld items"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Inventory, %lld book"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Inventory, %lld books"
+                }
+              }
+            }
           }
         },
         "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Inventaire, %lld éléments"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Inventaire, %lld livre"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Inventaire, %lld livres"
+                }
+              }
+            }
           }
         }
       }
@@ -2076,17 +2100,6 @@
         }
       }
     },
-    "🥲" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "🥲"
-          }
-        }
-      }
-    },
     "about.headline" : {
       "localizations" : {
         "en" : {
@@ -2210,7 +2223,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "inventaire.io est une bibliothèque commune, libre et sans publicité. Ex-libris y range vos livres."
+            "value" : "inventaire.io est une bibliothèque commune, libre et sans publicité. Ex-libris y range tes livres."
           }
         }
       }
@@ -2242,7 +2255,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mêmes identifiants, mêmes livres : tout ce que vous rangez ici se retrouve sur inventaire.io, et inversement."
+            "value" : "Mêmes identifiants, mêmes livres : tout ce que tu ranges ici se retrouve sur inventaire.io, et inversement."
           }
         }
       }
@@ -2258,7 +2271,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Votre compte est un compte inventaire.io"
+            "value" : "Ton compte est un compte inventaire.io"
           }
         }
       }
@@ -2338,7 +2351,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Son code est public, il ne revend rien de vous, et il vit des dons de celles et ceux qui l’utilisent."
+            "value" : "Son code est public, il ne revend rien de toi, et il vit des dons de celles et ceux qui l’utilisent."
           }
         }
       }
@@ -2435,7 +2448,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mastodon et les autres réseaux du fédivers peuvent suivre les livres que vous rendez publics."
+            "value" : "Mastodon et les autres réseaux du fédivers peuvent suivre les livres que tu rends publics."
           }
         }
       }
@@ -2548,7 +2561,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ouvrez le lien qu’inventaire.io vous a envoyé à %@ pour la confirmer."
+            "value" : "Ouvre le lien qu’inventaire.io t’a envoyé à %@ pour la confirmer."
           }
         }
       }
@@ -2993,23 +3006,6 @@
         }
       }
     },
-    "action.reply" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reply"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Répondre"
-          }
-        }
-      }
-    },
     "action.save" : {
       "localizations" : {
         "en" : {
@@ -3026,23 +3022,6 @@
         }
       }
     },
-    "action.scan" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Scan"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Scanner"
-          }
-        }
-      }
-    },
     "action.send_message" : {
       "localizations" : {
         "en" : {
@@ -3055,23 +3034,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Envoyer un message"
-          }
-        }
-      }
-    },
-    "action.send_request" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Send a request"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Envoyer une demande"
           }
         }
       }
@@ -3289,7 +3251,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "«\u202F%@\u202F» bien ajouté à ton inventaire"
+            "value" : "« %@ » ajouté à ton inventaire"
           }
         }
       }
@@ -3300,13 +3262,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“%@” saved in your recommendations"
+            "value" : "“%@” saved in your recommendations list"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "«\u202F%@\u202F» enregistré dans tes recommandations"
+            "value" : "« %@ » enregistré dans ta liste de recommandations"
           }
         }
       }
@@ -3538,13 +3500,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Something went wrong. Please try again later."
+            "value" : "Sorry, the server didn’t answer. Please try again later."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Une erreur est survenue. Réessayez plus tard."
+            "value" : "Désolé, le serveur ne répond pas. Peux-tu réessayer plus tard ?"
           }
         }
       }
@@ -3578,7 +3540,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Impossible de joindre le serveur. Vérifiez votre connexion internet."
+            "value" : "Impossible de joindre le serveur. Vérifie ta connexion internet."
           }
         }
       }
@@ -3595,7 +3557,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Trop de tentatives. Réessayez dans quelques minutes."
+            "value" : "Trop de tentatives. Réessaie dans quelques minutes."
           }
         }
       }
@@ -3605,13 +3567,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Born on %@"
+            "value" : "Born %@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Né le %@"
+            "value" : "Naissance : %@"
           }
         }
       }
@@ -3621,7 +3583,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Loading author..."
+            "value" : "Loading author…"
           }
         },
         "fr" : {
@@ -3723,7 +3685,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le rangement automatique s'appuie sur Apple Intelligence, qui est désactivé sur cet appareil. Activez-le dans les Réglages pour l'utiliser."
+            "value" : "Le rangement automatique s'appuie sur Apple Intelligence, qui est désactivé sur cet appareil. Active-le dans les Réglages pour l'utiliser."
           }
         }
       }
@@ -3749,13 +3711,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enriching the bibliographic data enriches inventaire.io’s open database."
+            "value" : "Completing it enriches inventaire.io’s open database."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enrichir les données bibliographiques permet d’enrichir la base de données open data de inventaire.io."
+            "value" : "Les compléter enrichit la base ouverte d’inventaire.io."
           }
         }
       }
@@ -3810,23 +3772,6 @@
         }
       }
     },
-    "book.other_editions %@" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Other editions of %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Autres éditions de %@"
-          }
-        }
-      }
-    },
     "book.other_editions_subtitle" : {
       "localizations" : {
         "en" : {
@@ -3849,13 +3794,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The phone’s camera opens the book, even without Ex-libris."
+            "value" : "To open the book on your friends’ phones"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L’appareil photo du téléphone ouvre le livre, même sans Ex-libris."
+            "value" : "Pour ouvrir le livre sur le téléphone de tes ami·es"
           }
         }
       }
@@ -3900,13 +3845,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The connection to inventaire.io failed."
+            "value" : "Check your connection, then try again."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La connexion à inventaire.io a échoué."
+            "value" : "Vérifie ta connexion, puis réessaie."
           }
         }
       }
@@ -4002,13 +3947,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A confirmation email goes to the new address. It is the one you then sign in with and are written to."
+            "value" : "A confirmation email goes to the new address."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un e-mail de confirmation part vers la nouvelle adresse. C’est elle qui sert ensuite à vous connecter et à vous écrire."
+            "value" : "Un e-mail de confirmation sera envoyé à la nouvelle adresse."
           }
         }
       }
@@ -4098,13 +4043,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "inventaire.io refused the new password. Try again."
+            "value" : "The server refused the new password. Try again."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "inventaire.io a refusé le nouveau mot de passe. Réessayez."
+            "value" : "Le serveur a refusé le nouveau mot de passe. Réessaie."
           }
         }
       }
@@ -4201,7 +4146,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce livre est dans votre inventaire"
+            "value" : "Ce livre est dans ton inventaire"
           }
         }
       }
@@ -4307,7 +4252,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Create « %@ »"
+            "value" : "Create “%@”"
           }
         },
         "fr" : {
@@ -4355,13 +4300,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pick the author who is already there if you recognise them: that is what keeps the database free of duplicates."
+            "value" : "Pick the author already listed if it’s the right person, to avoid a duplicate."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prenez l’auteur·ice déjà présent·e si c’est la bonne personne : c’est ce qui évite un doublon dans la base."
+            "value" : "Choisis l’auteur·ice déjà présent·e si c’est la bonne personne, pour éviter de créer des doublons."
           }
         }
       }
@@ -4393,7 +4338,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vérifiez que c’est cette édition : la couverture sera publique."
+            "value" : "Vérifie que c’est cette édition : la couverture sera publique."
           }
         }
       }
@@ -4474,7 +4419,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "S’ouvre dans Safari. Copiez l’adresse de l’image, puis revenez."
+            "value" : "S’ouvre dans Safari. Copie l’adresse de l’image, puis reviens."
           }
         }
       }
@@ -4506,7 +4451,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "C’est l’adresse d’une page, pas d’une image : copiez celle de l’image elle-même."
+            "value" : "C’est l’adresse d’une page, pas d’une image : copie celle de l’image elle-même."
           }
         }
       }
@@ -4724,13 +4669,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Touch the new work to name it and give it its authors: it is published with this edition."
+            "value" : "Tap the new work to give it a title and its authors."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Touchez la nouvelle œuvre pour la nommer et lui donner ses auteur·ices : elle est publiée avec cette édition."
+            "value" : "Appuie sur la nouvelle œuvre pour lui donner un nom et ses auteur·ices."
           }
         }
       }
@@ -4746,7 +4691,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un livre est l’édition d’une œuvre : retrouvez-la, ou créez-la, pour publier."
+            "value" : "Un livre est l’édition d’une œuvre : retrouve-la, ou crée-la, pour publier."
           }
         }
       }
@@ -4772,13 +4717,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The work and its author come from inventaire.io: nothing to type again. Not this one? Touch it to go back to the search, or swipe it to detach it."
+            "value" : "Not the right work? Tap it to search again, or swipe it to detach it."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L’œuvre et son auteur·ice viennent d’inventaire.io : rien à ressaisir. Ce n’est pas elle ? Touchez-la pour revenir à la recherche, ou glissez-la pour la détacher."
+            "value" : "Ce n’est pas la bonne œuvre ? Touche-la pour chercher à nouveau, ou glisse dessus pour la détacher de cette édition."
           }
         }
       }
@@ -4810,7 +4755,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Repris de l’œuvre. Corrigez-le s’il diffère de la couverture : une traduction, un sous-titre."
+            "value" : "Repris de l’œuvre. Corrige-le s’il diffère de la couverture : une traduction, un sous-titre."
           }
         }
       }
@@ -4826,7 +4771,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Votre session inventaire.io a expiré. Rien n’a été créé. Reconnectez-vous, puis publiez ce livre."
+            "value" : "Ta session inventaire.io a expiré. Rien n’a été créé. Reconnecte-toi, puis publie ce livre."
           }
         }
       }
@@ -4852,13 +4797,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "inventaire.io did not answer. Nothing was created there, and nothing is lost here: what you wrote is kept, and trying again makes no duplicate."
+            "value" : "Server didn’t answer. You can try again whenever you’re ready."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "inventaire.io n’a pas répondu. Rien n’a été créé là-bas, et rien n’est perdu ici : ce que vous avez écrit est gardé, et réessayer ne fait pas de doublon."
+            "value" : "Le serveur n’a pas répondu. Tu peux réessayer quand tu veux."
           }
         }
       }
@@ -4980,7 +4925,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Further"
+            "value" : "Learn more"
           }
         },
         "fr" : {
@@ -5002,7 +4947,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce que vous publiez"
+            "value" : "Ce que tu publies"
           }
         }
       }
@@ -5018,7 +4963,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce que vous saisissez est public dès l’envoi, et modifiable par tout le monde. L’améliorer, c’est améliorer Wikidata et les projets qui s’en servent."
+            "value" : "Ce que tu saisis est public dès l’envoi, et modifiable par tout le monde. L’améliorer, c’est améliorer Wikidata et les projets qui s’en servent."
           }
         }
       }
@@ -5044,7 +4989,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "They describe works, editions, authors and publishers: inventaire.io’s « entities »."
+            "value" : "They describe works, editions, authors and publishers: inventaire.io’s “entities”."
           }
         },
         "fr" : {
@@ -5099,7 +5044,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cet ISBN n’est pas valide. Vérifiez ses chiffres."
+            "value" : "Cet ISBN n’est pas valide. Vérifie ses chiffres."
           }
         }
       }
@@ -5243,7 +5188,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Œuvres, éditions et auteur·ices viennent de Wikidata et de la base d’inventaire.io. Ce que vous saisissez devient public, sous licence CC0, et modifiable par tout le monde."
+            "value" : "Œuvres, éditions et auteur·ices viennent de Wikidata et de la base d’inventaire.io. Ce que tu saisis devient public, sous licence CC0, et modifiable par tout le monde."
           }
         }
       }
@@ -5291,7 +5236,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce livre rejoindra inventaire.io, la base ouverte : ce que vous écrivez ici sera public, et modifiable par les autres lecteur·ices."
+            "value" : "Ce livre rejoindra inventaire.io, la base ouverte : ce que tu écris ici sera public, et modifiable par les autres lecteur·ices."
           }
         }
       }
@@ -5333,7 +5278,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Create the work « %@ »"
+            "value" : "Create the work “%@”"
           }
         },
         "fr" : {
@@ -5355,7 +5300,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "inventaire.io ne connaît pas encore l’ISBN %@. Cherchez le titre ou l’auteur·ice : si l’œuvre y est déjà, il ne restera presque rien à saisir."
+            "value" : "inventaire.io ne connaît pas encore l’ISBN %@. Cherche le titre ou l’auteur·ice : si l’œuvre y est déjà, il ne restera presque rien à saisir."
           }
         }
       }
@@ -5371,7 +5316,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cherchez le titre ou l’auteur·ice\u202F: si l’œuvre est déjà sur inventaire.io, il ne restera presque rien à saisir."
+            "value" : "Cherche le titre ou l’auteur·ice\u202F: si l’œuvre est déjà sur inventaire.io, il ne restera presque rien à saisir."
           }
         }
       }
@@ -5403,7 +5348,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aucune œuvre de ce nom sur inventaire.io. Vérifiez l’orthographe, ou cherchez l’auteur·ice, avant d’en créer une."
+            "value" : "Aucune œuvre de ce nom sur inventaire.io. Vérifie l’orthographe, ou cherche l’auteur·ice, avant d’en créer une."
           }
         }
       }
@@ -5467,7 +5412,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prenez l’œuvre dont ce livre est une édition, même si c’est une traduction ou une autre couverture : c’est ce qui évite un doublon."
+            "value" : "Choisis l’œuvre dont ce livre est une édition, même si c’est une traduction ou une autre couverture."
           }
         }
       }
@@ -5531,7 +5476,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Même titre, autre texte : la vôtre est créée à côté."
+            "value" : "Même titre, autre texte : la tienne est créée à côté."
           }
         }
       }
@@ -5557,13 +5502,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The search did not offer it, but inventaire.io recognises it by its title and its author."
+            "value" : "It has the same title and the same author."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La recherche ne l’a pas proposée, mais inventaire.io la reconnaît à son titre et à son auteur·ice."
+            "value" : "Elle porte le même titre et le même nom d’auteur·ice."
           }
         }
       }
@@ -5627,7 +5572,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce que vous publiez"
+            "value" : "Ce que tu publies"
           }
         }
       }
@@ -5678,7 +5623,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vos livres, étagères, listes et échanges seront supprimés. Cette action ne peut pas être annulée."
+            "value" : "Tes livres, étagères, listes et échanges seront supprimés. Cette action ne peut pas être annulée."
           }
         }
       }
@@ -5712,7 +5657,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Votre compte et tout ce qu'il contient seront supprimés."
+            "value" : "Ton compte et tout ce qu'il contient seront supprimés."
           }
         }
       }
@@ -5729,7 +5674,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Votre compte est hébergé par inventaire.io. Le supprimer ici le supprime aussi sur le site."
+            "value" : "Ton compte est hébergé par inventaire.io. Le supprimer ici le supprime aussi sur le site."
           }
         }
       }
@@ -5746,7 +5691,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cette action est définitive. En supprimant votre compte :"
+            "value" : "Cette action est définitive. En supprimant ton compte :"
           }
         }
       }
@@ -5778,13 +5723,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld livre sera retiré de votre inventaire"
+                  "value" : "%lld livre sera retiré de ton inventaire"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld livres seront retirés de votre inventaire"
+                  "value" : "%lld livres seront retirés de ton inventaire"
                 }
               }
             }
@@ -5961,7 +5906,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Votre nom d'utilisateur·ice restera réservé et ne pourra pas servir à un nouveau compte."
+            "value" : "Ton nom d'utilisateur·ice restera réservé et ne pourra pas servir à un nouveau compte."
           }
         }
       }
@@ -6008,13 +5953,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Une édition sans ISBN ressemble à une autre : même éditeur, même année."
+                  "value" : "Une édition sans ISBN ressemble à une autre : même maison d’édition, même année."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld éditions sans ISBN ressemblent à une autre : même éditeur, même année."
+                  "value" : "%lld éditions sans ISBN ressemblent à une autre : même maison d’édition, même année."
                 }
               }
             }
@@ -6345,7 +6290,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "éditeur"
+            "value" : "maison d’édition"
           }
         }
       }
@@ -6473,7 +6418,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Éditeur"
+            "value" : "Maison d’édition"
           }
         }
       }
@@ -6563,13 +6508,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Checked, the one kept: the app proposes the most complete. The other becomes a redirect to it, and its copies follow."
+            "value" : "The app checked the most complete edition. The other will redirect to it, along with its copies."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cochée, celle qu’on garde : l’app propose la plus complète. L’autre devient un renvoi vers elle et ses exemplaires la suivent."
+            "value" : "L’app a coché l’édition la plus complète. L’autre sera remplacée par celle-ci."
           }
         }
       }
@@ -6659,13 +6604,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Both answers are written on inventaire.io, for everybody: a merge cannot be undone from the app, and two editions declared different are no longer offered to anyone."
+            "value" : "Your answer applies to everyone on inventaire.io. A merge can’t be undone from the app."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les deux réponses s’écrivent sur inventaire.io, pour tout le monde : une fusion ne se défait pas depuis l’app, et deux éditions déclarées différentes ne sont plus proposées à personne."
+            "value" : "Ta réponse vaut pour tout le monde sur inventaire.io. Une fusion ne peut pas être annulée depuis l’app."
           }
         }
       }
@@ -6892,7 +6837,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ISNI, BnF, IdRef, Babelio, ORCID, Goodreads, NooSFere, BD Gest’… vingt-neuf bases en tout. Glissez un identifiant pour le retirer."
+            "value" : "ISNI, BnF, IdRef, Babelio, ORCID, Goodreads, NooSFere, BD Gest’… vingt-neuf bases en tout. Glisse un identifiant pour le retirer."
           }
         }
       }
@@ -6909,7 +6854,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Une année seule suffit pour les dates. Ce que vous changez ici vaut pour toutes ses œuvres. Glissez un pseudonyme pour le retirer."
+            "value" : "Une année seule suffit pour les dates. Ce que tu changes ici vaut pour toutes ses œuvres. Glisse un pseudonyme pour le retirer."
           }
         }
       }
@@ -6977,7 +6922,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Site officiel, blog, réseaux sociaux, LinkedIn. Glissez un lien pour le retirer."
+            "value" : "Site officiel, blog, réseaux sociaux, LinkedIn. Glisse un lien pour le retirer."
           }
         }
       }
@@ -6988,7 +6933,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "« Different from » says that a person with the same name is not the same one."
+            "value" : "“Different from” says that a person with the same name is not the same one."
           }
         },
         "fr" : {
@@ -7038,7 +6983,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The work’s authors are under « Edition of ». Here, the people who made this very edition. Each role can name several."
+            "value" : "The work’s authors are under “Edition of”. Here, the people who made this very edition. Each role can name several."
           }
         },
         "fr" : {
@@ -7070,13 +7015,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Touch the cover to replace or remove it. The ISBN can’t be changed from here: it is how the book is found when scanned."
+            "value" : "Tap the cover to replace or remove it. The ISBN can’t be changed from here: it’s how the book is found when scanned."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Touchez la couverture pour la remplacer ou la retirer. L’ISBN ne se change pas d’ici : c’est par lui que le livre est retrouvé au scan."
+            "value" : "Appuie sur la couverture pour la remplacer ou la retirer. L’ISBN ne se change pas d’ici : c’est l’info que tu as scannée."
           }
         }
       }
@@ -7124,7 +7069,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "BnF, Open Library, SUDOC, VIAF… vingt-deux bases en tout. Glissez un identifiant pour le retirer."
+            "value" : "BnF, Open Library, SUDOC, VIAF… vingt-deux bases en tout. Glisse un identifiant pour le retirer."
           }
         }
       }
@@ -7252,7 +7197,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Votre session inventaire.io a expiré. Reconnectez-vous, puis enregistrez : ce que vous avez écrit est gardé."
+            "value" : "Ta session inventaire.io a expiré. Reconnecte-toi, puis enregistre : ce que tu as écrit est gardé."
           }
         }
       }
@@ -7284,7 +7229,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "inventaire.io n’a pas répondu. Ce que vous avez écrit est gardé ici, et réessayer n’envoie que ce qui n’est pas passé."
+            "value" : "inventaire.io n’a pas répondu. Ce que tu as écrit est gardé ici, et réessayer n’envoie que ce qui n’est pas passé."
           }
         }
       }
@@ -7511,7 +7456,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Site officiel, blog, réseaux sociaux. Glissez un lien pour le retirer."
+            "value" : "Site officiel, blog, réseaux sociaux. Glisse un lien pour le retirer."
           }
         }
       }
@@ -7655,7 +7600,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Glissez vers la gauche pour retirer."
+            "value" : "Glisse vers la gauche pour retirer."
           }
         }
       }
@@ -7703,7 +7648,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cherchez son titre ou son auteur·ice. Si l’œuvre n’est pas sur inventaire.io, vous pourrez la créer."
+            "value" : "Cherche son titre ou son auteur·ice. Si l’œuvre n’est pas sur inventaire.io, tu pourras la créer."
           }
         }
       }
@@ -7767,7 +7712,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Une édition est celle d’une œuvre au moins : ajoutez-en une pour pouvoir enregistrer."
+            "value" : "Une édition est celle d’une œuvre au moins : ajoutes-en une pour pouvoir enregistrer."
           }
         }
       }
@@ -7777,13 +7722,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Touch a work to edit it. Swipe it to the left to detach it from this edition. A collection of works has several."
+            "value" : "Tap a work to edit it. Swipe it left to detach it from this edition. An anthology has several."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Touchez une œuvre pour la modifier. Glissez-la vers la gauche pour la détacher de cette édition. Un recueil en réunit plusieurs."
+            "value" : "Touche une œuvre pour la modifier. Glisse-la vers la gauche pour la détacher de cette édition. Un recueil en réunit plusieurs."
           }
         }
       }
@@ -7793,13 +7738,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Touch the new work to give it an author: it can’t be created without one."
+            "value" : "Tap the new work to give it an author: it can’t be created without one."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Touchez la nouvelle œuvre pour lui donner un·e auteur·ice : elle ne se crée pas sans."
+            "value" : "Touche la nouvelle œuvre pour lui donner un·e auteur·ice : elle ne se crée pas sans."
           }
         }
       }
@@ -7833,7 +7778,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vos changements ne sont pas enregistrés : en quittant, vous les perdez."
+            "value" : "Tes changements ne sont pas enregistrés : en quittant, tu les perds."
           }
         }
       }
@@ -7899,7 +7844,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quelques mots sur vous et vos livres"
+            "value" : "Quelques mots sur toi et tes livres"
           }
         }
       }
@@ -7915,7 +7860,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "inventaire.io a refusé la bio. Ce qui la précédait est enregistré ; enregistrez à nouveau pour envoyer le reste."
+            "value" : "inventaire.io a refusé la bio. Ce qui la précédait est enregistré ; enregistre à nouveau pour envoyer le reste."
           }
         }
       }
@@ -7931,7 +7876,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "inventaire.io a refusé la photo, et rien n’a été envoyé après elle. Enregistrez à nouveau pour réessayer."
+            "value" : "inventaire.io a refusé la photo, et rien n’a été envoyé après elle. Enregistre à nouveau pour réessayer."
           }
         }
       }
@@ -7947,7 +7892,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "inventaire.io a refusé la position. Ce qui la précédait est enregistré ; enregistrez à nouveau pour réessayer."
+            "value" : "inventaire.io a refusé la position. Ce qui la précédait est enregistré ; enregistre à nouveau pour réessayer."
           }
         }
       }
@@ -7979,7 +7924,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "inventaire.io a refusé le nom d’utilisateur·ice. Ce qui le précédait est enregistré ; enregistrez à nouveau pour envoyer le reste."
+            "value" : "inventaire.io a refusé le nom d’utilisateur·ice. Ce qui le précédait est enregistré ; enregistre à nouveau pour envoyer le reste."
           }
         }
       }
@@ -7995,7 +7940,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce nom d’utilisateur·ice vient d’être pris. Choisissez-en un autre, puis enregistrez à nouveau."
+            "value" : "Ce nom d’utilisateur·ice vient d’être pris. Choisis-en un autre, puis enregistre à nouveau."
           }
         }
       }
@@ -8059,7 +8004,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Votre adresse n’a pas de photo Gravatar"
+            "value" : "Ton adresse n’a pas de photo Gravatar"
           }
         }
       }
@@ -8133,13 +8078,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "It shows your books to readers and groups near you. It is public: place it at the scale of a neighbourhood, not of your door."
+            "value" : "It shows your books to readers and groups nearby. It’s public: aim for your neighbourhood, not your door."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Elle fait apparaître vos livres aux lecteur·ices et aux groupes proches. Elle est publique : placez-la à l’échelle du quartier, pas de votre porte."
+            "value" : "Elle montre tes livres aux lecteur·ices et aux groupes proches. Elle est publique : vise ton quartier, pas ta porte."
           }
         }
       }
@@ -8171,7 +8116,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sans position, vos livres n’apparaissent pas aux lecteur·ices proches. Vos ami·es les voient toujours."
+            "value" : "Sans position, tes livres n’apparaissent pas aux lecteur·ices proches. Tes ami·es les voient toujours."
           }
         }
       }
@@ -8187,7 +8132,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nom d’utilisateur·ice : de 2 à 20 lettres, chiffres ou « _ ». Le nom, la photo et la bio sont publics, sur inventaire.io comme dans l’app de vos ami·es."
+            "value" : "Nom d’utilisateur·ice : de 2 à 20 lettres, chiffres ou « _ ». Le nom, la photo et la bio sont publics, sur inventaire.io comme dans l’app de tes ami·es."
           }
         }
       }
@@ -8263,13 +8208,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Touch an author to edit them. Swipe them to the left to remove them from the work."
+            "value" : "Tap an author to edit them. Swipe them left to remove them from the work."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Touchez un·e auteur·ice pour modifier sa fiche. Glissez-le·la vers la gauche pour l’enlever de l’œuvre."
+            "value" : "Appuie sur un·e auteur·ice pour modifier sa fiche. Glisse dessus vers la gauche pour le·la détacher de l’œuvre."
           }
         }
       }
@@ -8303,7 +8248,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pour une bande dessinée, un manga, un manhwa ou un roman graphique. Laissez vide sinon."
+            "value" : "Pour une bande dessinée, un manga, un manhwa ou un roman graphique. Laisse vide sinon."
           }
         }
       }
@@ -8337,7 +8282,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "BnF, IdRef, Babelio, Open Library, Goodreads, SensCritique… vingt bases en tout. Glissez un identifiant pour le retirer."
+            "value" : "BnF, IdRef, Babelio, Open Library, Goodreads, SensCritique… vingt bases en tout. Glisse un identifiant pour le retirer."
           }
         }
       }
@@ -8371,7 +8316,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce que vous changez ici vaut pour toutes les éditions de cette œuvre. Une année seule suffit pour la date."
+            "value" : "Ce que tu changes ici vaut pour toutes les éditions de cette œuvre. Une année seule suffit pour la date."
           }
         }
       }
@@ -8397,13 +8342,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "What you change here applies to every edition of this work, and is sent by « Save » when you go back. Swipe an author to the left to remove them from the work."
+            "value" : "What you change here applies to every edition of this work, and is sent by “Save” when you go back. Swipe an author to the left to remove them from the work."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce que vous changez ici vaut pour toutes les éditions de cette œuvre, et part avec « Enregistrer », au retour. Glissez un·e auteur·ice vers la gauche pour l’enlever de l’œuvre."
+            "value" : "Ce que tu changes ici vaut pour toutes les éditions de cette œuvre, et part avec « Enregistrer », au retour. Glisse sur un·e auteur·ice vers la gauche pour le·la détacher de l’œuvre."
           }
         }
       }
@@ -8414,7 +8359,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "« Different from » says that a work that looks like it is not the same one."
+            "value" : "“Different from” says that a work that looks like it is not the same one."
           }
         },
         "fr" : {
@@ -8436,7 +8381,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nommez qui l’a écrite : l’œuvre se crée avec ses auteur·ices, à l’enregistrement de l’édition."
+            "value" : "Nomme qui l’a écrite : l’œuvre se crée avec ses auteur·ices, à l’enregistrement de l’édition."
           }
         }
       }
@@ -8447,7 +8392,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "« Published in »: the collection or magazine where the work first appeared."
+            "value" : "“Published in”: the collection or magazine where the work first appeared."
           }
         },
         "fr" : {
@@ -8481,13 +8426,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Each role can name several people. Touch one to edit them."
+            "value" : "Each role can name several people. Tap one to edit."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chaque rôle peut nommer plusieurs personnes. Touchez-en une pour modifier sa fiche."
+            "value" : "Chaque rôle peut nommer plusieurs personnes. Appuie sur l’une d’elles pour modifier sa fiche."
           }
         }
       }
@@ -8515,7 +8460,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Add a rank"
+            "value" : "Add a position"
           }
         },
         "fr" : {
@@ -8532,7 +8477,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The rank is the work’s place in the series: 1, 2, 3…"
+            "value" : "The position is the work’s place in the series: 1, 2, 3…"
           }
         },
         "fr" : {
@@ -9065,13 +9010,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Editorial direction"
+            "value" : "Editor"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Direction éditoriale"
+            "value" : "Éditeur·ice"
           }
         }
       }
@@ -9683,23 +9628,6 @@
         }
       }
     },
-    "edition.add_to_inventory" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Add to inventory"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ajouter à l'inventaire"
-          }
-        }
-      }
-    },
     "edition.added_to_inventory" : {
       "localizations" : {
         "en" : {
@@ -9732,35 +9660,18 @@
         }
       }
     },
-    "edition.error.add_failed" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unable to add this book to your inventory."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Impossible d'ajouter ce livre à ton inventaire."
-          }
-        }
-      }
-    },
     "edition.error.no_user" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No connected user!"
+            "value" : "Sign in to add this book."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vous n'êtes pas connecté·e."
+            "value" : "Connecte-toi pour ajouter ce livre."
           }
         }
       }
@@ -9825,23 +9736,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cette édition n'existe pas sur inventaire.io"
-          }
-        }
-      }
-    },
-    "edition.others_inventory" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In the inventory of"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dans l'inventaire de"
           }
         }
       }
@@ -9945,7 +9839,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Une collection se crée sous sa maison d’édition : choisissez d’abord la maison d’édition."
+            "value" : "Une collection se crée sous sa maison d’édition : choisis d’abord la maison d’édition."
           }
         }
       }
@@ -9955,7 +9849,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Create « %@ »"
+            "value" : "Create “%@”"
           }
         },
         "fr" : {
@@ -10019,13 +9913,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choosing an existing entry avoids creating a twin, which only an admin could merge."
+            "value" : "Pick an existing entry to avoid a duplicate, which only an admin could merge."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choisir une entrée existante évite de créer un double, que seul·e un·e admin pourrait fusionner."
+            "value" : "Choisis une entrée existante pour éviter un doublon, que seul·e un·e admin pourrait fusionner."
           }
         }
       }
@@ -10733,7 +10627,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rank in the series"
+            "value" : "Position in the series"
           }
         },
         "fr" : {
@@ -11028,13 +10922,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Analysing your library…"
+            "value" : "Analysing your inventory…"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Analyse de votre bibliothèque…"
+            "value" : "Analyse de ton inventaire…"
           }
         }
       }
@@ -11108,7 +11002,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Delete %@?"
+            "value" : "Delete “%@”?"
           }
         },
         "fr" : {
@@ -11230,7 +11124,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vérifiez votre connexion, puis revenez-y."
+            "value" : "Vérifie ta connexion, puis reviens-y."
           }
         }
       }
@@ -11310,7 +11204,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "inventaire.io n’a pas créé le groupe. Vérifiez votre connexion et réessayez dans un instant."
+            "value" : "inventaire.io n’a pas créé le groupe. Vérifie ta connexion et réessaie dans un instant."
           }
         }
       }
@@ -11326,7 +11220,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vous en serez l’admin. Vous pourrez inviter vos ami·es dès sa création."
+            "value" : "Tu en seras l’admin. Tu pourras inviter tes ami·es dès sa création."
           }
         }
       }
@@ -11630,7 +11524,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A décliné"
+            "value" : "A refusé"
           }
         }
       }
@@ -11662,7 +11556,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vos ami·es"
+            "value" : "Tes ami·es"
           }
         }
       }
@@ -11694,7 +11588,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les invitations vont à vos ami·es. Ajoutez-en depuis Réseau › Ami·es."
+            "value" : "Les invitations vont à tes ami·es. Ajoutes-en depuis Réseau › Ami·es."
           }
         }
       }
@@ -11730,7 +11624,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aucun·e de vos ami·es ne s’appelle « %@ »."
+            "value" : "Aucun·e de tes ami·es ne s’appelle « %@ »."
           }
         }
       }
@@ -11746,7 +11640,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chercher parmi vos ami·es"
+            "value" : "Chercher parmi tes ami·es"
           }
         }
       }
@@ -11794,7 +11688,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce groupe est ouvert à tout le monde : vous en serez membre tout de suite."
+            "value" : "Ce groupe est ouvert à tout le monde : tu en seras membre tout de suite."
           }
         }
       }
@@ -11820,7 +11714,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Leave %@?"
+            "value" : "Leave “%@”?"
           }
         },
         "fr" : {
@@ -11842,7 +11736,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vous êtes seul·e admin : nommez un·e autre admin avant de quitter le groupe."
+            "value" : "Tu es seul·e admin : nomme quelqu’un d’autre avant de quitter le groupe."
           }
         }
       }
@@ -11858,7 +11752,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vos groupes n’ont pas pu être chargés. Tirez vers le bas pour réessayer."
+            "value" : "Tes groupes n’ont pas pu être chargés. Tire vers le bas pour réessayer."
           }
         }
       }
@@ -12190,13 +12084,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "An admin of the group accepts every request. Until one has, the group’s books stay closed to you."
+            "value" : "An admin reviews every request. You’ll see the group’s books once yours is accepted."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un·e admin du groupe valide chaque demande. Tant qu’elle n’est pas acceptée, les livres du groupe vous restent fermés."
+            "value" : "Un·e admin valide chaque demande. Tu verras les livres du groupe une fois la tienne acceptée."
           }
         }
       }
@@ -12244,13 +12138,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld demande à examiner"
+                  "value" : "%lld demande à valider"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld demandes à examiner"
+                  "value" : "%lld demandes à valider"
                 }
               }
             }
@@ -12317,7 +12211,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cherchez un groupe par son nom : un club de lecture, un quartier, un immeuble. Ouvrez-le pour le rejoindre, ou demander à le rejoindre."
+            "value" : "Cherche un groupe par son nom : un club de lecture, un quartier, un immeuble. Ouvre-le pour le rejoindre, ou demander à le rejoindre."
           }
         }
       }
@@ -12381,7 +12275,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aucun groupe visible ne répond à « %@ »."
+            "value" : "Aucun groupe visible ne correspond à « %@ »."
           }
         }
       }
@@ -12481,47 +12375,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Oh, this is empty here"
+            "value" : "Nothing here yet"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Oh, c’est vide ici "
-          }
-        }
-      }
-    },
-    "inventory.item.added_to_list" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "has been added to the list"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "a bien été ajouté à la liste"
-          }
-        }
-      }
-    },
-    "inventory.item.change_notes" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Edit my note"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Changer mon commentaire"
+            "value" : "Rien ici pour l’instant"
           }
         }
       }
@@ -12531,13 +12391,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Created %@"
+            "value" : "Added on %@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Créé le %@"
+            "value" : "Ajouté le %@"
           }
         }
       }
@@ -12547,13 +12407,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Remove this item from your inventory?"
+            "value" : "Remove this book from your inventory?"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Supprimer cet item de votre inventaire ?"
+            "value" : "Supprimer ce livre de ton inventaire ?"
           }
         }
       }
@@ -12563,30 +12423,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deleted!"
+            "value" : "Book removed"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Supprimé !"
-          }
-        }
-      }
-    },
-    "inventory.item.details.saved" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Description saved"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Description enregistrée"
+            "value" : "Livre supprimé"
           }
         }
       }
@@ -12603,23 +12446,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ce que j'en pense"
-          }
-        }
-      }
-    },
-    "inventory.item.other_edition_for" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Other edition for"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Autre édition de"
           }
         }
       }
@@ -12672,35 +12498,18 @@
         }
       }
     },
-    "inventory.item.this_book" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This book"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ce livre"
-          }
-        }
-      }
-    },
     "inventory.item.transaction_mode" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Transaction mode"
+            "value" : "Availability"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mode de transaction"
+            "value" : "Disponibilité"
           }
         }
       }
@@ -12765,7 +12574,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "inventaire.io n'a pas répondu. Vérifiez votre connexion, puis réessayez — vos livres restent affichés au-dessus."
+            "value" : "inventaire.io n'a pas répondu. Vérifie ta connexion, puis réessaie — tes livres restent affichés au-dessus."
           }
         }
       }
@@ -12827,7 +12636,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@, at %2$@'s"
+            "value" : "%1$@, %2$@’s copy"
           }
         },
         "fr" : {
@@ -12918,7 +12727,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vos recherches récentes apparaîtront ici."
+            "value" : "Tes recherches récentes apparaîtront ici."
           }
         }
       }
@@ -12985,7 +12794,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aucun livre ni auteur·ice ne correspond à « %@ » sur inventaire.io. Essayez une autre orthographe, ou moins de mots."
+            "value" : "Aucun livre ni auteur·ice ne correspond à « %@ » sur inventaire.io. Essaie une autre orthographe, ou moins de mots."
           }
         }
       }
@@ -13187,7 +12996,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vous verrez chacun·e les livres de l’autre."
+            "value" : "Chacun·e verra les livres de l’autre."
           }
         }
       }
@@ -13401,7 +13210,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "At %@’s"
+            "value" : "%@’s copy"
           }
         },
         "fr" : {
@@ -13452,13 +13261,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "inventaire.io did not answer. Check your connection and try again."
+            "value" : "The server didn’t answer. Check your connection, then try again."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "inventaire.io n’a pas répondu. Vérifiez votre connexion, puis réessayez."
+            "value" : "Le serveur n’a pas répondu. Vérifie ta connexion, puis réessaie."
           }
         }
       }
@@ -13475,7 +13284,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cherchez un·e auteur·ice sur inventaire.io."
+            "value" : "Cherche un·e auteur·ice sur inventaire.io."
           }
         }
       }
@@ -13492,7 +13301,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cherchez un titre ou un·e auteur·ice : dans vos livres et chez vos ami·es d’abord, puis sur inventaire.io."
+            "value" : "Cherche un titre ou un·e auteur·ice : dans tes livres et chez tes ami·es d’abord, puis sur inventaire.io."
           }
         }
       }
@@ -14010,23 +13819,6 @@
         }
       }
     },
-    "list.error.loading %@" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Error loading list: %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Erreur lors du chargement de la liste : %@"
-          }
-        }
-      }
-    },
     "list.form.create_and_add" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -14049,13 +13841,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Create new list"
+            "value" : "New list"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Créer une liste"
+            "value" : "Nouvelle liste"
           }
         }
       }
@@ -14141,23 +13933,6 @@
         }
       }
     },
-    "list.loading" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Loading items..."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chargement des éléments..."
-          }
-        }
-      }
-    },
     "list.removed_from_named %@" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -14237,7 +14012,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ses œuvres et vos commentaires disparaissent avec elle, sur inventaire.io aussi. Vos livres restent dans votre inventaire."
+            "value" : "Ses œuvres et tes commentaires disparaissent avec elle, sur inventaire.io aussi. Tes livres restent dans ton inventaire."
           }
         }
       }
@@ -14247,7 +14022,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Delete « %@ »?"
+            "value" : "Delete “%@”?"
           }
         },
         "fr" : {
@@ -14346,7 +14121,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Forgotten password?"
+            "value" : "Forgot password?"
           }
         },
         "fr" : {
@@ -14385,23 +14160,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mot de passe"
-          }
-        }
-      }
-    },
-    "login.title" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Login"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Connexion"
           }
         }
       }
@@ -14570,7 +14328,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abandonner votre rangement ?"
+            "value" : "Abandonner ton rangement ?"
           }
         }
       }
@@ -14587,7 +14345,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les livres à ranger dans « %@ » ne sont plus dans votre inventaire."
+            "value" : "Les livres à ranger dans « %@ » ne sont plus dans ton inventaire."
           }
         }
       }
@@ -14604,24 +14362,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "« %@ » ne fait plus partie de vos étagères."
-          }
-        }
-      }
-    },
-    "manual_sort.finish" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Done"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Terminer"
+            "value" : "« %@ » ne fait plus partie de tes étagères."
           }
         }
       }
@@ -14649,13 +14390,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Drag and drop books onto the shelves to file them. Nothing to save for now."
+            "value" : "Drag books onto the shelves to file them."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Drag & drop les livres dans les étagères pour les ranger. Rien à enregistrer pour le moment."
+            "value" : "Fais glisser les livres sur les étagères pour les ranger."
           }
         }
       }
@@ -14689,7 +14430,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vos changements ne sont pas encore enregistrés. Vous les retrouverez ici en revenant."
+            "value" : "Tes changements ne sont pas encore enregistrés. Tu les retrouveras ici en revenant."
           }
         }
       }
@@ -14745,40 +14486,6 @@
         }
       }
     },
-    "manual_sort.mark.landed" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Saved"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enregistrée"
-          }
-        }
-      }
-    },
-    "manual_sort.mark.pending" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Still to save"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reste à enregistrer"
-          }
-        }
-      }
-    },
     "manual_sort.pill.modified" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -14809,23 +14516,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nouvelle"
-          }
-        }
-      }
-    },
-    "manual_sort.proposal.generating" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Working out an arrangement…"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recherche d’un rangement…"
           }
         }
       }
@@ -14910,7 +14600,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La proposition s’appuie sur Apple Intelligence, qui est désactivé sur cet appareil. Activez-le dans les Réglages pour l’utiliser."
+            "value" : "La proposition s’appuie sur Apple Intelligence, qui est désactivé sur cet appareil. Active-le dans les Réglages pour l’utiliser."
           }
         }
       }
@@ -15031,67 +14721,6 @@
         }
       }
     },
-    "manual_sort.recap.dropped %lld %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%#@drafts@: %2$@."
-          },
-          "substitutions" : {
-            "drafts" : {
-              "argNum" : 1,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg new shelf is empty and will not be created"
-                    }
-                  },
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg new shelves are empty and will not be created"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%#@drafts@ : %2$@."
-          },
-          "substitutions" : {
-            "drafts" : {
-              "argNum" : 1,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg nouvelle étagère est vide et ne sera pas créée"
-                    }
-                  },
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg nouvelles étagères sont vides et ne seront pas créées"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "manual_sort.recap.nothing_to_save" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -15104,7 +14733,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vos changements s’annulent : il n’y a rien à enregistrer."
+            "value" : "Tes changements s’annulent : il n’y a rien à enregistrer."
           }
         }
       }
@@ -15244,7 +14873,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il n'y avait rien à enregistrer : vos changements s'annulaient."
+            "value" : "Il n'y avait rien à enregistrer : tes changements s'annulaient."
           }
         }
       }
@@ -15472,54 +15101,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Press “Save” again to finish: what has already been saved will not be redone."
+            "value" : "Tap “Save” to finish."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Appuyez à nouveau sur « Enregistrer » pour terminer : ce qui a déjà été enregistré ne sera pas refait."
-          }
-        }
-      }
-    },
-    "manual_sort.section.count %lld" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld book"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld books"
-                }
-              }
-            }
-          }
-        },
-        "fr" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld livre"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld livres"
-                }
-              }
-            }
+            "value" : "Touche « Enregistrer » pour finir."
           }
         }
       }
@@ -15553,7 +15141,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Balayez un livre pour le retirer de cette étagère."
+            "value" : "Glisse sur un livre pour le retirer de cette étagère."
           }
         }
       }
@@ -15581,13 +15169,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reading your library…"
+            "value" : "Reading your inventory…"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lecture de votre bibliothèque…"
+            "value" : "Lecture de ton inventaire…"
           }
         }
       }
@@ -15621,7 +15209,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tous vos livres sont rangés."
+            "value" : "Tous tes livres sont rangés."
           }
         }
       }
@@ -15687,23 +15275,6 @@
         }
       }
     },
-    "manual_sort.unshelved.title" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "To be sorted"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "À ranger"
-          }
-        }
-      }
-    },
     "nav.author" : {
       "localizations" : {
         "en" : {
@@ -15720,52 +15291,18 @@
         }
       }
     },
-    "nav.book" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Book"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Livre"
-          }
-        }
-      }
-    },
     "nav.community" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In the community"
+            "value" : "In my network"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dans la communauté"
-          }
-        }
-      }
-    },
-    "nav.edition" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Edition"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Édition"
+            "value" : "Dans mon réseau"
           }
         }
       }
@@ -15866,23 +15403,6 @@
         }
       }
     },
-    "nav.settings" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Settings"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Réglages"
-          }
-        }
-      }
-    },
     "nav.transactions" : {
       "localizations" : {
         "en" : {
@@ -15894,7 +15414,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Transactions"
+            "value" : "Échanges"
           }
         }
       }
@@ -15910,24 +15430,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vue Transactions"
-          }
-        }
-      }
-    },
-    "nav.user" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "User"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Utilisateur·ice"
+            "value" : "Vue Échanges"
           }
         }
       }
@@ -15937,13 +15440,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Add reader friends"
+            "value" : "Add friends"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ajouter des ami·es lecteur·ices"
+            "value" : "Ajouter des ami·es"
           }
         }
       }
@@ -15977,7 +15480,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Trop d’invitations envoyées. Réessayez plus tard."
+            "value" : "Trop d’invitations envoyées. Réessaie plus tard."
           }
         }
       }
@@ -16515,13 +16018,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Separate several addresses with commas. They go to inventaire.io, which writes to each one. An address already signed up gets a friend request, without an email."
+            "value" : "Separate addresses with commas. inventaire.io writes to each one; an address already signed up gets a friend request, without an email."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plusieurs adresses, séparées par des virgules. Elles sont envoyées à inventaire.io, qui écrit à chacune. Une adresse déjà inscrite reçoit une demande d’ami·e, sans e-mail."
+            "value" : "Sépare les adresses par des virgules. inventaire.io écrit à chacune ; une adresse déjà inscrite reçoit une demande d’ami·e, sans e-mail."
           }
         }
       }
@@ -16533,13 +16036,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Separate several addresses with commas. They go to inventaire.io, which writes to each one. An address already signed up gets the group invitation, without an email."
+            "value" : "Separate addresses with commas. inventaire.io writes to each one; an address already signed up gets the group invitation, without an email."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plusieurs adresses, séparées par des virgules. Elles sont envoyées à inventaire.io, qui écrit à chacune. Une adresse déjà inscrite reçoit l’invitation au groupe, sans e-mail."
+            "value" : "Sépare les adresses par des virgules. inventaire.io écrit à chacune ; une adresse déjà inscrite reçoit l’invitation au groupe, sans e-mail."
           }
         }
       }
@@ -16575,7 +16078,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adresses mal formées : %@"
+            "value" : "Adresses à corriger : %@"
           }
         }
       }
@@ -16593,7 +16096,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adresse mal formée : « %@ »"
+            "value" : "Adresse à corriger : « %@ »"
           }
         }
       }
@@ -16665,7 +16168,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "inventaire.io lui envoie un e-mail. Dès son inscription avec cette adresse, votre demande d’ami·e l’attend dans Réseau."
+            "value" : "inventaire.io lui envoie un e-mail. Dès son inscription avec cette adresse, ta demande d’ami·e l’attend dans Réseau."
           }
         }
       }
@@ -16977,7 +16480,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ fait maintenant partie de votre réseau"
+            "value" : "%@ fait maintenant partie de ton réseau"
           }
         }
       }
@@ -16987,13 +16490,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ asked to join networks with you. Declining does not tell them, and does not stop them asking again."
+            "value" : "%@ asked to join your network. If you decline, they won’t be told, and can ask again."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ vous a demandé de rejoindre son réseau. Refuser ne le prévient pas et ne l’empêche pas de redemander."
+            "value" : "%@ t’a demandé de rejoindre son réseau. Si tu refuses, cette personne n’en saura rien et pourra redemander."
           }
         }
       }
@@ -17106,7 +16609,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les demandes que vous avez envoyées et les invitations reçues s’afficheront ici."
+            "value" : "Les demandes que tu as envoyées et les invitations reçues s’afficheront ici."
           }
         }
       }
@@ -17196,13 +16699,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Once the request is accepted, you will see their books and they will see yours. inventaire.io knows no one-way street: a network is mutual."
+            "value" : "Once the request is accepted, you’ll each see the other’s books."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Une fois la demande acceptée, chacun·e verra les livres de l’autre. inventaire.io ne connaît pas de sens unique : le réseau est réciproque."
+            "value" : "Une fois la demande acceptée, chacun·e verra les livres de l’autre."
           }
         }
       }
@@ -17228,13 +16731,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Remove %@ from your network? Their books leave your inventory, and the relation has to be asked for again."
+            "value" : "Remove %@ from your network? Their books will no longer show. To undo this, you’ll need to send a new request."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Retirer %@ de votre réseau ? Ses livres quittent votre inventaire, et la relation devra être redemandée."
+            "value" : "Retirer %@ de ton réseau ? Ses livres ne s’afficheront plus. Pour revenir en arrière, il faudra refaire une demande."
           }
         }
       }
@@ -17277,13 +16780,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ will find your request among their invitations. Until it is accepted, neither of you sees the other's inventory."
+            "value" : "%@ will find your request in their invitations."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ trouvera votre demande dans ses invitations. Tant qu’elle n’est pas acceptée, aucun·e de vous deux ne voit l’inventaire de l’autre."
+            "value" : "%@ trouvera ta demande dans ses invitations."
           }
         }
       }
@@ -17293,13 +16796,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ gets no notification: the request will be seen the next time they open the app."
+            "value" : "%@ gets no notification and will see your request when they open the app."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ ne reçoit aucune notification : la demande sera vue à la prochaine ouverture de l’app."
+            "value" : "%@ ne reçoit pas de notification et verra ta demande en ouvrant l’app."
           }
         }
       }
@@ -17348,7 +16851,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Demande d’ajout"
+            "value" : "Demande d’ami·e"
           }
         }
       }
@@ -17375,13 +16878,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Look a reader up by their inventaire.io username, then send them a request. Their inventory joins yours as soon as they accept it."
+            "value" : "Look someone up by their Ex-libris username, then send them a request. Their books show up once they accept."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cherchez un·e lecteur·ice par son nom d’utilisateur·ice sur inventaire.io, puis envoyez-lui une demande. Son inventaire rejoindra le vôtre dès que la demande sera acceptée."
+            "value" : "Cherche une personne par son nom d’utilisateur·ice sur Ex-libris, puis envoie-lui une demande. Ses livres s’afficheront dès qu’elle aura accepté."
           }
         }
       }
@@ -17423,13 +16926,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nobody on inventaire.io answers to “%@”."
+            "value" : "Nobody on Ex-libris answers to “%@”."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Personne sur inventaire.io ne répond à « %@ »."
+            "value" : "Personne sur Ex-libris ne répond à « %@ »."
           }
         }
       }
@@ -17455,13 +16958,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Find your reader friends"
+            "value" : "Find your friends"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Trouvez vos ami·es lecteur·ices"
+            "value" : "Trouve tes ami·es"
           }
         }
       }
@@ -17583,13 +17086,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Off, inventaire.io sends none of the notifications below."
+            "value" : "If you turn this off, inventaire.io sends none of the notifications below."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Coupé, inventaire.io ne vous envoie plus aucune des notifications ci-dessous."
+            "value" : "Si tu les coupes, inventaire.io n’envoie plus aucune des notifications ci-dessous."
           }
         }
       }
@@ -17685,7 +17188,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les livres que vos ami·es et vos groupes ont ajoutés."
+            "value" : "Les livres que tes ami·es et tes groupes ont ajoutés."
           }
         }
       }
@@ -17759,7 +17262,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Exchanges"
+            "value" : "Transactions"
           }
         },
         "fr" : {
@@ -17775,7 +17278,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "An exchange about a book I asked for moves on"
+            "value" : "A transaction for a book I asked for moves on"
           }
         },
         "fr" : {
@@ -17791,7 +17294,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "An exchange about one of my books moves on"
+            "value" : "A transaction for one of my books moves on"
           }
         },
         "fr" : {
@@ -17840,13 +17343,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sort them automatically"
+            "value" : "Sort automatically"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rangement automatique"
+            "value" : "Ranger automatiquement"
           }
         }
       }
@@ -17856,13 +17359,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "They are not on any shelf yet. Ex-libris can sort them for you — everything happens on your phone, your library goes nowhere."
+            "value" : "They are not on any shelf yet. Ex-libris can sort them for you. Everything happens on your phone: your inventory never leaves it."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ils ne sont sur aucune étagère. Ex-libris peut les répartir pour vous — tout se passe sur votre téléphone, votre liste ne part nulle part."
+            "value" : "Ils ne sont sur aucune étagère. Ex-libris peut les répartir pour toi. Tout se passe sur ton téléphone : ton inventaire n’en sort pas."
           }
         }
       }
@@ -17966,7 +17469,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scannez les codes-barres à la chaîne : la caméra reste ouverte et les livres s'ajoutent l'un après l'autre."
+            "value" : "Scanne les codes-barres à la chaîne : la caméra reste ouverte et les livres s'ajoutent l'un après l'autre."
           }
         }
       }
@@ -17998,7 +17501,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vos livres, sur vos étagères"
+            "value" : "Tes livres, sur tes étagères"
           }
         }
       }
@@ -18030,7 +17533,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Carte de votre position"
+            "value" : "Carte de ta position"
           }
         }
       }
@@ -18046,7 +17549,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Déplacez la carte pour poser l’épingle. L’app arrondit la position à un kilomètre environ avant de l’envoyer."
+            "value" : "Déplace la carte pour poser l’épingle. L’app arrondit la position à un kilomètre environ avant de l’envoyer."
           }
         }
       }
@@ -18078,7 +17581,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sans position, vos livres n’apparaissent plus aux lecteur·ices proches. Vos ami·es les voient toujours."
+            "value" : "Sans position, tes livres n’apparaissent plus aux lecteur·ices proches. Tes ami·es les voient toujours."
           }
         }
       }
@@ -18168,30 +17671,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You are not logged in."
+            "value" : "You’re not signed in."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vous n'êtes pas connecté·e."
-          }
-        }
-      }
-    },
-    "profile.auto_sort" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sort my books"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ranger mes livres"
+            "value" : "Tu n'es pas connecté·e."
           }
         }
       }
@@ -18201,13 +17687,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Current transactions"
+            "value" : "Ongoing transactions"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Transactions en cours"
+            "value" : "Échanges en cours"
           }
         }
       }
@@ -18218,13 +17704,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No current transaction at this time"
+            "value" : "No ongoing transactions"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pas de transaction en cours."
+            "value" : "Aucun échange en cours"
           }
         }
       }
@@ -18290,23 +17776,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Se déconnecter"
-          }
-        }
-      }
-    },
-    "profile.network" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Network"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Réseau"
           }
         }
       }
@@ -18388,7 +17857,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Décrivez ci-dessous ce que vous signalez. Nous lisons chaque signalement et répondons dès que possible."
+            "value" : "Décris ci-dessous ce que tu signales. Nous lisons chaque signalement et répondons dès que possible."
           }
         }
       }
@@ -18416,7 +17885,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Exchange: %@"
+            "value" : "Transaction: %@"
           }
         },
         "fr" : {
@@ -18473,7 +17942,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aucune application e-mail n'a pu s'ouvrir. Écrivez-nous à :"
+            "value" : "Aucune application e-mail n'a pu s'ouvrir. Écris-nous à :"
           }
         }
       }
@@ -18535,13 +18004,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enter your account's email address. We will send you a link to choose a new password."
+            "value" : "Enter your account’s email address to get a link and choose a new password."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Entrez l'adresse e-mail de votre compte. Nous vous enverrons un lien pour choisir un nouveau mot de passe."
+            "value" : "Entre l’adresse e-mail de ton compte pour recevoir un lien et choisir un nouveau mot de passe."
           }
         }
       }
@@ -18569,13 +18038,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Check your mailbox"
+            "value" : "Check your email"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vérifiez votre boîte mail"
+            "value" : "Vérifie ta boîte mail"
           }
         }
       }
@@ -18586,24 +18055,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Forgotten password"
+            "value" : "Forgot password"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mot de passe oublié"
-          }
-        }
-      }
-    },
-    "Scan" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Scanner"
           }
         }
       }
@@ -18635,7 +18093,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Approchez le code-barres d'un livre de l'appareil photo"
+            "value" : "Approche le code-barres d'un livre de l'appareil photo"
           }
         }
       }
@@ -18651,7 +18109,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L'accès à l'appareil photo est désactivé pour Ex-libris. Autorisez-le dans les Réglages, puis revenez pour scanner vos livres."
+            "value" : "L'accès à l'appareil photo est désactivé pour Ex-libris. Autorise-le dans les Réglages, puis reviens pour scanner tes livres."
           }
         }
       }
@@ -18732,7 +18190,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "à la main, ou avec un peu d’aide"
+            "value" : "Crée des étagères pour les regrouper"
           }
         }
       }
@@ -18831,7 +18289,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vos livres sont conservés : ils restent dans votre inventaire et sur vos autres étagères. Seule l'étagère est supprimée."
+            "value" : "Tes livres sont conservés : ils restent dans ton inventaire et sur tes autres étagères. Seule l'étagère est supprimée."
           }
         }
       }
@@ -18863,7 +18321,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Description (optionnel)"
+            "value" : "Description (facultatif)"
           }
         }
       }
@@ -18905,13 +18363,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Visibility"
+            "value" : "Visible to"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Visibilité"
+            "value" : "Visible par"
           }
         }
       }
@@ -18921,13 +18379,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Friends"
+            "value" : "My friends"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ami·es"
+            "value" : "Mes ami·es"
           }
         }
       }
@@ -18937,13 +18395,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Private"
+            "value" : "Only me"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Privé"
+            "value" : "Moi seul·e"
           }
         }
       }
@@ -18953,13 +18411,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Public"
+            "value" : "Everyone"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Public"
+            "value" : "Tout le monde"
           }
         }
       }
@@ -19093,7 +18551,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce mot de passe n'a pas été accepté. Essayez-en un plus long."
+            "value" : "Ce mot de passe n'a pas été accepté. Essaies-en un plus long."
           }
         }
       }
@@ -19110,7 +18568,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce nom d'utilisateur·ice ne peut pas être utilisé. Essayez-en un autre."
+            "value" : "Ce nom d'utilisateur·ice ne peut pas être utilisé. Essaies-en un autre."
           }
         }
       }
@@ -19144,7 +18602,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prenez un livre ici et déposez-le sur une étagère. Le geste inverse l'en retire."
+            "value" : "Prends un livre ici et dépose-le sur une étagère. Le geste inverse l'en retire."
           }
         }
       }
@@ -19161,7 +18619,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Glissez pour ranger"
+            "value" : "Glisse pour ranger"
           }
         }
       }
@@ -19178,7 +18636,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vous n’avez plus qu’à enregistrer vos changements pour qu’ils se répercutent."
+            "value" : "Tu n’as plus qu’à enregistrer tes changements pour qu’ils se répercutent."
           }
         }
       }
@@ -19212,7 +18670,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Votre iPhone lit les titres et les genres, et remplit les étagères. À vous de corriger avant d’enregistrer."
+            "value" : "Ton iPhone lit les titres et les genres, et remplit les étagères. À toi de corriger avant d’enregistrer."
           }
         }
       }
@@ -19229,7 +18687,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Laissez proposer un rangement"
+            "value" : "Laisse proposer un rangement"
           }
         }
       }
@@ -19261,7 +18719,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gratuit et sans pub, grâce à vous."
+            "value" : "Gratuit et sans pub, grâce à toi."
           }
         }
       }
@@ -19405,7 +18863,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Votre don attend une validation. Il comptera dès qu’elle sera donnée."
+            "value" : "Ton don attend une validation. Il comptera dès qu’elle sera donnée."
           }
         }
       }
@@ -19415,13 +18873,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Almost there!"
+            "value" : "Donation pending"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Presque !"
+            "value" : "Don en attente"
           }
         }
       }
@@ -19431,13 +18889,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A one-off donation, no subscription. The app stays whole whether you give or not. Paid through the App Store, which takes its commission."
+            "value" : "A one-off donation, no subscription. Every feature stays available whether you give or not. Paid through the App Store, which takes its commission."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un don ponctuel, sans abonnement. L’app reste entière, que vous donniez ou non. Paiement par l’App Store, qui prélève sa commission."
+            "value" : "Un don ponctuel, sans abonnement. Toutes les fonctions restent accessibles, que tu donnes ou non. Paiement par l’App Store, qui prélève sa commission."
           }
         }
       }
@@ -19501,7 +18959,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L’association qui héberge vos livres et la base commune."
+            "value" : "L’association qui héberge tes livres et la base commune."
           }
         }
       }
@@ -19511,13 +18969,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Free, without ads, contributing to an open source and open data project. Every donation is shared equally with inventaire.io."
+            "value" : "Free and ad-free, Ex-libris adds to an open bibliographic database. Every donation is split equally with inventaire.io."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Gratuit, sans publicité, contribuant à une base de données bibliographique ouverte. Chaque don est partagé, à parts égales, avec inventaire.io."
+            "value" : "Gratuit et sans publicité, Ex-libris enrichit une base bibliographique ouverte. Chaque don est partagé à parts égales avec inventaire.io."
           }
         }
       }
@@ -19533,7 +18991,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Votre don aide Ex-libris à rester gratuit, et inventaire.io à héberger vos livres."
+            "value" : "Ton don aide Ex-libris à rester gratuit, et inventaire.io à héberger tes livres."
           }
         }
       }
@@ -19543,13 +19001,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Thank you!"
+            "value" : "Thank you"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Merci !"
+            "value" : "Merci"
           }
         }
       }
@@ -19681,7 +19139,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Synchronisation de vos livres"
+            "value" : "Synchronisation de tes livres"
           }
         }
       }
@@ -19726,13 +19184,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Syncing your data…"
+            "value" : "Syncing…"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Synchronisation de vos données…"
+            "value" : "Synchronisation…"
           }
         }
       }
@@ -19785,23 +19243,6 @@
         }
       }
     },
-    "tab.profile" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Settings"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Profil"
-          }
-        }
-      }
-    },
     "tab.search" : {
       "localizations" : {
         "en" : {
@@ -19829,7 +19270,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Transactions"
+            "value" : "Échanges"
           }
         }
       }
@@ -19873,13 +19314,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cancelled transaction"
+            "value" : "Transaction cancelled"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Transaction annulée"
+            "value" : "Échange annulé"
           }
         }
       }
@@ -19927,7 +19368,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Décliner"
+            "value" : "Refuser"
           }
         }
       }
@@ -19943,7 +19384,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vous avez accepté la demande"
+            "value" : "Tu as accepté la demande"
           }
         }
       }
@@ -19975,7 +19416,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vous avez refusé cette demande"
+            "value" : "Tu as refusé cette demande"
           }
         }
       }
@@ -19991,7 +19432,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "**%@** vous a fait une demande"
+            "value" : "**%@** t’a fait une demande"
           }
         }
       }
@@ -20007,7 +19448,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vous avez récupéré le livre"
+            "value" : "Tu as récupéré le livre"
           }
         }
       }
@@ -20055,7 +19496,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vous avez confirmé la réception"
+            "value" : "Tu as confirmé la réception"
           }
         }
       }
@@ -20081,13 +19522,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You made a borrow request to **%@**"
+            "value" : "You sent a request to **%@**"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vous avez fait une demande d'emprunt à **%@**"
+            "value" : "Tu as fait une demande à **%@**"
           }
         }
       }
@@ -20103,7 +19544,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vous avez retourné le livre"
+            "value" : "Tu as retourné le livre"
           }
         }
       }
@@ -20113,13 +19554,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Are you sure?"
+            "value" : "Confirm this action?"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Êtes-vous sûr·e ?"
+            "value" : "Confirmer cette action ?"
           }
         }
       }
@@ -20231,7 +19672,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vous souhaitez le récupérer de **%@**"
+            "value" : "Tu souhaites le récupérer de **%@**"
           }
         }
       }
@@ -20247,7 +19688,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vous souhaitez l'emprunter à **%@**"
+            "value" : "Tu souhaites l'emprunter à **%@**"
           }
         }
       }
@@ -20263,7 +19704,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vous souhaitez l'acheter à **%@**"
+            "value" : "Tu souhaites l'acheter à **%@**"
           }
         }
       }
@@ -20274,29 +19715,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Request %@ \\nto %@ "
+            "value" : "Request for %@ to %@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Demande pour %@ à %@"
-          }
-        }
-      }
-    },
-    "transaction.form.type" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Type"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Type"
           }
         }
       }
@@ -20313,7 +19738,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Votre message"
+            "value" : "Ton message"
           }
         }
       }
@@ -20330,7 +19755,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Votre message (obligatoire)"
+            "value" : "Ton message (obligatoire)"
           }
         }
       }
@@ -20410,7 +19835,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Votre message (obligatoire) : à quel prix, et comment pourrais-je l'avoir ?"
+            "value" : "Ton message (obligatoire) : à quel prix, et comment pourrais-je l'avoir ?"
           }
         }
       }
@@ -20426,7 +19851,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Votre message (obligatoire) : quand et où pourrais-je l'emprunter ?"
+            "value" : "Ton message (obligatoire) : quand et où pourrais-je l'emprunter ?"
           }
         }
       }
@@ -20442,7 +19867,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Votre message (obligatoire) : quand et où pourrais-je le récupérer ?"
+            "value" : "Ton message (obligatoire) : quand et où pourrais-je le récupérer ?"
           }
         }
       }
@@ -20523,7 +19948,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Annulée"
+            "value" : "Annulé"
           }
         }
       }
@@ -20555,7 +19980,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Décliné"
+            "value" : "Refusé"
           }
         }
       }
@@ -20613,13 +20038,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inventoried"
+            "value" : "Not available"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inventorié"
+            "value" : "Pas disponible"
           }
         }
       }
@@ -20667,7 +20092,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toutes les transactions"
+            "value" : "Tous les échanges"
           }
         }
       }
@@ -20683,7 +20108,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Transactions finies"
+            "value" : "Échanges terminés"
           }
         }
       }
@@ -20699,24 +20124,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toutes les transactions"
-          }
-        }
-      }
-    },
-    "user.inventory.header %@" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@'s inventory"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Inventaire de %@"
+            "value" : "Tous les échanges"
           }
         }
       }
@@ -20724,15 +20132,39 @@
     "user.item_count %lld" : {
       "localizations" : {
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld items"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld book"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld books"
+                }
+              }
+            }
           }
         },
         "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld éléments"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld livre"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld livres"
+                }
+              }
+            }
           }
         }
       }
@@ -20749,7 +20181,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ses listes apparaîtront ici dès qu’il y en aura une. Vous pourrez les parcourir, pas les modifier."
+            "value" : "Ses listes apparaîtront ici dès qu’il y en aura une. Tu pourras les parcourir, pas les modifier."
           }
         }
       }
@@ -20862,13 +20294,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "When one of you asks the other for a book — to borrow it, buy it or take it — the transaction will show up here."
+            "value" : "Books you ask each other for will show up here."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quand l’un·e de vous demandera un livre à l’autre — pour l’emprunter, l’acheter ou le récupérer —, l’échange apparaîtra ici."
+            "value" : "Les livres que l’un·e demandera à l’autre s’afficheront ici."
           }
         }
       }
@@ -20930,13 +20362,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The covers are the books most recently shared on [inventaire.io](https://inventaire.io/) — the open database that will also host your account and your books."
+            "value" : "The latest books shared on [inventaire.io](https://inventaire.io/), the open database that hosts your account, your books and your friends’."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les derniers livres partagés sur [inventaire.io](https://inventaire.io/) : la base open data, qui héberge votre compte et vos livres."
+            "value" : "Les derniers livres partagés sur [inventaire.io](https://inventaire.io/) : la base open data, qui héberge ton compte, tes livres et ceux de tes proches."
           }
         }
       }
@@ -20953,7 +20385,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Connectez-vous pour ouvrir ce lien."
+            "value" : "Connecte-toi pour ouvrir ce lien."
           }
         }
       }
@@ -20970,7 +20402,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Organisez vos livres, partagez-les avec vos proches."
+            "value" : "Organise tes livres, partage-les avec tes proches."
           }
         }
       }
@@ -20987,7 +20419,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vos livres, et ceux qui voyagent."
+            "value" : "Tes livres, et ceux qui voyagent."
           }
         }
       }

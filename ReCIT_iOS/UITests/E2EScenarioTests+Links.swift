@@ -306,9 +306,9 @@ extension E2EScenarioTests {
             until: { driver.exists("e2e.shelfForm.name") }
         )
         let visibility: XCUIElement = app.buttons
-            .matching(NSPredicate(format: "label BEGINSWITH %@", "Visibilité"))
+            .matching(NSPredicate(format: "label BEGINSWITH %@", "Visible par"))
             .firstMatch
-        try pick("Ami·es", in: visibility, "« Visibilité »", driver: driver, app: app)
+        try pick("Mes ami·es", in: visibility, "« Visible par »", driver: driver, app: app)
         try driver.tap(
             driver.any("e2e.shelfForm.submit"),
             "le bouton « Enregistrer »",
@@ -337,7 +337,7 @@ extension E2EScenarioTests {
         guard onInventory else {
             throw E2EFailure("L'étagère s'est ouverte hors de l'onglet Inventaire.")
         }
-        return "Visibilité « Ami·es », « Partager » › « Copier » → \(url.path()) → « \(shelfName) » sur Inventaire"
+        return "Visible par « Mes ami·es », « Partager » › « Copier » → \(url.path()) → « \(shelfName) » sur Inventaire"
     }
 
     /// A path the app cannot read goes to the same path on inventaire.io, in Safari.

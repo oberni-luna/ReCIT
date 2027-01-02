@@ -29,11 +29,11 @@
 
     <string name="error_generic">Une erreur s\'est produite</string>
     <string name="error_with_message">Erreur : %1$s</string>
-    <string name="sync_loading">Synchronisation de vos données…</string>
+    <string name="sync_loading">Synchronisation…</string>
 
     <!-- Transaction types -->
     <string name="transaction_type_lending">À prêter</string>
-    <string name="transaction_type_inventorying">Inventorié</string>
+    <string name="transaction_type_inventorying">Pas disponible</string>
     <string name="transaction_type_selling">À vendre</string>
     <string name="transaction_type_giving">À donner</string>
 
@@ -47,39 +47,39 @@
 
     <!-- Welcome -->
     <string name="welcome_app_name">Ex-libris</string>
-    <string name="welcome_tagline">Vos livres, et ceux qui voyagent.</string>
-    <string name="welcome_pitch">Organisez vos livres, partagez-les avec vos proches.</string>
-    <string name="welcome_link_waiting">Connectez-vous pour ouvrir ce lien.</string>
-    <string name="welcome_footnote">Votre compte et vos livres sont hébergés par inventaire.io, la base open data.</string>
+    <string name="welcome_tagline">Tes livres, et ceux qui voyagent.</string>
+    <string name="welcome_pitch">Organise tes livres, partage-les avec tes proches.</string>
+    <string name="welcome_link_waiting">Connecte-toi pour ouvrir ce lien.</string>
+    <string name="welcome_footnote">Ton compte et tes livres sont hébergés par inventaire.io, la base open data.</string>
 
     <!-- Sign in -->
     <string name="login_button_signin">Se connecter</string>
     <string name="login_button_create_account">Créer un compte</string>
-    <string name="login_subtitle">Connectez-vous à votre compte inventaire.io.</string>
+    <string name="login_subtitle">Connecte-toi à ton compte inventaire.io.</string>
     <string name="login_username">Nom d\'utilisateur·ice</string>
     <string name="login_password">Mot de passe</string>
     <string name="login_button_forgot_password">Mot de passe oublié ?</string>
 
     <string name="auth_error_invalid_credentials">Nom d\'utilisateur·ice ou mot de passe incorrect.</string>
-    <string name="auth_error_rate_limited">Trop de tentatives. Réessayez dans quelques minutes.</string>
-    <string name="auth_error_network">Impossible de joindre le serveur. Vérifiez votre connexion internet.</string>
-    <string name="auth_error_generic">Une erreur est survenue. Réessayez plus tard.</string>
+    <string name="auth_error_rate_limited">Trop de tentatives. Réessaie dans quelques minutes.</string>
+    <string name="auth_error_network">Impossible de joindre le serveur. Vérifie ta connexion internet.</string>
+    <string name="auth_error_generic">Désolé, le serveur ne répond pas. Peux-tu réessayer plus tard\u202F?</string>
 
     <!-- Sign up -->
-    <string name="signup_subtitle">Vous créez un compte sur inventaire.io : c\'est là que vos livres seront hébergés.</string>
+    <string name="signup_subtitle">Tu crées un compte sur inventaire.io : c\'est là que tes livres seront hébergés.</string>
     <string name="signup_email">Adresse e-mail</string>
     <string name="signup_button_create">Créer mon compte</string>
-    <string name="signup_footnote">En continuant, vous acceptez les conditions d\'inventaire.io.</string>
+    <string name="signup_footnote">En continuant, tu acceptes les conditions d\'inventaire.io.</string>
     <string name="signup_error_username_taken">Ce nom d\'utilisateur·ice est déjà pris.</string>
-    <string name="signup_error_username_invalid">Ce nom d\'utilisateur·ice ne peut pas être utilisé. Essayez-en un autre.</string>
+    <string name="signup_error_username_invalid">Ce nom d\'utilisateur·ice ne peut pas être utilisé. Essaies-en un autre.</string>
     <string name="signup_error_email_taken">Un compte utilise déjà cette adresse e-mail.</string>
     <string name="signup_error_email_invalid">Cette adresse e-mail n\'est pas valide.</string>
-    <string name="signup_error_password_rejected">Ce mot de passe n\'a pas été accepté. Essayez-en un plus long.</string>
+    <string name="signup_error_password_rejected">Ce mot de passe n\'a pas été accepté. Essaies-en un plus long.</string>
 
     <!-- Reset password -->
     <string name="reset_title">Mot de passe oublié</string>
-    <string name="reset_lead">Entrez l\'adresse e-mail de votre compte. Nous vous enverrons un lien pour choisir un nouveau mot de passe.</string>
+    <string name="reset_lead">Entre l’adresse e-mail de ton compte pour recevoir un lien et choisir un nouveau mot de passe.</string>
     <string name="reset_button_send">Envoyer le lien</string>
-    <string name="reset_sent_title">Vérifiez votre boîte mail</string>
+    <string name="reset_sent_title">Vérifie ta boîte mail</string>
     <string name="reset_sent_body">Si un compte existe pour %1$s, un e-mail vient de partir avec un lien pour choisir un nouveau mot de passe.</string>
 </resources>

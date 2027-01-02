@@ -30,7 +30,7 @@ situations:              # override tones only; guardrails are fixed (wording/si
 
 Ex-libris parle comme un libraire attentif : phrases courtes, tutoiement, le vocabulaire du livre (étagère, œuvre, édition) plutôt que celui de la base de données. Il nomme inventaire.io quand c'est lui qui refuse ou qui attend (« inventaire.io a refusé cette modification »), écrit inclusif — jamais de masculin générique : une tournure épicène quand elle vient naturellement (« tout le monde »), sinon le point médian, un seul au pluriel (auteur·ice, ami·es, lecteur·ices), et dit ce qui va se passer plutôt que ce qui s'est mal passé. Pas d'emoji, pas de point d'exclamation, l'humour seulement dans un état vide.
 
-Le tutoiement est la voix cible (2026-11-04), déjà celle de la fiche App Store. Les chaînes de l'app et la fiche Play encore au « vous » passeront au « tu » d'un bloc, plus tard ; d'ici là, une chaîne nouvelle sur un écran encore au « vous » suit cet écran, pour ne pas mélanger les deux sur un même écran.
+On tutoie dans l'app, une fois qu'elle est téléchargée ; avant, on vouvoie : la page web publique des liens partagés reste au « vous », sauf la page d'invitation, qui tutoie parce qu'elle vient d'un·e ami·e (2027-01-02). Tout le catalogue iOS y est passé le 2027-01-01, l'app Android le 2027-01-02 ; le « vous » n'y reste que pour plusieurs personnes (« aucun·e de vous deux »).
 
 <!-- to review -->
 

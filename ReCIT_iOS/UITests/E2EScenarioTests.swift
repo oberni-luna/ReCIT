@@ -656,7 +656,7 @@ final class E2EScenarioTests: XCTestCase {
                 )
 
                 try driver.waitFor(
-                    app.staticTexts["Supprimé !"],
+                    app.staticTexts["Livre supprimé"],
                     "la confirmation de suppression du livre",
                     timeout: E2EDriver.defaultTimeout
                 )
@@ -901,7 +901,7 @@ final class E2EScenarioTests: XCTestCase {
         try driver.tap(
             driver.any("e2e.book.addToInventory"),
             "« Ajouter à l'inventaire »",
-            until: { app.staticTexts["Ajouté à votre inventaire"].exists }
+            until: { app.staticTexts["Ajouté à ton inventaire"].exists }
         )
 
         // Back to the étagères, ready for the next query.

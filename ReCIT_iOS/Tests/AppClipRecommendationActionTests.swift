@@ -213,8 +213,8 @@ struct AppClipRecommendationActionTests {
 
         #expect(
             messages == [
-                "«\u{202F}Le jardin\u{202F}» enregistré dans tes recommandations",
-                "«\u{202F}Le jardin\u{202F}» bien ajouté à ton inventaire"
+                "«\u{202F}Le jardin\u{202F}» enregistré dans ta liste de recommandations",
+                "«\u{202F}Le jardin\u{202F}» ajouté à ton inventaire"
             ]
         )
     }

@@ -8,7 +8,7 @@
 -->
 <resources>
     <string name="sort_title">Ranger mes livres</string>
-    <string name="sort_syncing">Lecture de votre bibliothèque…</string>
+    <string name="sort_syncing">Lecture de ton inventaire…</string>
     <string name="sort_shelves_header">Étagères</string>
     <string name="sort_card_title">%1$s · %2$d</string>
     <string name="sort_pill_new">Nouvelle</string>
@@ -17,21 +17,21 @@
     <string name="sort_mark_failed">Échec de l\'enregistrement</string>
     <string name="sort_create_shelf">Nouvelle étagère</string>
     <string name="sort_unshelved_header">Livres à ranger · %1$d</string>
-    <string name="sort_unshelved_empty">Tous vos livres sont rangés.</string>
+    <string name="sort_unshelved_empty">Tous tes livres sont rangés.</string>
     <string name="sort_file_into">Ranger dans %1$s</string>
     <string name="sort_file_into_menu">Ranger dans…</string>
     <string name="sort_unshelve">Retirer %1$s de cette étagère</string>
     <string name="sort_discard">Annuler</string>
     <string name="sort_apply">Enregistrer</string>
-    <string name="sort_discard_confirm_title">Abandonner votre rangement ?</string>
+    <string name="sort_discard_confirm_title">Abandonner ton rangement ?</string>
     <string name="sort_discard_confirm_action">Abandonner</string>
     <string name="sort_leave_confirm_title">Quitter sans enregistrer ?</string>
-    <string name="sort_leave_confirm_message">Vos changements ne sont pas encore enregistrés. Vous les retrouverez ici en revenant.</string>
+    <string name="sort_leave_confirm_message">Tes changements ne sont pas encore enregistrés. Tu les retrouveras ici en revenant.</string>
     <string name="sort_leave_confirm_action">Quitter</string>
 
     <string name="sort_footer_idle">Rien à enregistrer pour le moment.</string>
-    <string name="sort_footer_idle_no_shelf">Drag &amp; drop les livres dans les étagères pour les ranger. Rien à enregistrer pour le moment.</string>
-    <string name="sort_recap_nothing_to_save">Vos changements s’annulent : il n’y a rien à enregistrer.</string>
+    <string name="sort_footer_idle_no_shelf">Fais glisser les livres sur les étagères pour les ranger.</string>
+    <string name="sort_recap_nothing_to_save">Tes changements s’annulent : il n’y a rien à enregistrer.</string>
     <plurals name="sort_recap_shelves_to_create">
         <item quantity="one">%1$d étagère à créer</item>
         <item quantity="many">%1$d étagères à créer</item>
@@ -53,7 +53,7 @@
         <item quantity="other">%1$d livres resteront sans étagère</item>
     </plurals>
 
-    <string name="sort_report_nothing_to_save">Il n\'y avait rien à enregistrer : vos changements s\'annulaient.</string>
+    <string name="sort_report_nothing_to_save">Il n\'y avait rien à enregistrer : tes changements s\'annulaient.</string>
     <plurals name="sort_report_all_landed">
         <item quantity="one">%1$d étagère a été enregistrée.</item>
         <item quantity="many">%1$d étagères ont été enregistrées.</item>
@@ -76,15 +76,15 @@
         <item quantity="many">%1$d étagères n\'ont pas été traitées : %2$s.</item>
         <item quantity="other">%1$d étagères n\'ont pas été traitées : %2$s.</item>
     </plurals>
-    <string name="sort_report_stopped_resume">Appuyez à nouveau sur « Enregistrer » pour terminer : ce qui a déjà été enregistré ne sera pas refait.</string>
+    <string name="sort_report_stopped_resume">Touche «\u202FEnregistrer\u202F» pour finir.</string>
     <string name="sort_list_and">et</string>
 
-    <string name="sort_error_shelf_missing">« %1$s » ne fait plus partie de vos étagères.</string>
-    <string name="sort_error_books_missing">Les livres à ranger dans « %1$s » ne sont plus dans votre inventaire.</string>
+    <string name="sort_error_shelf_missing">« %1$s » ne fait plus partie de tes étagères.</string>
+    <string name="sort_error_books_missing">Les livres à ranger dans « %1$s » ne sont plus dans ton inventaire.</string>
     <string name="sort_create_name_taken">Une étagère nommée « %1$s » figure déjà dans cette liste.</string>
 
     <string name="sort_shelf_detail_empty">Aucun livre sur cette étagère pour le moment.</string>
-    <string name="sort_shelf_detail_swipe_hint">Balayez un livre pour le retirer de cette étagère.</string>
+    <string name="sort_shelf_detail_swipe_hint">Glisse sur un livre pour le retirer de cette étagère.</string>
 
     <plurals name="sort_tally_title">
         <item quantity="one">%1$d livre ajouté</item>

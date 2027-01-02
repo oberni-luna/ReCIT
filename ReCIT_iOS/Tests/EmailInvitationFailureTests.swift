@@ -25,7 +25,7 @@ struct EmailInvitationFailureTests {
             Issue.record("Expected .rateLimited, got \(failure)")
             return
         }
-        #expect(Self.french(EmailInvitationFailure.rateLimitedMessage) == "Trop d’invitations envoyées. Réessayez plus tard.")
+        #expect(Self.french(EmailInvitationFailure.rateLimitedMessage) == "Trop d’invitations envoyées. Réessaie plus tard.")
     }
 
     @Test(

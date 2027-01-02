@@ -897,13 +897,13 @@ class E2EScenarioTest {
         // Words on screen
         const val SIGN_IN: String = "Se connecter"
         const val CREATE_ACCOUNT: String = "Créer un compte"
-        const val LOGIN_SUBTITLE: String = "Connectez-vous à votre compte inventaire.io."
+        const val LOGIN_SUBTITLE: String = "Connecte-toi à ton compte inventaire.io."
         const val SCAN: String = "Scanner"
         const val SCAN_FINISH: String = "Terminer"
         const val SCAN_OWNED: String = "Dans mon inventaire"
         const val SCAN_NOT_FOUND: String = "Cette édition n'existe pas sur inventaire.io"
         const val ADD_TO_INVENTORY: String = "Ajouter à l'inventaire"
-        const val ADDED: String = "Ajouté à votre inventaire"
+        const val ADDED: String = "Ajouté à ton inventaire"
         const val CONTINUE_WITHOUT_SORTING: String = "Continuer sans ranger"
         const val LOCAL_SECTION: String = "Dans mes livres et chez mes ami·es"
         const val OWNED_BY_PREFIX: String = "Appartient à"
@@ -917,7 +917,7 @@ class E2EScenarioTest {
         const val CREATE: String = "Créer"
         const val SAVE: String = "Enregistrer"
         const val LEAVE: String = "Quitter"
-        const val LIST_FORM_TITLE: String = "Créer une liste"
+        const val LIST_FORM_TITLE: String = "Nouvelle liste"
         const val SHELVES_SECTION: String = "Étagères"
         const val LABEL_BULLET: String = "•"
         const val EDIT: String = "Modifier"
@@ -929,7 +929,7 @@ class E2EScenarioTest {
         const val LIST_EDIT_TITLE: String = "Modifier la liste"
         const val LIST_VISIBILITY_PRIVATE: String = "Moi seul·e"
         const val LIST_VISIBILITY_FRIENDS: String = "Mes ami·es"
-        const val SHELF_VISIBILITY_FRIENDS: String = "Ami·es"
+        const val SHELF_VISIBILITY_FRIENDS: String = "Mes ami·es"
 
         // Content descriptions
         const val BACK: String = "Retour"

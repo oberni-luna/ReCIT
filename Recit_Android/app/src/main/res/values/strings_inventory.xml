@@ -9,7 +9,7 @@
 -->
 <resources>
     <!-- First sync banner (feature 0027) -->
-    <string name="inventory_sync_mine_title">Synchronisation de vos livres</string>
+    <string name="inventory_sync_mine_title">Synchronisation de tes livres</string>
     <string name="inventory_sync_count_arriving">%1$d livres sur %2$d · ils apparaissent au fur et à mesure</string>
     <string name="inventory_sync_count">%1$d livres sur %2$d</string>
     <string name="inventory_sync_waiting">En attente</string>
@@ -22,14 +22,14 @@
     <string name="shelves_all_books">Tous les livres · %1$d</string>
 
     <!-- Empty shelf (feature 0021) -->
-    <string name="shelf_empty_scan_heading">Première étape : ajouter vos livres</string>
-    <string name="shelf_empty_scan_body">Scannez ceux que vous avez en main, ou cherchez-les par leur titre.</string>
-    <string name="shelf_empty_sort_heading">Étape suivante : ranger vos livres</string>
-    <string name="shelf_empty_sort_body">Vos livres sont là. Il reste à leur faire une place sur des étagères.</string>
+    <string name="shelf_empty_scan_heading">Première étape : ajouter tes livres</string>
+    <string name="shelf_empty_scan_body">Scanne ceux que tu as en main, ou cherche-les par leur titre.</string>
+    <string name="shelf_empty_sort_heading">Étape suivante : ranger tes livres</string>
+    <string name="shelf_empty_sort_body">Tes livres sont là. Il reste à leur faire une place sur des étagères.</string>
     <string name="shelf_empty_action_search_title">Rechercher</string>
     <string name="shelf_empty_action_search_detail">par titre ou auteur·ice</string>
     <string name="shelf_empty_action_add_title">Ajouter des livres</string>
-    <string name="shelf_empty_action_add_detail">depuis votre inventaire</string>
+    <string name="shelf_empty_action_add_detail">depuis ton inventaire</string>
 
     <!-- « Ajouter des livres » on an étagère (iOS feature 0089) -->
     <string name="shelf_add_books_title">Ajouter à «\u00A0%1$s\u00A0»</string>
@@ -49,7 +49,7 @@
     <string name="inventory_search_recents_section">Recherches récentes</string>
     <string name="inventory_search_recents_clear">Effacer</string>
     <string name="inventory_search_recents_empty_title">Aucune recherche récente</string>
-    <string name="inventory_search_recents_empty_message">Vos recherches récentes apparaîtront ici.</string>
+    <string name="inventory_search_recents_empty_message">Tes recherches récentes apparaîtront ici.</string>
     <string name="inventory_search_local_section">Dans mes livres et chez mes ami·es</string>
     <string name="inventory_search_see_all">Tout voir</string>
     <string name="inventory_search_remote_section">Chercher sur inventaire.io</string>
@@ -58,16 +58,16 @@
     <string name="inventory_search_suggestion_everything">Chercher %1$s sur inventaire.io</string>
     <string name="inventory_search_loading">Recherche sur inventaire.io…</string>
     <string name="inventory_search_results_empty_title">Aucun résultat</string>
-    <string name="inventory_search_results_empty_message">Aucun livre ni auteur·ice ne correspond à « %1$s » sur inventaire.io. Essayez une autre orthographe, ou moins de mots.</string>
+    <string name="inventory_search_results_empty_message">Aucun livre ni auteur·ice ne correspond à « %1$s » sur inventaire.io. Essaie une autre orthographe, ou moins de mots.</string>
     <string name="inventory_search_error_title">La recherche n\'a pas abouti</string>
-    <string name="inventory_search_error_message">inventaire.io n\'a pas répondu. Vérifiez votre connexion, puis réessayez — vos livres restent affichés au-dessus.</string>
+    <string name="inventory_search_error_message">inventaire.io n\'a pas répondu. Vérifie ta connexion, puis réessaie — tes livres restent affichés au-dessus.</string>
     <string name="inventory_search_error_retry">Réessayer</string>
     <string name="inventory_search_results_works">Livres · %1$d</string>
     <string name="inventory_search_results_humans">Auteur·ices · %1$d</string>
     <string name="inventory_search_friends_section">Chez mes ami·es</string>
     <string name="inventory_search_friends_section_cover">%1$s, chez %2$s</string>
     <string name="inventory_search_friends_section_invite_title">Trouver des lecteur·ices</string>
-    <string name="inventory_search_friends_section_invite_detail">Les livres de vos ami·es s\'afficheront ici.</string>
+    <string name="inventory_search_friends_section_invite_detail">Les livres de tes ami·es s\'afficheront ici.</string>
 
     <!-- Shelf screen -->
     <string name="shelf_detail_edit">Modifier</string>
@@ -86,17 +86,17 @@
     <string name="shelf_form_title_edit">Modifier l\'étagère</string>
     <string name="shelf_form_close">Fermer</string>
     <string name="shelf_form_name">Nom de l\'étagère</string>
-    <string name="shelf_form_description">Description (optionnel)</string>
-    <string name="shelf_form_visibility">Visibilité</string>
-    <string name="shelf_form_visibility_private">Privé</string>
-    <string name="shelf_form_visibility_friends">Ami·es</string>
-    <string name="shelf_form_visibility_public">Public</string>
+    <string name="shelf_form_description">Description (facultatif)</string>
+    <string name="shelf_form_visibility">Visible par</string>
+    <string name="shelf_form_visibility_private">Moi seul·e</string>
+    <string name="shelf_form_visibility_friends">Mes ami·es</string>
+    <string name="shelf_form_visibility_public">Tout le monde</string>
     <string name="shelf_form_create">Créer</string>
     <string name="shelf_form_save">Enregistrer</string>
     <string name="shelf_form_create_and_add">Créer et ajouter</string>
     <string name="shelf_form_delete">Supprimer l\'étagère</string>
     <string name="shelf_form_delete_confirm_title">Supprimer cette étagère ?</string>
-    <string name="shelf_form_delete_confirm_message">Vos livres sont conservés : ils restent dans votre inventaire et sur vos autres étagères. Seule l\'étagère est supprimée.</string>
+    <string name="shelf_form_delete_confirm_message">Tes livres sont conservés : ils restent dans ton inventaire et sur tes autres étagères. Seule l\'étagère est supprimée.</string>
     <string name="shelf_form_cancel">Annuler</string>
     <string name="shelf_added_to_named">Ajouté à %1$s</string>
 </resources>

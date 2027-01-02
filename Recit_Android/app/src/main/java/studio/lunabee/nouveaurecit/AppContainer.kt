@@ -29,9 +29,6 @@ import studio.lunabee.nouveaurecit.data.UserPreferences
 import studio.lunabee.nouveaurecit.data.UserRepository
 import studio.lunabee.nouveaurecit.data.creation.EntityCreationRepository
 import studio.lunabee.nouveaurecit.data.db.AppDatabase
-import studio.lunabee.nouveaurecit.data.donation.DonationRepository
-import studio.lunabee.nouveaurecit.data.donation.PlayDonationStore
-import studio.lunabee.nouveaurecit.data.donation.PreferencesSupportCardLedger
 import studio.lunabee.nouveaurecit.data.duplicates.EditionDuplicatesRepository
 import studio.lunabee.nouveaurecit.data.duplicates.RoomEditionDuplicatesStore
 import studio.lunabee.nouveaurecit.data.groups.PreferencesGroupRequestLedger
@@ -140,14 +137,6 @@ class AppContainer(context: Context) {
         scope = applicationScope,
         refreshEdition = { uri -> entities.refreshEdition(uri) },
     )
-
-    /** Donations through Google Play (feature 0034). Listening starts with the app, in [RecitApplication]. */
-    val donations: DonationRepository = DonationRepository(
-        store = PlayDonationStore(context),
-        card = PreferencesSupportCardLedger(preferences),
-        scope = applicationScope,
-    )
-
     val coverWall: CoverWallRepository = CoverWallRepository(publicApi, preferences)
 
     /** Publishing into inventaire.io's open database (feature 0020). Never optimistic. */

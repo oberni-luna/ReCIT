@@ -23,6 +23,8 @@ import studio.lunabee.nouveaurecit.data.db.EditionEntity
 import studio.lunabee.nouveaurecit.data.db.EditionWithWorks
 import studio.lunabee.nouveaurecit.data.db.ItemRow
 import studio.lunabee.nouveaurecit.data.db.WorkEntity
+import studio.lunabee.nouveaurecit.data.inventory.BookAdditionButton
+import studio.lunabee.nouveaurecit.data.inventory.BookAdditionRule
 import studio.lunabee.nouveaurecit.data.inventory.InventoryItemTextAttribute
 import studio.lunabee.nouveaurecit.data.lists.BookListEntry
 import studio.lunabee.nouveaurecit.data.lists.NetworkListOwner
@@ -44,6 +46,8 @@ data class BookUiState(
     val worksWithOtherEditions: List<WorkEntity> = emptyList(),
     val myItem: ItemRow? = null,
     val othersItems: List<ItemRow> = emptyList(),
+    /** « Ajouter à l'inventaire », for an edition nobody in the store has. */
+    val addition: BookAdditionButton = BookAdditionButton.Absent,
     val summary: SummaryState = SummaryState.Loading,
     val myShelves: List<MembershipEntry> = emptyList(),
     val myLists: List<MembershipEntry> = emptyList(),
@@ -163,13 +167,29 @@ class BookViewModel(
 
     private val membership: Flow<Pair<List<MembershipEntry>, List<MembershipEntry>>> = combine(actions.myShelves, actions.myLists) { s, l -> s to l }
 
-    private val content: Flow<BookUiState> = combine(editionWithWorks, authors, actions.ownership, summary, membership) { edition, authorList, owned, summaryState, (shelfEntries, listEntries) ->
+    /**
+     * The copies, with what « Ajouter à l'inventaire » reads beside them: whether my inventory is read, and the editions
+     * being added. The copies are queried again whenever those change: an add that ends is only seen with the copy it
+     * left in the store, so the button goes from its spinner without showing its label again.
+     */
+    private val copies: Flow<Triple<EditionOwnership, Boolean, Set<String>>> = actions.editionsBeingAdded.flatMapLatest { beingAdded ->
+        combine(actions.ownership, actions.isInventoryRead) { owned, isInventoryRead -> Triple(owned, isInventoryRead, beingAdded) }
+    }
+
+    private val content: Flow<BookUiState> = combine(editionWithWorks, authors, copies, summary, membership) { edition, authorList, (owned, isInventoryRead, beingAdded), summaryState, (shelfEntries, listEntries) ->
         BookUiState(
             edition = edition?.edition,
             works = edition?.works.orEmpty(),
             authors = authorList,
             myItem = owned.mine,
             othersItems = owned.others,
+            addition = BookAdditionRule(
+                areCopiesRead = edition != null && owned.editionUri == edition.edition.uri,
+                isInventoryRead = isInventoryRead,
+                ownsCopy = owned.mine != null,
+                isHeldByOthers = owned.others.isNotEmpty(),
+                isBeingAdded = owned.editionUri in beingAdded,
+            ).button,
             summary = summaryState,
             myShelves = shelfEntries,
             myLists = listEntries,

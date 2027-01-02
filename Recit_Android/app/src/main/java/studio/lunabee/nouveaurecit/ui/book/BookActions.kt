@@ -1,5 +1,6 @@
 package studio.lunabee.nouveaurecit.ui.book
 
+import android.content.res.Resources
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -9,20 +10,25 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import studio.lunabee.nouveaurecit.AppContainer
+import studio.lunabee.nouveaurecit.R
+import studio.lunabee.nouveaurecit.data.SyncStatus
 import studio.lunabee.nouveaurecit.data.db.EditionWithWorks
 import studio.lunabee.nouveaurecit.data.db.ItemRow
 import studio.lunabee.nouveaurecit.data.db.ShelfWithItems
 import studio.lunabee.nouveaurecit.data.db.UserEntity
+import studio.lunabee.nouveaurecit.data.inventory.BookAdditionRule
 import studio.lunabee.nouveaurecit.data.model.EntityListType
-import studio.lunabee.nouveaurecit.data.model.TransactionType
-import studio.lunabee.nouveaurecit.data.model.Visibility
 import studio.lunabee.nouveaurecit.data.transactions.TransactionRequestTarget
+import studio.lunabee.nouveaurecit.ui.common.Messenger
 
 /** `MembershipMenuEntry`: one étagère or list of the « … » menu, and whether the book is in it. */
 data class MembershipEntry(val id: String, val name: String, val isMember: Boolean)
 
-/** The copies of an edition, split on the ownership line: mine, and other people's. */
-data class EditionOwnership(val mine: ItemRow?, val others: List<ItemRow>)
+/**
+ * The copies of [editionUri], split on the ownership line: mine, and other people's. They carry the
+ * edition they were read for, so an edition just shown is never taken for one nobody has.
+ */
+data class EditionOwnership(val editionUri: String?, val mine: ItemRow?, val others: List<ItemRow>)
 
 /** What the book's menu needs to know about one edition, read from Room. */
 data class BookActionsState(
@@ -104,16 +110,31 @@ class BookActions(
         uri?.let(container.entities.entities::observeEditionWithWorks) ?: flowOf(null)
     }
 
-    private val items: Flow<List<ItemRow>> = editionUri.flatMapLatest { uri ->
-        uri?.let(container.inventory::observeItemsOfEdition) ?: flowOf(emptyList())
+    private val items: Flow<Pair<String?, List<ItemRow>>> = editionUri.flatMapLatest { uri ->
+        uri?.let(container.inventory::observeItemsOfEdition)?.map { uri to it } ?: flowOf(null to emptyList())
     }
 
     private val myUserId: Flow<String?> = container.users.myUserId
 
-    val ownership: Flow<EditionOwnership> = combine(items, myUserId) { rows, me ->
+    val ownership: Flow<EditionOwnership> = combine(items, myUserId) { (uri, rows), me ->
         val mine: ItemRow? = rows.firstOrNull { me != null && it.item.ownerId == me }
-        EditionOwnership(mine, rows.filter { it.item.ownerId != me && it.owner != null })
+        EditionOwnership(uri, mine, rows.filter { it.item.ownerId != me && it.owner != null })
     }
+
+    /** Whether a book missing from the store is one I lack: see [BookAdditionRule.isInventoryRead]. */
+    val isInventoryRead: Flow<Boolean> = combine(
+        container.users.myUser,
+        container.syncStatus.firstSyncProgress,
+        container.syncStatus.domains,
+    ) { me, progress, domains ->
+        me != null && BookAdditionRule.isInventoryRead(
+            isFirstSyncRunning = me.id in progress,
+            hasBeenSynced = me.lastInventorySync != null,
+            hasSyncEnded = domains[SyncStatus.Domain.Inventory] in setOf(SyncStatus.State.Completed, SyncStatus.State.Failed),
+        )
+    }.distinctUntilChanged()
+
+    val editionsBeingAdded: Flow<Set<String>> = container.inventory.editionsBeingAdded
 
     val myShelves: Flow<List<MembershipEntry>> = combine(myUserId, ownership.map { it.mine?.item?.id }.distinctUntilChanged()) { me, itemId ->
         me to itemId
@@ -171,14 +192,22 @@ class BookActions(
     /** Server-first: `true` once the server said `ok` and the row is gone. */
     suspend fun removeItem(itemId: String): Boolean = report { container.inventory.removeItem(itemId) }
 
-    /** `POST /api/items`, server-first. [AddOutcome.NoUser] is said by the caller; a failure is reported. */
-    suspend fun addToInventory(editionUri: String): AddOutcome {
-        val me: UserEntity = container.users.myUser() ?: return AddOutcome.NoUser
-        val ok: Boolean = report { container.inventory.postNewItem(editionUri, me, TransactionType.Inventorying, listOf(Visibility.Friends)) }
-        return if (ok) AddOutcome.Added else AddOutcome.Failed
+    /**
+     * `BookInventoryAddition.add`, for the « … » menu and the book screen's button: server-first, in the
+     * application scope, and [messenger] says how it went. A failure is reported.
+     */
+    fun addToInventory(editionUri: String, messenger: Messenger, resources: Resources) {
+        container.applicationScope.launch {
+            val me: UserEntity? = container.users.myUser()
+            if (me == null) {
+                messenger.show(resources.getString(R.string.edition_error_no_user))
+                return@launch
+            }
+            report {
+                if (container.inventory.addBook(editionUri, me)) messenger.show(resources.getString(R.string.edition_added_to_inventory))
+            }
+        }
     }
-
-    enum class AddOutcome { Added, NoUser, Failed }
 
     private suspend fun report(block: suspend () -> Unit): Boolean = try {
         block()

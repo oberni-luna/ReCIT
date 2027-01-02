@@ -54,7 +54,8 @@ private val BoxShape: Shape = RoundedCornerShape(18.dp)
  * `VeiledField`, a field of the account form standing on the wall of covers: its label inside the box, black
  * laid over the green, a pale outline that lights up with the keyboard and turns coral on an error, which is
  * said under the box. The whole box takes the touch. [isSecure] puts dots in place of the text, and a button
- * that shows it. [isCompact] lowers the box, for a small phone with its keyboard up.
+ * that shows it. [isCompact] lowers the box, for a small phone with its keyboard up. [modifier] holds the box and
+ * the sentence under it, [inputModifier] the input alone: focus and test tag.
  */
 @Composable
 fun VeiledField(
@@ -63,6 +64,7 @@ fun VeiledField(
     onValueChange: (String) -> Unit,
     contentType: ContentType,
     modifier: Modifier = Modifier,
+    inputModifier: Modifier = Modifier,
     isCompact: Boolean = false,
     isSecure: Boolean = false,
     keyboardType: KeyboardType = KeyboardType.Text,
@@ -77,7 +79,7 @@ fun VeiledField(
     val labelSpacing: Dp by animateDpAsState(if (isCompact) Spacing.xxSmall else 6.dp, label = "labelSpacing")
     val tint: Color = RecitTheme.colors.foregroundTinted
 
-    Column(verticalArrangement = Arrangement.spacedBy(Spacing.xSmall)) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(Spacing.xSmall)) {
         BasicTextField(
             value = value,
             onValueChange = onValueChange,
@@ -91,7 +93,7 @@ fun VeiledField(
                 imeAction = imeAction,
             ),
             interactionSource = interactions,
-            modifier = modifier
+            modifier = inputModifier
                 .fillMaxWidth()
                 .semantics {
                     this.contentType = contentType

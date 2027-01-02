@@ -35,8 +35,8 @@ private const val FADING_PACE: Float = 3f
 
 /**
  * `AuthWallHeadline`: the welcome's name, tagline and promise, which stay over the form. Folded, only the name
- * is left, at the size of a bar's title, and nothing at all once [compacting]. The three lines are always laid out at the same distances: folding
- * fades the last two and takes back their room.
+ * is left, at the size of a bar's title, and nothing at all once [compacting]. The three lines are always laid out
+ * at the same distances: folding fades the last two and takes back their room.
  */
 @Composable
 fun AuthWallHeadline(folding: () -> Float, compacting: () -> Float, modifier: Modifier = Modifier) {

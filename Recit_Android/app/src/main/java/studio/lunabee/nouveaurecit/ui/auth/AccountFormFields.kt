@@ -26,6 +26,9 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -92,8 +95,8 @@ fun AccountFormFields(
                 contentType = ContentType.Username,
                 isChecking = form.isChecking(AuthFailure.SignupField.Username),
                 message = form.message(AuthFailure.SignupField.Username)?.let { stringResource(it) },
-                modifier = Modifier
-                    .bringIntoViewRequester(fieldRequesters.getValue(AuthFailure.SignupField.Username))
+                modifier = Modifier.bringIntoViewRequester(fieldRequesters.getValue(AuthFailure.SignupField.Username)),
+                inputModifier = Modifier
                     .focusRequester(usernameFocus)
                     .testTag("auth.account.username"),
             )
@@ -109,7 +112,8 @@ fun AccountFormFields(
                     message = form.message(AuthFailure.SignupField.Email)?.let { stringResource(it) },
                     modifier = Modifier
                         .padding(top = fieldGap)
-                        .bringIntoViewRequester(fieldRequesters.getValue(AuthFailure.SignupField.Email))
+                        .bringIntoViewRequester(fieldRequesters.getValue(AuthFailure.SignupField.Email)),
+                    inputModifier = Modifier
                         .onFocusChanged { isEmailFocused = it.hasFocus }
                         .testTag("auth.account.email"),
                 )
@@ -125,8 +129,8 @@ fun AccountFormFields(
                 message = form.message(AuthFailure.SignupField.Password)?.let { stringResource(it) },
                 modifier = Modifier
                     .padding(top = fieldGap)
-                    .bringIntoViewRequester(fieldRequesters.getValue(AuthFailure.SignupField.Password))
-                    .testTag("auth.account.password"),
+                    .bringIntoViewRequester(fieldRequesters.getValue(AuthFailure.SignupField.Password)),
+                inputModifier = Modifier.testTag("auth.account.password"),
             )
         }
         form.formMessage?.let { message ->
@@ -135,7 +139,10 @@ fun AccountFormFields(
                 style = RecitTheme.typography.content200,
                 color = Primitive.Red200,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.bringIntoViewRequester(messageRequester).testTag("e2e.login.failure"),
+                modifier = Modifier
+                    .bringIntoViewRequester(messageRequester)
+                    .semantics { liveRegion = LiveRegionMode.Polite }
+                    .testTag("e2e.login.failure"),
             )
         }
         when (form.tab) {

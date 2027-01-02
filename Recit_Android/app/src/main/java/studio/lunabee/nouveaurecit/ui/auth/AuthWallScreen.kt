@@ -60,7 +60,8 @@ private val FormHeadroom: Dp = 148.dp
  * `AuthWallView`, the signed-out screen (feature 0115): the wall of covers stays where it is, and what stands
  * on it goes from the welcome's two doors to the account form and back. The headline rises, the first button
  * becomes « Continuer », then the tabs and the fields fade in. With the keyboard up, the headline folds to the
- * app's name, or leaves on a small phone ([AuthWallFold]). An Ex-libris link opened signed out waits for the session, and the welcome says so (issue 143).
+ * app's name, or leaves on a small phone ([AuthWallFold]). An Ex-libris link opened signed out waits for the
+ * session, and the welcome says so (issue 143).
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable

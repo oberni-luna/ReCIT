@@ -1,6 +1,6 @@
 ---
 issue: 252
-status: to-test
+status: to-close
 wiki: [[account-and-profile]], [[android]], [[0115-one-account-screen-on-the-wall]]
 note: Android catch-up with iOS, asked by Olivier on 2027-01-02, to run unattended. Spec written by Claude from the iOS feature docs, without a question round.
 created: 2027-01-02
@@ -41,6 +41,12 @@ Rules shared by the sprint:
 - Build: `:app:assembleDebug :app:testDebugUnitTest :e2e:assembleDebug` green, 834 tests.
 
 ## Review
+
+Round `validation`, 2027-01-02. Three findings, all fixed.
+
+- 🟠 [correctness] On a small phone, a refused password scrolled to its box and left its sentence hidden → `VeiledField` brings the box and its sentence into view together.
+- 🟡 [correctness] TalkBack did not say a refused sign-in → the sentence is a live region.
+- 🟡 [style] Two KDoc lines not re-wrapped → re-wrapped.
 
 ## Verification
 

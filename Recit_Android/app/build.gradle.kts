@@ -16,8 +16,8 @@ android {
         applicationId = "studio.lunabee.exlibris.android"
         minSdk = 28
         targetSdk = 37
-        versionCode = 8
-        versionName = "1.6.0"
+        versionCode = 9
+        versionName = "1.7.0"
     }
 
     // The upload key lives outside the repository: its path and passwords are read from

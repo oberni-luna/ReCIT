@@ -1,0 +1,1 @@
+The app now speaks English. Follow a book you asked a friend for, from request to return, with your messages. Invite a friend with your personal link, or show a book’s QR code. A list says where to find each book: at a friend’s or in a bookshop. Search also finds your lists, friends and groups. Duplicate editions can be compared and merged. Signing in takes a single screen.

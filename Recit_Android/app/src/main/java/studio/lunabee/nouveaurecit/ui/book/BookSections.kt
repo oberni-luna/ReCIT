@@ -2,7 +2,6 @@ package studio.lunabee.nouveaurecit.ui.book
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
@@ -39,12 +38,8 @@ import studio.lunabee.nouveaurecit.data.db.ItemRow
 import studio.lunabee.nouveaurecit.data.db.WorkEntity
 import studio.lunabee.nouveaurecit.data.inventory.InventoryItemTextAttribute
 import studio.lunabee.nouveaurecit.data.model.TransactionType
-import studio.lunabee.nouveaurecit.designsystem.CellThumbnail
 import studio.lunabee.nouveaurecit.designsystem.RecitTheme
 import studio.lunabee.nouveaurecit.designsystem.Spacing
-import studio.lunabee.nouveaurecit.designsystem.TagLabel
-import studio.lunabee.nouveaurecit.designsystem.ThumbnailShape
-import studio.lunabee.nouveaurecit.designsystem.ThumbnailSize
 import studio.lunabee.nouveaurecit.designsystem.formFieldColors
 import studio.lunabee.nouveaurecit.ui.common.Formatting
 
@@ -61,33 +56,6 @@ internal fun OtherEditionsRow(work: WorkEntity, onClick: () -> Unit) {
         modifier = Modifier.testTag("e2e.book.otherEditions"),
         onClick = onClick,
     )
-}
-
-/** `UserItemCellView`: the owner, « Depuis le %s », the transaction tag, and the owner's notes. */
-@Composable
-internal fun CommunityItemRow(row: ItemRow, onClick: () -> Unit) {
-    val owner = row.owner ?: return
-    CellSurface(onClick = onClick) {
-        Column(verticalArrangement = Arrangement.spacedBy(Spacing.small)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.small), verticalAlignment = Alignment.CenterVertically) {
-                CellThumbnail(url = owner.avatarUrl, size = ThumbnailSize.Medium, shape = ThumbnailShape.Circle, fallbackName = owner.username)
-                Column(verticalArrangement = Arrangement.spacedBy(Spacing.small)) {
-                    Text(owner.username, style = RecitTheme.typography.content400Bold, color = RecitTheme.colors.foregroundDefault)
-                    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.small), verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            stringResource(R.string.inventory_item_since_date, Formatting.longDate(row.item.created)),
-                            style = RecitTheme.typography.content300,
-                            color = RecitTheme.colors.foregroundSecondary,
-                        )
-                        TagLabel(text = stringResource(row.item.transaction.label), painter = painterResource(row.item.transaction.icon))
-                    }
-                }
-            }
-            if (row.item.details.isNotBlank()) {
-                Text(row.item.details, style = RecitTheme.typography.content300, color = RecitTheme.colors.foregroundDefault)
-            }
-        }
-    }
 }
 
 /**

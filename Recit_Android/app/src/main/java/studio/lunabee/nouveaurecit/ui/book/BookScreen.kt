@@ -1,6 +1,7 @@
 package studio.lunabee.nouveaurecit.ui.book
 
 import android.content.res.Resources
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -28,7 +29,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -41,6 +45,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import studio.lunabee.nouveaurecit.R
 import studio.lunabee.nouveaurecit.data.creation.EditionClaims
 import studio.lunabee.nouveaurecit.data.inventory.InventoryItemTextAttribute
+import studio.lunabee.nouveaurecit.data.transactions.TransactionRequestRule
 import studio.lunabee.nouveaurecit.designsystem.EmptyState
 import studio.lunabee.nouveaurecit.designsystem.RecitTheme
 import studio.lunabee.nouveaurecit.designsystem.SectionHeader
@@ -52,11 +57,12 @@ import studio.lunabee.nouveaurecit.ui.navigation.BookAnchor
 import studio.lunabee.nouveaurecit.ui.navigation.DeepLink
 import studio.lunabee.nouveaurecit.ui.navigation.Destination
 import studio.lunabee.nouveaurecit.ui.navigation.Navigator
+import studio.lunabee.nouveaurecit.ui.transactions.TransactionRequestSheet
 
 /**
  * `Features/Book/BookDetailView.swift` (ADR 0002): the unified book screen, for an edition, a copy,
  * or the best edition of a searched work. Asking for a friend's copy (« Emprunter à », « Acheter à »,
- * « Récupérer de ») is a line of the « … » menu, since feature 0072.
+ * « Récupérer de ») is a line of the « … » menu, since feature 0072, and of the copy's long press.
  */
 @Composable
 fun BookScreen(destination: Destination.Book, navigator: Navigator) {
@@ -194,12 +200,13 @@ internal fun Absence(
 @Composable
 private fun BookContent(state: BookUiState, viewModel: BookViewModel, navigator: Navigator, listState: LazyListState, headerTop: Dp) {
     val edition = state.edition ?: return
+    var requestsItem: String? by rememberSaveable { mutableStateOf(null) }
     LazyColumn(Modifier.fillMaxSize(), state = listState) {
         item(key = "header") { EntityHeader(title = edition.title, subtitle = edition.subtitle, imageUrl = edition.image, topInset = headerTop) }
         item(key = "summary") { SummaryRow(state.summary) }
         item(key = "authors") { AuthorsRow(state.authors) { navigator.push(Destination.Author(it)) } }
         otherEditions(state, navigator)
-        community(state, navigator)
+        community(state, navigator, onRequest = { requestsItem = it })
         myCopy(state, viewModel)
         bookLists(state.inLists, navigator)
         bibliographicData(edition.uri, navigator)
@@ -207,6 +214,7 @@ private fun BookContent(state: BookUiState, viewModel: BookViewModel, navigator:
         // tab bar already stands there.
         item(key = "navigation-bar") { Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars)) }
     }
+    requestsItem?.let { itemId -> TransactionRequestSheet(itemId = itemId, onDismiss = { requestsItem = null }) }
 }
 
 /**
@@ -246,11 +254,18 @@ private fun LazyListScope.otherEditions(state: BookUiState, navigator: Navigator
     }
 }
 
-private fun LazyListScope.community(state: BookUiState, navigator: Navigator) {
+private fun LazyListScope.community(state: BookUiState, navigator: Navigator, onRequest: (itemId: String) -> Unit) {
     if (state.othersItems.isEmpty()) return
+    val requestRule: TransactionRequestRule = state.requestRule
     item(key = "community-header") { SectionHeader(title = stringResource(R.string.nav_community)) }
     items(state.othersItems, key = { "item:${it.item.id}" }) { row ->
-        CommunityItemRow(row) { navigator.push(Destination.User(row.item.ownerId)) }
+        FriendItemRow(
+            row = row,
+            isRequestOffered = requestRule.isRequestOffered(row.item.editionUri),
+            onOpenFriend = { navigator.push(Destination.User(row.item.ownerId)) },
+            onRequest = { onRequest(row.item.id) },
+            modifier = Modifier.background(RecitTheme.colors.backgroundFormCell),
+        )
     }
 }
 

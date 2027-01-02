@@ -57,4 +57,4 @@ The Figma maquette is `B3 · Liste · Où trouver ce livre ?` (`992:1760`, page 
 - Recyclivre's search address never checked by a script (Cloudflare 403); Olivier tested it on his iPhone.
 - The local store keeps copies removed on inventaire.io (`syncInventory` never prunes), which can wrongly show « Ce
   livre est dans votre inventaire ».
-- Android not ported. e2e not run.
+- Android: ported in [0116](0116-android-where-to-find-a-book.md). e2e not run.

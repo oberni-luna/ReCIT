@@ -18,7 +18,8 @@ worded by that offer:
 - « Récupérer de Léa » for one « À donner » — a gift is « récupéré », not « reçu »;
 - nothing for an inventoried copy, which the server refuses to put in a transaction.
 
-The line appears in two places:
+The line appears in two places (and, since [0116](0116-android-where-to-find-a-book.md), on a long press of a
+friend's copy, on the Fiche livre and on a Liste):
 
 - **The book screen's « … » menu.** When I hold no copy, the requests head the menu, before « Liste » and « Ajouter
   à mon inventaire ». There is one line per owner, as iOS's `borrowableItems` does: their first copy on offer, five

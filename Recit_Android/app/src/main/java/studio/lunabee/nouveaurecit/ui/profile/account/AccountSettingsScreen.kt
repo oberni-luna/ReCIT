@@ -41,8 +41,6 @@ import studio.lunabee.nouveaurecit.ui.navigation.Navigator
  * behind a screen of its own, then the language of the account and two switches about who sees what.
  * No « Enregistrer »: the menu and the switches write themselves, optimistic, and go back with a snackbar
  * if the server refuses. While the address is not confirmed, [EmailConfirmationNotice] heads the screen.
- *
- * iOS's Wikidata section (feature 0070) is not ported.
  */
 @Composable
 fun AccountSettingsScreen(navigator: Navigator) {

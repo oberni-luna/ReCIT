@@ -10,8 +10,8 @@ import studio.lunabee.nouveaurecit.network.dto.WikidataProperty
  * server rather than taken from the local `EditionEntity`, which keeps a display title and an image url.
  *
  * The uri is the **canonical** one, `inv:…`: an edition opened from its ISBN is `isbn:…` in the store,
- * and `by-uris` redirects it. `update-claim` takes `inv:` and `wd:` uris only, and a `wd:` edition lives
- * on Wikidata, where editing needs an account this app does not hold — hence [canEdit].
+ * and `by-uris` redirects it. `update-claim` takes `inv:` and `wd:` uris only, and a `wd:` edition is
+ * kept read-only by choice, as on iOS — hence [canEdit].
  */
 data class EditionClaims(
     val uri: String,

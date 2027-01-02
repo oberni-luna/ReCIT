@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Editing a work or a person of Wikidata's (iOS feature 0070; issue #249). French values of
+  ReCIT_iOS/Localizable.xcstrings (edit_entity.wikidata.*, entity_picker.wikidata_only*), keys with '.' turned into '_'.
+-->
+<resources>
+    <string name="edit_entity_wikidata_bot">Cette fiche vit sur Wikidata\u202F: «\u202FEnregistrer\u202F» y publie tes modifications par le robot d’inventaire.io, qui cite ton compte.</string>
+    <string name="edit_entity_wikidata_linked">Cette fiche vit sur Wikidata\u202F: «\u202FEnregistrer\u202F» y publie tes modifications, sous ton nom Wikidata.</string>
+    <string name="entity_picker_wikidata_only">Wikidata ne peut nommer que ses propres fiches\u202F: seules celles-ci sont proposées.</string>
+    <string name="entity_picker_wikidata_only_none">Aucune fiche Wikidata trouvée. Wikidata ne peut nommer que ses propres fiches\u202F: crée celle qui manque sur wikidata.org.</string>
+</resources>

@@ -17,7 +17,32 @@ class EntityEditTest {
     private val personUri: String = "inv:person"
 
     private fun work(properties: EditionProperties = EditionProperties(catalogue = EditionPropertyCatalogue.Work)): EntityEdit =
-        EntityEdit.open(uri = workUri, labels = mapOf("en" to "Fireflies", "fr" to "Lucioles"), properties = properties, preferredLanguage = "fr")
+        EntityEdit.open(
+            uri = workUri,
+            labels = mapOf("en" to "Fireflies", "fr" to "Lucioles", "it" to "Lucciole"),
+            properties = properties,
+            originalLanguage = "en",
+            preferredLanguage = "fr",
+        )
+
+    /** A work of Wikidata's, third of a series. */
+    private fun wikidataWork(): EntityEdit = EntityEdit.open(
+        uri = "wd:Q1",
+        labels = mapOf("fr" to "Lucioles"),
+        properties = EditionProperties(catalogue = EditionPropertyCatalogue.Work)
+            .add(EditionEntityValue(uri = "wd:Q10", label = "Nuits"), WorkProperties.Series)
+            .setLiteral(text("3"), WorkProperties.SeriesOrdinal),
+    )
+
+    /** Every claim update a save sends, in order, each one landing. */
+    private fun EntityEdit.sentClaims(): List<EditionClaimUpdate> = buildList {
+        var edit: EntityEdit = this@sentClaims
+        while (true) {
+            val update: EditionClaimUpdate = edit.claimUpdates.firstOrNull() ?: break
+            add(update)
+            edit = edit.landed(update)
+        }
+    }
 
     private fun person(properties: EditionProperties = EditionProperties(catalogue = EditionPropertyCatalogue.Human)): EntityEdit =
         EntityEdit.open(uri = personUri, labels = mapOf("fr" to "Lucie Durand"), properties = properties)
@@ -47,11 +72,24 @@ class EntityEditTest {
             uri = workUri,
             labels = mapOf("en" to "Fireflies", "fr" to "Lucioles"),
             properties = EditionProperties(catalogue = EditionPropertyCatalogue.Work),
+            originalLanguage = "fr",
             preferredLanguage = "en",
         )
 
         assertEquals(listOf("en", "fr"), edit.labels.map { it.language })
         assertEquals("en", edit.labelLanguage)
+    }
+
+    @Test
+    fun aLabelNotShownOpensOnItsValueAndIsSentOnlyOnceChanged() {
+        val edit: EntityEdit = work()
+        assertFalse(edit.labels.any { it.language == "it" })
+
+        val shown: EntityEdit = edit.addingLabel("it")
+
+        assertEquals("Lucciole", shown.labels.last().value)
+        assertFalse(shown.hasChanges)
+        assertEquals(listOf(EntityLabelUpdate(workUri, "it", "Le lucciole")), shown.withLabel("it", "Le lucciole").labelUpdates)
     }
 
     @Test
@@ -128,6 +166,44 @@ class EntityEditTest {
     }
 
     @Test
+    fun aWikidataWorksRankFollowsItToAnotherSeries() {
+        val edit: EntityEdit = wikidataWork().changing {
+            it.remove(setOf(0), WorkProperties.Series).add(EditionEntityValue(uri = "wd:Q20", label = "Jours"), WorkProperties.Series)
+        }
+
+        assertEquals(
+            listOf(
+                EditionClaimUpdate("wd:Q1", "wdt:P179", text("wd:Q10"), null),
+                EditionClaimUpdate("wd:Q1", "wdt:P179", null, text("wd:Q20")),
+                EditionClaimUpdate("wd:Q1", "wdt:P1545", null, text("3")),
+            ),
+            edit.sentClaims(),
+        )
+    }
+
+    @Test
+    fun aWikidataWorksRankGoesWithItsSeriesWithoutARequest() {
+        val seriesRemoved: EntityEdit = wikidataWork().changing { it.remove(setOf(0), WorkProperties.Series) }
+        val bothRemoved: EntityEdit = seriesRemoved.changing { it.setLiteral(null, WorkProperties.SeriesOrdinal) }
+
+        val onlyTheSeries: List<EditionClaimUpdate> = listOf(EditionClaimUpdate("wd:Q1", "wdt:P179", text("wd:Q10"), null))
+        assertEquals(onlyTheSeries, bothRemoved.sentClaims())
+        assertEquals(onlyTheSeries, seriesRemoved.sentClaims())
+    }
+
+    @Test
+    fun anInventaireWorksRankIsAClaimOfItsOwn() {
+        val opened: EntityEdit = work(wikidataWork().properties)
+
+        val seriesRemoved: EntityEdit = opened.changing { it.remove(setOf(0), WorkProperties.Series) }
+        assertEquals(listOf("wdt:P179"), seriesRemoved.sentClaims().map { it.property })
+        assertEquals(text("3"), seriesRemoved.landed(seriesRemoved.claimUpdates.single()).original.literal(WorkProperties.SeriesOrdinal))
+
+        val bothRemoved: EntityEdit = seriesRemoved.changing { it.setLiteral(null, WorkProperties.SeriesOrdinal) }
+        assertEquals(listOf("wdt:P179", "wdt:P1545"), bothRemoved.sentClaims().map { it.property })
+    }
+
+    @Test
     fun anEntityOfAnyTypeIsClaimedByUriAndNeverCreated() {
         val subject = EditionEntityValue(uri = "wd:Q1", label = "Mer", detail = "genre")
 
@@ -194,6 +270,18 @@ class EntityEditTest {
     }
 
     @Test
+    fun anUnansweredAdditionTakenBackSinceIsRemovedOnceSeen() {
+        val subject = EditionEntityValue(uri = "wd:Q5", label = "Mer")
+        val sent: EntityEdit = wikidataWork().changing { it.add(subject, WorkProperties.MainSubject) }
+        val takenBack: EntityEdit = sent.copy(unconfirmed = sent.nextStep).changing { it.remove(setOf(0), WorkProperties.MainSubject) }
+
+        val settled: EntityEdit = takenBack.settled(heldLabels = mapOf("fr" to "Lucioles"), held = sent.properties)
+
+        assertNull(settled.unconfirmed)
+        assertEquals(listOf(EditionClaimUpdate("wd:Q1", "wdt:P921", text("wd:Q5"), null)), settled.claimUpdates)
+    }
+
+    @Test
     fun aSaveStoppedHalfwayShowsOnlyWhatLanded() {
         var edit: EntityEdit = work()
             .changing { it.add(EditionEntityValue(uri = "inv:lucie", label = "Lucie"), WorkProperties.Author) }
@@ -222,11 +310,27 @@ class EntityEditTest {
     }
 
     @Test
-    fun onlyInventaireEntitiesAreEditable() {
+    fun inventairesEntitiesAndWikidatasAreEditableAndNothingElse() {
         assertTrue(EntityEdit.canEdit("inv:work"))
-        assertFalse(EntityEdit.canEdit("wd:Q1"))
+        assertTrue(EntityEdit.canEdit("wd:Q1"))
         assertFalse(EntityEdit.canEdit("isbn:9782370493002"))
+        assertFalse(EntityEdit.canEdit(""))
         assertFalse(EntityEdit.canEdit(null))
-        assertFalse(EntityEdit.open("wd:Q1", mapOf("fr" to "Dune"), EditionProperties(catalogue = EditionPropertyCatalogue.Work)).withLabel("fr", "Dune II").isSaveable)
+    }
+
+    @Test
+    fun onlyAWikidataEntityIsRestrictedToNamingWikidataEntities() {
+        assertTrue(EntityEdit.linksWikidataOnly("wd:Q1"))
+        assertFalse(EntityEdit.linksWikidataOnly("inv:work"))
+    }
+
+    @Test
+    fun aWikidataWorksTitleGoesOutOnItsWikidataUri() {
+        val edit: EntityEdit = EntityEdit
+            .open("wd:Q1", mapOf("fr" to "Dune"), EditionProperties(catalogue = EditionPropertyCatalogue.Work))
+            .withLabel("fr", "Dune II")
+
+        assertTrue(edit.isSaveable)
+        assertEquals(listOf(EntityLabelUpdate("wd:Q1", "fr", "Dune II")), edit.labelUpdates)
     }
 }

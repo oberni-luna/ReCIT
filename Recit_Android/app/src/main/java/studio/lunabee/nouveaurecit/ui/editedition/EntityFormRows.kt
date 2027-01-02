@@ -36,9 +36,9 @@ import java.util.Locale
  */
 
 /**
- * `EntityLabelRows`: a work's title or a person's name, one field per language it has — [fieldName]
+ * `EntityLabelRows`: a work's title or a person's name, one field per language shown — [fieldName]
  * turns a language's name into the field's, « Titre · Français » —, then [addTitle], a menu of the
- * languages it has none in.
+ * other languages, whose field opens on the label the entity already has in it.
  */
 @Composable
 fun EntityLabelRows(edit: EntityEdit, fieldName: @Composable (String) -> String, addTitle: String, actions: EntityFormActions) {

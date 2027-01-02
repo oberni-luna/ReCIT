@@ -143,7 +143,7 @@ class EditEditionViewModel(
 
     /**
      * Pushes the page of a work of « Édition de »: the title and authors of one being created, the whole
-     * of « Modifier l'œuvre » for one of inventaire.io's own. A Wikidata work has none.
+     * of « Modifier l'œuvre » for one that exists, inventaire.io's or Wikidata's.
      */
     fun openWork(id: UUID) {
         val work: WorkEdit = _state.value.work(id) ?: return

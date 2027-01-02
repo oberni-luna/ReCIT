@@ -68,6 +68,13 @@ class AccountSettingsTest {
     }
 
     @Test
+    fun anAccountIsLinkedToWikidataOnceEnabledOAuthListsIt() {
+        assertTrue(decoded("""{"_id":"u1","username":"lectrice","enabledOAuth":["wikidata"]}""").linksWikidata)
+        assertFalse(decoded("""{"_id":"u1","username":"lectrice","enabledOAuth":[]}""").linksWikidata)
+        assertFalse(decoded("""{"_id":"u1","username":"lectrice"}""").linksWikidata)
+    }
+
+    @Test
     fun theServersPeriodicityIsTaken() {
         assertEquals(7, decoded("""{"_id":"u1","username":"lectrice","summaryPeriodicity":7}""").summaryPeriodicity)
     }

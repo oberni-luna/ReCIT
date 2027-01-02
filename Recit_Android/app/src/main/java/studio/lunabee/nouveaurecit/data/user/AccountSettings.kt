@@ -4,8 +4,8 @@ import studio.lunabee.nouveaurecit.network.dto.UserDto
 
 /**
  * `AccountSettings` (iOS feature 0055): what only the owner of an account sees of it — the address and
- * whether it is confirmed, the language inventaire.io writes in, the two visibility switches, and the
- * e-mails it sends.
+ * whether it is confirmed, the language inventaire.io writes in, the two visibility switches, the
+ * e-mails it sends, and whether a Wikidata account is linked.
  *
  * Held in memory by [AccountRepository], not in Room: none of it is ever shown for anyone else, and it is
  * read again from `GET /api/user` at every launch. Everything public about the account is on `UserEntity`,
@@ -22,6 +22,11 @@ data class AccountSettings(
     val summaryPeriodicity: Int = DEFAULT_SUMMARY_PERIODICITY,
     /** Only the keys the account has set: an absent one is on, as [isEnabled] reads it. */
     private val notifications: Map<NotificationSetting, Boolean> = emptyMap(),
+    /**
+     * Whether the account holds Wikidata tokens: what changes on a Wikidata work or person is then published
+     * under the reader's own Wikidata account rather than by inventaire.io's bot.
+     */
+    val linksWikidata: Boolean = false,
 ) {
     /** An absent switch is read the way the server reads it (`notifications[label] === false`): on. */
     fun isEnabled(setting: NotificationSetting): Boolean = notifications[setting] ?: true
@@ -41,6 +46,8 @@ data class AccountSettings(
         /** The server's reading of an absent `summaryPeriodicity` (`server/db/couchdb/design_docs/users.ts`). */
         const val DEFAULT_SUMMARY_PERIODICITY: Int = 20
 
+        private const val WIKIDATA_OAUTH_PROVIDER: String = "wikidata"
+
         /**
          * An absent value is read the way the server reads it: contributions are anonymous unless set to
          * `false` (`userShouldBeAnonymized`), the account is off the fediverse until set to `true` (the
@@ -59,6 +66,7 @@ data class AccountSettings(
             notifications = dto.settings?.notifications.orEmpty()
                 .mapNotNull { (key: String, isOn: Boolean) -> NotificationSetting.of(key)?.let { it to isOn } }
                 .toMap(),
+            linksWikidata = WIKIDATA_OAUTH_PROVIDER in dto.enabledOAuth.orEmpty(),
         )
     }
 }

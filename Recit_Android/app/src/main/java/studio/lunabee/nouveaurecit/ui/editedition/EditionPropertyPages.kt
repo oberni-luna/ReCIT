@@ -86,7 +86,8 @@ import java.util.Locale
 /**
  * The page an [EditionPropertyStep] shows. [entitySearch] is the picker's search, which the caller owns
  * so it survives a rotation; [onEntityQuery] types into it. [onOpenEntity], where given, opens « Modifier
- * l'auteur·ice » for a person a list of values names.
+ * l'auteur·ice » for a person a list of values names. [wikidataOnly] when the properties are a Wikidata
+ * work's or person's, which name Wikidata entities only.
  */
 @Composable
 fun EditionPropertyPage(
@@ -99,6 +100,7 @@ fun EditionPropertyPage(
     pop: (count: Int) -> Unit,
     actions: @Composable RowScope.() -> Unit = {},
     onOpenEntity: ((String) -> Unit)? = null,
+    wikidataOnly: Boolean = false,
 ) {
     val catalogue: EditionPropertyCatalogue = properties.catalogue
     when (step) {
@@ -124,6 +126,7 @@ fun EditionPropertyPage(
                 },
                 onBack = { pop(1) },
                 actions = actions,
+                wikidataOnly = wikidataOnly,
             )
         }
         is EditionPropertyStep.Date -> catalogue.property(step.propertyUri)?.let { property ->
@@ -189,7 +192,7 @@ fun FormPageScaffold(
 
 /**
  * `EditionEntityValuesView`: the entities one property names — its publishers, its translators —
- * listed, taken away with a swipe, and added to through the search. A person inventaire.io has opens
+ * listed, taken away with a swipe, and added to through the search. A person who exists opens
  * « Modifier l'auteur·ice » through [onOpenEntity], where the caller can push it.
  */
 @Composable
@@ -229,6 +232,8 @@ fun EntityValuesPage(
  * `EntityPickerView`: choosing an entity an edition names — a publisher, a collection, a language, a
  * person — existing ones first, creating one last. A language is only chosen, never created; a
  * collection is created under the edition's publisher, and without one the row says to choose it first.
+ * With [wikidataOnly], Wikidata's entities alone are listed and none is created: inventaire.io refuses to
+ * link a Wikidata entity to one of its own.
  */
 @Composable
 fun EntityPickerPage(
@@ -239,17 +244,23 @@ fun EntityPickerPage(
     onChoose: (EditionEntityValue) -> Unit,
     onBack: () -> Unit,
     actions: @Composable RowScope.() -> Unit = {},
+    wikidataOnly: Boolean = false,
 ) {
     val query: String = search.trimmedQuery
-    val offersCreation: Boolean = EditionFormRules.offersCreation(property, query)
+    val offersCreation: Boolean = EditionFormRules.offersCreation(property, query, wikidataOnly)
     val canCreate: Boolean = EditionFormRules.canCreate(property, hasPublisher)
     EntitySearchPage(
         title = stringResource(EditionPropertyLabels.label(property)),
         placeholder = stringResource(R.string.entity_picker_prompt),
-        search = search,
+        search = search.copy(results = EditionFormRules.candidates(search.results, wikidataOnly)),
         onQueryChange = onQueryChange,
         existingHeader = stringResource(R.string.entity_picker_existing),
-        existingFooter = if (property.allowsCreation) stringResource(R.string.entity_picker_why_existing) else null,
+        existingFooter = when {
+            wikidataOnly -> stringResource(R.string.entity_picker_wikidata_only)
+            property.allowsCreation -> stringResource(R.string.entity_picker_why_existing)
+            else -> null
+        },
+        emptyFooter = if (wikidataOnly) stringResource(R.string.entity_picker_wikidata_only_none) else null,
         createLabel = if (offersCreation) stringResource(R.string.entity_picker_create, query) else null,
         canCreate = canCreate,
         createFooter = when {
@@ -268,7 +279,8 @@ fun EntityPickerPage(
 /**
  * The shape of every picker (`AuthorPickerView`, `EntityPickerView`): the field, open; the entries
  * inventaire.io has, each with what tells namesakes apart; « Créer » under them all — the duplicate is
- * the one damage a contributor of good faith does, so the existing answer is the easy one.
+ * the one damage a contributor of good faith does, so the existing answer is the easy one. [emptyFooter]
+ * is what the page says once a search found nothing, where « Créer » is not offered.
  */
 @Composable
 fun EntitySearchPage(
@@ -285,6 +297,7 @@ fun EntitySearchPage(
     onCreate: () -> Unit,
     onBack: () -> Unit,
     actions: @Composable RowScope.() -> Unit = {},
+    emptyFooter: String? = null,
 ) {
     FormPageScaffold(title = title, onBack = onBack, actions = actions) {
         item(key = "field") { PickerSearchField(search.query, onQueryChange, placeholder) }
@@ -296,6 +309,10 @@ fun EntitySearchPage(
                         SearchHitRow(hit = hit, onClick = { onChoose(hit) })
                     }
                 }
+            }
+        } else if (emptyFooter != null && search.hasSearched) {
+            item(key = "none") {
+                FormFootnote(text = emptyFooter, modifier = Modifier.padding(horizontal = Spacing.large, vertical = Spacing.small))
             }
         }
         if (createLabel != null) {

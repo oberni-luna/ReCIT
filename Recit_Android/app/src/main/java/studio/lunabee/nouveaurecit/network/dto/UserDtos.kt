@@ -29,6 +29,11 @@ data class UserDto(
     val summaryPeriodicity: Int? = null,
     /** Owner only. */
     val settings: UserSettingsDto? = null,
+    /**
+     * Owner only: the providers the account has handed OAuth tokens to — `["wikidata"]` once it is linked to a
+     * Wikidata account, on inventaire.io's website. The tokens themselves never leave the server.
+     */
+    val enabledOAuth: List<String>? = null,
 )
 
 /**

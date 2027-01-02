@@ -14,7 +14,8 @@ import java.util.UUID
  * first, then the claims go one at a time, then the labels. What landed moves into [original] and
  * [originalLabels], so a retry sends only what is left.
  *
- * Only inventaire.io's own entities are opened ([canEdit]): a Wikidata one is changed on Wikidata.
+ * A Wikidata work or person opens like one of inventaire.io's own ([canEdit]): inventaire.io sends the change on
+ * to Wikidata, and its properties name Wikidata entities only ([linksWikidataOnly]).
  *
  * Immutable. Open one with [open]; change [properties] with [copy], the labels through the functions below.
  */
@@ -22,13 +23,21 @@ data class EntityEdit(
     val uri: String,
     /** The labels as inventaire.io holds them, after every one that landed, keyed by language. */
     val originalLabels: Map<String, String>,
-    /** The labels as the form has them: the one shown first, then the others. */
+    /**
+     * The labels the form shows: the one that names the entity, its original language's, then those the reader
+     * adds. The others stay in [originalLabels]: a Wikidata entity has up to a hundred.
+     */
     val labels: List<Label>,
     /** The properties as inventaire.io holds them, after every claim that landed. */
     val original: EditionProperties,
     val properties: EditionProperties,
     /** The language a person created from the form is labelled in: the entity's own. */
     val labelLanguage: String,
+    /**
+     * The request of the last save on a Wikidata entity that got no clear answer: it may have landed, and sent
+     * again it would state the same thing twice. `null` once the entity was read again ([settled]).
+     */
+    val unconfirmed: EditionEditStep? = null,
 ) {
     /** One label: the title or the name in one language. */
     data class Label(val language: String, val value: String) {
@@ -48,13 +57,13 @@ data class EntityEdit(
 
     // Labels
 
-    /** The languages a label can be added in, less those the entity has one in. */
+    /** The languages a label can be written in, less those shown. The entity may have one in them: [addingLabel] shows it. */
     val addableLanguages: List<String>
         get() = LABEL_LANGUAGES.filter { language -> labels.none { it.language == language } }
 
-    /** Adds an empty label in [language], for the reader to fill. */
+    /** Shows the label in [language]: the one the entity has, or an empty one for the reader to fill. */
     fun addingLabel(language: String): EntityEdit =
-        if (labels.any { it.language == language }) this else copy(labels = labels + Label(language, ""))
+        if (labels.any { it.language == language }) this else copy(labels = labels + Label(language, originalLabels[language].orEmpty()))
 
     fun withLabel(language: String, value: String): EntityEdit =
         copy(labels = labels.map { if (it.language == language) it.copy(value = value) else it })
@@ -71,7 +80,8 @@ data class EntityEdit(
 
     val claimUpdates: List<EditionClaimUpdate> get() = properties.updates(original, uri)
 
-    val hasChanges: Boolean get() = labelUpdates.isNotEmpty() || properties.differs(original)
+    /** An unanswered request counts, even undone since: it may have landed, and only a save finds out. */
+    val hasChanges: Boolean get() = unconfirmed != null || labelUpdates.isNotEmpty() || properties.differs(original)
 
     /** Whether there is something to send, and it can be sent: no label it had emptied, and a name left to show. */
     val isSaveable: Boolean
@@ -95,9 +105,38 @@ data class EntityEdit(
 
     fun entityCreated(id: UUID, uri: String): EntityEdit = copy(properties = properties.entityCreated(id, uri))
 
-    fun landed(update: EditionClaimUpdate): EntityEdit = copy(original = original.apply(update, properties))
+    /**
+     * On Wikidata the rank is a detail of the series' statement and goes with it: once a series is taken away,
+     * the rank is no longer held. It is sent again after the new series, and dropped when none is left to carry it.
+     */
+    fun landed(update: EditionClaimUpdate): EntityEdit {
+        val landed: EntityEdit = copy(original = original.apply(update, properties))
+        val tookSeriesAway: Boolean = update.property == WorkProperties.Series.uri && update.oldValue != null
+        if (!tookSeriesAway || !linksWikidataOnly(uri)) return landed
+        return landed.copy(
+            original = landed.original.setLiteral(null, WorkProperties.SeriesOrdinal),
+            properties = if (properties.values(WorkProperties.Series).isEmpty()) properties.setLiteral(null, WorkProperties.SeriesOrdinal) else properties,
+        )
+    }
 
     fun landed(update: EntityLabelUpdate): EntityEdit = copy(originalLabels = originalLabels + (update.lang to update.value))
+
+    /**
+     * Clears the doubt [unconfirmed] left, against the entity read again: the request that got no answer, and
+     * any other change, moves into [original] or [originalLabels] when [held] or [heldLabels] already show it.
+     */
+    fun settled(heldLabels: Map<String, String>, held: EditionProperties): EntityEdit {
+        val unansweredClaim: EditionClaimUpdate? = (unconfirmed as? EditionEditStep.Claim)?.update
+        val unansweredLabel: EntityLabelUpdate? = (unconfirmed as? EditionEditStep.Label)?.update
+        val claimed: EntityEdit = (listOfNotNull(unansweredClaim) + claimUpdates)
+            .distinct()
+            .filter(held::shows)
+            .fold(copy(unconfirmed = null)) { edit, update -> edit.landed(update) }
+        return (listOfNotNull(unansweredLabel) + claimed.labelUpdates)
+            .distinct()
+            .filter { it.value == heldLabels[it.lang]?.trim() }
+            .fold(claimed) { edit, update -> edit.landed(update) }
+    }
 
     /** Shows a person this entity names under a new name: one just renamed in « Modifier l'auteur·ice ». */
     fun rename(uri: String, label: String): EntityEdit =
@@ -127,8 +166,9 @@ data class EntityEdit(
         )
 
         /**
-         * The entity as it opens: its labels, the one shown first, then the others by language; and its
-         * properties, as read and as the form will change them.
+         * The entity as it opens: the label that names it, then its original language's; and its properties, as
+         * read and as the form will change them. [labels] has to hold every label the entity has: one left out
+         * would be offered as missing, and written over unseen.
          */
         fun open(
             uri: String,
@@ -138,11 +178,11 @@ data class EntityEdit(
             preferredLanguage: String = ContentLanguage.preferred,
         ): EntityEdit {
             val shown: String? = EntityLabel.language(labels, originalLanguage, preferredLanguage)
-            val ordered: List<String> = labels.keys.sortedWith(compareBy<String> { it != shown }.thenBy { it })
+            val original: String? = originalLanguage?.takeIf { !labels[it].isNullOrBlank() }
             return EntityEdit(
                 uri = uri,
                 originalLabels = labels,
-                labels = ordered.map { Label(it, labels[it].orEmpty()) },
+                labels = listOfNotNull(shown, original).distinct().map { Label(it, labels[it].orEmpty()) },
                 original = properties,
                 properties = properties,
                 labelLanguage = shown ?: originalLanguage ?: ResolveRequestBuilder.defaultLabelLanguage,
@@ -151,9 +191,16 @@ data class EntityEdit(
 
         /**
          * Whether the work or person behind this uri opens in « Modifier l'œuvre » or « Modifier
-         * l'auteur·ice »: inventaire.io's own only. A Wikidata one is changed on Wikidata, through an
-         * account this app does not hold.
+         * l'auteur·ice »: inventaire.io's own, and Wikidata's — which inventaire.io changes on Wikidata, under
+         * the reader's Wikidata account when it is linked, with its bot otherwise.
          */
-        fun canEdit(uri: String?): Boolean = uri?.startsWith("inv:") == true
+        fun canEdit(uri: String?): Boolean = uri != null && (uri.startsWith("inv:") || linksWikidataOnly(uri))
+
+        /**
+         * Whether its properties may name only Wikidata entities: inventaire.io refuses to link a Wikidata
+         * entity to one of its own (« wikidata entities can't link to inventaire entities »), which rules out
+         * creating one from its form too.
+         */
+        fun linksWikidataOnly(uri: String): Boolean = uri.startsWith("wd:")
     }
 }

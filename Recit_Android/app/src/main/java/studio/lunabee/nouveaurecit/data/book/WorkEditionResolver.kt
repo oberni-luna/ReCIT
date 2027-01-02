@@ -3,6 +3,7 @@ package studio.lunabee.nouveaurecit.data.book
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import studio.lunabee.nouveaurecit.data.ContentLanguage
 import studio.lunabee.nouveaurecit.data.EntityRepository
 import studio.lunabee.nouveaurecit.data.db.EditionEntity
 import studio.lunabee.nouveaurecit.data.db.InventoryDao
@@ -37,7 +38,7 @@ class WorkEditionResolver(
     }
 
     /** Runs the ladder and answers the winning uri, or `null` when the work has no edition. */
-    suspend fun rankBestEditionUri(workUri: String, preferredLang: String = PREFERRED_LANG): String? {
+    suspend fun rankBestEditionUri(workUri: String, preferredLang: String = ContentLanguage.preferred): String? {
         val uris: List<String> = entities.editionUris(workUri)
         if (uris.isEmpty()) return null
         val held: Set<String> = inventoryDao.heldEditionUris().toSet()
@@ -83,9 +84,6 @@ class WorkEditionResolver(
     }
 
     companion object {
-        /** The language the app reads in, hard-coded like the other `"fr"` (PRD 0014). */
-        const val PREFERRED_LANG: String = "fr"
-
         /** The works being re-ranked right now, app-wide like `EntityModel.revalidatingWorkUris` (main thread only). */
         private val revalidating: MutableSet<String> = mutableSetOf()
     }

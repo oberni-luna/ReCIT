@@ -1,7 +1,7 @@
 package studio.lunabee.nouveaurecit.data.creation
 
+import studio.lunabee.nouveaurecit.data.ContentLanguage
 import studio.lunabee.nouveaurecit.network.dto.EntityResolveRequest
-import java.util.Locale
 
 /**
  * `ResolveRequestBuilder` (features 0020, iOS 0047 and 0050): what the user typed, into the request that
@@ -29,7 +29,7 @@ object ResolveRequestBuilder {
      * The language labels are written in when the ISBN has not answered: the reader's. A wrong label
      * language is a nuisance rather than a falsehood.
      */
-    val defaultLabelLanguage: String get() = Locale.getDefault().language.ifEmpty { "fr" }
+    val defaultLabelLanguage: String get() = ContentLanguage.preferred
 
     /** The request that creates the book — or, with `create = false`, the dry run that only asks. */
     fun request(draft: NewBookDraft, create: Boolean, language: String = defaultLabelLanguage): EntityResolveRequest {

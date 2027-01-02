@@ -1,6 +1,6 @@
 ---
 issue: 244
-status: todo
+status: to-test
 wiki: [[android]], [[0063-content-in-the-phones-language]]
 note: Android catch-up with iOS, asked by Olivier on 2027-01-02, to run unattended. Spec written by Claude from the iOS feature docs, without a question round.
 created: 2027-01-02
@@ -30,8 +30,20 @@ Rules shared by the sprint:
 
 ## Implementation
 
+- Texts: `res/values-en/`, 932 keys in 15 files; about 60 sentences have no iOS equivalent and were translated here. `res/xml/locales_config.xml`, `localeFilters` fr and en. French stays the default.
+- Content: `data/ContentLanguage.kt` and `data/model/EntityDescription.kt`, used by every repository. The store is not migrated: an entity turns at its next fetch, a stored Wikipedia summary never does, as on iOS.
+- Dates follow the phone, region included.
+- `res/TranslationsTest` compares the keys and arguments of every `strings*.xml` of both folders: it fails when a later task forgets a language.
+- A French phone sees one change: a work or author with neither French nor English description now shows the server's fallback instead of nothing, as on iOS.
+- Another language: the texts are French, unless English is among the phone's languages; names and descriptions are asked in the phone's first language.
+- e2e: the driver sets the app to French at each launch (`cmd locale`, Android 13+). Compiled, not run.
+- Left: the « Unknown » title of a nameless work, hard-coded as on iOS. `:app:lintDebug` fails on `LocalContextGetResourceValueCall` in files not touched here.
+- Build: `:app:assembleDebug :app:testDebugUnitTest :e2e:assembleDebug` green, 842 tests, also with the JVM in ja-JP.
+
 ## Review
 
 ## Verification
+
+Build and unit tests only. On screen: see the sprint test branch run.
 
 ## Feedback

@@ -31,6 +31,7 @@ import studio.lunabee.nouveaurecit.designsystem.RecitTheme
 import studio.lunabee.nouveaurecit.designsystem.Spacing
 import studio.lunabee.nouveaurecit.designsystem.ThumbnailShape
 import studio.lunabee.nouveaurecit.designsystem.ThumbnailSize
+import studio.lunabee.nouveaurecit.ui.common.Formatting
 import studio.lunabee.nouveaurecit.ui.sort.SortCover
 
 /**
@@ -57,7 +58,7 @@ internal fun ActivityFeaturedSection(work: ActivityEntity, holders: List<UserEnt
                 color = RecitTheme.colors.foregroundDefault,
             )
             Text(
-                text = stringResource(R.string.activity_featured_period, period.start, period.end),
+                text = periodLabel(period),
                 style = RecitTheme.typography.footnote200,
                 color = RecitTheme.colors.foregroundSecondary,
             )
@@ -87,6 +88,20 @@ internal fun ActivityFeaturedSection(work: ActivityEntity, holders: List<UserEnt
         FeaturedHolders(holders = holders, copyCount = work.entry.copyCount, listCount = work.entry.listCount)
     }
 }
+
+/** « du 12 au 18 décembre », or « du 28 novembre au 4 décembre » when the days fall in two months. */
+@Composable
+private fun periodLabel(period: NetworkFeaturedPeriod): String =
+    if (period.withinOneMonth) {
+        stringResource(
+            R.string.activity_featured_period_month,
+            period.start.dayOfMonth.toString(),
+            period.end.dayOfMonth.toString(),
+            Formatting.month(period.end),
+        )
+    } else {
+        stringResource(R.string.activity_featured_period, Formatting.dayAndMonth(period.start), Formatting.dayAndMonth(period.end))
+    }
 
 /**
  * `ActivityFeaturedHolders`: up to four of the friends who hold the work, overlapping, then « Chez N ami·es · dans M

@@ -134,7 +134,7 @@ fun InventorySyncBanner(title: String, state: FirstSyncState, modifier: Modifier
                 modifier = Modifier.weight(1f),
             )
             if (fraction != null) {
-                Text("${(fraction * 100).toInt()} %", style = RecitTheme.typography.footnote200, color = RecitTheme.colors.foregroundSecondary)
+                Text(stringResource(R.string.inventory_sync_percent, (fraction * 100).toInt()), style = RecitTheme.typography.footnote200, color = RecitTheme.colors.foregroundSecondary)
             } else {
                 CircularProgressIndicator(Modifier.size(12.dp), strokeWidth = 1.5.dp, color = RecitTheme.colors.foregroundSecondary)
             }

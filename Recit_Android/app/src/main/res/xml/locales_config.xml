@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The languages the app is translated in, which Android 13 and later offer per app. `defaultLocale` says what
+  res/values is written in: without it, a phone in French with English second could be answered in English.
+-->
+<locale-config xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:defaultLocale="fr"
+    tools:targetApi="35">
+    <locale android:name="fr" />
+    <locale android:name="en" />
+</locale-config>

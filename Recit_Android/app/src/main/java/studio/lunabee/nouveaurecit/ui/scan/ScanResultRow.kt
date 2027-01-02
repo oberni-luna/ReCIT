@@ -81,7 +81,7 @@ fun ScanResultRow(
     modifier: Modifier = Modifier,
     addLabel: String = stringResource(R.string.action_add_to_inventory),
 ) {
-    val book: ScannedBook = state.book ?: ScannedBook.Placeholder
+    val book: ScannedBook = state.book ?: placeholderBook()
     val isLookingUp: Boolean = state is BatchScanState.LookingUp
     Row(
         modifier = modifier.fillMaxWidth().padding(horizontal = Spacing.medium, vertical = Spacing.small),
@@ -207,3 +207,13 @@ fun ScanHint(modifier: Modifier = Modifier) {
         )
     }
 }
+
+/** Drawn as a skeleton while a lookup runs, so the row keeps its height. */
+@Composable
+private fun placeholderBook(): ScannedBook = ScannedBook(
+    uri = "",
+    title = stringResource(R.string.scan_placeholder_title),
+    authors = listOf(stringResource(R.string.scan_placeholder_author)),
+    coverImageUrl = null,
+    code = "",
+)

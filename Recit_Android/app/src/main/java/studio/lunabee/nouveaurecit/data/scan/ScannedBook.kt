@@ -16,15 +16,4 @@ data class ScannedBook(
     val code: String,
 ) {
     val authorsLine: String get() = authors.joinToString(", ")
-
-    companion object {
-        /** Drawn as a skeleton while a lookup runs, so the row keeps its height. */
-        val Placeholder: ScannedBook = ScannedBook(
-            uri = "",
-            title = "Le livre que tu scannes",
-            authors = listOf("Prénom Nom"),
-            coverImageUrl = null,
-            code = "",
-        )
-    }
 }

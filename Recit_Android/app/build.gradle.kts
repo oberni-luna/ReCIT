@@ -66,6 +66,12 @@ android {
         }
     }
 
+    androidResources {
+        // The app's two languages, `res/xml/locales_config.xml`'s. The libraries bring eighty more, and Android picks the
+        // app's language among all of them: a phone in Japanese then English got Japanese, so French strings.
+        localeFilters += listOf("fr", "en")
+    }
+
     buildFeatures {
         compose = true
         buildConfig = true

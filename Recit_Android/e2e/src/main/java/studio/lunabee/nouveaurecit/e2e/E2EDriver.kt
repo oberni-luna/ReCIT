@@ -107,6 +107,9 @@ class E2EDriver(private val instrumentation: Instrumentation, val report: E2ERep
             // The scanner asks for the camera on entry even when it reads the seam's barcodes.
             device.executeShellCommand("pm grant $APP_PACKAGE android.permission.CAMERA")
         }
+        // The scenario reads the screens in French, whatever the emulator's language. Android 13 and later only (`pm clear`
+        // forgets it, hence here): an older image has to be in French itself.
+        device.executeShellCommand("cmd locale set-app-locales $APP_PACKAGE --locales fr-FR")
         // Through the shell: a runner in the background is not allowed to start another app's activity.
         val extras: String = if (barcodes.isEmpty()) "" else " --es $EXTRA_BARCODES ${barcodes.joinToString(",")}"
         val answer: String = device.executeShellCommand("am start -W --activity-clear-task -n $APP_PACKAGE/$APP_ACTIVITY$extras")

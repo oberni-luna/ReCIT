@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Asking a friend for a copy (feature 0072). One verb per type: emprunter, acheter, récupérer. -->
+    <string name="transaction_request_menu_lending">Borrow from %1$s</string>
+    <string name="transaction_request_menu_selling">Buy from %1$s</string>
+    <string name="transaction_request_menu_giving">Take from %1$s</string>
+
+    <string name="transaction_request_title_lending">Borrow %1$s from %2$s</string>
+    <string name="transaction_request_title_selling">Buy %1$s from %2$s</string>
+    <string name="transaction_request_title_giving">Take %1$s from %2$s</string>
+
+    <!-- iOS's transaction.desc.requester.*: the sentence that replaces the « Type » picker. -->
+    <string name="transaction_desc_requester_lending">You want to borrow it from %1$s</string>
+    <string name="transaction_desc_requester_selling">You want to buy it from %1$s</string>
+    <string name="transaction_desc_requester_giving">You want to take it from %1$s</string>
+
+    <string name="transaction_form_your_message_required">Your message (required)</string>
+    <string name="transaction_request_hint_lending">For how long, and how you will give it back.</string>
+    <string name="transaction_request_hint_selling">At what price, and how you could meet.</string>
+    <string name="transaction_request_hint_giving">Why it tempts you, and how you could meet.</string>
+
+    <string name="transaction_request_submit_lending">Ask to borrow it</string>
+    <string name="transaction_request_submit_selling">Ask to buy it</string>
+    <string name="transaction_request_submit_giving">Ask to take it</string>
+
+    <string name="transaction_request_sent">Request sent to %1$s</string>
+    <string name="transaction_request_error_already_requested">You have already asked for this book</string>
+    <string name="transaction_request_error_busy">Someone has already asked for this book</string>
+    <string name="transaction_request_error_not_requestable">This book is no longer on offer</string>
+</resources>

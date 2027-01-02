@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The book, work and author screens (issue 0104). English values of ReCIT_iOS/Localizable.xcstrings,
+  keys with '.' turned into '_'.
+-->
+<resources>
+    <!-- « … » menu -->
+    <string name="action_shelf">Shelf</string>
+    <string name="action_list">List</string>
+    <string name="action_add_to_named">Add to %1$s</string>
+    <string name="action_remove_from_named">Remove from %1$s</string>
+    <string name="action_add_to_new_shelf">Add to a new shelf</string>
+    <string name="action_add_to_new_list">Add to a new list</string>
+    <string name="action_add_to_inventory">Add to inventory</string>
+    <string name="list_removed_from_named">Removed from %1$s</string>
+    <string name="inventory_item_remove_from_inventory">Remove from my inventory</string>
+    <string name="inventory_item_remove_menu">Remove this book</string>
+    <string name="inventory_item_delete_confirm">Remove this book from your inventory?</string>
+    <string name="inventory_item_deleted">Book removed</string>
+    <string name="edition_added_to_inventory">Added to your inventory</string>
+    <string name="edition_error_no_user">Sign in to add this book.</string>
+
+    <!-- States -->
+    <string name="book_resolve_error_title">Couldn’t open this book</string>
+    <string name="book_resolve_error_message">Check your connection, then try again.</string>
+    <string name="book_resolve_error_unreadable">inventaire.io answered, but the app could not read its answer.</string>
+    <string name="book_no_edition_title">No edition for this book</string>
+    <string name="book_no_edition_message">inventaire.io knows this title but has no edition to show for it.</string>
+
+    <!-- Cover, full screen (iOS 0029) -->
+    <string name="entity_cover_enlarge">Enlarge cover</string>
+    <string name="entity_cover">Cover</string>
+
+    <!-- Sections -->
+    <string name="entity_summary_label">Summary</string>
+    <string name="author_unknown">Unknown author</string>
+    <string name="book_other_editions_subtitle">Other editions</string>
+    <string name="nav_community">In my network</string>
+    <!-- A friend's copy held down, when it cannot be asked for (iOS feature 0090) -->
+    <string name="community_owner_not_lending">%1$s isn\'t lending this book right now</string>
+    <string name="community_book_in_my_inventory">This book is in your inventory</string>
+    <string name="inventory_item_since_date">Since %1$s</string>
+    <string name="edition_my_inventory">In my inventory</string>
+    <string name="inventory_item_write_notes">Write a comment</string>
+    <string name="inventory_item_my_notes">What I think</string>
+    <string name="inventory_item_write_private_note">Write a private note</string>
+    <string name="inventory_item_private_note">What I keep to myself</string>
+    <string name="inventory_item_created_date">Added on %1$s</string>
+    <string name="inventory_item_transaction_mode">Availability</string>
+
+    <!-- Work -->
+    <string name="nav_editions">Editions</string>
+    <string name="work_editions_header">Editions of %1$s</string>
+    <string name="editions_language_all">All languages</string>
+    <string name="editions_language_unspecified">Language not specified</string>
+    <string name="editions_language_menu">Language: %1$s</string>
+    <plurals name="editions_language_count">
+        <item quantity="one">%1$d edition</item>
+        <item quantity="other">%1$d editions</item>
+    </plurals>
+    <!-- After « Œuvres de … » and « Éditions de … » while they are fetched (iOS feature 0059) -->
+    <string name="section_refreshing">Updating</string>
+
+    <!-- Author -->
+    <string name="nav_author">Author</string>
+    <string name="author_loading">Loading author…</string>
+    <string name="author_loading_works">Loading works for %1$s</string>
+    <string name="author_birth_date">Born %1$s</string>
+    <string name="author_life_dates">%1$s – %2$s</string>
+    <string name="author_works_header">Works by %1$s</string>
+
+    <!-- « Dans les listes », the lists holding the book (iOS feature 0079 / #97) -->
+    <string name="book_in_lists">In lists</string>
+
+    <!-- « Données bibliographiques », the screen's last row (issue 0144) -->
+    <string name="book_bibliographic_data">Bibliographic data</string>
+    <string name="book_bibliographic_data_footer">Completing it enriches inventaire.io’s open database.</string>
+</resources>

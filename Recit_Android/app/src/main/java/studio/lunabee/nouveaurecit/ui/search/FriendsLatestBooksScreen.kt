@@ -30,8 +30,8 @@ import studio.lunabee.nouveaurecit.ui.navigation.Destination
 import studio.lunabee.nouveaurecit.ui.navigation.Navigator
 
 /**
- * `FriendsLatestBooksView` — « Tout voir » from « Chez mes amis »: every book my friends have, most
- * recently added first — the carousel without its cap, each row naming its owner.
+ * `FriendsLatestBooksView` — « Tout voir » from Activité's Nouveautés: every book my friends have, most
+ * recently added first — the row without its cap, each row naming its owner.
  */
 @Composable
 fun FriendsLatestBooksScreen(navigator: Navigator) {

@@ -36,8 +36,8 @@ import studio.lunabee.nouveaurecit.ui.search.CarouselCover
 import studio.lunabee.nouveaurecit.ui.search.FriendsCarouselMetrics
 
 /**
- * `ActivityLatestBooksSection`: Nouveautés — my friends' copies, the most recently added first, in the cards of
- * « Chez mes amis », each saying whose it is. A card opens the book; « Tout voir » every one of them.
+ * `ActivityLatestBooksSection`: Nouveautés — my friends' copies, the most recently added first, as covers over
+ * their titles, each saying whose it is. A card opens the book; « Tout voir » every one of them.
  */
 @Composable
 internal fun ActivityLatestBooksSection(items: List<ItemRow>, showsSeeAll: Boolean, onOpen: (String) -> Unit, onSeeAll: () -> Unit) {

@@ -1,6 +1,6 @@
 ---
 issue: 247
-status: todo
+status: to-test
 wiki: [[search]], [[android]], [[0098-lists-friends-and-groups-in-search]]
 note: Android catch-up with iOS, asked by Olivier on 2027-01-02, to run unattended. Spec written by Claude from the iOS feature docs, without a question round.
 created: 2027-01-02
@@ -30,8 +30,17 @@ Rules shared by the sprint:
 
 ## Implementation
 
+- `ui/search/`: `LocalSearchMatches` (the one rule: trimmed query, cap after matching), `ListSearchMatch`, `LocalSearchKind`, `LocalSearchSections`, `LocalSearchFeed`, `SearchMatchesSection`, `SearchMatchRows`, `SearchAddEditionRow`. `Destination.LocalSearchResults` takes a `kind`.
+- `SearchFriendsSection` and `FriendsCarouselState` are gone; what Activité still draws moved to `CarouselCover`, `SearchFriendsInvitationTag`, `FriendsCarouselMetrics`. `TabRouter.openNetwork()` removed, its only caller was the rest-state invitation.
+- Lists are mine and my friends' only, my groups' stay out, as on iOS.
+- Divergences from iOS: accents and case folded with `Merges.fold`; groups are in memory, so they are missing until the first sync ends.
+- Doubts to check on screen: a jump when the sections arrive just after the books; the « Ajouter une édition » card in dark.
+- Build: `:app:assembleDebug :app:testDebugUnitTest :e2e:assembleDebug` green, 836 tests.
+
 ## Review
 
 ## Verification
+
+Build and unit tests only. On screen: see the sprint test branch run.
 
 ## Feedback

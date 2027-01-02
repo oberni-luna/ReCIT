@@ -11,7 +11,7 @@ package studio.lunabee.nouveaurecit.ui.search
  * It owns the three-character threshold, written nowhere else.
  */
 sealed interface SearchPhase {
-    /** The field is empty: the recent searches and « Chez mes amis » have the screen. */
+    /** The field is empty: the recent searches have the screen. */
     data object Recents : SearchPhase
 
     /** One or two characters — below the threshold. Nothing new appears. */

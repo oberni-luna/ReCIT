@@ -17,7 +17,6 @@ import studio.lunabee.nouveaurecit.data.sorting.SortPile
 import studio.lunabee.nouveaurecit.ui.lists.ListsPresentation
 import studio.lunabee.nouveaurecit.ui.lists.ListsTabSections
 import studio.lunabee.nouveaurecit.ui.lists.NetworkListEntry
-import studio.lunabee.nouveaurecit.ui.search.FriendsCarouselState
 
 /**
  * `NetworkActivityFeed`: what Activité draws, from what the store holds of my network — my friends' latest copies,
@@ -150,8 +149,8 @@ class NetworkActivityFeed(
     }
 
     companion object {
-        /** As many as « Chez mes amis » shows; « Tout voir » past them. */
-        const val LATEST_BOOKS_LIMIT: Int = FriendsCarouselState.LIMIT
+        /** « Tout voir » past them. */
+        const val LATEST_BOOKS_LIMIT: Int = 10
 
         const val RECENT_LISTS_LIMIT: Int = 4
     }

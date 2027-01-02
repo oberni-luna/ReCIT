@@ -28,7 +28,7 @@ import studio.lunabee.nouveaurecit.ui.search.SearchFriendsInvitationTag
 
 /**
  * `NetworkActivityView` + `ActivitySections`: Réseau › Activité — the syncing row while my network is first read
- * ([isSyncing]), the paper tag of « Chez mes amis » alone when I have neither friends nor groups ([activity] `null`),
+ * ([isSyncing]), the invitation's paper tag alone when I have neither friends nor groups ([activity] `null`),
  * else À la une, Nouveautés, the palmarès and Listes récentes, each left out when empty.
  */
 @Composable

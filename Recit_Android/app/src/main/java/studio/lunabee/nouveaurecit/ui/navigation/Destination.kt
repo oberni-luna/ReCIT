@@ -2,6 +2,7 @@ package studio.lunabee.nouveaurecit.ui.navigation
 
 import androidx.navigation3.runtime.NavKey
 import kotlinx.serialization.Serializable
+import studio.lunabee.nouveaurecit.ui.search.LocalSearchKind
 
 /**
  * `Features/EntityBrowser/NavigationDestination.swift`: every screen a tab can push. One sealed
@@ -45,9 +46,10 @@ sealed interface Destination : NavKey {
 
     @Serializable data class Shelf(val id: String) : Destination
 
-    @Serializable data class LocalSearchResults(val query: String) : Destination
+    /** « Tout voir » from one of Recherche's sections over what the phone holds ([kind]), for [query]. */
+    @Serializable data class LocalSearchResults(val query: String, val kind: LocalSearchKind) : Destination
 
-    /** « Tout voir » from « Chez mes amis »: every book my friends have, newest first. */
+    /** « Tout voir » from Activité's Nouveautés: every book my friends have, newest first. */
     @Serializable data object FriendsLatestBooks : Destination
 
     @Serializable data object AddFriends : Destination

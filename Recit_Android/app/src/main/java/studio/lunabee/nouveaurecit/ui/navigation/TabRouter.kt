@@ -86,12 +86,6 @@ class TabRouter(
         isProfilePresented = false
     }
 
-    /** « Trouver des lecteurs », in Recherche for a reader with no friend: finding one lives in Réseau. */
-    fun openNetwork() {
-        selected = AppTab.Network
-        isProfilePresented = false
-    }
-
     /** « Tout voir » of Activité's Listes récentes: the Lists tab, on « Dans mon réseau ». */
     fun openNetworkLists() {
         selected = AppTab.Lists

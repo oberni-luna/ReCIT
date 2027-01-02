@@ -15,13 +15,13 @@ class InventorySearchRankingTest {
     @Test
     fun emptyQueryMatchesNothing() {
         val outcome = InventorySearchRanking.rank(listOf(candidate("a", "Zola", true, 1.0)), "  ")
-        assertEquals(InventorySearchRanking.Outcome.None, outcome)
+        assertEquals(LocalSearchMatches<InventorySearchRanking.Candidate>(), outcome)
     }
 
     @Test
     fun matchingFoldsCaseAndAccents() {
         val outcome = InventorySearchRanking.rank(listOf(candidate("a", "Émile Zola Germinal", true, 1.0)), "EMILE zola")
-        assertEquals(listOf("a"), outcome.matches.map { it.id })
+        assertEquals(listOf("a"), outcome.items.map { it.id })
     }
 
     @Test
@@ -34,10 +34,10 @@ class InventorySearchRankingTest {
             candidate("other", "hugo", isMine = true, created = 99.0),
         )
         val outcome = InventorySearchRanking.rank(candidates, "zola")
-        assertEquals(listOf("mineNew", "mineOld", "friendNew"), outcome.matches.map { it.id })
+        assertEquals(listOf("mineNew", "mineOld", "friendNew"), outcome.items.map { it.id })
         assertEquals(4, outcome.totalCount)
         val all = InventorySearchRanking.rank(candidates, "zola", InventorySearchRanking.NO_LIMIT)
-        assertEquals(listOf("mineNew", "mineOld", "friendNew", "friendOld"), all.matches.map { it.id })
+        assertEquals(listOf("mineNew", "mineOld", "friendNew", "friendOld"), all.items.map { it.id })
     }
 
     @Test

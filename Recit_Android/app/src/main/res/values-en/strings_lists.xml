@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Listes tab (issue 0105): English values of ReCIT_iOS/Localizable.xcstrings. -->
+<resources>
+    <string name="nav_lists">Lists</string>
+    <string name="lists_search_prompt">Search</string>
+    <string name="lists_search_clear">Clear</string>
+
+    <!-- Mine and my network's (iOS feature 0068) -->
+    <string name="lists_section_mine">My lists</string>
+    <string name="lists_section_network">In my network</string>
+
+    <!-- Empty tab (feature 0022) -->
+    <string name="lists_empty_heading">No list yet</string>
+    <string name="lists_empty_action_create_title">Create a list</string>
+
+    <!-- Row counts (feature 0024) -->
+    <string name="list_count_empty">Empty</string>
+    <plurals name="list_count_work">
+        <item quantity="one">%d work</item>
+        <item quantity="other">%d works</item>
+    </plurals>
+    <plurals name="list_count_author">
+        <item quantity="one">%d author</item>
+        <item quantity="other">%d authors</item>
+    </plurals>
+    <plurals name="list_count_publisher">
+        <item quantity="one">%d publisher</item>
+        <item quantity="other">%d publishers</item>
+    </plurals>
+
+    <!-- Detail -->
+    <string name="list_empty">This list is empty</string>
+
+    <!-- A list as a cover flow (iOS feature 0060) -->
+    <string name="list_detail_comment_label">My comment</string>
+    <string name="list_detail_comment_other">Comment</string>
+    <string name="list_detail_comment_placeholder_work">Why this book is on the list…</string>
+    <string name="list_detail_comment_placeholder_author">Why this author is on the list…</string>
+    <string name="list_detail_remove">Remove from the list</string>
+    <string name="list_detail_added">Added on %1$s</string>
+    <string name="list_detail_move">Move to another list</string>
+    <string name="list_detail_move_already">Already in this list</string>
+    <string name="list_detail_moved_to_named">Moved to “%1$s”</string>
+    <string name="list_detail_add_work">Add a book</string>
+    <string name="list_detail_add_author">Add an author</string>
+    <string name="list_detail_add_scan">Scan</string>
+    <string name="list_detail_add_search">Search</string>
+
+    <!-- Adding to a list, one book at a time (iOS feature 0060) -->
+    <string name="list_add_title">Add to “%1$s”</string>
+    <string name="list_add_search_prompt_work">Title or author</string>
+    <string name="list_add_search_prompt_author">Author’s name</string>
+    <string name="list_add_search_title_work">Find a book</string>
+    <string name="list_add_search_title_author">Find an author</string>
+    <string name="list_add_search_explanation_work">Search a title or an author: in your books and your friends’ first, then on inventaire.io.</string>
+    <string name="list_add_search_explanation_author">Search an author on inventaire.io.</string>
+    <string name="list_add_search_local">In my books and my friends’</string>
+    <string name="list_add_search_works">Works on inventaire.io</string>
+    <string name="list_add_search_humans">Authors on inventaire.io</string>
+    <string name="list_add_search_empty">No result</string>
+    <string name="list_add_search_error">The server didn’t answer. Check your connection, then try again.</string>
+    <string name="list_add_action">Add to the list</string>
+    <string name="list_add_in_list">Already on the list</string>
+    <string name="list_add_mine">In my books</string>
+    <string name="list_add_owner">%1$s’s copy</string>
+    <string name="list_add_choose_title">This book holds several works</string>
+    <string name="list_add_choose_message">Which one should go in “%1$s”?</string>
+    <string name="list_add_choose_all">All the works</string>
+    <string name="list_add_duplicate_title">This book is already in “%1$s”</string>
+    <string name="list_add_duplicate_message">inventaire.io keeps each work only once in a list.</string>
+    <string name="list_add_duplicate_show">Show it</string>
+    <string name="list_add_duplicate_continue">Keep scanning</string>
+
+    <!-- Form -->
+    <string name="list_form_create_title">New list</string>
+    <string name="list_form_edit_title">Edit list</string>
+    <string name="list_form_type">Type</string>
+    <string name="list_form_name">Name</string>
+    <string name="list_form_description">Description</string>
+    <string name="list_form_create">Create</string>
+    <string name="list_form_create_and_add">Create and add</string>
+    <string name="list_form_delete">Delete list</string>
+    <string name="list_form_visibility">Visible to</string>
+    <string name="list_visibility_private">Only me</string>
+    <string name="list_visibility_friends">My friends</string>
+    <string name="list_visibility_groups">My groups</string>
+    <string name="list_visibility_friends_and_groups">My friends and my groups</string>
+    <string name="list_visibility_public">Everyone</string>
+    <string name="list_added_to_named">Added to %1$s</string>
+
+    <!-- Livres | Présentation (iOS features 0073, 0075) -->
+    <string name="list_tab_works">Books • %1$d</string>
+    <string name="list_tab_works_description">Books, %1$d</string>
+    <string name="list_tab_authors">Authors • %1$d</string>
+    <string name="list_tab_authors_description">Authors, %1$d</string>
+    <string name="list_tab_presentation">About</string>
+    <string name="list_presentation_empty">This list has no description</string>
+    <string name="list_info_type">Type</string>
+    <string name="list_info_visibility">Visible to</string>
+    <string name="list_info_created">Created on</string>
+    <string name="list_info_updated">Updated on</string>
+
+    <!-- « Où trouver ce livre ? » (iOS feature 0090) -->
+    <string name="list_where_to_find_header">Where to find this book?</string>
+    <string name="list_where_to_find_recyclivre_title">Find on Recyclivre</string>
+    <string name="list_where_to_find_recyclivre_subtitle">To buy it second-hand</string>
+    <string name="list_where_to_find_chez_mon_libraire_title">Find on Chez mon libraire</string>
+    <string name="list_where_to_find_chez_mon_libraire_subtitle">To reserve it at an independent bookshop near you</string>
+</resources>

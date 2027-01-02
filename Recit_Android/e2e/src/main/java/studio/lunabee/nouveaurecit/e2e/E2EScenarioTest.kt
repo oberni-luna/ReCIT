@@ -91,7 +91,7 @@ class E2EScenarioTest {
 
         driver.step("Lancement de l'application") {
             driver.launch(reset = !keepsSession)
-            val landed: Int = driver.waitForAny("Au lancement", E2EDriver.NETWORK_TIMEOUT, button(SIGN_IN), tabBar())
+            val landed: Int = driver.waitForAny("Au lancement", E2EDriver.NETWORK_TIMEOUT, By.res(WELCOME_SIGN_IN), tabBar())
             if (landed == 1) {
                 if (!keepsSession) throw E2EFailure("L'app est connectée alors que ses données viennent d'être effacées.")
                 return@step "session de l'app gardée (e2eKeepSession)"
@@ -113,7 +113,7 @@ class E2EScenarioTest {
 
         driver.step("Redémarrage de l'application", critical = false) {
             driver.restartKeepingSession()
-            val landed: Int = driver.waitForAny("Après le redémarrage", E2EDriver.NETWORK_TIMEOUT, tabBar(), button(CREATE_ACCOUNT))
+            val landed: Int = driver.waitForAny("Après le redémarrage", E2EDriver.NETWORK_TIMEOUT, tabBar(), By.res(WELCOME_SIGN_IN))
             if (landed == 1) {
                 // Repaired, so the steps behind are still played: the report keeps the KO.
                 runCatching { signIn(username, password) }
@@ -183,12 +183,13 @@ class E2EScenarioTest {
             val title: String = rowTitle(first) ?: "?"
             first.click()
             driver.waitFor(By.desc(MORE), "l'écran du livre", E2EDriver.NETWORK_TIMEOUT)
-            val row: UiObject2 = runCatching { driver.scrollTo(By.res(OTHER_EDITIONS), "« Autres éditions »", maxSwipes = 6) }.getOrNull()
+            runCatching { driver.scrollTo(By.res(OTHER_EDITIONS), "« Autres éditions »", maxSwipes = 6) }.getOrNull()
                 ?: run {
                     openTab(TAB_INVENTORY)
                     return@step "« $title » est la seule édition de son œuvre : rien à ouvrir"
                 }
-            row.click()
+            // The book screen is still sliding in: a single tap can be lost. Its row gone, « Éditions de … » is open.
+            driver.tapUntil(By.res(OTHER_EDITIONS), "« Autres éditions »") { !driver.exists(By.res(OTHER_EDITIONS)) }
             driver.waitFor(By.res(WORK_EDITION), "une édition dans « Éditions de … »", E2EDriver.NETWORK_TIMEOUT * 2)
             val count: Int = driver.findAll(By.res(WORK_EDITION)).size
             openTab(TAB_INVENTORY)
@@ -328,8 +329,10 @@ class E2EScenarioTest {
         driver.step("Déconnexion", critical = false) {
             openTab(TAB_INVENTORY)
             driver.tap(By.desc(PROFILE), "l'avatar du profil")
-            driver.scrollTo(By.text(LOGOUT), LOGOUT).click()
-            driver.waitFor(button(CREATE_ACCOUNT), "l'écran d'accueil", E2EDriver.NETWORK_TIMEOUT)
+            driver.scrollTo(By.text(LOGOUT), LOGOUT)
+            // The list may still be moving from the swipe, and the tap then only stops it.
+            driver.tapUntil(By.text(LOGOUT), LOGOUT, E2EDriver.NETWORK_TIMEOUT) { driver.exists(By.res(WELCOME_SIGN_IN)) }
+            driver.waitFor(By.res(WELCOME_SIGN_IN), "l'écran d'accueil", E2EDriver.NETWORK_TIMEOUT)
             "retour à l'écran d'accueil"
         }
     }
@@ -496,18 +499,18 @@ class E2EScenarioTest {
     // ------------------------------------------------------------------------------------- journeys
 
     private fun signIn(username: String, password: String) {
-        driver.tapUntil(button(SIGN_IN), SIGN_IN) { driver.exists(By.text(LOGIN_SUBTITLE)) }
+        driver.tapUntil(By.res(WELCOME_SIGN_IN), "Se connecter") { driver.exists(By.res(LOGIN_SUBMIT)) }
         driver.type(driver.textField(0, "Nom d'utilisateur·ice"), username, "Nom d'utilisateur·ice")
         driver.type(driver.textField(1, "Mot de passe"), password, "Mot de passe")
-        driver.tap(button(SIGN_IN), SIGN_IN)
+        driver.tap(By.res(LOGIN_SUBMIT), "Continuer")
         val landed: Int = driver.waitForAny(
-            "Après « Se connecter »",
+            "Après « Continuer »",
             E2EDriver.NETWORK_TIMEOUT,
             tabBar(),
-            By.text(Pattern.compile("(Nom d'utilisateur·ice ou mot de passe incorrect|Impossible de joindre|Une erreur est survenue).*")),
+            By.res(LOGIN_FAILURE),
         )
         if (landed == 1) {
-            val said: String = driver.find(By.text(Pattern.compile("(Nom d'utilisateur·ice|Impossible|Une erreur).*")))?.text.orEmpty()
+            val said: String = driver.find(By.res(LOGIN_FAILURE))?.text.orEmpty()
             throw E2EFailure("Connexion refusée : « $said » (inventaire.io limite les connexions : attendez quelques minutes).")
         }
     }
@@ -666,8 +669,9 @@ class E2EScenarioTest {
     /** « … » › « Ajouter à l'inventaire », or nothing if the menu offers the deletion instead. */
     private fun addToInventory(): String {
         driver.tap(By.desc(MORE), "le menu « … » du livre")
-        val landed: Int = driver.waitForAny("Le menu du livre", E2EDriver.DEFAULT_TIMEOUT, By.text(ADD_TO_INVENTORY), By.text(REMOVE_BOOK))
-        if (landed == 1) {
+        // A line only the menu has: the screen behind it may offer « Ajouter à l'inventaire » as a button too.
+        driver.waitFor(By.text(SHARE), "Le menu du livre")
+        if (driver.exists(By.text(REMOVE_BOOK))) {
             driver.back()
             return "déjà dans l'inventaire"
         }
@@ -773,7 +777,7 @@ class E2EScenarioTest {
 
     /**
      * Réseau opens on Activité, its segment selected, with something of the network on it: a section, or the
-     * invitation tag of an account with neither friends nor groups. Left there, so the step's screenshot is Activité.
+     * empty state's button of an account with neither friends nor groups. Left there, so the step's screenshot is Activité.
      */
     private fun visitNetworkActivity(): String {
         openTab(TAB_NETWORK)
@@ -895,9 +899,9 @@ class E2EScenarioTest {
         const val TAB_NETWORK: String = "Réseau"
 
         // Words on screen
-        const val SIGN_IN: String = "Se connecter"
-        const val CREATE_ACCOUNT: String = "Créer un compte"
-        const val LOGIN_SUBTITLE: String = "Connecte-toi à ton compte inventaire.io."
+        const val WELCOME_SIGN_IN: String = "e2e.welcome.signIn"
+        const val LOGIN_SUBMIT: String = "e2e.login.submit"
+        const val LOGIN_FAILURE: String = "e2e.login.failure"
         const val SCAN: String = "Scanner"
         const val SCAN_FINISH: String = "Terminer"
         const val SCAN_OWNED: String = "Dans mon inventaire"
@@ -952,13 +956,13 @@ class E2EScenarioTest {
         const val SORT_SHELF_PREFIX: String = "e2e.sortShelf."
         const val ACTIVITY_SEGMENT: String = "e2e.network.segment.activity"
 
-        /** What says Activité is drawn, and how the report names it: its sections, or the invitation tag. */
+        /** What says Activité is drawn, and how the report names it: its sections, or the empty state's button. */
         val ACTIVITY_MARKERS: Map<String, String> = linkedMapOf(
             "e2e.activity.featured" to "« Le livre du mois »",
             "e2e.activity.latestBook" to "les nouveautés",
             "e2e.activity.podium.selection" to "le palmarès",
             "e2e.activity.list" to "les listes récentes",
-            "e2e.activity.invitation" to "l'invitation à ajouter des ami·es",
+            "e2e.activity.empty.addFriends" to "l'invitation à ajouter des ami·es",
         )
     }
 }

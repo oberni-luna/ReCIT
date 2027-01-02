@@ -1,11 +1,6 @@
 package studio.lunabee.nouveaurecit.ui.lists
 
 import androidx.annotation.PluralsRes
-import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.withStyle
 import studio.lunabee.nouveaurecit.R
 import studio.lunabee.nouveaurecit.data.db.EntityListItemEntity
 import studio.lunabee.nouveaurecit.data.db.ListWithElements
@@ -62,13 +57,18 @@ object ListsPresentation {
      * Lists sorted by name, kept when their name contains [query] — case- and accent-insensitive,
      * the `localizedStandardContains` of iOS. A blank query keeps them all.
      */
-    fun filter(lists: List<ListWithElements>, query: String): List<ListWithElements> =
-        lists.sortedBy { Merges.fold(it.list.name) }.filter { nameMatches(it.list.name, query) }
+    fun filter(lists: List<ListWithElements>, query: String): List<ListWithElements> {
+        val matches: (String) -> Boolean = nameMatcher(query)
+        return lists.sortedBy { Merges.fold(it.list.name) }.filter { matches(it.list.name) }
+    }
 
-    /** Whether a list named [name] is kept by the search [query]: case- and accent-insensitive, a blank query keeps all. */
-    fun nameMatches(name: String, query: String): Boolean {
+    /**
+     * Whether the search [query] keeps a list's name: case- and accent-insensitive, a blank query keeps all. [query]
+     * is folded once, for every name asked about.
+     */
+    fun nameMatcher(query: String): (String) -> Boolean {
         val folded: String = Merges.fold(query)
-        return folded.isEmpty() || Merges.fold(name).contains(folded)
+        return { name -> folded.isEmpty() || Merges.fold(name).contains(folded) }
     }
 
     /**
@@ -123,11 +123,4 @@ object ListsPresentation {
 
     /** The form refuses an empty name only when it files a work into the new list, as on iOS. */
     fun canSubmit(isFiling: Boolean, name: String): Boolean = !isFiling || name.isNotBlank()
-
-    /** The `**bold**` markdown the iOS catalogue carries, as an [AnnotatedString]. */
-    fun boldMarkdown(text: String): AnnotatedString = buildAnnotatedString {
-        text.split("**").forEachIndexed { index, part ->
-            if (index % 2 == 1) withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(part) } else append(part)
-        }
-    }
 }

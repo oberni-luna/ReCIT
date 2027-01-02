@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Réseau › Activité (the Android port of iOS #180). English values of ReCIT_iOS/Localizable.xcstrings,
+  keys with '.' turned into '_'.
+-->
+<resources>
+    <string name="network_segment_activity">Activity</string>
+
+    <!-- À la une -->
+    <string name="activity_featured_caption">Book of the month</string>
+    <string name="activity_featured_period">%1$s – %2$s</string>
+    <string name="activity_featured_period_month">%3$s %1$s–%2$s</string>
+    <plurals name="activity_featured_holders">
+        <item quantity="one">Owned by %d friend</item>
+        <item quantity="other">Owned by %d friends</item>
+    </plurals>
+    <plurals name="activity_featured_lists">
+        <item quantity="one">in %d list</item>
+        <item quantity="other">in %d lists</item>
+    </plurals>
+
+    <!-- Nouveautés -->
+    <string name="activity_latest_title">Just added</string>
+    <string name="activity_latest_owner">%1$s’s copy</string>
+
+    <!-- Le palmarès -->
+    <string name="activity_podium_title">Top of the network</string>
+    <string name="activity_podium_kind_works">Works</string>
+    <string name="activity_podium_kind_authors">Authors</string>
+    <string name="activity_podium_rank">No. %d</string>
+    <plurals name="activity_podium_copies">
+        <item quantity="one">%d copy</item>
+        <item quantity="other">%d copies</item>
+    </plurals>
+    <plurals name="activity_podium_lists">
+        <item quantity="one">%d list</item>
+        <item quantity="other">%d lists</item>
+    </plurals>
+    <string name="activity_podium_spine">No. %1$d, %2$s</string>
+
+    <!-- Listes récentes -->
+    <string name="activity_lists_title">Recent lists</string>
+</resources>

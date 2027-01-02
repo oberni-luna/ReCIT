@@ -6,9 +6,12 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 import studio.lunabee.nouveaurecit.data.db.AppDatabase
 import studio.lunabee.nouveaurecit.data.db.UserEntity
 import studio.lunabee.nouveaurecit.data.groups.GroupPeople
@@ -33,6 +36,9 @@ class UserRepository(
 ) : GroupPeople, MyProfileStore {
     private val dao = db.userDao()
 
+    /** Whose friend request is being sent. */
+    private val relationsRequested: MutableStateFlow<Set<String>> = MutableStateFlow(emptySet())
+
     private val _myUserId: MutableStateFlow<String?> = MutableStateFlow(null)
 
     /**
@@ -43,11 +49,17 @@ class UserRepository(
 
     val myUser: Flow<UserEntity?> = _myUserId.flatMapLatest { id -> id?.let(dao::observe) ?: flowOf(null) }
 
+    /** Who a book's link says it comes from. */
+    val myUsername: Flow<String?> = myUser.map { it?.username }.distinctUntilChanged()
+
     fun observeUser(id: String): Flow<UserEntity?> = dao.observe(id)
 
     /** The readers among [ids] the store holds, by id — the people a group names. */
     fun observeUsers(ids: Collection<String>): Flow<Map<String, UserEntity>> =
         if (ids.isEmpty()) flowOf(emptyMap()) else dao.observeMany(ids.toList()).map { users -> users.associateBy { it.id } }
+
+    /** Every reader the store holds: me, my friends, my groups' members, and those met elsewhere. */
+    fun observeAll(): Flow<List<UserEntity>> = dao.observeAll()
 
     fun observeByRelation(relation: UserRelation): Flow<List<UserEntity>> =
         _myUserId.flatMapLatest { id -> dao.observeByRelation(id.orEmpty(), relation) }
@@ -145,7 +157,16 @@ class UserRepository(
         return ids.mapNotNull(byId::get)
     }
 
-    suspend fun requestRelation(userId: String) = changeRelation(userId, UserRelation.RequestSent, "request")
+    /** Asks [userId] to be a friend, once: a request already under way for them is not sent again. */
+    suspend fun requestRelation(userId: String) {
+        val previous: Set<String> = relationsRequested.getAndUpdate { it + userId }
+        if (userId in previous) return
+        try {
+            changeRelation(userId, UserRelation.RequestSent, "request").join()
+        } finally {
+            relationsRequested.update { it - userId }
+        }
+    }
 
     suspend fun cancelRelation(userId: String) = changeRelation(userId, UserRelation.None, "cancel")
 
@@ -204,6 +225,7 @@ class UserRepository(
             db.inventoryDao().deleteAll()
             db.shelfDao().deleteAll()
             db.listDao().deleteAll()
+            db.transactionDao().deleteAll()
             dao.deleteAll()
             if (includingEntities) {
                 with(db.entityDao()) {

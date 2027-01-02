@@ -38,7 +38,7 @@ object IsbnQuery {
     }
 
     /** `978`, the first nine digits, and the ISBN-13 check digit worked out again. */
-    private fun isbn13Of(isbn10: String): String {
+    internal fun isbn13Of(isbn10: String): String {
         val stem: String = "978" + isbn10.take(9)
         val sum: Int = stem.mapIndexed { index, char -> char.digitToInt() * if (index % 2 == 0) 1 else 3 }.sum()
         return stem + (10 - sum % 10) % 10

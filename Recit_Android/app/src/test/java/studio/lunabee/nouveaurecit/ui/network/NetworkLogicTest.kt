@@ -26,16 +26,19 @@ class NetworkLogicTest {
 
     @Test
     fun friendsWinOverTheSyncingRow() {
-        assertEquals(FriendsSectionState.Friends, friendsSectionState(SyncStatus.State.Running, friendCount = 2))
+        assertEquals(FriendsSectionState.Friends, friendsSectionState(hasSettled = false, friendCount = 2))
     }
 
     @Test
     fun anEmptyNetworkShowsTheSyncingRowUntilTheCommunityDomainIsDone() {
-        assertEquals(FriendsSectionState.Syncing, friendsSectionState(null, friendCount = 0))
-        assertEquals(FriendsSectionState.Syncing, friendsSectionState(SyncStatus.State.Idle, friendCount = 0))
-        assertEquals(FriendsSectionState.Syncing, friendsSectionState(SyncStatus.State.Running, friendCount = 0))
-        assertEquals(FriendsSectionState.Empty, friendsSectionState(SyncStatus.State.Completed, friendCount = 0))
-        assertEquals(FriendsSectionState.Empty, friendsSectionState(SyncStatus.State.Failed, friendCount = 0))
+        assertEquals(FriendsSectionState.Syncing, friendsSectionState(hasSettled = false, friendCount = 0))
+        assertEquals(FriendsSectionState.Empty, friendsSectionState(hasSettled = true, friendCount = 0))
+    }
+
+    @Test
+    fun theAddMenuOffersWhatTheSegmentIsAbout() {
+        assertEquals(listOf(NetworkSegment.Activity, NetworkSegment.Friends), NetworkSegment.entries.filter { it.offersFriendActions })
+        assertEquals(listOf(NetworkSegment.Activity, NetworkSegment.Groups), NetworkSegment.entries.filter { it.offersGroupActions })
     }
 
     @Test

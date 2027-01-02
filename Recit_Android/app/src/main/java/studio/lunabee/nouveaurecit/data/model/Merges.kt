@@ -1,13 +1,18 @@
 package studio.lunabee.nouveaurecit.data.model
 
+import studio.lunabee.nouveaurecit.data.book.EditionBibliographicClaims
 import studio.lunabee.nouveaurecit.data.db.AuthorEntity
 import studio.lunabee.nouveaurecit.data.db.EditionEntity
 import studio.lunabee.nouveaurecit.data.db.EntityListEntity
 import studio.lunabee.nouveaurecit.data.db.EntityListItemEntity
 import studio.lunabee.nouveaurecit.data.db.InventoryItemEntity
 import studio.lunabee.nouveaurecit.data.db.ShelfEntity
+import studio.lunabee.nouveaurecit.data.db.TransactionEntity
+import studio.lunabee.nouveaurecit.data.db.TransactionMessageEntity
 import studio.lunabee.nouveaurecit.data.db.UserEntity
 import studio.lunabee.nouveaurecit.data.db.WorkEntity
+import studio.lunabee.nouveaurecit.data.transactions.TransactionAction
+import studio.lunabee.nouveaurecit.data.transactions.TransactionState
 import studio.lunabee.nouveaurecit.network.ImageUrl
 import studio.lunabee.nouveaurecit.network.dto.EntityResultDto
 import studio.lunabee.nouveaurecit.network.dto.EntitySnapshotDto
@@ -15,6 +20,8 @@ import studio.lunabee.nouveaurecit.network.dto.ItemDto
 import studio.lunabee.nouveaurecit.network.dto.ListDto
 import studio.lunabee.nouveaurecit.network.dto.ListElementDto
 import studio.lunabee.nouveaurecit.network.dto.ShelfDto
+import studio.lunabee.nouveaurecit.network.dto.TransactionDto
+import studio.lunabee.nouveaurecit.network.dto.TransactionMessageDto
 import studio.lunabee.nouveaurecit.network.dto.UserDto
 import studio.lunabee.nouveaurecit.network.dto.WikidataProperty
 import java.text.Normalizer
@@ -26,6 +33,8 @@ import java.text.Normalizer
  */
 
 object Merges {
+    private val DIACRITICS: Regex = Regex("\\p{Mn}+")
+
     fun user(existing: UserEntity?, dto: UserDto, baseUrl: String): UserEntity {
         val position: List<Double>? = dto.position?.takeIf { it.size == 2 }
         val avatar: String? = dto.picture?.let { "$baseUrl$it" }
@@ -63,7 +72,7 @@ object Merges {
 
     fun author(existing: AuthorEntity?, dto: EntityResultDto): AuthorEntity {
         val name: String? = EntityLabel.resolve(dto.labels, dto.originalLang)
-        val subtitle: String? = dto.descriptions?.let { it["fr"] ?: it["en"] }
+        val subtitle: String? = EntityDescription.resolve(dto.descriptions)
         val image: String? = ImageUrl.absolute(dto.image?.url)
         val born: String? = dto.claimString(WikidataProperty.DATE_OF_BIRTH)
         val died: String? = dto.claimString(WikidataProperty.DATE_OF_DEATH)
@@ -90,7 +99,7 @@ object Merges {
 
     fun work(existing: WorkEntity?, dto: EntityResultDto): WorkEntity {
         val title: String? = EntityLabel.resolve(dto.labels, dto.originalLang)
-        val subtitle: String? = dto.descriptions?.let { it["fr"] ?: it["en"] }
+        val subtitle: String? = EntityDescription.resolve(dto.descriptions)
         val image: String? = ImageUrl.absolute(dto.image?.url)
         val date: String? = dto.claimString(WikidataProperty.PUBLICATION_DATE)
         if (existing == null) {
@@ -127,7 +136,7 @@ object Merges {
                 lang = dto.originalLang,
                 image = image,
                 numberOfPages = pages,
-            )
+            ).withBibliographicClaims(dto)
         }
         return existing.copy(
             title = title ?: existing.title,
@@ -135,6 +144,27 @@ object Merges {
             lang = dto.originalLang ?: existing.lang,
             image = image ?: existing.image,
             numberOfPages = pages ?: existing.numberOfPages,
+        ).withBibliographicClaims(dto)
+    }
+
+    /**
+     * An answer with claims carries all of them, so the ones it lacks were removed and their columns are emptied. One
+     * without any is sparse and empties nothing. A publisher or a collection that changed drops the name of the old one.
+     */
+    private fun EditionEntity.withBibliographicClaims(dto: EntityResultDto): EditionEntity {
+        val claims: EditionBibliographicClaims = EditionBibliographicClaims.of(dto)
+        val isWhole: Boolean = dto.claims.isNotEmpty()
+        val publisher: String? = if (isWhole) claims.publisherUri else publisherUri
+        val collection: String? = if (isWhole) claims.collectionUri else collectionUri
+        return copy(
+            isbn = if (isWhole) claims.isbn else isbn,
+            publisherUri = publisher,
+            publisherName = publisherName.takeIf { publisher == publisherUri },
+            collectionUri = collection,
+            collectionName = collectionName.takeIf { collection == collectionUri },
+            publicationDate = if (isWhole) claims.publicationDate else publicationDate,
+            invUri = claims.invUri ?: invUri,
+            differentFromUris = (differentFromUris + claims.differentFromUris).distinct(),
         )
     }
 
@@ -205,6 +235,31 @@ object Merges {
         )
     }
 
+    /** The server always sends a transaction whole, but for the book's snapshot. */
+    fun transaction(existing: TransactionEntity?, dto: TransactionDto): TransactionEntity = TransactionEntity(
+        id = dto.id,
+        rev = dto.rev,
+        itemId = dto.item,
+        ownerId = dto.owner,
+        requesterId = dto.requester,
+        type = TransactionType.from(dto.transaction) ?: TransactionType.Inventorying,
+        state = TransactionState.from(dto.state),
+        actions = dto.actions.map { TransactionAction(TransactionState.from(it.action), it.timestamp) },
+        created = dto.created,
+        isReadByOwner = dto.read.owner,
+        isReadByRequester = dto.read.requester,
+        bookTitle = dto.snapshot?.entity?.title ?: existing?.bookTitle,
+        bookImage = ImageUrl.absolute(dto.snapshot?.entity?.image) ?: existing?.bookImage,
+    )
+
+    fun transactionMessage(transactionId: String, dto: TransactionMessageDto): TransactionMessageEntity = TransactionMessageEntity(
+        id = dto.id,
+        transactionId = transactionId,
+        userId = dto.user,
+        text = dto.message,
+        created = dto.created,
+    )
+
     fun shelf(existing: ShelfEntity?, dto: ShelfDto): ShelfEntity {
         if (existing == null) {
             return ShelfEntity(
@@ -261,7 +316,7 @@ object Merges {
     /** Case- and diacritic-insensitive form, the `localizedStandardContains` of this app. */
     fun fold(text: String): String =
         Normalizer.normalize(text, Normalizer.Form.NFD)
-            .replace(Regex("\\p{Mn}+"), "")
+            .replace(DIACRITICS, "")
             .lowercase()
             .trim()
 }

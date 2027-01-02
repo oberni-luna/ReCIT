@@ -35,6 +35,17 @@ enum class UserRelation {
     Friend,
     RequestSent,
     RequestReceived,
+    ;
+
+    /**
+     * Whether a Lien d'invitation still has something to offer: not friends yet, and no request of mine waiting. A
+     * request of theirs counts: « Ajouter à mes ami·es » then makes the friendship at once.
+     */
+    val isOpenToInvitation: Boolean
+        get() = when (this) {
+            None, RequestReceived -> true
+            Friend, RequestSent -> false
+        }
 }
 
 /** `Model/UserData/EntityList.swift` — `EntityListType`. */

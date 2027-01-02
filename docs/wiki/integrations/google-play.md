@@ -2,7 +2,8 @@
 
 What the Play Console asks for, and the answers the Android app's code supports. Read from
 `Recit_Android/` on 2026-10-23, at 1.0.0 (versionCode 1). Re-read the code before answering again
-for a later version: a new endpoint or SDK changes the form.
+for a later version: a new endpoint or SDK changes the form. What is dated 1.7 and the last section were read
+from the code of `sprint/android-1-7` on 2027-01-02, after 1.6.0 (versionCode 8) was published; the rest was not read again.
 
 ## The app
 
@@ -12,7 +13,7 @@ for a later version: a new endpoint or SDK changes the form.
 | Package name | `studio.lunabee.exlibris.android` (permanent once uploaded) |
 | Debug package | `studio.lunabee.exlibris.android.dev` |
 | Name | Ex-libris |
-| Default language | en-US for the listing, with a fr-FR translation; the app itself exists only in French |
+| Default language | en-US for the listing, with a fr-FR translation; the app is in French only up to 1.6.0, in French and in English from 1.7 ([0118](../features/0118-android-in-english.md)), French by default |
 | Price | Free, no ads, no in-app purchase |
 | Signing | Play App Signing; the upload key's path and passwords are read from `~/.gradle/gradle.properties` (`EXLIBRIS_UPLOAD_*`, see `app/build.gradle.kts`) |
 
@@ -64,7 +65,7 @@ Google's current ML Kit data-disclosure page before submitting, and declare what
 ### Permissions
 
 `INTERNET`, `CAMERA` (asked at runtime when the scanner opens; `uses-feature camera` not required),
-plus `ACCESS_NETWORK_STATE` from ML Kit. Cover photos go through the system camera app and the
+plus `ACCESS_NETWORK_STATE`, for the map of « Modifier le profil ». Cover photos go through the system camera app and the
 Photo Picker, which need no permission.
 
 ## App content
@@ -78,3 +79,15 @@ Photo Picker, which need no permission.
 | Target audience | Not designed for children |
 | Account deletion | In the app (above), and the web URL still owed |
 | Government, financial, health, news | No |
+
+## Before the next submission
+
+The Play Console itself was not looked at for this list; it comes from the code and from the answers above.
+
+- **Data safety, messages.** Readers can now write to each other in an Échange
+  ([0125](../features/0125-android-transactions.md)), and the messages go to inventaire.io. No row above declares them.
+- **Content rating.** The same messages are to be counted among the ways users interact. Reporting a reader or an Échange
+  is in the app ([0123](../features/0123-android-reporting.md)).
+- **Map tiles.** « Modifier le profil » fetches its map from OpenStreetMap, a server the data safety section does not name.
+- **Links.** The manifest also claims `/invite/` on `link.exlibris.lunabee.ovh`, and the `exlibris://invite` scheme.
+- **Still owed**: a real privacy policy page, and a web address where deletion can be requested.

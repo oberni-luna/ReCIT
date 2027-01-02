@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lien d'invitation and Feuille d'invitation (iOS feature 0108). -->
+<resources>
+    <string name="invitation_title">%1$s invited you to Ex-libris</string>
+    <string name="invitation_message">You’ll each see the other’s books.</string>
+    <string name="invitation_add">Add as a friend</string>
+
+    <string name="invite_section">Not on inventaire.io yet?</string>
+    <string name="invite_friend">Invite a friend</string>
+    <string name="invite_share_subject">Join me on Ex-libris</string>
+</resources>

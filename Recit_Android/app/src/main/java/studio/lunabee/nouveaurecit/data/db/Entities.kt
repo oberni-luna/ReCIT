@@ -5,12 +5,18 @@ import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import studio.lunabee.nouveaurecit.data.book.EditionBibliographicClaims
 import studio.lunabee.nouveaurecit.data.groups.ReaderGroup
 import studio.lunabee.nouveaurecit.data.lists.NetworkListOwner
 import studio.lunabee.nouveaurecit.data.model.EntityListType
 import studio.lunabee.nouveaurecit.data.model.TransactionType
 import studio.lunabee.nouveaurecit.data.model.UserRelation
 import studio.lunabee.nouveaurecit.data.model.Visibility
+import studio.lunabee.nouveaurecit.data.transactions.TransactionAction
+import studio.lunabee.nouveaurecit.data.transactions.TransactionRole
+import studio.lunabee.nouveaurecit.data.transactions.TransactionState
+import studio.lunabee.nouveaurecit.data.transactions.TransactionStateMachine
+import studio.lunabee.nouveaurecit.data.transactions.TransactionTransition
 
 /*
  * The SwiftData `@Model` types, as Room rows. The server owns identity, so every row is keyed by
@@ -49,7 +55,25 @@ data class EditionEntity(
     val image: String? = null,
     val series: String? = null,
     val numberOfPages: Int? = null,
-)
+    /*
+     * What tells this edition apart from the others of its work (iOS feature 0051), added in version 5: the ISBN as
+     * the server writes it, the publisher and the collection with their names, the publication date as given.
+     */
+    val isbn: String? = null,
+    val publisherUri: String? = null,
+    val publisherName: String? = null,
+    val collectionUri: String? = null,
+    val collectionName: String? = null,
+    val publicationDate: String? = null,
+    /** `inv:<id>`, the only uri a merge takes as `from`; none for a Wikidata edition. */
+    val invUri: String? = null,
+    /** The editions this one was declared different from (`wdt:P1889`): never proposed as its duplicates. */
+    @ColumnInfo(defaultValue = "[]") val differentFromUris: List<String> = emptyList(),
+    /** The editions inventaire.io's team may merge this one into, an open task each. The server's answer replaces it whole. */
+    @ColumnInfo(defaultValue = "[]") val pendingMergeTargetUris: List<String> = emptyList(),
+) {
+    val publicationYear: String? get() = EditionBibliographicClaims.year(publicationDate)
+}
 
 @Entity(tableName = "works")
 data class WorkEntity(
@@ -61,6 +85,12 @@ data class WorkEntity(
     val image: String? = null,
     val publicationDate: String? = null,
     val preferredEditionUri: String? = null,
+    /** The duplicates the banner of « Éditions » showed when it was closed: it comes back when they change. */
+    val dismissedDuplicatesSignature: String? = null,
+    /** When every edition held was last read again, in milliseconds (`EditionsFreshness`). */
+    val editionsRefreshedAt: Long? = null,
+    /** When the open merge tasks of its editions were last all read, in milliseconds (`EditionsFreshness`). */
+    val mergeReportsRefreshedAt: Long? = null,
 )
 
 @Entity(tableName = "authors")
@@ -216,4 +246,69 @@ data class WpExtractEntity(
     @PrimaryKey val uri: String,
     val content: String,
     val url: String,
+)
+
+/**
+ * An Échange (`UserTransaction`). The book is the copy [itemId] names; [bookTitle] and [bookImage] are the
+ * server's own snapshot of it, for when the copy has left the store — given away, or its owner no longer a friend.
+ */
+@Entity(tableName = "transactions")
+data class TransactionEntity(
+    @PrimaryKey val id: String,
+    val rev: String,
+    val itemId: String,
+    val ownerId: String,
+    val requesterId: String,
+    @ColumnInfo(name = "transactionType") val type: TransactionType,
+    val state: TransactionState,
+    val actions: List<TransactionAction>,
+    val created: Double,
+    /** inventaire.io's `read.owner` and `read.requester`: `true` once that side has read the Échange. */
+    val isReadByOwner: Boolean,
+    val isReadByRequester: Boolean,
+    val bookTitle: String? = null,
+    val bookImage: String? = null,
+) {
+    val isCurrent: Boolean get() = !state.isFinished(type)
+
+    val lastActionAt: Double get() = actions.maxOfOrNull { it.timestamp } ?: created
+
+    /** The side [userId] is on, `null` for neither. */
+    fun role(userId: String?): TransactionRole? = when (userId) {
+        requesterId -> TransactionRole.Requester
+        ownerId -> TransactionRole.Owner
+        else -> null
+    }
+
+    /** What [userId] can do now, the step forward and the others alike. */
+    fun availableTransitions(userId: String?): List<TransactionTransition> =
+        role(userId)?.let { TransactionStateMachine.available(type, state, it) }.orEmpty()
+
+    /** Whether nothing in the Échange waits to be read by [userId]: no dot then, on its row or on the tab. */
+    fun isRead(userId: String?): Boolean = when (role(userId)) {
+        TransactionRole.Requester -> isReadByRequester
+        TransactionRole.Owner -> isReadByOwner
+        null -> true
+    }
+
+    fun withRead(userId: String?, isRead: Boolean): TransactionEntity = when (role(userId)) {
+        TransactionRole.Requester -> copy(isReadByRequester = isRead)
+        TransactionRole.Owner -> copy(isReadByOwner = isRead)
+        null -> this
+    }
+}
+
+@Entity(
+    tableName = "transaction_messages",
+    indices = [Index("transactionId")],
+    foreignKeys = [
+        ForeignKey(entity = TransactionEntity::class, parentColumns = ["id"], childColumns = ["transactionId"], onDelete = ForeignKey.CASCADE),
+    ],
+)
+data class TransactionMessageEntity(
+    @PrimaryKey val id: String,
+    val transactionId: String,
+    val userId: String,
+    val text: String,
+    val created: Double,
 )

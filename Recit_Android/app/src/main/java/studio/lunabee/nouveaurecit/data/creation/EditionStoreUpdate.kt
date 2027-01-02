@@ -23,6 +23,31 @@ object EditionStoreUpdate {
         if (pages != before.properties.literal(EditionProperty.NumberOfPages)) {
             updated = updated.copy(numberOfPages = (pages as? ClaimLiteral.Integer)?.value)
         }
-        return updated.takeIf { it != existing }
+        return bibliographicData(updated, after, before).takeIf { it != existing }
     }
+
+    /** What the duplicates of « Éditions » are found from: a value taken away is emptied here too. */
+    private fun bibliographicData(existing: EditionEntity, after: EditionClaims, before: EditionClaims): EditionEntity {
+        var updated: EditionEntity = existing
+        if (after.isbn != before.isbn) updated = updated.copy(isbn = after.isbn.takeIf(String::isNotEmpty))
+        val publisher: EditionEntityValue? = after.firstEntity(EditionProperty.Publisher)
+        if (publisher?.uri != before.firstEntity(EditionProperty.Publisher)?.uri) {
+            updated = updated.copy(publisherUri = publisher?.uri, publisherName = publisher?.knownName)
+        }
+        val collection: EditionEntityValue? = after.firstEntity(EditionProperty.Collection)
+        if (collection?.uri != before.firstEntity(EditionProperty.Collection)?.uri) {
+            updated = updated.copy(collectionUri = collection?.uri, collectionName = collection?.knownName)
+        }
+        val date: ClaimLiteral? = after.properties.literal(EditionProperty.PublicationDateProperty)
+        if (date != before.properties.literal(EditionProperty.PublicationDateProperty)) {
+            updated = updated.copy(publicationDate = date?.string)
+        }
+        return updated
+    }
+
+    private fun EditionClaims.firstEntity(property: EditionProperty): EditionEntityValue? =
+        properties.entities(property).firstOrNull { it.uri != null }
+
+    /** `null` for an entity the form could only print by its uri: « Éditions » then asks for its name. */
+    private val EditionEntityValue.knownName: String? get() = trimmedLabel.takeIf { it.isNotEmpty() && it != uri }
 }

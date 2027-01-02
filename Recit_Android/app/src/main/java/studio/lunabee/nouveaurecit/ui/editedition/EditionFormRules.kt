@@ -5,6 +5,7 @@ import studio.lunabee.nouveaurecit.data.creation.EditionProperties
 import studio.lunabee.nouveaurecit.data.creation.EditionProperty
 import studio.lunabee.nouveaurecit.data.creation.EditionPropertyChoice
 import studio.lunabee.nouveaurecit.data.creation.EntityEdit
+import studio.lunabee.nouveaurecit.data.creation.EntitySearchHit
 import studio.lunabee.nouveaurecit.data.creation.PublicationDate
 import studio.lunabee.nouveaurecit.data.creation.WorkEdit
 import studio.lunabee.nouveaurecit.network.ApiService
@@ -28,12 +29,20 @@ object EditionFormRules {
 
     /**
      * Whether touching a work of « Édition de » opens a page: the title and authors of one being created,
-     * or the whole of « Modifier l'œuvre » for one of inventaire.io's own. A Wikidata work offers none.
+     * or the whole of « Modifier l'œuvre » for one that exists, inventaire.io's or Wikidata's.
      */
     fun opensWork(work: WorkEdit): Boolean = work.isNew || EntityEdit.canEdit(work.uri)
 
-    /** Whether the picker offers to create what was typed: a language is chosen, never created. */
-    fun offersCreation(property: EditionProperty, query: String): Boolean = property.allowsCreation && query.isNotBlank()
+    /** The results a picker lists: every one, or — for a Wikidata work or person — Wikidata's alone. */
+    fun candidates(results: List<EntitySearchHit>, wikidataOnly: Boolean): List<EntitySearchHit> =
+        if (wikidataOnly) results.filter { EntityEdit.linksWikidataOnly(it.uri) } else results
+
+    /**
+     * Whether the picker offers to create what was typed: a language is chosen, never created, and a
+     * Wikidata work or person cannot name what would be created on inventaire.io.
+     */
+    fun offersCreation(property: EditionProperty, query: String, wikidataOnly: Boolean = false): Boolean =
+        property.allowsCreation && !wikidataOnly && query.isNotBlank()
 
     /**
      * Whether « Créer » can be pressed: a collection is created under its publisher, so not while the

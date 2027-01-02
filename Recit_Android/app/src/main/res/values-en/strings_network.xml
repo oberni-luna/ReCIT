@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Réseau tab, friends only (feature 0018 and 0019). English values of ReCIT_iOS/Localizable.xcstrings,
+  keys with '.' turned into '_'. Keys outside the iOS `network.*` namespace carry a `network_` prefix
+  so they cannot clash with the same iOS key ported by another feature's strings file.
+-->
+<resources>
+    <string name="network_nav_network">Network</string>
+
+    <string name="network_add_friends">Add friends</string>
+    <string name="network_friends">Friends</string>
+    <string name="network_profile_invitations">Invitations</string>
+
+    <!-- Invitations -->
+    <string name="network_invitation_accept">Accept</string>
+    <string name="network_invitation_refuse">Decline</string>
+    <string name="network_invitation_accepted">%1$s has joined your network</string>
+    <string name="network_invitation_refused">Invitation from %1$s declined</string>
+    <string name="network_invitation_received">Invitation received</string>
+    <string name="network_invitation_accept_request">Accept the request</string>
+    <string name="network_invitation_explanation">%1$s asked to join your network. If you decline, they won’t be told, and can ask again.</string>
+    <string name="network_invitations">Invitations</string>
+    <string name="network_invitations_all">All invitations</string>
+    <string name="network_invitations_empty">Nothing waiting</string>
+    <string name="network_invitations_empty_message">Requests you have sent and invitations you have received will show up here.</string>
+    <string name="network_invitations_received">Received</string>
+    <string name="network_invitations_sent">Sent</string>
+
+    <!-- Reader search -->
+    <string name="network_search_prompt">Username</string>
+    <string name="network_search_header">Readers</string>
+    <string name="network_search_title">Find your friends</string>
+    <string name="network_search_explanation">Look someone up by their Ex-libris username, then send them a request. Their books show up once they accept.</string>
+    <string name="network_search_no_results">No reader by that name</string>
+    <string name="network_search_no_results_message">Nobody on Ex-libris answers to “%1$s”.</string>
+    <string name="network_search_clear">Clear</string>
+    <string name="network_requests_pending">Pending requests</string>
+
+    <!-- Relations -->
+    <string name="network_add_to_network">Add to network</string>
+    <string name="network_add_reader">Add %1$s</string>
+    <string name="network_reciprocal">Once the request is accepted, you’ll each see the other’s books.</string>
+    <string name="network_request_sent">Sent</string>
+    <string name="network_request_awaiting">Request sent</string>
+    <string name="network_request_cancel">Cancel the request</string>
+    <string name="network_request_no_notification">%1$s gets no notification and will see your request when they open the app.</string>
+    <string name="network_request_title">Friend request</string>
+    <string name="network_request_explanation">%1$s will find your request in their invitations.</string>
+    <string name="network_request_send">Send the request</string>
+    <string name="network_remove">Remove from network</string>
+    <string name="network_remove_confirm">Remove %1$s from your network? Their books will no longer show. To undo this, you’ll need to send a new request.</string>
+    <string name="network_private_inventory_title">Private inventory</string>
+    <string name="network_private_inventory_message">%1$s\'s books will appear here once the request is accepted.</string>
+
+    <!-- A user's profile (iOS features 0064, 0066, 0067) -->
+    <string name="network_user_shelves_header">%1$s\'s shelves</string>
+    <string name="network_inventory_empty">Nothing here yet</string>
+    <string name="network_user_tab_inventory">Inventory • %1$d</string>
+    <plurals name="network_user_tab_inventory_description">
+        <item quantity="one">Inventory, %1$d book</item>
+        <item quantity="other">Inventory, %1$d books</item>
+    </plurals>
+    <string name="network_user_tab_lists">Lists • %1$d</string>
+    <string name="network_user_tab_lists_description">Lists, %1$d</string>
+    <string name="network_user_tab_lists_loading">Lists</string>
+    <string name="network_user_tab_presentation">Bio</string>
+    <string name="network_user_lists_empty_title">%1$s has no list yet</string>
+    <string name="network_user_lists_empty_message">Their lists will show here as soon as there is one. You can browse them, not edit them.</string>
+    <string name="network_user_lists_failed">%1$s’s lists could not be loaded</string>
+    <string name="network_user_presentation_empty">%1$s hasn’t written a bio yet</string>
+
+    <!-- First sync of a friend's inventory (feature 0027) -->
+    <string name="network_sync_inventory_friend_title">%1$s’s books are on their way</string>
+    <string name="network_sync_inventory_waiting">Waiting</string>
+    <string name="network_sync_inventory_preparing">Getting ready to sync…</string>
+    <string name="network_sync_inventory_count">%1$d of %2$d books</string>
+    <string name="network_sync_inventory_count_arriving">%1$d of %2$d books · they appear as they arrive</string>
+</resources>

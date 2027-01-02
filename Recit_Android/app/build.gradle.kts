@@ -16,8 +16,8 @@ android {
         applicationId = "studio.lunabee.exlibris.android"
         minSdk = 28
         targetSdk = 37
-        versionCode = 8
-        versionName = "1.6.0"
+        versionCode = 9
+        versionName = "1.7.0"
     }
 
     // The upload key lives outside the repository: its path and passwords are read from
@@ -64,6 +64,18 @@ android {
             buildConfigField("String", "SESSION_STORE_NAME", "\"asso.recits.auth.cookies.dev\"")
             buildConfigField("boolean", "E2E_SEAMS", "true")
         }
+    }
+
+    androidResources {
+        // The app's two languages, `res/xml/locales_config.xml`'s. The libraries bring eighty more, and Android picks the
+        // app's language among all of them: a phone in Japanese then English got Japanese, so French strings.
+        localeFilters += listOf("fr", "en")
+    }
+
+    bundle {
+        // Both languages in every install: Play would otherwise leave French out on an English phone, where the app can
+        // still be set to French.
+        language { enableSplit = false }
     }
 
     buildFeatures {
@@ -126,6 +138,7 @@ dependencies {
     implementation(libs.camerax.view)
     implementation(libs.mlkit.barcode.scanning)
     implementation(libs.osmdroid.android)
+    implementation(libs.zxing.core)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)

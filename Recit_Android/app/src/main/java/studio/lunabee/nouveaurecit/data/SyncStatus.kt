@@ -1,8 +1,11 @@
 package studio.lunabee.nouveaurecit.data
 
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 
 /**
@@ -10,7 +13,7 @@ import kotlinx.coroutines.flow.update
  * launch, and how far each user's first inventory sync has got (feature 0027).
  */
 class SyncStatus {
-    enum class Domain { Shelves, Inventory, Community, Groups, Lists }
+    enum class Domain { Shelves, Inventory, Community, Groups, Lists, NetworkLists, Transactions }
 
     enum class State { Idle, Running, Completed, Failed }
 
@@ -25,7 +28,21 @@ class SyncStatus {
     private val _firstSyncProgress: MutableStateFlow<Map<String, Progress>> = MutableStateFlow(emptyMap())
     val firstSyncProgress: StateFlow<Map<String, Progress>> = _firstSyncProgress.asStateFlow()
 
+    private val completedDomains: MutableStateFlow<Set<Domain>> = MutableStateFlow(emptySet())
+    private val settledDomains: MutableStateFlow<Set<Domain>> = MutableStateFlow(emptySet())
+
+    /**
+     * Whether [domain] has been synced, or has failed to, since launch: a refresh puts it back to [State.Running], and
+     * what it holds is still known.
+     */
+    fun hasSettled(domain: Domain): Flow<Boolean> = settledDomains.map { domain in it }.distinctUntilChanged()
+
+    /** Whether [domain] has been read since launch, at least once: a later refresh, or one that fails, does not take it back. */
+    fun hasCompletedFirstSync(domain: Domain): Flow<Boolean> = completedDomains.map { domain in it }.distinctUntilChanged()
+
     fun mark(domain: Domain, state: State) {
+        if (state == State.Completed) completedDomains.update { it + domain }
+        if (state == State.Completed || state == State.Failed) settledDomains.update { it + domain }
         _domains.update { it + (domain to state) }
     }
 
@@ -47,6 +64,8 @@ class SyncStatus {
 
     fun reset() {
         _domains.value = emptyMap()
+        completedDomains.value = emptySet()
+        settledDomains.value = emptySet()
         _firstSyncProgress.value = emptyMap()
     }
 }

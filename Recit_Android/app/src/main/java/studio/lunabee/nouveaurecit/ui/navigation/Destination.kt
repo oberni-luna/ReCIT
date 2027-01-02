@@ -2,6 +2,8 @@ package studio.lunabee.nouveaurecit.ui.navigation
 
 import androidx.navigation3.runtime.NavKey
 import kotlinx.serialization.Serializable
+import studio.lunabee.nouveaurecit.data.book.EditionLanguageFilter
+import studio.lunabee.nouveaurecit.ui.search.LocalSearchKind
 
 /**
  * `Features/EntityBrowser/NavigationDestination.swift`: every screen a tab can push. One sealed
@@ -26,7 +28,14 @@ sealed interface Destination : NavKey {
     /** A work: one edition opens the book, several open the edition picker. */
     @Serializable data class Work(val uri: String) : Destination
 
-    @Serializable data class Book(val anchor: BookAnchor) : Destination
+    /** « Les comparer », from « Éditions »: the duplicates among the work's editions in [language], a pair at a time. */
+    @Serializable data class EditionDuplicates(val workUri: String, val language: EditionLanguageFilter) : Destination
+
+    /**
+     * One book. [senderUsername] is who sent the Ex-libris link it is opened by, when the link names them: carried by
+     * the push, so that the same book opened any other way has no « Partagé par » card.
+     */
+    @Serializable data class Book(val anchor: BookAnchor, val senderUsername: String? = null) : Destination
 
     /**
      * « Modifier l'édition » (issue 0144), for the edition the store keeps under [uri] — `isbn:…` for one
@@ -45,9 +54,10 @@ sealed interface Destination : NavKey {
 
     @Serializable data class Shelf(val id: String) : Destination
 
-    @Serializable data class LocalSearchResults(val query: String) : Destination
+    /** « Tout voir » from one of Recherche's sections over what the phone holds ([kind]), for [query]. */
+    @Serializable data class LocalSearchResults(val query: String, val kind: LocalSearchKind) : Destination
 
-    /** « Tout voir » from « Chez mes amis »: every book my friends have, newest first. */
+    /** « Tout voir » from Activité's Nouveautés: every book my friends have, newest first. */
     @Serializable data object FriendsLatestBooks : Destination
 
     @Serializable data object AddFriends : Destination
@@ -62,6 +72,11 @@ sealed interface Destination : NavKey {
     @Serializable data object FindGroups : Destination
 
     @Serializable data class InviteToGroup(val id: String) : Destination
+
+    /** Every Échange of mine, from the Profil. */
+    @Serializable data object AllTransactions : Destination
+
+    @Serializable data class Transaction(val id: String) : Destination
 
     @Serializable data object DeleteAccount : Destination
 
@@ -79,6 +94,9 @@ sealed interface Destination : NavKey {
     @Serializable data object NotificationSettings : Destination
 
     @Serializable data object AboutInventaire : Destination
+
+    /** The same screen, naming who sent the link that opens it when it is a Fiche livre; any other as it is. */
+    fun sentBy(username: String?): Destination = if (this is Book) copy(senderUsername = username) else this
 }
 
 /** `Features/Book/BookAnchor.swift`: what a book screen is opened from. */

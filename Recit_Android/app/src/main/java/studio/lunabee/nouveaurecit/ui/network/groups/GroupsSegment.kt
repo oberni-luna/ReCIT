@@ -9,8 +9,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -36,17 +34,19 @@ import studio.lunabee.nouveaurecit.data.db.UserEntity
 import studio.lunabee.nouveaurecit.data.groups.GroupAction
 import studio.lunabee.nouveaurecit.data.groups.MyGroups
 import studio.lunabee.nouveaurecit.data.groups.ReaderGroup
-import studio.lunabee.nouveaurecit.designsystem.EmptyState
 import studio.lunabee.nouveaurecit.designsystem.PillButton
 import studio.lunabee.nouveaurecit.designsystem.PillStyle
 import studio.lunabee.nouveaurecit.designsystem.RecitTheme
-import studio.lunabee.nouveaurecit.designsystem.SecondaryButton
 import studio.lunabee.nouveaurecit.designsystem.SectionHeader
 import studio.lunabee.nouveaurecit.designsystem.Spacing
 import studio.lunabee.nouveaurecit.designsystem.SyncingInlineRow
+import studio.lunabee.nouveaurecit.ui.common.emptystate.EmptyStatePainting
+import studio.lunabee.nouveaurecit.ui.common.emptystate.PaintedEmptyState
+import studio.lunabee.nouveaurecit.ui.common.emptystate.PaintedEmptyStateAction
 import studio.lunabee.nouveaurecit.ui.common.recitViewModel
 import studio.lunabee.nouveaurecit.ui.navigation.Destination
 import studio.lunabee.nouveaurecit.ui.navigation.Navigator
+import studio.lunabee.nouveaurecit.ui.network.CountedSectionHeader
 import studio.lunabee.nouveaurecit.ui.network.LinkRow
 import studio.lunabee.nouveaurecit.ui.network.SectionCard
 
@@ -80,7 +80,7 @@ class GroupsSegmentViewModel(private val container: AppContainer) : ViewModel() 
 /**
  * `GroupsSegmentView` — Réseau › Groupes: the invitations waiting on me first, since nothing else
  * will tell me about them, then my groups, then the requests I sent that nobody has answered, and
- * the ways to find or start one. [onCreate] opens the creation form, which the Réseau screen
+ * the ways to find or start one — a painting over them while I am in no group (feature 0106). [onCreate] opens the creation form, which the Réseau screen
  * presents: the « + » of its bar opens it too.
  */
 @Composable
@@ -91,6 +91,7 @@ fun GroupsSegment(navigator: Navigator, onCreate: () -> Unit) {
     val myUserId: String? by viewModel.myUserId.collectAsStateWithLifecycle()
     val invitors: Map<String, UserEntity> by viewModel.invitors.collectAsStateWithLifecycle()
 
+    val findGroup: () -> Unit = { navigator.push(Destination.FindGroups) }
     fun open(group: ReaderGroup) = navigator.push(Destination.Group(group.id))
 
     LazyColumn(
@@ -104,31 +105,8 @@ fun GroupsSegment(navigator: Navigator, onCreate: () -> Unit) {
                     modifier = Modifier.padding(horizontal = Spacing.medium, vertical = Spacing.small),
                 )
             }
-            GroupsSegmentState.Failed -> item(key = "failed") {
-                Text(
-                    text = stringResource(R.string.groups_load_failed),
-                    style = RecitTheme.typography.content300,
-                    color = RecitTheme.colors.foregroundSecondary,
-                    modifier = Modifier.fillMaxWidth().padding(Spacing.medium),
-                )
-            }
-            GroupsSegmentState.Empty -> item(key = "empty") {
-                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.small)) {
-                    EmptyState(
-                        title = stringResource(R.string.groups_empty_title),
-                        message = stringResource(R.string.groups_empty_message),
-                        icon = Icons.Outlined.Groups,
-                        actionTitle = stringResource(R.string.groups_find),
-                        onAction = { navigator.push(Destination.FindGroups) },
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                    SecondaryButton(
-                        text = stringResource(R.string.groups_create),
-                        onClick = onCreate,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
-            }
+            GroupsSegmentState.Failed -> item(key = "failed") { GroupsLoadFailed() }
+            GroupsSegmentState.Empty -> item(key = "empty") { NoGroup(onFind = findGroup, onCreate = onCreate) }
             GroupsSegmentState.Groups -> {
                 if (groups.invitations.isNotEmpty()) {
                     item(key = "invitations-header") { SectionHeader(stringResource(R.string.groups_invitations)) }
@@ -148,7 +126,13 @@ fun GroupsSegment(navigator: Navigator, onCreate: () -> Unit) {
                     }
                 }
                 if (groups.mine.isNotEmpty()) {
-                    item(key = "mine-header") { SectionHeader(stringResource(R.string.groups_mine)) }
+                    item(key = "mine-header") {
+                        CountedSectionHeader(
+                            title = R.string.network_my_groups_count,
+                            description = R.string.network_my_groups_count_description,
+                            count = groups.mine.size,
+                        )
+                    }
                     item(key = "mine") {
                         SectionCard {
                             groups.mine.forEachIndexed { index, group ->
@@ -174,16 +158,31 @@ fun GroupsSegment(navigator: Navigator, onCreate: () -> Unit) {
                         }
                     }
                 }
-                item(key = "links") {
-                    SectionCard(Modifier.padding(top = Spacing.medium)) {
-                        LinkRow(stringResource(R.string.groups_find)) { navigator.push(Destination.FindGroups) }
-                        RowDivider()
-                        LinkRow(stringResource(R.string.groups_create), onClick = onCreate)
+                if (groups.mine.isEmpty()) {
+                    item(key = "empty") { NoGroup(onFind = findGroup, onCreate = onCreate) }
+                } else {
+                    item(key = "links") {
+                        SectionCard(Modifier.padding(top = Spacing.medium)) {
+                            LinkRow(stringResource(R.string.network_join_group), onClick = findGroup)
+                            RowDivider()
+                            LinkRow(stringResource(R.string.groups_create), onClick = onCreate)
+                        }
                     }
                 }
             }
         }
     }
+}
+
+@Composable
+private fun NoGroup(onFind: () -> Unit, onCreate: () -> Unit) {
+    PaintedEmptyState(
+        painting = EmptyStatePainting.FourRooms,
+        title = stringResource(R.string.empty_state_groups_title),
+        message = stringResource(R.string.empty_state_groups_message),
+        primary = PaintedEmptyStateAction(stringResource(R.string.network_join_group), "e2e.groups.find.empty", onFind),
+        secondary = PaintedEmptyStateAction(stringResource(R.string.groups_create), "e2e.groups.create.empty", onCreate),
+    )
 }
 
 /**

@@ -25,17 +25,16 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import studio.lunabee.nouveaurecit.R
-import studio.lunabee.nouveaurecit.data.book.EditionLanguageFilter
 import studio.lunabee.nouveaurecit.data.db.WorkEntity
 import studio.lunabee.nouveaurecit.designsystem.RecitTheme
 import studio.lunabee.nouveaurecit.designsystem.SectionHeader
+import studio.lunabee.nouveaurecit.ui.book.duplicates.EditionDuplicatesBanner
 import studio.lunabee.nouveaurecit.ui.common.LocalMessenger
 import studio.lunabee.nouveaurecit.ui.common.Messenger
 import studio.lunabee.nouveaurecit.ui.common.RecitTopBar
 import studio.lunabee.nouveaurecit.ui.common.recitViewModel
 import studio.lunabee.nouveaurecit.ui.lists.ListFormSheet
 import studio.lunabee.nouveaurecit.ui.navigation.BookAnchor
-import studio.lunabee.nouveaurecit.ui.navigation.DeepLink
 import studio.lunabee.nouveaurecit.ui.navigation.Destination
 import studio.lunabee.nouveaurecit.ui.navigation.Navigator
 
@@ -74,7 +73,7 @@ private fun EditionPicker(state: WorkUiState, viewModel: WorkViewModel, navigato
                     if (work != null) {
                         MoreActionsMenu(
                             listOfNotNull(
-                                shareMenuLine(DeepLink.Entity(work.uri), work.title),
+                                state.link?.let { shareMenuLine(it, work.title) },
                                 listMenuLine(
                                     resources = resources,
                                     entries = state.myLists,
@@ -109,7 +108,7 @@ private fun EditionPicker(state: WorkUiState, viewModel: WorkViewModel, navigato
                 work == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator(color = RecitTheme.colors.foregroundSecondary)
                 }
-                else -> WorkContent(work, state, navigator, onChooseLanguage = viewModel::chooseLanguage)
+                else -> WorkContent(work, state, viewModel, navigator)
             }
         }
     }
@@ -120,19 +119,28 @@ private fun EditionPicker(state: WorkUiState, viewModel: WorkViewModel, navigato
 }
 
 @Composable
-private fun WorkContent(work: WorkEntity, state: WorkUiState, navigator: Navigator, onChooseLanguage: (EditionLanguageFilter) -> Unit) {
+private fun WorkContent(work: WorkEntity, state: WorkUiState, viewModel: WorkViewModel, navigator: Navigator) {
     val waitsForEditions: Boolean = state.editions.isEmpty() && state.isRefreshing
     LazyColumn(Modifier.fillMaxSize()) {
         item(key = "header") { EntityHeader(title = work.title, subtitle = work.subtitle, imageUrl = work.image) }
         item(key = "summary") { SummaryRow(state.summary) }
         item(key = "authors") { AuthorsRow(state.authors) { navigator.push(Destination.Author(it)) } }
+        if (state.showsDuplicates) {
+            item(key = "duplicates") {
+                EditionDuplicatesBanner(
+                    duplicates = state.duplicates,
+                    onCompare = { navigator.push(Destination.EditionDuplicates(work.uri, state.language)) },
+                    onDismiss = viewModel::dismissDuplicates,
+                )
+            }
+        }
         item(key = "editions-header") {
             // One spinner at a time: while the list is empty, its own spinner stands in for it.
             SectionHeader(
                 title = stringResource(R.string.work_editions_header, work.title),
                 isRefreshing = state.isRefreshing && !waitsForEditions,
                 trailing = if (state.editionCount > 0) {
-                    { EditionLanguageMenu(state.language, state.languageOptions, onChooseLanguage) }
+                    { EditionLanguageMenu(state.language, state.languageOptions, viewModel::chooseLanguage) }
                 } else {
                     null
                 },
@@ -142,9 +150,11 @@ private fun WorkContent(work: WorkEntity, state: WorkUiState, navigator: Navigat
             item(key = "editions-loading") { LoadingCell() }
         }
         items(state.editions, key = { it.uri }) { edition ->
-            EntityResultRow(title = edition.title, subtitle = edition.subtitle, imageUrl = edition.image, modifier = Modifier.testTag("e2e.workEdition")) {
-                navigator.push(Destination.Book(BookAnchor.Edition(edition.uri)))
-            }
+            EditionRow(
+                row = edition,
+                onClick = { navigator.push(Destination.Book(BookAnchor.Edition(edition.uri))) },
+                modifier = Modifier.testTag("e2e.workEdition"),
+            )
         }
     }
 }

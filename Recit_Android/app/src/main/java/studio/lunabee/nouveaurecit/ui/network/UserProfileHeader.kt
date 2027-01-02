@@ -49,7 +49,7 @@ internal fun UserProfileHeader(
     progress: () -> Float,
     backdrop: () -> Float,
     metrics: UserProfileHeaderMetrics,
-    tabs: List<CapsuleTab>?,
+    tabs: List<CapsuleTab>,
     pagerState: PagerState,
     onHeightChange: (Int) -> Unit,
     modifier: Modifier = Modifier,
@@ -100,9 +100,9 @@ internal fun UserProfileHeader(
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        if (tabs != null) {
+        if (tabs.isNotEmpty()) {
             Spacer(Modifier.height(Spacing.medium))
-            CapsuleTabs(tabs = tabs, pagerState = pagerState)
+            CapsuleTabs(tabs = tabs, pagerState = pagerState, modifier = Modifier.padding(horizontal = Spacing.xSmall))
         }
         Spacer(Modifier.height(Spacing.small))
         HorizontalDivider(Modifier.alpha(shade), color = RecitTheme.colors.borderDefault)

@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Creating a book inventaire.io lacks (feature 0020, iOS 0047 and 0050). English values of
+  ReCIT_iOS/Localizable.xcstrings (create_book.*, scanner.action.create_book), keys with '.' turned into
+  '_' under a create_book_ prefix. What « Nouvelle édition » shares with « Modifier l'édition » lives in
+  strings_edit_edition.xml.
+-->
+<resources>
+    <string name="create_book_row_action">Create this book on inventaire.io</string>
+
+    <string name="create_book_title">New book</string>
+    <string name="create_book_search_empty_title">Which book is it?</string>
+    <string name="create_book_search_empty_message_no_isbn">Search for its title or its author: if the work is already on inventaire.io, there will be almost nothing left to type.</string>
+    <string name="create_book_search_empty_message">inventaire.io does not know ISBN %1$s yet. Search for its title or its author: if the work is already there, there will be almost nothing left to type.</string>
+
+    <string name="create_book_edition_title">New edition</string>
+    <string name="create_book_edition_of_help">Not the right work? Tap it to search again, or swipe it to detach it.</string>
+    <string name="create_book_edition_new_work_help">Tap the new work to give it a title and its authors.</string>
+    <string name="create_book_edition_no_work_help">A book is an edition of a work: find it, or create it, to publish.</string>
+    <string name="create_book_edition_title_help">Taken from the work. Correct it if the cover says otherwise: a translation, a subtitle.</string>
+    <string name="create_book_isbn">ISBN, read from the barcode</string>
+    <string name="create_book_isbn_placeholder">Optional</string>
+    <string name="create_book_isbn_invalid">This ISBN is not valid. Check its digits.</string>
+    <string name="create_book_language">Language, from the ISBN: %1$s</string>
+    <string name="create_book_public_notice">This book will join inventaire.io, the open database: what you write here will be public, and editable by other readers.</string>
+    <string name="create_book_title_field">Title of this edition</string>
+    <string name="create_book_publish">Publish and add to my books</string>
+    <string name="create_book_retry">Try again</string>
+    <string name="create_book_keep_draft">Keep the draft and go back</string>
+
+    <string name="create_book_new_work_help">Its translations and reissues will be editions of it.</string>
+
+    <string name="create_book_author_field">Author</string>
+    <string name="create_book_author_create">Create “%1$s”</string>
+    <string name="create_book_author_existing">Already on inventaire.io</string>
+    <string name="create_book_author_why_existing">Pick the author already listed if it’s the right person, to avoid a duplicate.</string>
+    <string name="create_book_author_no_result">No author of that name on inventaire.io yet.</string>
+
+    <string name="create_book_work_title">Work already known</string>
+    <string name="create_book_work_header">On inventaire.io</string>
+    <string name="create_book_work_lead">It has the same title and the same author.</string>
+    <string name="create_book_work_what_you_publish">What you publish</string>
+    <string name="create_book_work_one_more_edition">An edition of this work</string>
+    <string name="create_book_work_one_more_edition_help">Nothing else is created: neither a work nor an author.</string>
+    <string name="create_book_work_another_book">No, another work</string>
+    <string name="create_book_work_another_book_help">Same title, another text: yours is created beside it.</string>
+
+    <string name="create_book_failure_account_title">Contributing needs an account</string>
+    <string name="create_book_failure_account_body">Your inventaire.io session has expired. Nothing was created. Sign in again, and publish this book then.</string>
+    <string name="create_book_failure_refused_title">inventaire.io refused this book</string>
+    <string name="create_book_failure_refused_body">Nothing was created. The ISBN or the title may not be accepted as they are — this book can be added on inventaire.io itself.</string>
+    <string name="create_book_failure_network_title">The publication did not go through</string>
+    <string name="create_book_failure_network_body">Server didn’t answer. You can try again whenever you’re ready.</string>
+</resources>

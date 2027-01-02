@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.LibraryBooks
 import androidx.compose.material.icons.outlined.Outbox
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -29,24 +28,32 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Density
 import studio.lunabee.nouveaurecit.R
 import studio.lunabee.nouveaurecit.data.db.ItemRow
-import studio.lunabee.nouveaurecit.designsystem.EmptyState
 import studio.lunabee.nouveaurecit.designsystem.RecitTheme
 import studio.lunabee.nouveaurecit.designsystem.Spacing
 import studio.lunabee.nouveaurecit.designsystem.groupedCell
 import studio.lunabee.nouveaurecit.ui.book.InventoryItemRowWithActions
+import studio.lunabee.nouveaurecit.ui.common.emptystate.EmptyStatePainting
+import studio.lunabee.nouveaurecit.ui.common.emptystate.PaintedEmptyState
+import studio.lunabee.nouveaurecit.ui.common.emptystate.PaintedEmptyStateAction
+import studio.lunabee.nouveaurecit.ui.common.emptystate.PaintedEmptyStatePage
+import studio.lunabee.nouveaurecit.ui.common.emptystate.ReadOnlyEmptyCollection
+import studio.lunabee.nouveaurecit.ui.common.emptystate.ReadOnlyPaintedEmptyState
 import studio.lunabee.nouveaurecit.ui.navigation.BookAnchor
 import studio.lunabee.nouveaurecit.ui.navigation.Destination
 
 /**
  * `ShelfBooksPage` (iOS feature 0089): the étagère's books in one inset grouped card, newest first; a touch opens
  * the Fiche livre. On mine, a swipe takes a book off and « Ajouter des livres » is pinned at the foot, sliding
- * with the page. Empty, the shelf icon of « Ranger mes livres » and « Cette étagère est vide », no action: the
- * pinned button is the way in.
+ * with the page. Empty, a painting (iOS feature 0106), and the same button under it in place of the pinned one;
+ * without a button on someone else's, [ownerId]'s, which names them. Until the owner's first sync is over
+ * ([syncState]), missing books are [PendingBooks], not an empty étagère: the étagères sync before the books.
  */
 @Composable
 internal fun ShelfBooksPage(
     books: List<ItemRow>,
     shelfName: String,
+    ownerId: String,
+    syncState: FirstSyncState,
     onPush: (Destination) -> Unit,
     onRemove: ((String) -> Unit)?,
     onAddBooks: (() -> Unit)?,
@@ -54,12 +61,10 @@ internal fun ShelfBooksPage(
 ) {
     Column(modifier.fillMaxSize()) {
         Box(Modifier.weight(1f).fillMaxWidth()) {
-            if (books.isEmpty()) {
-                EmptyState(
-                    title = stringResource(R.string.shelf_detail_empty),
-                    icon = Icons.AutoMirrored.Filled.LibraryBooks,
-                    modifier = Modifier.align(Alignment.Center),
-                )
+            if (books.isEmpty() && syncState != FirstSyncState.Synced) {
+                PendingBooks(syncState)
+            } else if (books.isEmpty()) {
+                EmptyShelf(ownerId = ownerId, onAddBooks = onAddBooks)
             } else {
                 LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(vertical = Spacing.small)) {
                     itemsIndexed(books, key = { _, row -> row.item.id }) { index, row ->
@@ -76,13 +81,30 @@ internal fun ShelfBooksPage(
                 }
             }
         }
-        if (onAddBooks != null) {
+        if (onAddBooks != null && books.isNotEmpty()) {
             ShelfPinnedButton(
                 text = stringResource(R.string.shelf_empty_action_add_title),
                 onClick = onAddBooks,
                 background = RecitTheme.colors.backgroundGrouped,
             )
         }
+    }
+}
+
+@Composable
+private fun EmptyShelf(ownerId: String, onAddBooks: (() -> Unit)?) {
+    val title: String = stringResource(R.string.shelf_detail_empty)
+    if (onAddBooks == null) {
+        ReadOnlyPaintedEmptyState(EmptyStatePainting.Sunbeams, title, ReadOnlyEmptyCollection.Shelf, ownerId)
+        return
+    }
+    PaintedEmptyStatePage {
+        PaintedEmptyState(
+            painting = EmptyStatePainting.Sunbeams,
+            title = title,
+            message = stringResource(R.string.empty_state_shelf_message),
+            primary = PaintedEmptyStateAction(stringResource(R.string.shelf_empty_action_add_title), "e2e.shelf.empty.addBooks", onAddBooks),
+        )
     }
 }
 

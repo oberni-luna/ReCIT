@@ -126,4 +126,52 @@ class EditionClaimsTest {
         // A title emptied on the server is not written over the one shown.
         assertNull(EditionStoreUpdate.edition(renamed, after.copy(title = ""), after.copy(title = "x")))
     }
+
+    @Test
+    fun theBibliographicDataThatMovedIsWrittenRemovalsIncluded() {
+        fun named(uri: String, label: String) = EditionEntityValue(uri = uri, label = label)
+        val local = EditionEntity(
+            uri = "inv:1",
+            title = "Lucioles",
+            isbn = "978-2-37049-300-2",
+            publisherUri = "wd:G",
+            publisherName = "Gallimard",
+            collectionUri = "wd:F",
+            collectionName = "Folio",
+            publicationDate = "1998",
+        )
+        val before = EditionClaims(
+            uri = "inv:1",
+            title = "Lucioles",
+            isbn = "978-2-37049-300-2",
+            properties = EditionProperties()
+                .add(named("wd:G", "Gallimard"), EditionProperty.Publisher)
+                .add(named("wd:F", "Folio"), EditionProperty.Collection)
+                .setLiteral(ClaimLiteral.Text("1998"), EditionProperty.PublicationDateProperty),
+        )
+
+        val moved: EditionClaims = before.copy(
+            properties = EditionProperties()
+                .add(named("inv:P", "Tristram"), EditionProperty.Publisher)
+                .add(named("inv:C", "inv:C"), EditionProperty.Collection)
+                .setLiteral(ClaimLiteral.Text("2015-03"), EditionProperty.PublicationDateProperty),
+        )
+        assertEquals(
+            local.copy(
+                publisherUri = "inv:P",
+                publisherName = "Tristram",
+                collectionUri = "inv:C",
+                collectionName = null,
+                publicationDate = "2015-03",
+            ),
+            EditionStoreUpdate.edition(local, moved, before),
+        )
+
+        assertEquals(
+            EditionEntity(uri = "inv:1", title = "Lucioles"),
+            EditionStoreUpdate.edition(local, before.copy(isbn = "", properties = EditionProperties()), before),
+        )
+
+        assertEquals(local.copy(title = "Lucioles II"), EditionStoreUpdate.edition(local, before.copy(title = "Lucioles II"), before))
+    }
 }

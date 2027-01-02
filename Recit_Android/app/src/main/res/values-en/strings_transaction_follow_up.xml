@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  A transaction once asked for: its list, its screen, its tab on a friend's profile (iOS features 0017, 0071 and 0086).
+  In a log or a description, %1$s is the other reader, drawn in bold.
+-->
+<resources>
+    <string name="transactions_title">All transactions</string>
+    <string name="transactions_current">Ongoing transactions</string>
+    <string name="transactions_finished">Past transactions</string>
+    <string name="transactions_current_empty">No ongoing transactions</string>
+    <string name="transactions_empty">No transactions</string>
+    <string name="transactions_unread">Unread</string>
+
+    <string name="user_transactions_tab">Transactions • %1$d</string>
+    <string name="user_transactions_tab_description">Transactions, %1$d</string>
+    <string name="user_transactions_tab_description_unread">Transactions, %1$d, unread</string>
+    <string name="user_transactions_current">Ongoing</string>
+    <string name="user_transactions_finished">Finished</string>
+    <string name="user_transactions_empty_title">No transactions with %1$s</string>
+    <string name="user_transactions_empty_message">Books you ask each other for will show up here.</string>
+
+    <string name="transaction_title">Transaction</string>
+    <string name="transaction_messages">Messages</string>
+    <string name="transaction_message_write">Send a message</string>
+    <string name="transaction_message_label">Your message</string>
+
+    <string name="transaction_state_requested">Requested</string>
+    <string name="transaction_state_accepted">Accepted</string>
+    <string name="transaction_state_confirmed">Confirmed</string>
+    <string name="transaction_state_returned">Returned</string>
+    <string name="transaction_state_declined">Declined</string>
+    <string name="transaction_state_cancelled">Cancelled</string>
+
+    <string name="transaction_action_accept">Accept</string>
+    <string name="transaction_action_decline">Decline</string>
+    <string name="transaction_action_cancel">Cancel request</string>
+    <string name="transaction_action_confirm">Confirm</string>
+    <string name="transaction_action_complete">Complete</string>
+    <string name="transaction_actions_more">More actions</string>
+    <string name="transaction_actions_confirm_title">Confirm this action?</string>
+    <string name="transaction_actions_confirm_message">This action is permanent.</string>
+
+    <string name="transaction_desc_inventoried">Inventoried</string>
+    <string name="transaction_desc_owner_lending">%1$s wants to borrow it</string>
+    <string name="transaction_desc_owner_selling">%1$s wants to buy it</string>
+    <string name="transaction_desc_owner_giving">%1$s wants to take it</string>
+
+    <string name="transaction_log_requester_requested">You sent a request to %1$s</string>
+    <string name="transaction_log_requester_accepted">%1$s accepted the request</string>
+    <string name="transaction_log_requester_confirmed">You confirmed the receipt</string>
+    <string name="transaction_log_requester_returned">You returned the book</string>
+    <string name="transaction_log_requester_declined">%1$s declined this request</string>
+    <string name="transaction_log_owner_requested">%1$s sent you a request</string>
+    <string name="transaction_log_owner_accepted">You accepted the request</string>
+    <string name="transaction_log_owner_confirmed">%1$s confirmed the receipt</string>
+    <string name="transaction_log_owner_returned">You picked up the book</string>
+    <string name="transaction_log_owner_declined">You declined this request</string>
+    <string name="transaction_log_cancelled">Transaction cancelled</string>
+</resources>

@@ -5,6 +5,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import studio.lunabee.nouveaurecit.data.model.UserRelation
 
 class TabRouterTest {
     @Test
@@ -53,14 +54,6 @@ class TabRouterTest {
         assertEquals(AppTab.Search, router.selected)
         assertEquals(1, router.searchRootRequest)
         assertTrue(router.consumeSearchField())
-        assertFalse(router.isProfilePresented)
-    }
-
-    @Test
-    fun opening_the_network_lowers_the_profile() {
-        val router = TabRouter(selected = AppTab.Search, isProfilePresented = true)
-        router.openNetwork()
-        assertEquals(AppTab.Network, router.selected)
         assertFalse(router.isProfilePresented)
     }
 
@@ -132,5 +125,65 @@ class TabRouterTest {
         val router = TabRouter(isProfilePresented = true)
         assertNull(router.openLink(LinkTarget.Profile))
         assertTrue(router.isProfilePresented)
+    }
+
+    @Test
+    fun an_invitation_is_offered_once_to_a_stranger_or_to_a_reader_who_has_asked_me() {
+        listOf(UserRelation.None, UserRelation.RequestReceived).forEach { relation ->
+            val router = TabRouter()
+            router.openLink(reader, isInvitation = true)
+            assertTrue(router.consumeInvitation("reader", relation, relationsAreSynced = true))
+            assertFalse(router.consumeInvitation("reader", relation, relationsAreSynced = true))
+        }
+    }
+
+    @Test
+    fun an_invitation_from_a_friend_or_from_a_reader_i_have_asked_is_forgotten_unshown() {
+        listOf(UserRelation.Friend, UserRelation.RequestSent).forEach { relation ->
+            val router = TabRouter()
+            router.openLink(reader, isInvitation = true)
+            assertFalse(router.consumeInvitation("reader", relation, relationsAreSynced = true))
+            assertNull(router.invitingUserId)
+        }
+    }
+
+    @Test
+    fun an_invitation_waits_for_my_relations() {
+        val router = TabRouter()
+        router.openLink(reader, isInvitation = true)
+        assertFalse(router.consumeInvitation("reader", UserRelation.None, relationsAreSynced = false))
+        assertTrue(router.consumeInvitation("reader", UserRelation.None, relationsAreSynced = true))
+    }
+
+    @Test
+    fun an_invitation_is_only_for_the_profile_of_who_invites() {
+        val router = TabRouter()
+        router.openLink(reader, isInvitation = true)
+        assertFalse(router.consumeInvitation("other", UserRelation.None, relationsAreSynced = true))
+        assertEquals("reader", router.invitingUserId)
+    }
+
+    @Test
+    fun a_plain_reader_link_or_my_own_invitation_offers_nothing() {
+        val router = TabRouter()
+        router.openLink(reader, isInvitation = true)
+        router.openLink(reader)
+        assertNull(router.invitingUserId)
+
+        router.openLink(reader, isInvitation = true)
+        router.openLink(LinkTarget.Profile, isInvitation = true)
+        assertNull(router.invitingUserId)
+        assertTrue(router.isProfilePresented)
+    }
+
+    @Test
+    fun an_invitation_over_an_overlay_is_kept_for_the_dialogs_profile() {
+        val router = TabRouter(isProfilePresented = true)
+        assertEquals(LinkLanding.InDialog(reader), router.openLink(reader, isInvitation = true))
+        assertEquals("reader", router.invitingUserId)
+    }
+
+    private companion object {
+        val reader: LinkTarget = LinkTarget.Screen(AppTab.Network, Destination.User("reader"))
     }
 }

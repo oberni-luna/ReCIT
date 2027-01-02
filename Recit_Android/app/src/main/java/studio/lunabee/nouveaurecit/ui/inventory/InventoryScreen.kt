@@ -39,6 +39,10 @@ import studio.lunabee.nouveaurecit.designsystem.SyncingPlaceholder
 import studio.lunabee.nouveaurecit.ui.book.InventoryItemRowWithActions
 import studio.lunabee.nouveaurecit.ui.common.LargeTitleRefreshBox
 import studio.lunabee.nouveaurecit.ui.common.RecitLargeTopBar
+import studio.lunabee.nouveaurecit.ui.common.emptystate.EmptyStatePainting
+import studio.lunabee.nouveaurecit.ui.common.emptystate.PaintedEmptyState
+import studio.lunabee.nouveaurecit.ui.common.emptystate.PaintedEmptyStateAction
+import studio.lunabee.nouveaurecit.ui.common.emptystate.PaintedEmptyStatePage
 import studio.lunabee.nouveaurecit.ui.common.recitViewModel
 import studio.lunabee.nouveaurecit.ui.flow.LocalSortFlow
 import studio.lunabee.nouveaurecit.ui.flow.SortFlowPresentation
@@ -52,9 +56,9 @@ import studio.lunabee.nouveaurecit.ui.profile.ProfileAvatarButton
 /**
  * The Inventaire tab — `ShelvesView` / `ShelvesContent` (features 0001, 0005, 0021, 0027).
  *
- * My first-sync banner, « Étagères » with « Ajouter », the shelf carousel (or the empty-shelf card),
- * then « Tous les livres · N ». The search left for a tab of its own (feature 0037); the empty
- * shelf's « Rechercher » sends there. « Ranger » (once the inventory has synced) and « Scanner » in
+ * My first-sync banner, « Étagères » with « Ajouter », the shelf carousel (or the card that asks to sort),
+ * then « Tous les livres · N ». With neither a book nor an étagère once the first sync is over, a painting
+ * instead (feature 0106), whose « Rechercher un livre » sends to the Recherche tab. « Ranger » (once the inventory has synced) and « Scanner » in
  * the toolbar open the scan-and-sort flow at the surface or at the camera (ADR 0007).
  */
 @Composable
@@ -130,6 +134,10 @@ private fun InventoryContent(
         scrollBehavior = scrollBehavior,
         modifier = Modifier.fillMaxSize(),
     ) {
+        if (syncState == FirstSyncState.Synced && shelves?.isEmpty() == true && myItems?.isEmpty() == true) {
+            EmptyInventory(onScan = onScan, onSearch = onSearch)
+            return@LargeTitleRefreshBox
+        }
         LazyColumn(Modifier.fillMaxSize()) {
             if (syncState != FirstSyncState.Synced) {
                 item(key = "syncBanner") {
@@ -150,8 +158,8 @@ private fun InventoryContent(
             val loaded: List<ShelfWithItems>? = shelves
             if (loaded != null) {
                 if (loaded.isEmpty()) {
-                    if (syncState == FirstSyncState.Synced && myItems != null) {
-                        item(key = "shelves.empty") { EmptyShelfCard(ownsBooks = items.isNotEmpty(), onScan = onScan, onSearch = onSearch, onSort = onSort) }
+                    if (syncState == FirstSyncState.Synced && items.isNotEmpty()) {
+                        item(key = "shelves.empty") { EmptyShelfCard(onSort = onSort) }
                     }
                 } else {
                     item(key = "shelves.carousel") {
@@ -191,6 +199,19 @@ private fun InventoryContent(
     }
     addingBooksTo?.let { shelf ->
         ShelfAddBooksSheet(shelfId = shelf.shelf.id, shelfName = shelf.shelf.name, onDismiss = { addingBooksTo = null })
+    }
+}
+
+@Composable
+private fun EmptyInventory(onScan: () -> Unit, onSearch: () -> Unit) {
+    PaintedEmptyStatePage {
+        PaintedEmptyState(
+            painting = EmptyStatePainting.Strandgade,
+            title = stringResource(R.string.empty_state_inventory_title),
+            message = stringResource(R.string.empty_state_inventory_message),
+            primary = PaintedEmptyStateAction(stringResource(R.string.empty_state_action_scan_book), "e2e.shelves.empty.scan", onScan),
+            secondary = PaintedEmptyStateAction(stringResource(R.string.empty_state_action_search_book), "e2e.shelves.empty.search", onSearch),
+        )
     }
 }
 

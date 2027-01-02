@@ -1,5 +1,6 @@
 package studio.lunabee.nouveaurecit.ui.network
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -24,6 +25,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import studio.lunabee.nouveaurecit.R
@@ -34,6 +37,7 @@ import studio.lunabee.nouveaurecit.designsystem.PillButton
 import studio.lunabee.nouveaurecit.designsystem.PillStyle
 import studio.lunabee.nouveaurecit.designsystem.RecitColors
 import studio.lunabee.nouveaurecit.designsystem.RecitTheme
+import studio.lunabee.nouveaurecit.designsystem.SectionHeader
 import studio.lunabee.nouveaurecit.designsystem.Spacing
 import studio.lunabee.nouveaurecit.designsystem.TagLabel
 import studio.lunabee.nouveaurecit.designsystem.TagStyle
@@ -134,7 +138,7 @@ fun InventorySyncBanner(title: String, state: FirstSyncState, modifier: Modifier
                 modifier = Modifier.weight(1f),
             )
             if (fraction != null) {
-                Text("${(fraction * 100).toInt()} %", style = RecitTheme.typography.footnote200, color = RecitTheme.colors.foregroundSecondary)
+                Text(stringResource(R.string.inventory_sync_percent, (fraction * 100).toInt()), style = RecitTheme.typography.footnote200, color = RecitTheme.colors.foregroundSecondary)
             } else {
                 CircularProgressIndicator(Modifier.size(12.dp), strokeWidth = 1.5.dp, color = RecitTheme.colors.foregroundSecondary)
             }
@@ -213,15 +217,28 @@ fun ReaderRow(
 
 /** A tinted `NavigationLink` row in action300 (« Toutes les invitations », « Ajouter des amis lecteurs »). */
 @Composable
-fun LinkRow(text: String, onClick: () -> Unit) {
+fun LinkRow(text: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
     Text(
         text = text,
         style = RecitTheme.typography.action300,
         color = RecitTheme.colors.foregroundTinted,
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
             .padding(horizontal = Spacing.medium, vertical = Spacing.sMedium),
+    )
+}
+
+/**
+ * A section's header with how many rows it lists, « Ami·es • 38 ». [description] is what a screen reader says
+ * instead, without the bullet.
+ */
+@Composable
+fun CountedSectionHeader(@StringRes title: Int, @StringRes description: Int, count: Int) {
+    val spoken: String = stringResource(description, count)
+    SectionHeader(
+        title = stringResource(title, count),
+        modifier = Modifier.clearAndSetSemantics { contentDescription = spoken },
     )
 }
 

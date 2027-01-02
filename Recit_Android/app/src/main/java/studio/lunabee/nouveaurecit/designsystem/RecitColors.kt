@@ -146,6 +146,7 @@ object Primitive {
     val Green800: Color = Color(0xFF3A5A40)
     val Green900: Color = Color(0xFF344E41)
     val Red100: Color = Color(0xFFF1E4DB)
+    val Red200: Color = Color(0xFFFFA399)
     val Red400: Color = Color(0xFFE14D4D)
     val Red800: Color = Color(0xFF821F1F)
     val Yellow300: Color = Color(0xFFFDF1A8)
@@ -168,6 +169,21 @@ object ShelfPalette {
 
     /** A spine's title on the parchment, while its cover loads and for a book without one. */
     val ParchmentInk: Color = Color(0xFF3A2E24)
+}
+
+/** iOS's `paintingMat*` and `Shadow.painting*` tokens: a painting's mat and shades on an empty screen, in both appearances. */
+object PaintingPalette {
+    /** The off-white mat between a painting and its frame. */
+    val Mat: Color = Color(0xFFFAF8F3)
+
+    /** The hairline where the mat's bevel meets the painting. */
+    val MatBevel: Color = Color.Black.copy(alpha = 0.18f)
+
+    /** The frame's shade on the wall. */
+    val FrameShadow: Color = Color.Black.copy(alpha = 0.35f)
+
+    /** The frame's shade on the mat. */
+    val MatShadow: Color = Color.Black.copy(alpha = 0.3f)
 }
 
 val LocalRecitColors = staticCompositionLocalOf { RecitColors.Light }

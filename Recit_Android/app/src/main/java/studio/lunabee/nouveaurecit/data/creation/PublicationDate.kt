@@ -3,6 +3,7 @@ package studio.lunabee.nouveaurecit.data.creation
 import studio.lunabee.nouveaurecit.data.TextLocale
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 import java.util.Locale
 
 /**
@@ -37,7 +38,7 @@ data class PublicationDate(
         return when (precision) {
             Precision.Year -> year.toString()
             Precision.Month -> DateTimeFormatter.ofPattern("LLLL yyyy", locale).format(date)
-            Precision.Day -> DateTimeFormatter.ofPattern("d MMMM yyyy", locale).format(date)
+            Precision.Day -> DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG).withLocale(locale).format(date)
         }
     }
 

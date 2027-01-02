@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The batch scanner (feature 0007). English values of ReCIT_iOS/Localizable.xcstrings, keys with '.'
+  turned into '_' under a scan_ prefix. The permission sentences are Android's own: Android can ask
+  again after a first refusal, and its settings are « Paramètres », not « Réglages ».
+-->
+<resources>
+    <string name="scan_hint">Hold a book\'s barcode up to your camera</string>
+    <string name="scan_finish">Finish</string>
+    <string name="scan_caption_not_found">This edition does not exist on inventaire.io</string>
+    <string name="scan_caption_owned">In my inventory</string>
+    <!-- Read by TalkBack while a barcode is looked up; drawn as a skeleton. -->
+    <string name="scan_placeholder_title">The book you are scanning</string>
+    <string name="scan_placeholder_author">First Last</string>
+
+    <string name="scan_permission_title">The scanner needs the camera</string>
+    <string name="scan_permission_ask_message">Ex-libris reads your books’ barcodes with the camera, to add them one after the other.</string>
+    <string name="scan_permission_allow">Allow the camera</string>
+    <string name="scan_permission_denied_message">Camera access is turned off for Ex-libris. Allow it in Settings and come back to scan your books.</string>
+    <string name="scan_permission_open_settings">Open Settings</string>
+
+    <string name="shelves_action_scan">Scan</string>
+</resources>

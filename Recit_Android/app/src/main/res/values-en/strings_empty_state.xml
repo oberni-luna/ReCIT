@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The painted empty screens: "empty_state.*" and "painting.*" of iOS's Localizable.xcstrings. -->
+<resources>
+    <string name="empty_state_action_invite_friends">Invite friends</string>
+    <string name="empty_state_action_scan_book">Scan a book</string>
+    <string name="empty_state_action_search_book">Search for a book</string>
+    <string name="empty_state_activity_message">When your friends and your groups add books or create lists, the book of the month, the latest additions and the top books show up here.</string>
+    <string name="empty_state_activity_title">Your network’s top books</string>
+    <string name="empty_state_add_books_message">A shelf fills up with the books in your inventory. Scan the ones you have at hand, or look them up by title.</string>
+    <string name="empty_state_friends_message">Add the people you swap books with: you’ll see what they own, and be able to borrow from them.</string>
+    <string name="empty_state_friends_title">Your reader friends</string>
+    <string name="empty_state_groups_message">A group brings together readers who pool their books: a club, a family, a building.</string>
+    <string name="empty_state_groups_title">Your groups</string>
+    <string name="empty_state_inventory_message">Scan the ones you have at hand, or look them up by title.</string>
+    <string name="empty_state_inventory_title">First step: add your books</string>
+    <string name="empty_state_list_friend_message">%1$s hasn’t added any book to this list yet.</string>
+    <string name="empty_state_list_message">Add the books it should gather, to read, to give or to recommend. Each can carry your comment.</string>
+    <string name="empty_state_list_nobody_message">No book has been added to this list yet.</string>
+    <string name="empty_state_lists_message">Your reading wishes belong here: books to read, to buy, to give.</string>
+    <string name="empty_state_painting_accessibility_label">Painting: %1$s, %2$s, %3$s</string>
+    <string name="empty_state_painting_provenance">%1$s · public domain</string>
+    <string name="empty_state_search_message">A title, an author’s name, an ISBN. Your friends’ books will show up here too.</string>
+    <string name="empty_state_search_title">Search for a book</string>
+    <string name="empty_state_shelf_friend_message">%1$s hasn’t shelved any book here yet.</string>
+    <string name="empty_state_shelf_message">Pick books from your inventory to shelve here.</string>
+    <string name="empty_state_shelf_nobody_message">Nobody has shelved any book here yet.</string>
+    <string name="painting_drawing_room_title">Sunshine in the Drawing Room III</string>
+    <string name="painting_easel_title">Interior with an Easel, Bredgade 25</string>
+    <string name="painting_four_rooms_title">The Four Rooms</string>
+    <string name="painting_letter_title">Ida Reading a Letter</string>
+    <string name="painting_museum_getty">J. Paul Getty Museum, Los Angeles</string>
+    <string name="painting_museum_nationalmuseum">Nationalmuseum, Stockholm</string>
+    <string name="painting_museum_ordrupgaard">Ordrupgaard, Charlottenlund</string>
+    <string name="painting_museum_orsay">Musée d’Orsay, Paris</string>
+    <string name="painting_museum_private">Private collection</string>
+    <string name="painting_museum_smk">Statens Museum for Kunst, Copenhagen</string>
+    <string name="painting_reading_lady_title">Interior with a Reading Lady</string>
+    <string name="painting_rest_title">Rest</string>
+    <string name="painting_strandgade_title">Interior in Strandgade, Sunlight on the Floor</string>
+    <string name="painting_sunbeams_title">Dust Motes Dancing in the Sunbeams</string>
+    <string name="painting_tall_windows_title">The Tall Windows</string>
+</resources>

@@ -1,7 +1,7 @@
 # How many friends and groups, in Réseau's section headers
 
 Closed on 2026-12-21, task [#206](https://github.com/oberni-luna/ReCIT/issues/206), PR #207, sprint « Réseau ».
-iOS only.
+iOS only; the Android port is [0126](0126-android-network-counts-and-menus.md).
 
 Réseau › Ami·es and Réseau › Groupes say how many friends and groups I have, in the header of the section that
 lists them, the way a reader's profile tabs already do (« Listes • 4 »).
@@ -28,5 +28,4 @@ lists them, the way a reader's profile tabs already do (« Listes • 4 »).
 
 ## Not done
 
-- Android.
 - Seen only through the build: no screenshot, no runtime check by an agent.

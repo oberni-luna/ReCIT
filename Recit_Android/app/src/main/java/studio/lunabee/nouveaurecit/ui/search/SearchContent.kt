@@ -3,11 +3,13 @@ package studio.lunabee.nouveaurecit.ui.search
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -19,7 +21,6 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.HistoryEdu
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.WifiOff
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarScrollBehavior
@@ -48,31 +49,29 @@ import studio.lunabee.nouveaurecit.designsystem.Spacing
 import studio.lunabee.nouveaurecit.designsystem.SyncingInlineRow
 import studio.lunabee.nouveaurecit.designsystem.TintedTextButton
 import studio.lunabee.nouveaurecit.designsystem.groupedCell
-import studio.lunabee.nouveaurecit.ui.book.InventoryItemRowWithActions
 import studio.lunabee.nouveaurecit.ui.common.BookRow
 import studio.lunabee.nouveaurecit.ui.common.LargeTitleRefreshBox
+import studio.lunabee.nouveaurecit.ui.common.emptystate.EmptyStatePainting
+import studio.lunabee.nouveaurecit.ui.common.emptystate.PaintedEmptyState
+import studio.lunabee.nouveaurecit.ui.common.emptystate.PaintedEmptyStatePage
 import studio.lunabee.nouveaurecit.ui.navigation.BookAnchor
 import studio.lunabee.nouveaurecit.ui.navigation.Destination
 
 /**
  * `SearchContent` (features 0014, 0037): what the Recherche tab shows for each [SearchPhase] — at
- * rest the recents and « Chez mes amis », then the local matches, the three suggestions, and
- * inventaire.io's results.
+ * rest the recents, or a painting without any (feature 0106), then what the phone holds — books, lists, friends, groups (iOS feature 0098) —, the
+ * three suggestions, and inventaire.io's results closed by « Ajouter une édition ».
  *
- * Every section but « Chez mes amis » is an inset-grouped card on [RecitColors.backgroundGrouped]
- * (feature 0039); the carousel runs edge to edge on the list's own background.
- *
- * The empty recent-searches state only shows when there is nothing else: with the carousel or its
- * invitation on screen, a rest state saying "nothing here" would contradict itself.
+ * Every section is an inset-grouped card on [RecitColors.backgroundGrouped] (feature 0039).
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun SearchContent(
     phase: SearchPhase,
     recents: List<String>,
     allItems: List<ItemRow>,
     myUserId: String,
-    friends: FriendsCarouselState,
-    friendsItems: List<ItemRow>,
+    localSections: LocalSearchSections,
     remoteState: RemoteSearchState,
     scrollBehavior: TopAppBarScrollBehavior,
     onSelectRecent: (String) -> Unit,
@@ -80,22 +79,23 @@ internal fun SearchContent(
     onSuggestion: (SearchSuggestion) -> Unit,
     onRetry: () -> Unit,
     onAddBook: (String) -> Unit,
-    onInvite: () -> Unit,
     onPush: (Destination) -> Unit,
 ) {
     val shownRecents: List<String> = if (phase == SearchPhase.Recents) recents else emptyList()
-    if (phase == SearchPhase.Recents && shownRecents.isEmpty() && friends == FriendsCarouselState.Hidden) {
-        Box(Modifier.fillMaxSize().background(RecitTheme.colors.backgroundGrouped), contentAlignment = Alignment.Center) {
-            EmptyState(
-                title = stringResource(R.string.inventory_search_recents_empty_title),
-                message = stringResource(R.string.inventory_search_recents_empty_message),
-                icon = Icons.Default.Search,
+    if (phase == SearchPhase.Recents && shownRecents.isEmpty()) {
+        // Above the keyboard, which leaves no room for the painting.
+        PaintedEmptyStatePage(Modifier.background(RecitTheme.colors.backgroundGrouped).imePadding().testTag("e2e.searchRecents.empty")) {
+            PaintedEmptyState(
+                painting = EmptyStatePainting.TallWindows,
+                title = stringResource(R.string.empty_state_search_title),
+                message = stringResource(R.string.empty_state_search_message),
+                showsPainting = !WindowInsets.isImeVisible,
             )
         }
         return
     }
     val localQuery: String? = phase.localQuery
-    val local: InventorySearchRanking.ItemOutcome? = remember(allItems, localQuery, myUserId) {
+    val local: LocalSearchMatches<ItemRow>? = remember(allItems, localQuery, myUserId) {
         localQuery?.let { InventorySearchRanking.rankItems(allItems, it, myUserId) }
     }
     LargeTitleRefreshBox(
@@ -122,37 +122,11 @@ internal fun SearchContent(
                     )
                 }
             }
-            searchFriendsSection(state = friends, items = friendsItems, onInvite = onInvite, onPush = onPush)
-            if (local != null && localQuery != null && local.items.isNotEmpty()) {
-                item(key = "local.header") {
-                    SectionHeader(
-                        title = stringResource(R.string.inventory_search_local_section),
-                        modifier = Modifier.padding(horizontal = Spacing.medium),
-                        trailing = if (local.totalCount > InventorySearchRanking.DISPLAY_LIMIT) {
-                            {
-                                TintedTextButton(
-                                    text = stringResource(R.string.inventory_search_see_all),
-                                    onClick = { onPush(Destination.LocalSearchResults(localQuery)) },
-                                )
-                            }
-                        } else {
-                            null
-                        }
-                    )
+            if (local != null && localQuery != null) {
+                searchMatchesSection(LocalSearchKind.Books, localQuery, local, id = { it.item.id }, onPush = onPush) {
+                    SearchBookRow(row = it, myUserId = myUserId, onPush = onPush)
                 }
-                itemsIndexed(local.items, key = { _, row -> "local.${row.item.id}" }) { index, row ->
-                    Column(Modifier.groupedCell(index, local.items.size, RecitTheme.colors.backgroundGroupedCell)) {
-                        InventoryItemRowWithActions(
-                            row = row,
-                            showsOwner = row.item.ownerId != myUserId,
-                            onClick = { onPush(Destination.Book(BookAnchor.Item(row.item.id))) },
-                            onPush = onPush,
-                        )
-                        if (index < local.items.lastIndex) {
-                            HorizontalDivider(Modifier.padding(start = Spacing.medium), color = RecitTheme.colors.borderDefault)
-                        }
-                    }
-                }
+                localSections.answering(localQuery)?.let { searchListsFriendsGroupsSections(it, onPush) }
             }
             if (phase is SearchPhase.Suggesting) {
                 suggestions(phase.query, onSuggestion)
@@ -215,9 +189,7 @@ private fun LazyListScope.remote(
                 title = stringResource(R.string.inventory_search_results_empty_title),
                 message = stringResource(R.string.inventory_search_results_empty_message, query),
                 icon = Icons.Default.Search,
-                actionTitle = stringResource(R.string.create_book_search_add_book),
-                onAction = { onAddBook(query) },
-                modifier = Modifier.fillMaxWidth().padding(vertical = Spacing.large),
+                modifier = Modifier.fillMaxWidth().padding(top = Spacing.large),
             )
         }
         RemoteSearchState.Sign.Failure -> item(key = "remote.failure") {
@@ -237,6 +209,9 @@ private fun LazyListScope.remote(
             resultGroup(SearchResult.Type.Works.raw, R.string.inventory_search_results_works, works, onPush)
             resultGroup(SearchResult.Type.Humans.raw, R.string.inventory_search_results_humans, humans, onPush)
         }
+    }
+    if (state.hasAnswered) {
+        item(key = "remote.addEdition") { SearchAddEditionRow(onClick = { onAddBook(query) }) }
     }
 }
 

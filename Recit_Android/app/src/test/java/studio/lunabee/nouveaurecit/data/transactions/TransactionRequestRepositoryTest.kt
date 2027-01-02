@@ -1,5 +1,8 @@
 package studio.lunabee.nouveaurecit.data.transactions
 
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -14,6 +17,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.fail
 import org.junit.Before
 import org.junit.Test
+import studio.lunabee.nouveaurecit.data.ErrorReporter
+import studio.lunabee.nouveaurecit.data.OptimisticRunner
 import studio.lunabee.nouveaurecit.data.TransactionRepository
 import studio.lunabee.nouveaurecit.network.ApiService
 
@@ -35,7 +40,13 @@ class TransactionRequestRepositoryTest {
                 chain.proceed(chain.request().newBuilder().url(redirected).build())
             }
             .build()
-        repository = TransactionRepository(ApiService(client))
+        repository = TransactionRepository(
+            api = ApiService(client),
+            store = InMemoryTransactionStore(),
+            runner = OptimisticRunner(CoroutineScope(Dispatchers.Unconfined), ErrorReporter()),
+            myUserId = MutableStateFlow("me"),
+            fetchReaders = {},
+        )
     }
 
     @After
@@ -49,7 +60,8 @@ class TransactionRequestRepositoryTest {
 
     @Test
     fun theRequestSendsTheItemAndTheMessageOnly() = runTest {
-        answer("""{"transaction":{"_id":"t1","_rev":"1-a","item":"i1","transaction":"lending","state":"requested"},"warnings":[]}""")
+        answer("""{"transaction":{"_id":"t1","_rev":"1-a","item":"i1","owner":"u2","requester":"me","transaction":"lending","state":"requested","created":1700000000000,"actions":[],"read":{"requester":true,"owner":false}},"warnings":[]}""")
+        answer("""{"messages":[]}""")
 
         val id: String = repository.request(itemId = "i1", message = "  Je te le rends dans un mois.\n")
 

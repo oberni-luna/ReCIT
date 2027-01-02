@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The list's scanner when a lookup did not go through (iOS #146). -->
+<resources>
+    <string name="list_scan_not_found_for_now">Not found for now</string>
+    <string name="list_scan_retry">Try again</string>
+</resources>

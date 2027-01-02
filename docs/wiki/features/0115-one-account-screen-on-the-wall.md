@@ -51,4 +51,4 @@ is, and what stands on it changes. It replaces the three pushed screens of
   not run.
 - In the App Clip, the bar says « ton inventaire » over a welcome that says « vous ».
 - The App Clip now carries the wall and the tabs. Its size in Release was not measured again: the limit is 15 MB.
-- Android keeps the old screens.
+- Android kept the old screens; ported since in [0129](0129-android-one-account-screen.md), without the App Clip.

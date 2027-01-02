@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Who sent a book's link, and its QR code (iOS features 0111 and 0112). -->
+<resources>
+    <string name="book_shared_by">Shared by</string>
+
+    <string name="action_show_qr_code">Show QR code</string>
+    <string name="book_qr_code_label">QR code for %1$s</string>
+    <string name="book_qr_code_hint">To open the book on your friends’ phones</string>
+</resources>

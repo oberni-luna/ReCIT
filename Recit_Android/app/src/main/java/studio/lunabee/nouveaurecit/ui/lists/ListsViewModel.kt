@@ -8,7 +8,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.runningFold
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import studio.lunabee.nouveaurecit.data.EntityRepository
@@ -50,14 +49,16 @@ class ListsViewModel(
     val query: StateFlow<String> = _query.asStateFlow()
 
     /** `shouldShowPlaceholder(.lists)`: latched, so a pull-to-refresh never brings the placeholder back. */
-    val hasSynced: StateFlow<Boolean> = syncStatus.domains
-        .map { it[SyncStatus.Domain.Lists] in setOf(SyncStatus.State.Completed, SyncStatus.State.Failed) }
-        .runningFold(false) { settled, now -> settled || now }
+    val hasSynced: StateFlow<Boolean> = syncStatus.hasSettled(SyncStatus.Domain.Lists)
         .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
-    /** Neither a list of mine nor one of my network's: the empty screen. */
-    val hasNoList: StateFlow<Boolean> = all.map { it?.isEmpty ?: true }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, true)
+    /** The same for my network's lists, which come after mine: until then, without a list of mine, the tab waits. */
+    val hasSyncedNetwork: StateFlow<Boolean> = syncStatus.hasSettled(SyncStatus.Domain.NetworkLists)
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
+    /** Neither a list of mine nor one of my network's: the empty screen. Not before the store has answered. */
+    val hasNoList: StateFlow<Boolean> = all.map { it?.isEmpty == true }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
     /** The headers show only when there is a network to set mine apart from. */
     val showsHeaders: StateFlow<Boolean> = all.map { it?.network?.isNotEmpty() == true }

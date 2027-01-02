@@ -107,6 +107,9 @@ class E2EDriver(private val instrumentation: Instrumentation, val report: E2ERep
             // The scanner asks for the camera on entry even when it reads the seam's barcodes.
             device.executeShellCommand("pm grant $APP_PACKAGE android.permission.CAMERA")
         }
+        // The scenario reads the screens in French, whatever the emulator's language. Android 13 and later only (`pm clear`
+        // forgets it, hence here): an older image has to be in French itself.
+        device.executeShellCommand("cmd locale set-app-locales $APP_PACKAGE --locales fr-FR")
         // Through the shell: a runner in the background is not allowed to start another app's activity.
         val extras: String = if (barcodes.isEmpty()) "" else " --es $EXTRA_BARCODES ${barcodes.joinToString(",")}"
         val answer: String = device.executeShellCommand("am start -W --activity-clear-task -n $APP_PACKAGE/$APP_ACTIVITY$extras")
@@ -237,10 +240,19 @@ class E2EDriver(private val instrumentation: Instrumentation, val report: E2ERep
     /**
      * Taps until [until] holds: a tap that lands while a screen is still settling is sometimes
      * swallowed, and the step would otherwise wait on a screen that is never coming.
+     *
+     * After a first tap, [selector] gone is no failure by itself: on a slow emulator a sheet can take longer
+     * than one attempt to open, and it then hides what was tapped. [until] is asked again before tapping again.
      */
     fun tapUntil(selector: BySelector, what: String, timeout: Long = DEFAULT_TIMEOUT, until: () -> Boolean) {
-        repeat(TAP_ATTEMPTS) {
-            find(selector)?.let { runCatching { it.click() } } ?: waitFor(selector, what, timeout).click()
+        repeat(TAP_ATTEMPTS) { attempt ->
+            var target: UiObject2? = null
+            waitUntil("« $what » à toucher", timeout) {
+                target = find(selector)
+                target != null || (attempt > 0 && until())
+            }
+            val found: UiObject2 = target ?: return
+            runCatching { found.click() }
             val deadline: Long = SystemClock.elapsedRealtime() + timeout / TAP_ATTEMPTS
             while (SystemClock.elapsedRealtime() < deadline) {
                 if (runCatching(until).getOrDefault(false)) return

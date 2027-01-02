@@ -6,16 +6,11 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
-import studio.lunabee.nouveaurecit.AppContainer
-import studio.lunabee.nouveaurecit.data.db.EditionEntity
-import studio.lunabee.nouveaurecit.data.db.WorkEntity
 import studio.lunabee.nouveaurecit.data.scan.BatchScanEvent
 import studio.lunabee.nouveaurecit.data.scan.BatchScanState
 import studio.lunabee.nouveaurecit.data.scan.BatchScanStateMachine
-import studio.lunabee.nouveaurecit.data.scan.ScannedBook
 
 /**
  * `ListScanViewModel` (iOS feature 0060): the barcodes the list's scanner sees, turned into the one book
@@ -23,12 +18,18 @@ import studio.lunabee.nouveaurecit.data.scan.ScannedBook
  *
  * The gate is the batch scanner's own [BatchScanStateMachine] — which sightings count, which row a
  * different barcode may replace —, its lookup half only: the list's « + » files nothing into the
- * inventory, it hands the works to the list and the scanner closes. An edition with no work behind it
- * cannot go in a list, so it is told like an edition inventaire.io does not have.
+ * inventory, it hands the works to the list and the scanner closes.
+ *
+ * An edition inventaire.io does not have is said to be missing. A lookup that failed, timed out or came
+ * back without the works a list needs is only « Introuvable pour l'instant »: [retry] asks again, since
+ * the gate keeps the same barcode from doing it.
  *
  * Lives as long as the scanner is on screen, in its [scope].
  */
-internal class ListScanSession(private val container: AppContainer, private val scope: CoroutineScope) {
+internal class ListScanSession(
+    private val scope: CoroutineScope,
+    private val findBook: suspend (String) -> ListScanFinding,
+) {
     private val machine: BatchScanStateMachine = BatchScanStateMachine()
     private val _state: MutableStateFlow<BatchScanState> = MutableStateFlow(machine.state)
     val state: StateFlow<BatchScanState> = _state.asStateFlow()
@@ -43,9 +44,15 @@ internal class ListScanSession(private val container: AppContainer, private val 
     fun codeSeen(code: String): Boolean {
         if (code.length != EAN_13_LENGTH || !code.all(Char::isDigit)) return false
         if (!apply(BatchScanEvent.CodeSeen(code))) return false
-        works = emptyList()
-        lookupJob?.cancel()
-        lookupJob = scope.launch { lookUp(code) }
+        startLookUp(code)
+        return true
+    }
+
+    /** « Réessayer », on the row not found for now: the same code, looked up again from the start. Returns whether it started. */
+    fun retry(): Boolean {
+        val code: String = (state.value as? BatchScanState.NotFound)?.code ?: return false
+        if (!apply(BatchScanEvent.Retried(code))) return false
+        startLookUp(code)
         return true
     }
 
@@ -56,35 +63,25 @@ internal class ListScanSession(private val container: AppContainer, private val 
         apply(BatchScanEvent.Cleared)
     }
 
+    private fun startLookUp(code: String) {
+        works = emptyList()
+        lookupJob?.cancel()
+        lookupJob = scope.launch { lookUp(code) }
+    }
+
     private suspend fun lookUp(code: String) {
-        val found: Pair<ScannedBook, List<ListWorkOption>>? = try {
-            withTimeoutOrNull(LOOKUP_TIMEOUT_MILLIS) { resolve(code) }
+        val finding: ListScanFinding? = try {
+            withTimeoutOrNull(LOOKUP_TIMEOUT_MILLIS) { findBook(code) }
         } catch (cancellation: CancellationException) {
             throw cancellation
         } catch (_: Exception) {
             null
         }
-        if (found == null) {
-            apply(BatchScanEvent.LookupFailed(code))
-            return
+        when (finding) {
+            is ListScanFinding.Found -> if (apply(BatchScanEvent.LookupResolved(finding.book))) works = finding.works
+            ListScanFinding.UnknownEdition -> apply(BatchScanEvent.LookupFailed(code))
+            ListScanFinding.MissingWorks, null -> apply(BatchScanEvent.LookupFailed(code, isForNow = true))
         }
-        if (apply(BatchScanEvent.LookupResolved(found.first))) works = found.second
-    }
-
-    /** Asked with `autocreate`, as the batch scanner does: inventaire.io writes the editions its book-facts service knows. */
-    private suspend fun resolve(code: String): Pair<ScannedBook, List<ListWorkOption>>? {
-        val edition: EditionEntity = container.entities.refreshEdition("isbn:$code", autocreate = true) ?: return null
-        val works: List<WorkEntity> = worksOf(container, edition.uri)
-        if (works.isEmpty()) return null
-        val authors: List<String> = container.entities.entities.observeAuthorsOfWorks(works.map { it.uri }).first().map { it.name }.distinct()
-        val book = ScannedBook(
-            uri = edition.uri,
-            title = edition.title,
-            authors = authors.ifEmpty { edition.authorNames },
-            coverImageUrl = edition.image,
-            code = code,
-        )
-        return book to works.map { ListWorkOption(it.uri, it.title) }
     }
 
     private fun apply(event: BatchScanEvent): Boolean {

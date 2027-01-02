@@ -29,13 +29,12 @@ enum class FriendsSectionState { Syncing, Empty, Friends }
 
 /**
  * iOS shows the syncing row until the Community domain has completed a first sync *ever* (the
- * marker is persisted). Android's [SyncStatus] lives in memory and goes back to `Running` on every
- * refresh, so the friends already in Room win over the row: the row only stands in for an empty
- * list while the domain has not finished.
+ * marker is persisted). Android's [SyncStatus] lives in memory, so the friends already in Room win over
+ * the row: the row only stands in for an empty list until the domain [hasSettled] once since launch.
  */
-fun friendsSectionState(community: SyncStatus.State?, friendCount: Int): FriendsSectionState = when {
+fun friendsSectionState(hasSettled: Boolean, friendCount: Int): FriendsSectionState = when {
     friendCount > 0 -> FriendsSectionState.Friends
-    community == null || community == SyncStatus.State.Idle || community == SyncStatus.State.Running -> FriendsSectionState.Syncing
+    !hasSettled -> FriendsSectionState.Syncing
     else -> FriendsSectionState.Empty
 }
 

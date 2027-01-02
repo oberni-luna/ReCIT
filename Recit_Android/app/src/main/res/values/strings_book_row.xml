@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The authors a book row leaves out, after the first three (iOS feature 0078). -->
+<resources>
+    <plurals name="book_row_other_authors">
+        <item quantity="one">et %d autre</item>
+        <item quantity="many">et %d autres</item>
+        <item quantity="other">et %d autres</item>
+    </plurals>
+</resources>

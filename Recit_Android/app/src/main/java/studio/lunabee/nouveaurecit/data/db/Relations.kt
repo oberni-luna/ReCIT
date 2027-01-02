@@ -41,6 +41,25 @@ data class ItemRow(
     }
 }
 
+/** An Échange with what its row and its screen show of it: the copy, the two readers, the messages. */
+data class TransactionRow(
+    @Embedded val transaction: TransactionEntity,
+    @Relation(entity = InventoryItemEntity::class, parentColumn = "itemId", entityColumn = "id")
+    val item: ItemRow?,
+    @Relation(parentColumn = "ownerId", entityColumn = "id")
+    val owner: UserEntity?,
+    @Relation(parentColumn = "requesterId", entityColumn = "id")
+    val requester: UserEntity?,
+    @Relation(parentColumn = "id", entityColumn = "transactionId")
+    val messages: List<TransactionMessageEntity> = emptyList(),
+) {
+    val bookTitle: String get() = item?.edition?.title ?: transaction.bookTitle.orEmpty()
+    val bookImage: String? get() = item?.edition?.image ?: transaction.bookImage
+
+    /** `UserTransaction.otherUser(for:)`: whom [myUserId] makes the Échange with. */
+    fun otherReader(myUserId: String?): UserEntity? = if (transaction.ownerId == myUserId) requester else owner
+}
+
 /** An edition and its works, each with its authors: [ItemRow]'s fallback for naming a book. */
 data class EditionWorkAuthors(
     @Embedded val edition: EditionEntity,

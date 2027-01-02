@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Lists, friends and groups in Recherche, and « Ajouter une édition » (iOS feature 0098). French values of
+  ReCIT_iOS/Localizable.xcstrings (inventory.search.section.*, inventory.search.results.add_edition).
+-->
+<resources>
+    <string name="search_section_lists">Listes</string>
+    <string name="search_section_friends">Ami·es</string>
+    <string name="search_section_groups">Groupes</string>
+    <string name="search_results_add_edition">Ajouter une édition</string>
+</resources>

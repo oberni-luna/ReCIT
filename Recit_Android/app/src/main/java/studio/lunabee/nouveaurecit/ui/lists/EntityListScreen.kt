@@ -61,6 +61,12 @@ import studio.lunabee.nouveaurecit.ui.common.LocalMessenger
 import studio.lunabee.nouveaurecit.ui.common.Messenger
 import studio.lunabee.nouveaurecit.ui.common.RecitTopBar
 import studio.lunabee.nouveaurecit.ui.common.ShareLinkButton
+import studio.lunabee.nouveaurecit.ui.common.emptystate.EmptyStatePainting
+import studio.lunabee.nouveaurecit.ui.common.emptystate.PaintedEmptyState
+import studio.lunabee.nouveaurecit.ui.common.emptystate.PaintedEmptyStateAction
+import studio.lunabee.nouveaurecit.ui.common.emptystate.PaintedEmptyStatePage
+import studio.lunabee.nouveaurecit.ui.common.emptystate.ReadOnlyEmptyCollection
+import studio.lunabee.nouveaurecit.ui.common.emptystate.ReadOnlyPaintedEmptyState
 import studio.lunabee.nouveaurecit.ui.common.recitViewModel
 import studio.lunabee.nouveaurecit.ui.common.rememberReducesMotion
 import studio.lunabee.nouveaurecit.ui.navigation.DeepLink
@@ -91,7 +97,7 @@ import studio.lunabee.nouveaurecit.ui.transactions.TransactionRequestSheet
 fun EntityListScreen(destination: Destination.EntityList, navigator: Navigator) {
     val reducesMotion: Boolean = rememberReducesMotion()
     val viewModel: EntityListViewModel = recitViewModel(key = destination.id) {
-        EntityListViewModel(destination.id, destination.focusUri, reducesMotion, it.lists, it.entities, it.inventory, it.users.myUserId)
+        EntityListViewModel(destination.id, destination.focusUri, reducesMotion, it.lists, it.entities, it.inventory, it.users.myUserId, it.users.myUsername)
     }
     val state: EntityListViewModel.State by viewModel.state.collectAsStateWithLifecycle()
     val arrival: ListArrivalFocus by viewModel.arrival.collectAsStateWithLifecycle()
@@ -262,10 +268,13 @@ private fun ListDetailPages(
             when (ListDetailTab.entries[page]) {
                 ListDetailTab.Elements -> Column(Modifier.fillMaxSize()) {
                     Box(Modifier.weight(1f).fillMaxWidth()) {
-                        if (state.rows.isEmpty() || list.type == EntityListType.Publisher) {
-                            EmptyState(title = stringResource(R.string.list_empty), modifier = Modifier.align(Alignment.Center))
-                        } else {
-                            ListCoverFlowContent(
+                        when {
+                            list.type == EntityListType.Publisher ->
+                                EmptyState(title = stringResource(R.string.list_empty), modifier = Modifier.align(Alignment.Center))
+                            state.elementCount == 0 -> EmptyList(list = list, isMine = canAdd, onScan = onScan, onSearch = onSearch)
+                            // It holds works or authors the store has yet to fetch: not empty, nothing to draw.
+                            state.rows.isEmpty() -> Unit
+                            else -> ListCoverFlowContent(
                                 list = list,
                                 state = state,
                                 highlightedUri = highlightedUri,
@@ -276,13 +285,38 @@ private fun ListDetailPages(
                             )
                         }
                     }
-                    if (canAdd && !isCommentFocused) {
+                    if (canAdd && !isCommentFocused && state.elementCount > 0) {
                         ListAddBar(isAuthor = list.type == EntityListType.Author, onScan = onScan, onSearch = onSearch)
                     }
                 }
                 ListDetailTab.Presentation -> ListPresentationPage(list)
             }
         }
+    }
+}
+
+/** What an empty list shows in place of the cover flow. On mine the buttons are the add bar's, which is then hidden. */
+@Composable
+private fun EmptyList(list: EntityListEntity, isMine: Boolean, onScan: () -> Unit, onSearch: () -> Unit) {
+    val title: String = stringResource(R.string.list_empty)
+    if (!isMine) {
+        ReadOnlyPaintedEmptyState(EmptyStatePainting.ReadingLady, title, ReadOnlyEmptyCollection.List, list.creatorId)
+        return
+    }
+    val isAuthor: Boolean = list.type == EntityListType.Author
+    val searchTitle: Int = if (isAuthor) R.string.list_detail_add_author else R.string.empty_state_action_search_book
+    PaintedEmptyStatePage {
+        PaintedEmptyState(
+            painting = EmptyStatePainting.ReadingLady,
+            title = title,
+            message = stringResource(R.string.empty_state_list_message),
+            primary = PaintedEmptyStateAction(stringResource(searchTitle), "e2e.list.empty.search", onSearch),
+            secondary = if (isAuthor) {
+                null
+            } else {
+                PaintedEmptyStateAction(stringResource(R.string.empty_state_action_scan_book), "e2e.list.empty.scan", onScan)
+            },
+        )
     }
 }
 
@@ -375,7 +409,7 @@ private fun ListCoverFlowContent(
             }
         }
         // Decided here rather than in the row: an absent item must not leave its spacing behind.
-        val elementUrl: String? = selected?.takeIf { list.isShareable(isMine = !state.isReadOnly) }?.let { DeepLink.EntityList(list.id, it.elementId).url }
+        val elementUrl: String? = state.elementLink?.url?.takeIf { list.isShareable(isMine = !state.isReadOnly) }
         if (selected != null && elementUrl != null) {
             item(key = "share") {
                 ListShareRow(url = elementUrl, subject = selected.title)
@@ -407,7 +441,7 @@ private fun ListCoverFlowContent(
             }
         }
     }
-    requestsItem?.let { itemId -> TransactionRequestSheet(itemId = itemId, onDismiss = { requestsItem = null }) }
+    requestsItem?.let { itemId -> TransactionRequestSheet(itemId = itemId, onPush = navigator::push, onDismiss = { requestsItem = null }) }
 }
 
 /**

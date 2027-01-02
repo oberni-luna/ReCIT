@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Editing a work or a person of Wikidata's (iOS feature 0070; issue #249). English values of
+  ReCIT_iOS/Localizable.xcstrings (edit_entity.wikidata.*, entity_picker.wikidata_only*), keys with '.' turned into '_'.
+-->
+<resources>
+    <string name="edit_entity_wikidata_bot">This one lives on Wikidata: Save publishes your changes there through inventaire.io’s bot, which names your account.</string>
+    <string name="edit_entity_wikidata_linked">This one lives on Wikidata: Save publishes your changes there, under your Wikidata name.</string>
+    <string name="entity_picker_wikidata_only">Wikidata can only name its own entries, so only those are shown.</string>
+    <string name="entity_picker_wikidata_only_none">No Wikidata entry found. Wikidata can only name its own entries: create the missing one on wikidata.org.</string>
+</resources>

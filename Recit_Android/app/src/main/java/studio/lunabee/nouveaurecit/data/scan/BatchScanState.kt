@@ -6,8 +6,11 @@ sealed interface BatchScanState {
 
     data class LookingUp(val code: String) : BatchScanState
 
-    /** inventaire.io knows no edition for the code — also where a timed-out lookup lands. */
-    data class NotFound(val code: String) : BatchScanState
+    /**
+     * inventaire.io knows no edition for the code — also where a timed-out lookup lands.
+     * [isForNow]: the lookup did not go through, and the same code may be found a moment later.
+     */
+    data class NotFound(val code: String, val isForNow: Boolean = false) : BatchScanState
 
     data class Resolved(override val book: ScannedBook) : BatchScanState
 
@@ -35,10 +38,13 @@ sealed interface BatchScanEvent {
     /** The edition came back, and the user already has a copy of it — the check is the caller's. */
     data class LookupResolvedAlreadyOwned(val book: ScannedBook) : BatchScanEvent
 
-    data class LookupFailed(val code: String) : BatchScanEvent
+    data class LookupFailed(val code: String, val isForNow: Boolean = false) : BatchScanEvent
 
     /** The lookup ran past its deadline. The row says the same as [LookupFailed]. */
     data class LookupTimedOut(val code: String) : BatchScanEvent
+
+    /** « Réessayer », on a row not found for now. Only the list's scanner sends it. */
+    data class Retried(val code: String) : BatchScanEvent
 
     data object AddStarted : BatchScanEvent
 

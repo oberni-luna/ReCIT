@@ -40,9 +40,14 @@ class BatchScanStateMachine(
                 state = BatchScanState.AlreadyOwned(event.book)
             }
 
-            is BatchScanEvent.LookupFailed -> return fail(event.code)
+            is BatchScanEvent.LookupFailed -> return fail(event.code, event.isForNow)
 
-            is BatchScanEvent.LookupTimedOut -> return fail(event.code)
+            is BatchScanEvent.LookupTimedOut -> return fail(event.code, isForNow = false)
+
+            is BatchScanEvent.Retried -> {
+                if (current != BatchScanState.NotFound(event.code, isForNow = true)) return false
+                state = BatchScanState.LookingUp(event.code)
+            }
 
             BatchScanEvent.AddStarted -> {
                 if (current !is BatchScanState.Resolved) return false
@@ -81,10 +86,10 @@ class BatchScanStateMachine(
 
     // The row says so rather than stepping aside: saying nothing would look exactly like a scan the
     // camera never made. The code stays gated either way.
-    private fun fail(code: String): Boolean {
+    private fun fail(code: String, isForNow: Boolean): Boolean {
         val current: BatchScanState = state
         if (current !is BatchScanState.LookingUp || current.code != code) return false
-        state = BatchScanState.NotFound(code)
+        state = BatchScanState.NotFound(code, isForNow)
         return true
     }
 

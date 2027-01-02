@@ -37,7 +37,7 @@ import studio.lunabee.nouveaurecit.ui.navigation.TabRouter
 
 /**
  * The Recherche tab — `SearchTabView` (features 0037, 0040). Its field is always there, under the
- * title, and the keyboard stays down on arriving: the tab has something to show before anything is
+ * title, and the keyboard stays down on arriving: the recent searches show before anything is
  * typed. It comes up when the [TabRouter] asks — a second tap on the tab, or the empty shelf's
  * « Rechercher ».
  *
@@ -45,7 +45,7 @@ import studio.lunabee.nouveaurecit.ui.navigation.TabRouter
  * background; what it answers is drawn under it by [SearchContent]. Not a Material 3 `SearchBar`: it
  * pads itself with the status bar's height, which opened a gap between the title and the field.
  *
- * « Nouveau livre », opened from inventaire.io's « Aucun résultat », sits full height above the tabs;
+ * « Nouveau livre », opened from under inventaire.io's answer, sits full height above the tabs;
  * once published, the new edition's Fiche livre is pushed here (iOS feature 0087).
  */
 @Composable
@@ -104,7 +104,6 @@ fun SearchScreen(navigator: Navigator) {
                 viewModel = viewModel,
                 myUserId = user.id,
                 scrollBehavior = scrollBehavior,
-                router = router,
                 navigator = navigator,
             )
         }
@@ -116,25 +115,20 @@ private fun SearchSurface(
     viewModel: SearchViewModel,
     myUserId: String,
     scrollBehavior: TopAppBarScrollBehavior,
-    router: TabRouter,
     navigator: Navigator,
 ) {
     val recents: List<String> by viewModel.recents.collectAsStateWithLifecycle()
     val allItems: List<ItemRow> by viewModel.allItems.collectAsStateWithLifecycle()
-    val friendsItems: List<ItemRow> by viewModel.friendsItems.collectAsStateWithLifecycle()
-    val hasFriends: Boolean? by viewModel.hasFriends.collectAsStateWithLifecycle()
+    val localSections: LocalSearchSections by viewModel.localSections.collectAsStateWithLifecycle()
     val remoteState: RemoteSearchState by viewModel.remoteState.collectAsStateWithLifecycle()
     val focusManager: FocusManager = LocalFocusManager.current
     val phase: SearchPhase = viewModel.phase
-    val friends: FriendsCarouselState = hasFriends?.let { FriendsCarouselState.current(phase, it, friendsItems.size) }
-        ?: FriendsCarouselState.Hidden
     SearchContent(
         phase = phase,
         recents = recents,
         allItems = allItems,
         myUserId = myUserId,
-        friends = friends,
-        friendsItems = friendsItems,
+        localSections = localSections,
         remoteState = remoteState,
         scrollBehavior = scrollBehavior,
         onSelectRecent = { recent ->
@@ -148,7 +142,6 @@ private fun SearchSurface(
         },
         onRetry = viewModel::retry,
         onAddBook = viewModel::openCreation,
-        onInvite = router::openNetwork,
         onPush = navigator::push,
     )
 }

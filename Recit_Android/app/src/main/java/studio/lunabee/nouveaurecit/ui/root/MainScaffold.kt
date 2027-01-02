@@ -62,6 +62,7 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 import studio.lunabee.nouveaurecit.AppContainer
 import studio.lunabee.nouveaurecit.R
+import studio.lunabee.nouveaurecit.data.duplicates.MergeRefusedException
 import studio.lunabee.nouveaurecit.data.sorting.SortApplyFailure
 import studio.lunabee.nouveaurecit.designsystem.RecitTheme
 import studio.lunabee.nouveaurecit.ui.common.LocalAppContainer
@@ -161,7 +162,7 @@ fun MainScaffold() {
                 runCatching { uriHandler.openUri(link.webUrl) }
                 return@collect
             }
-            when (val landing: LinkLanding? = router.openLink(target)) {
+            when (val landing: LinkLanding? = router.openLink(target, isInvitation = link is DeepLink.Invite)) {
                 is LinkLanding.OnTab -> Navigator(stacks.getValue(landing.tab)).run {
                     popToRoot()
                     push(landing.destination)
@@ -296,10 +297,11 @@ private const val TabBarTransitionMillis: Int = 700
 private val tabBarSlide: FiniteAnimationSpec<IntOffset> = tween(TabBarTransitionMillis)
 private val tabBarFade: FiniteAnimationSpec<Float> = tween(TabBarTransitionMillis)
 
-/** What the snackbar says under « Une erreur s'est produite »: the sorting run names its étagère. */
+/** What the snackbar says under « Une erreur s'est produite »: the sorting run names its étagère, a refused merge its reason. */
 private fun failureMessage(context: Context, error: Throwable): String? = when (error) {
     is SortApplyFailure.ShelfNoLongerExists -> context.getString(R.string.sort_error_shelf_missing, error.shelfName)
     is SortApplyFailure.BooksNoLongerInInventory -> context.getString(R.string.sort_error_books_missing, error.shelfName)
+    is MergeRefusedException -> context.getString(error.failure.message)
     else -> error.localizedMessage
 }
 

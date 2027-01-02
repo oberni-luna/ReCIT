@@ -95,4 +95,4 @@ Both rules were checked in inventaire.io's source (`server/models/transaction.ts
   Listes • 2 · Échanges • 1 · Présentation » with the dot, four tabs fitting, and « En cours » alone. Not seen:
   finished Échanges, both directions, a row and back, the empty state, the swipes and the header's fold over four
   pages, the largest text size, my own profile, dark mode, a list's Livres | Présentation. e2e was not run.
-- Android follows in its own task.
+- Android followed in [0125](0125-android-transactions.md).

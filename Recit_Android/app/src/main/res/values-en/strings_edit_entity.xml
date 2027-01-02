@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  « Modifier l’œuvre » and « Modifier l’auteur·ice » (iOS feature 0057; issue #23). English values of
+  ReCIT_iOS/Localizable.xcstrings (edit_work.*, edit_author.*, edit_entity.*, entity_property.*, work_type.*,
+  work_form.*, edition_choice.none), keys with '.' turned into '_' and %@ into %1$s. The entity_property_*,
+  work_type_* and work_form_* names are the ones EditionProperty.labelKey and EditionPropertyChoice.labelKey give.
+-->
+<resources>
+    <!-- « Modifier l’œuvre » -->
+    <string name="edit_work_add_title">Add the title in another language</string>
+    <string name="edit_work_authors_footer">Tap an author to edit them. Swipe them left to remove them from the work.</string>
+    <string name="edit_work_authors_header">Authors</string>
+    <string name="edit_work_comics_footer">For a comic, a manga, a manhwa or a graphic novel. Leave empty otherwise.</string>
+    <string name="edit_work_comics_header">Comics</string>
+    <string name="edit_work_databases_footer">BnF, IdRef, Babelio, Open Library, Goodreads, SensCritique… twenty catalogues in all. Swipe an identifier to remove it.</string>
+    <string name="edit_work_form_placeholder">Choose a form</string>
+    <string name="edit_work_general_footer">What you change here applies to every edition of this work. A year alone is enough for the date.</string>
+    <string name="edit_work_misc_footer">“Different from” says that a work that looks like it is not the same one.</string>
+    <string name="edit_work_relations_footer">“Published in”: the collection or magazine where the work first appeared.</string>
+    <string name="edit_work_relations_header">Relations with other works</string>
+    <string name="edit_work_roles_footer">Each role can name several people. Tap one to edit.</string>
+    <string name="edit_work_roles_header">Also made this work</string>
+    <string name="edit_work_series_footer">The position is the work’s place in the series: 1, 2, 3…</string>
+    <string name="edit_work_series_header">Series</string>
+    <string name="edit_work_series_placeholder">Choose a series</string>
+    <string name="edit_work_series_ordinal_placeholder">Add a position</string>
+    <string name="edit_work_subjects_footer">A work can have several genres and several subjects.</string>
+    <string name="edit_work_subjects_header">Genre and subject</string>
+    <string name="edit_work_title_field">Title · %1$s</string>
+    <string name="edit_work_type_placeholder">Choose a type</string>
+
+    <!-- « Modifier l’auteur·ice » -->
+    <string name="edit_author_add_name">Add the name in another language</string>
+    <string name="edit_author_add_pseudonym">Add a pseudonym</string>
+    <string name="edit_author_databases_footer">ISNI, BnF, IdRef, Babelio, ORCID, Goodreads, NooSFere, BD Gest’… twenty-nine catalogues in all. Swipe an identifier to remove it.</string>
+    <string name="edit_author_general_footer">A year alone is enough for a date. What you change here applies to all their works. Swipe a pseudonym to remove it.</string>
+    <string name="edit_author_header">The author</string>
+    <string name="edit_author_influences_footer">A literary or artistic movement; the authors whose work mattered to theirs.</string>
+    <string name="edit_author_influences_header">Movement and influences</string>
+    <string name="edit_author_links_footer">Official website, blog, social networks, LinkedIn. Swipe a link to remove it.</string>
+    <string name="edit_author_misc_footer">“Different from” says that a person with the same name is not the same one.</string>
+    <string name="edit_author_name_field">Name · %1$s</string>
+    <string name="edit_author_title">Edit author</string>
+
+    <!-- Both screens -->
+    <string name="edit_entity_leave_message">Your changes are not saved: leaving loses them.</string>
+    <string name="edit_entity_misc_header">Other data</string>
+    <string name="edit_entity_failure_refused_body">A value may not be accepted as it is — this entry can also be edited on inventaire.io itself.</string>
+    <string name="edition_choice_none">Not specified</string>
+
+    <!-- The properties of a work and of a person -->
+    <string name="entity_property_anime_news_network">Anime News Network</string>
+    <string name="entity_property_author">Author</string>
+    <string name="entity_property_babelio">Babelio</string>
+    <string name="entity_property_based_on">Based on</string>
+    <string name="entity_property_bd_gest">BD Gest’</string>
+    <string name="entity_property_birth_date">Date of birth</string>
+    <string name="entity_property_bnb">British National Bibliography</string>
+    <string name="entity_property_cairn">Cairn</string>
+    <string name="entity_property_colorist">Colours</string>
+    <string name="entity_property_death_date">Date of death</string>
+    <string name="entity_property_different_from">Different from</string>
+    <string name="entity_property_first_publication_date">First publication date</string>
+    <string name="entity_property_genre">Genre</string>
+    <string name="entity_property_google_scholar">Google Scholar</string>
+    <string name="entity_property_grand_comics_database">Grand Comics Database</string>
+    <string name="entity_property_idref">IdRef</string>
+    <string name="entity_property_influenced_by">Influenced by</string>
+    <string name="entity_property_inker">Inks</string>
+    <string name="entity_property_inspired_by">Inspired by</string>
+    <string name="entity_property_isni">ISNI</string>
+    <string name="entity_property_letterer">Lettering</string>
+    <string name="entity_property_library_of_congress">Library of Congress</string>
+    <string name="entity_property_librarything">LibraryThing</string>
+    <string name="entity_property_linkedin">LinkedIn</string>
+    <string name="entity_property_main_subject">Main subject</string>
+    <string name="entity_property_movement">Movement</string>
+    <string name="entity_property_myanimelist">MyAnimeList</string>
+    <string name="entity_property_ndl">National Diet Library</string>
+    <string name="entity_property_noosfere_story">NooSFere (story)</string>
+    <string name="entity_property_nta">NTA (Netherlands)</string>
+    <string name="entity_property_oclc_work">OCLC (work)</string>
+    <string name="entity_property_orcid">ORCID</string>
+    <string name="entity_property_original_language">Original language</string>
+    <string name="entity_property_penciller">Pencils</string>
+    <string name="entity_property_pseudonym">Pseudonyms</string>
+    <string name="entity_property_published_in">Published in</string>
+    <string name="entity_property_reply_to">In reply to</string>
+    <string name="entity_property_scenarist">Script</string>
+    <string name="entity_property_selibr">SELIBR</string>
+    <string name="entity_property_senscritique">SensCritique</string>
+    <string name="entity_property_series">Series</string>
+    <string name="entity_property_series_ordinal">Position in the series</string>
+    <string name="entity_property_storygraph">The StoryGraph</string>
+    <string name="entity_property_theses_fr">theses.fr</string>
+    <string name="entity_property_work_form">Form of the work</string>
+    <string name="entity_property_work_type">Type</string>
+    <string name="entity_property_writing_languages">Writing languages</string>
+
+    <!-- A work's type -->
+    <string name="work_type_comic">Comic</string>
+    <string name="work_type_graphic_novel">Graphic novel</string>
+    <string name="work_type_literary_work">Literary work</string>
+    <string name="work_type_manga">Manga</string>
+    <string name="work_type_manhwa">Manhwa</string>
+    <string name="work_type_written_work">Written work</string>
+
+    <!-- A work's form -->
+    <string name="work_form_anthology">Anthology</string>
+    <string name="work_form_catalog">Catalogue</string>
+    <string name="work_form_conference_proceedings">Conference proceedings</string>
+    <string name="work_form_diary">Diary</string>
+    <string name="work_form_dictionary">Dictionary</string>
+    <string name="work_form_encyclopedia">Encyclopedia</string>
+    <string name="work_form_essay">Essay</string>
+    <string name="work_form_exhibition_catalogue">Exhibition catalogue</string>
+    <string name="work_form_fairy_tale_collection">Collection of fairy tales</string>
+    <string name="work_form_fix_up">Fix-up</string>
+    <string name="work_form_gamebook">Gamebook</string>
+    <string name="work_form_graphic_novel">Graphic novel</string>
+    <string name="work_form_journal">Journal</string>
+    <string name="work_form_letter_collection">Letter collection</string>
+    <string name="work_form_monograph">Monograph</string>
+    <string name="work_form_novel">Novel</string>
+    <string name="work_form_novel_collection">Novel collection</string>
+    <string name="work_form_novelette">Novelette</string>
+    <string name="work_form_novelette_collection">Novelette collection</string>
+    <string name="work_form_novella">Novella</string>
+    <string name="work_form_novella_collection">Novella collection</string>
+    <string name="work_form_play">Play</string>
+    <string name="work_form_poem">Poem</string>
+    <string name="work_form_poetry_anthology">Poetry anthology</string>
+    <string name="work_form_poetry_collection">Poetry collection</string>
+    <string name="work_form_short_story">Short story</string>
+    <string name="work_form_short_story_anthology">Short story anthology</string>
+    <string name="work_form_short_story_collection">Short story collection</string>
+    <string name="work_form_textbook">Textbook</string>
+    <string name="work_form_thesis">Thesis</string>
+    <string name="work_form_treatise">Treatise</string>
+</resources>

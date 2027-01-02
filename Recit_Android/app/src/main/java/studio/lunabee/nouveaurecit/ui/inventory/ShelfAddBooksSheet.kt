@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.LibraryBooks
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.Circle
@@ -43,15 +42,25 @@ import studio.lunabee.nouveaurecit.designsystem.RecitTheme
 import studio.lunabee.nouveaurecit.designsystem.SheetHeader
 import studio.lunabee.nouveaurecit.designsystem.Spacing
 import studio.lunabee.nouveaurecit.ui.common.BookRow
+import studio.lunabee.nouveaurecit.ui.common.emptystate.EmptyStatePainting
+import studio.lunabee.nouveaurecit.ui.common.emptystate.PaintedEmptyState
+import studio.lunabee.nouveaurecit.ui.common.emptystate.PaintedEmptyStateAction
+import studio.lunabee.nouveaurecit.ui.common.emptystate.PaintedEmptyStatePage
 import studio.lunabee.nouveaurecit.ui.common.recitViewModel
+import studio.lunabee.nouveaurecit.ui.flow.LocalSortFlow
+import studio.lunabee.nouveaurecit.ui.flow.SortFlowPresentation
 import studio.lunabee.nouveaurecit.ui.navigation.CoversTabs
+import studio.lunabee.nouveaurecit.ui.navigation.LocalTabRouter
+import studio.lunabee.nouveaurecit.ui.navigation.TabRouter
 
 /**
  * `ShelfAddBooksSheet` (iOS feature 0089), opened by « Ajouter des livres »: every book of mine not on the
  * étagère yet, newest first, a checkbox each, the whole row ticking it; a search field « Titre ou auteur·ice »
  * always there; « Ajouter N livres » pinned at the foot, disabled at 0. The button files the ticked books in
  * one optimistic `add-items` and closes the sheet: they are on the étagère behind it at once. No removal here:
- * removal is the swipe on the étagère's page. What shows and what is added: [ShelfAddBooksSelection].
+ * removal is the swipe on the étagère's page. On an empty inventory, a painting alone (iOS feature 0106): its two
+ * ways in close the sheet for the scanner or Recherche; [PendingBooks] instead until my first sync is
+ * over. What shows and what is added: [ShelfAddBooksSelection].
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -70,6 +79,10 @@ fun ShelfAddBooksSheet(shelfId: String, shelfName: String, onDismiss: () -> Unit
         )
     }
 
+    val hasNoBook: Boolean = books != null && selection.emptiness == ShelfAddBooksSelection.Emptiness.NoBook
+    val router: TabRouter = LocalTabRouter.current
+    val sortFlow: SortFlowPresentation = LocalSortFlow.current
+
     CoversTabs()
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -83,6 +96,24 @@ fun ShelfAddBooksSheet(shelfId: String, shelfName: String, onDismiss: () -> Unit
                 onClose = onDismiss,
                 modifier = Modifier.padding(start = Spacing.medium, end = Spacing.xSmall),
             )
+            if (hasNoBook) {
+                val syncState: FirstSyncState = books?.syncState ?: FirstSyncState.Synced
+                if (syncState == FirstSyncState.Synced) {
+                    NoBookToAdd(
+                        onScan = {
+                            onDismiss()
+                            sortFlow.presentScanning()
+                        },
+                        onSearch = {
+                            onDismiss()
+                            router.openSearch()
+                        },
+                    )
+                } else {
+                    PendingBooks(syncState)
+                }
+                return@Column
+            }
             RecitSearchField(
                 query = query,
                 onQueryChange = { query = it },
@@ -113,15 +144,25 @@ fun ShelfAddBooksSheet(shelfId: String, shelfName: String, onDismiss: () -> Unit
     }
 }
 
+@Composable
+private fun NoBookToAdd(onScan: () -> Unit, onSearch: () -> Unit) {
+    PaintedEmptyStatePage {
+        PaintedEmptyState(
+            painting = EmptyStatePainting.Rest,
+            title = stringResource(R.string.shelf_add_books_no_books),
+            message = stringResource(R.string.empty_state_add_books_message),
+            primary = PaintedEmptyStateAction(stringResource(R.string.empty_state_action_scan_book), "e2e.shelfAddBooks.empty.scan", onScan),
+            secondary = PaintedEmptyStateAction(stringResource(R.string.empty_state_action_search_book), "e2e.shelfAddBooks.empty.search", onSearch),
+        )
+    }
+}
+
 /** The rows, or the one sentence that stands in for them. */
 @Composable
 private fun ShelfAddBooksContent(selection: ShelfAddBooksSelection, onToggle: (String) -> Unit, modifier: Modifier = Modifier) {
     when (selection.emptiness) {
-        ShelfAddBooksSelection.Emptiness.NoBook -> EmptyState(
-            title = stringResource(R.string.shelf_add_books_no_books),
-            icon = Icons.AutoMirrored.Filled.LibraryBooks,
-            modifier = modifier.fillMaxWidth(),
-        )
+        // The sheet's painting, [NoBookToAdd], has taken its whole height.
+        ShelfAddBooksSelection.Emptiness.NoBook -> Unit
         ShelfAddBooksSelection.Emptiness.AllOnShelf -> EmptyState(
             title = stringResource(R.string.shelf_add_books_all_on_shelf),
             modifier = modifier.fillMaxWidth(),
@@ -147,7 +188,7 @@ private fun ShelfAddBookRow(row: ItemRow, isTicked: Boolean, onToggle: () -> Uni
         title = row.title,
         imageUrl = row.image,
         onClick = onToggle,
-        authors = row.authorNames.joinToString(", "),
+        authorNames = row.authorNames,
         modifier = Modifier.semantics {
             role = Role.Checkbox
             toggleableState = ToggleableState(isTicked)

@@ -15,7 +15,6 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
@@ -29,15 +28,14 @@ import studio.lunabee.nouveaurecit.data.creation.NewBookOrigin
 import studio.lunabee.nouveaurecit.data.db.EditionEntity
 import studio.lunabee.nouveaurecit.data.db.ItemRow
 import studio.lunabee.nouveaurecit.data.db.UserEntity
-import studio.lunabee.nouveaurecit.data.model.UserRelation
 import studio.lunabee.nouveaurecit.data.search.IsbnQuery
 import studio.lunabee.nouveaurecit.ui.createbook.CreateBookSession
 import studio.lunabee.nouveaurecit.ui.createbook.NewBookCreation
 
 /**
  * `SearchTabView` + `SearchContent`'s state (features 0014, 0037): the field, its phase, the
- * recents, « Chez mes amis », and the call to inventaire.io — and « Nouveau livre » on a query it found
- * nothing for (iOS feature 0087).
+ * recents, what the phone holds, and the call to inventaire.io — and « Nouveau livre » on a query, from under
+ * its answer (iOS features 0087 and 0098).
  *
  * The field's own state (`query`, `submission`) is Compose state, so the text field never lags
  * behind a flow; everything read from the store is a `StateFlow`. Scoped to the tab's root entry,
@@ -51,16 +49,6 @@ class SearchViewModel(private val container: AppContainer) : ViewModel() {
     /** Every copy in the store — mine and my friends' — what the local matches rank. Newest first. */
     val allItems: StateFlow<List<ItemRow>> = container.inventory.observeAll()
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
-
-    /** My friends' copies, most recently added first: « Chez mes amis » and its « Tout voir ». */
-    val friendsItems: StateFlow<List<ItemRow>> = combine(allItems, myUserId) { items, id ->
-        if (id == null) emptyList() else items.filter { it.item.ownerId != id }
-    }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
-
-    /** `null` until the store answers, so the invitation does not flash in before my friends do. */
-    val hasFriends: StateFlow<Boolean?> = container.users.observeByRelation(UserRelation.Friend)
-        .map<List<UserEntity>, Boolean?> { it.isNotEmpty() }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     /** This account's whole search history, most recent first. */
     private val history: StateFlow<List<String>> = myUserId
@@ -80,6 +68,14 @@ class SearchViewModel(private val container: AppContainer) : ViewModel() {
 
     val phase: SearchPhase get() = SearchPhase.current(query = query, submittedQuery = submission?.query)
 
+    /** The lists, friends and groups of mine the query finds; empty until the local sections may show. */
+    val localSections: StateFlow<LocalSearchSections> = LocalSearchFeed(
+        container = container,
+        scope = viewModelScope,
+        query = snapshotFlow { phase.localQuery.orEmpty() },
+        limit = InventorySearchRanking.DISPLAY_LIMIT,
+    ).sections
+
     private val _remoteState: MutableStateFlow<RemoteSearchState> = MutableStateFlow(RemoteSearchState.Idle)
     val remoteState: StateFlow<RemoteSearchState> = _remoteState.asStateFlow()
 
@@ -88,7 +84,7 @@ class SearchViewModel(private val container: AppContainer) : ViewModel() {
     /** Books started from a query and not yet published, by query, for as long as the tab lives. */
     private val newBook: NewBookCreation = NewBookCreation(container, viewModelScope)
 
-    /** « Nouveau livre », opened from inventaire.io's « Aucun résultat », while it is up. */
+    /** « Nouveau livre », opened from under inventaire.io's answer, while it is up. */
     val creation: StateFlow<CreateBookSession?> = newBook.session
 
     /** The edition just published from here, until its Fiche livre has been pushed. */
@@ -136,7 +132,7 @@ class SearchViewModel(private val container: AppContainer) : ViewModel() {
         attempt += 1
     }
 
-    /** « Ajouter ce livre »: « Nouveau livre » on [query], on the draft left from a previous attempt if any. */
+    /** « Ajouter une édition »: « Nouveau livre » on [query], on the draft left from a previous attempt if any. */
     fun openCreation(query: String) = newBook.open(NewBookOrigin.Search(query)) { uri, _ -> createdEditionUri = uri }
 
     /** Whatever takes the form away keeps what was typed. */

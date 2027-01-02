@@ -24,12 +24,14 @@ class AccountLanguageTest {
     }
 
     @Test
-    fun languagesAreNamedInTheAppsLanguageWhateverThePhonesIs() {
+    fun languagesAreNamedInTheAppsLanguage() {
         val phone: Locale = Locale.getDefault()
-        Locale.setDefault(Locale.US)
         try {
+            Locale.setDefault(Locale.US)
+            assertEquals("French", AccountLanguage.name("fr"))
+            // The app is not translated in Japanese: its words are French.
+            Locale.setDefault(Locale.JAPAN)
             assertEquals("Français", AccountLanguage.name("fr"))
-            assertTrue(AccountLanguage.all().contains(AccountLanguage("en", "Anglais")))
         } finally {
             Locale.setDefault(phone)
         }

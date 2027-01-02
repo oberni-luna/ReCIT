@@ -4,9 +4,6 @@ package studio.lunabee.nouveaurecit.data.creation
  * `EditionWork` (iOS feature 0049): a work an edition is an edition of, as inventaire.io holds it — its
  * title and authors. One the edition had when the form opened, one picked from the search, or one just
  * created. What the form changes about it is a [WorkEdit].
- *
- * Its authors can be changed only when it is one of inventaire.io's own (`inv:`): a Wikidata work's are
- * edited on Wikidata, through an account this app does not hold.
  */
 data class EditionWork(
     val uri: String,
@@ -18,8 +15,6 @@ data class EditionWork(
     /** The language of the label shown as its title: the one a new title is written in. */
     val titleLanguage: String? = null,
 ) {
-    val isEditable: Boolean get() = uri.startsWith("inv:")
-
     /** The work as a row draws it: its title, and its authors on the line under it. */
     val candidate: WorkCandidate
         get() = WorkCandidate(

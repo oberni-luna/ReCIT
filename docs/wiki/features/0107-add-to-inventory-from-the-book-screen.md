@@ -1,7 +1,7 @@
 # Adding a book to my inventory from the book screen
 
 Closed on 2026-12-20, task [#196](https://github.com/oberni-luna/ReCIT/issues/196), PR #198. iOS only;
-the Android port is another task.
+the Android port is [0117](0117-android-add-to-inventory-from-the-book-screen.md).
 
 When neither I nor anyone I know has a book's edition, the Fiche livre shows a large primary button,
 « Ajouter à l'inventaire ». It sits under the summary and authors card. Before this, the only way to add the

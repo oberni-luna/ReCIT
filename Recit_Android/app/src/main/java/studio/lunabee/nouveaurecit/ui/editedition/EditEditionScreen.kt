@@ -27,6 +27,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import studio.lunabee.nouveaurecit.R
 import studio.lunabee.nouveaurecit.data.creation.EditionEdit
 import studio.lunabee.nouveaurecit.data.creation.EditionProperty
+import studio.lunabee.nouveaurecit.data.creation.EntityEdit
 import studio.lunabee.nouveaurecit.data.creation.EntitySearchHit
 import studio.lunabee.nouveaurecit.data.creation.WorkCandidate
 import studio.lunabee.nouveaurecit.data.creation.WorkEdit
@@ -146,6 +147,7 @@ fun EditEditionScreen(destination: Destination.EditEdition, navigator: Navigator
                 pop = viewModel::pop,
                 actions = help,
                 onOpenEntity = viewModel::openEntity,
+                wikidataOnly = EntityEdit.linksWikidataOnly(entity.uri),
             )
         }
     }

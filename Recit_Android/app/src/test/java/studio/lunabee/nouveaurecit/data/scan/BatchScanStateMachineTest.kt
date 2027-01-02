@@ -397,4 +397,45 @@ class BatchScanStateMachineTest {
         assertEquals(BatchScanState.LookingUp(firstCode), machine.state)
         assertEquals(0, machine.addedBookCount)
     }
+
+    @Test
+    fun aRetryLooksTheSameCodeUpAgain() {
+        val machine: BatchScanStateMachine = makeMachine()
+        machine.apply(BatchScanEvent.CodeSeen(firstCode))
+        machine.apply(BatchScanEvent.LookupFailed(firstCode, isForNow = true))
+        assertEquals(BatchScanState.NotFound(firstCode, isForNow = true), machine.state)
+
+        assertTrue(machine.apply(BatchScanEvent.Retried(firstCode)))
+        assertEquals(BatchScanState.LookingUp(firstCode), machine.state)
+    }
+
+    @Test
+    fun aRetryIsRefusedForAnotherCodeAndForAnUnknownEdition() {
+        val machine: BatchScanStateMachine = makeMachine()
+        machine.apply(BatchScanEvent.CodeSeen(firstCode))
+        machine.apply(BatchScanEvent.LookupFailed(firstCode, isForNow = true))
+        assertFalse(machine.apply(BatchScanEvent.Retried(secondCode)))
+
+        machine.apply(BatchScanEvent.CodeSeen(secondCode))
+        machine.apply(BatchScanEvent.LookupFailed(secondCode))
+        assertFalse(machine.apply(BatchScanEvent.Retried(secondCode)))
+        assertEquals(BatchScanState.NotFound(secondCode), machine.state)
+    }
+
+    @Test
+    fun aRetryIsRefusedFromEveryOtherState() {
+        val machine: BatchScanStateMachine = makeMachine()
+        assertFalse(machine.apply(BatchScanEvent.Retried(firstCode)))
+        listOf(
+            BatchScanEvent.CodeSeen(firstCode),
+            BatchScanEvent.LookupResolved(book(firstCode)),
+            BatchScanEvent.AddStarted,
+            BatchScanEvent.AddFinished,
+        ).forEach { event ->
+            assertTrue(machine.apply(event))
+            val reached: BatchScanState = machine.state
+            assertFalse(machine.apply(BatchScanEvent.Retried(firstCode)))
+            assertEquals(reached, machine.state)
+        }
+    }
 }

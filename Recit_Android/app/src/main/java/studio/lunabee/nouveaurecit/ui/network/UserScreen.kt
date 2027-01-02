@@ -30,12 +30,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import studio.lunabee.nouveaurecit.R
 import studio.lunabee.nouveaurecit.data.db.UserEntity
 import studio.lunabee.nouveaurecit.data.model.UserRelation
+import studio.lunabee.nouveaurecit.data.report.ReportMailDraft
 import studio.lunabee.nouveaurecit.designsystem.ConfirmDialog
 import studio.lunabee.nouveaurecit.designsystem.PrimaryButton
 import studio.lunabee.nouveaurecit.designsystem.RecitTheme
 import studio.lunabee.nouveaurecit.designsystem.SecondaryButton
 import studio.lunabee.nouveaurecit.designsystem.Spacing
 import studio.lunabee.nouveaurecit.ui.common.RecitTopBar
+import studio.lunabee.nouveaurecit.ui.common.ReportMenuItem
 import studio.lunabee.nouveaurecit.ui.common.ShareLinkMenuItem
 import studio.lunabee.nouveaurecit.ui.common.recitViewModel
 import studio.lunabee.nouveaurecit.ui.navigation.CoversTabs
@@ -54,6 +56,7 @@ fun UserScreen(destination: Destination.User, navigator: Navigator) {
     val viewModel: UserViewModel = recitViewModel(key = destination.id) { UserViewModel(it, destination.id) }
     val user: UserEntity? by viewModel.user.collectAsStateWithLifecycle()
     val myUserId: String? by viewModel.myUserId.collectAsStateWithLifecycle()
+    val myUsername: String? by viewModel.myUsername.collectAsStateWithLifecycle()
     var isConfirmingRemoval: Boolean by rememberSaveable { mutableStateOf(false) }
     var isConfirmingRequest: Boolean by rememberSaveable { mutableStateOf(false) }
 
@@ -85,6 +88,11 @@ fun UserScreen(destination: Destination.User, navigator: Navigator) {
                         UserMenu(
                             user = current,
                             onRemove = { isConfirmingRemoval = true }.takeIf { !isMe && current.relation == UserRelation.Friend },
+                            report = ReportMailDraft(
+                                reportedUsername = current.username,
+                                reportedUserId = current.id,
+                                reporterUsername = myUsername,
+                            ).takeIf { !isMe },
                         )
                     }
                 },
@@ -116,15 +124,17 @@ fun UserScreen(destination: Destination.User, navigator: Navigator) {
             onDismiss = { isConfirmingRequest = false },
         )
     }
+
+    if (current != null) InvitationSheetPresenter(current, viewModel)
 }
 
 /**
- * « Partager » for any reader, me included; « Retirer du réseau » for a friend, when [onRemove] is given. No « … » at
- * all when it would hold neither.
+ * « Partager » for any reader, me included; « Retirer du réseau » for a friend, when [onRemove] is given;
+ * « Signalement » for anyone but me, when [report] is given. No « … » at all when it would hold none of them.
  */
 @Composable
-private fun UserMenu(user: UserEntity, onRemove: (() -> Unit)?) {
-    if (DeepLink.User(user.username).url == null && onRemove == null) return
+private fun UserMenu(user: UserEntity, onRemove: (() -> Unit)?, report: ReportMailDraft?) {
+    if (DeepLink.User(user.username).url == null && onRemove == null && report == null) return
     var expanded: Boolean by rememberSaveable { mutableStateOf(false) }
     Box {
         IconButton(onClick = { expanded = true }) {
@@ -148,6 +158,7 @@ private fun UserMenu(user: UserEntity, onRemove: (() -> Unit)?) {
                     },
                 )
             }
+            if (report != null) ReportMenuItem(report, onClick = { expanded = false })
         }
     }
 }

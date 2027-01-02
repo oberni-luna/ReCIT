@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -18,11 +19,14 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import studio.lunabee.nouveaurecit.AppContainer
 import studio.lunabee.nouveaurecit.data.book.WorkEditionResolver
+import studio.lunabee.nouveaurecit.data.book.goneEditions
 import studio.lunabee.nouveaurecit.data.db.AuthorEntity
 import studio.lunabee.nouveaurecit.data.db.EditionEntity
 import studio.lunabee.nouveaurecit.data.db.EditionWithWorks
 import studio.lunabee.nouveaurecit.data.db.ItemRow
 import studio.lunabee.nouveaurecit.data.db.WorkEntity
+import studio.lunabee.nouveaurecit.data.inventory.BookAdditionButton
+import studio.lunabee.nouveaurecit.data.inventory.BookAdditionRule
 import studio.lunabee.nouveaurecit.data.inventory.InventoryItemTextAttribute
 import studio.lunabee.nouveaurecit.data.lists.BookListEntry
 import studio.lunabee.nouveaurecit.data.lists.NetworkListOwner
@@ -34,6 +38,7 @@ import studio.lunabee.nouveaurecit.network.NetworkError
 import studio.lunabee.nouveaurecit.ui.lists.ListRowFeed
 import studio.lunabee.nouveaurecit.ui.lists.ListsPresentation
 import studio.lunabee.nouveaurecit.ui.navigation.BookAnchor
+import studio.lunabee.nouveaurecit.ui.navigation.DeepLink
 
 /** What the book screen shows: the [BookPhase] decides the frame, the rest fills it. */
 data class BookUiState(
@@ -44,12 +49,20 @@ data class BookUiState(
     val worksWithOtherEditions: List<WorkEntity> = emptyList(),
     val myItem: ItemRow? = null,
     val othersItems: List<ItemRow> = emptyList(),
+    /** « Ajouter à l'inventaire », for an edition nobody in the store has. */
+    val addition: BookAdditionButton = BookAdditionButton.Absent,
     val summary: SummaryState = SummaryState.Loading,
     val myShelves: List<MembershipEntry> = emptyList(),
     val myLists: List<MembershipEntry> = emptyList(),
     /** « Dans les listes »: mine and my friends' lists of works holding the book, the most recently changed first. */
     val inLists: List<BookListRow> = emptyList(),
+    val myUsername: String? = null,
+    /** My copy to lend, which the book's link names. */
+    val borrowableItemId: String? = null,
 ) {
+    /** The edition's link, for « Partager » and its QR code alike: it says it comes from me. */
+    val link: DeepLink? get() = edition?.let { DeepLink.entity(it.uri, sender = myUsername, copyId = borrowableItemId) }
+
     /** Listes hold works: an edition behind several works offers no list menu at all. */
     val singleWorkUri: String? get() = works.singleOrNull()?.uri
 
@@ -100,6 +113,7 @@ class BookViewModel(
     private val phase: MutableStateFlow<BookPhase> = MutableStateFlow(BookPhase.Loading)
     private val worksWithOtherEditionUris: MutableStateFlow<List<String>> = MutableStateFlow(emptyList())
     private val summaryLoading: MutableStateFlow<Boolean> = MutableStateFlow(true)
+    private var loading: Job? = null
     private val backgroundScope: CoroutineScope get() = container.applicationScope
 
     /** The header while [BookAnchor.BestEditionOfWork] resolves: the search result's title and cover. */
@@ -163,35 +177,59 @@ class BookViewModel(
 
     private val membership: Flow<Pair<List<MembershipEntry>, List<MembershipEntry>>> = combine(actions.myShelves, actions.myLists) { s, l -> s to l }
 
-    private val content: Flow<BookUiState> = combine(editionWithWorks, authors, actions.ownership, summary, membership) { edition, authorList, owned, summaryState, (shelfEntries, listEntries) ->
+    /**
+     * The copies, with what « Ajouter à l'inventaire » reads beside them: whether my inventory is read, and the editions
+     * being added. The copies are queried again whenever those change: an add that ends is only seen with the copy it
+     * left in the store, so the button goes from its spinner without showing its label again.
+     */
+    private val copies: Flow<Triple<EditionOwnership, Boolean, Set<String>>> = actions.editionsBeingAdded.flatMapLatest { beingAdded ->
+        combine(actions.ownership, actions.isInventoryRead) { owned, isInventoryRead -> Triple(owned, isInventoryRead, beingAdded) }
+    }
+
+    private val content: Flow<BookUiState> = combine(editionWithWorks, authors, copies, summary, membership) { edition, authorList, (owned, isInventoryRead, beingAdded), summaryState, (shelfEntries, listEntries) ->
         BookUiState(
             edition = edition?.edition,
             works = edition?.works.orEmpty(),
             authors = authorList,
             myItem = owned.mine,
             othersItems = owned.others,
+            borrowableItemId = owned.borrowable?.id,
+            addition = BookAdditionRule(
+                areCopiesRead = edition != null && owned.editionUri == edition.edition.uri,
+                isInventoryRead = isInventoryRead,
+                ownsCopy = owned.mine != null,
+                isHeldByOthers = owned.others.isNotEmpty(),
+                isBeingAdded = owned.editionUri in beingAdded,
+            ).button,
             summary = summaryState,
             myShelves = shelfEntries,
             myLists = listEntries,
         )
     }
 
-    val state: StateFlow<BookUiState> = combine(phase, content, worksWithOtherEditionUris, inLists) { currentPhase, current, otherUris, lists ->
+    val state: StateFlow<BookUiState> = combine(
+        phase,
+        content,
+        worksWithOtherEditionUris,
+        inLists,
+        container.users.myUsername,
+    ) { currentPhase, current, otherUris, lists, username ->
         current.copy(
             phase = currentPhase,
             worksWithOtherEditions = current.works.filter { it.uri in otherUris }.sortedBy { it.title },
             inLists = lists,
+            myUsername = username,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), BookUiState())
 
     init {
         load()
+        viewModelScope.launch { editionUri.goneEditions(container.entities::observeEdition).collect(::reloadGone) }
     }
 
     /** `load(entityModel:modelContext:)`, re-run by « Réessayer ». */
     fun load() {
-        viewModelScope.launch {
-            phase.value = BookPhase.Loading
+        startLoading {
             when (anchor) {
                 is BookAnchor.BestEditionOfWork -> resolveBestEdition(anchor.uri)
                 is BookAnchor.Edition -> loadEdition(anchor.uri)
@@ -200,6 +238,28 @@ class BookViewModel(
                     if (uri == null) phase.value = BookPhase.NoResult else loadEdition(uri)
                 }
             }
+        }
+    }
+
+    /**
+     * The edition on screen left the store: merged into another from « Éditions », further up the back stack. A copy
+     * already points at the one kept; otherwise inventaire.io redirects [uri] to it. Deleting the account empties the
+     * store too, and nothing is written back into it then.
+     */
+    private fun reloadGone(uri: String) {
+        if (container.users.myUserId.value == null) return
+        startLoading {
+            val copyEditionUri: String? = (anchor as? BookAnchor.Item)?.let { container.database.inventoryDao().get(it.itemId)?.editionUri }
+            loadEdition(copyEditionUri ?: uri)
+        }
+    }
+
+    /** One load at a time: an older one still waiting for its answer would bring back an edition merged meanwhile. */
+    private fun startLoading(block: suspend () -> Unit) {
+        loading?.cancel()
+        loading = viewModelScope.launch {
+            phase.value = BookPhase.Loading
+            block()
         }
     }
 

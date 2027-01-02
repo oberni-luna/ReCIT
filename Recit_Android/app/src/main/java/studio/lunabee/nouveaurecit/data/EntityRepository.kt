@@ -1,6 +1,7 @@
 package studio.lunabee.nouveaurecit.data
 
 import kotlinx.coroutines.flow.Flow
+import studio.lunabee.nouveaurecit.data.book.EditionsFreshness
 import studio.lunabee.nouveaurecit.data.creation.EditionEdit
 import studio.lunabee.nouveaurecit.data.creation.EditionPropertyCatalogue
 import studio.lunabee.nouveaurecit.data.creation.EditionStoreUpdate
@@ -14,12 +15,16 @@ import studio.lunabee.nouveaurecit.data.db.WorkAuthorCrossRef
 import studio.lunabee.nouveaurecit.data.db.WorkEntity
 import studio.lunabee.nouveaurecit.data.db.WpExtractEntity
 import studio.lunabee.nouveaurecit.data.model.Merges
+import studio.lunabee.nouveaurecit.data.model.displayName
 import studio.lunabee.nouveaurecit.network.ApiService
+import studio.lunabee.nouveaurecit.network.NetworkError
 import studio.lunabee.nouveaurecit.network.dto.AuthorWorksDto
+import studio.lunabee.nouveaurecit.network.dto.EditableEditionsDto
 import studio.lunabee.nouveaurecit.network.dto.EntityResultDto
 import studio.lunabee.nouveaurecit.network.dto.EntityResultsDto
 import studio.lunabee.nouveaurecit.network.dto.ExtractDto
 import studio.lunabee.nouveaurecit.network.dto.SummariesDto
+import studio.lunabee.nouveaurecit.network.dto.SummaryDto
 import studio.lunabee.nouveaurecit.network.dto.WikidataProperty
 import studio.lunabee.nouveaurecit.network.dto.WorkEditionsDto
 
@@ -49,7 +54,7 @@ class EntityRepository(
             val query: MutableList<Pair<String, String>> = mutableListOf(
                 "uris" to batch.joinToString("|"),
                 "attributes" to "info|labels|descriptions|claims|image",
-                "lang" to "fr",
+                "lang" to ContentLanguage.preferred,
             )
             if (autocreate) query += "autocreate" to "true"
             api.get<EntityResultsDto>("/api/entities/by-uris", *query.toTypedArray()).entities.values
@@ -140,39 +145,110 @@ class EntityRepository(
     }
 
     /**
-     * The editions of a work the store does not hold yet, 50 at a time, each batch written as it lands —
-     * so « Éditions » fills as it goes rather than after the last of 7 742 (iOS feature 0058). An edition
-     * is linked to this work only: asking for the other works of every edition would multiply the calls,
-     * and links are only ever added.
+     * The editions of a work, 50 at a time, each batch written as it lands — so « Éditions » fills as it goes rather
+     * than after the last of 7 742 (iOS feature 0058). Those the work does not list yet come first; those it lists are
+     * read again once a day only ([EditionsFreshness]). One inventaire.io no longer names is detached from the work,
+     * not deleted: copies and lists may still point at it. A failed call keeps the batches before it.
+     *
+     * An edition that leaves the store meanwhile, merged into another, is not brought back by an answer asked before.
      */
-    suspend fun syncWorkEditions(workUri: String) {
+    suspend fun syncWorkEditions(workUri: String, now: Long = System.currentTimeMillis()) {
         val uris: List<String> = editionUris(workUri)
+        val isStale: Boolean = EditionsFreshness.isStale(dao.work(workUri)?.editionsRefreshedAt, now)
+        val listedHere: Set<String> = dao.editionsOfWork(workUri).map { it.uri }.toSet()
+        val (listed: List<String>, missing: List<String>) = uris.partition { it in listedHere }
+        // Held through a copy or another work: shown at once, read again below.
         // Chunked: SQLite before 3.32 takes 999 arguments at most, and a work can have thousands of editions.
-        val held: Set<String> = uris.chunked(500).flatMap { dao.editions(it) }.map { it.uri }.toSet()
-        linkEditionsTo(workUri, held)
-        uris.filter { it !in held }.chunked(50).forEach { batch ->
-            fetchEntities(batch).forEach { dto -> upsertEdition(dto, listOf(workUri)) }
+        val heldElsewhere: List<String> = missing.chunked(500).flatMap { batch ->
+            dao.editions(batch).map { it.uri }.also { linkEditionsTo(workUri, it) }
         }
+        val heldAtStart: Set<String> = listedHere + heldElsewhere
+
+        val known: MutableSet<String> = uris.toMutableSet()
+        (if (isStale) missing + listed else missing).chunked(50).forEach { batch ->
+            val dtos: List<EntityResultDto> = fetchEntities(batch).distinctBy { it.uri }
+            upsertEditionsOf(workUri, dtos, heldAtStart)
+            known += dtos.map { it.uri }
+        }
+
+        (listedHere - known).chunked(500).forEach { batch -> dao.unlinkWorkEditions(workUri, batch) }
+        namePublishersAndCollections(workUri)
+        if (isStale) dao.setEditionsRefreshedAt(workUri, now)
+    }
+
+    /**
+     * Every work an edition names is linked, without fetching the ones the store lacks: that would multiply the calls,
+     * and the links alone tell an edition of one work from one that gathers several. One of [heldAtStart] the store no
+     * longer holds is skipped.
+     */
+    private suspend fun upsertEditionsOf(workUri: String, dtos: List<EntityResultDto>, heldAtStart: Set<String>) {
+        val held: Map<String, EditionEntity> = dao.editions(dtos.map { it.uri }).associateBy { it.uri }
+        val current: List<EntityResultDto> = dtos.filter { it.uri in held || it.uri !in heldAtStart }
+        dao.upsertEditions(current.map { Merges.edition(held[it.uri], it) })
+        dao.linkEditionWorks(
+            current.flatMap { dto ->
+                (dto.claimStrings(WikidataProperty.EDITION_OF) + workUri).distinct().map { EditionWorkCrossRef(dto.uri, it) }
+            },
+        )
+    }
+
+    /** The publishers' and collections' names the work's editions lack. One that does not come is asked for next time. */
+    private suspend fun namePublishersAndCollections(workUri: String) {
+        val unnamed: List<String> = dao.editionsOfWork(workUri)
+            .flatMap { listOfNotNull(it.publisherUri.takeIf { _ -> it.publisherName == null }, it.collectionUri.takeIf { _ -> it.collectionName == null }) }
+            .distinct()
+        if (unnamed.isEmpty()) return
+        val names: Map<String, String> = unnamed.chunked(50).map { fetchNames(it) }.fold(emptyMap()) { all, batch -> all + batch }
+        val named: List<EditionEntity> = dao.editionsOfWork(workUri).mapNotNull { edition ->
+            edition.copy(
+                publisherName = edition.publisherName ?: names[edition.publisherUri],
+                collectionName = edition.collectionName ?: names[edition.collectionUri],
+            ).takeIf { it != edition }
+        }
+        if (named.isNotEmpty()) dao.upsertEditions(named)
+    }
+
+    /** By the uri asked, which may redirect to the entity that answers. */
+    private suspend fun fetchNames(uris: List<String>): Map<String, String> {
+        val response: EditableEditionsDto = try {
+            api.get(
+                "/api/entities/by-uris",
+                "uris" to uris.joinToString("|"),
+                "attributes" to "info|labels|claims",
+                "lang" to ContentLanguage.preferred,
+            )
+        } catch (_: NetworkError) {
+            return emptyMap()
+        }
+        val names: Map<String, String> = response.entities.values.mapNotNull { dto -> dto.displayName?.let { dto.uri to it } }.toMap()
+        return uris.mapNotNull { uri -> names[response.redirects?.get(uri) ?: uri]?.let { uri to it } }.toMap()
     }
 
     private suspend fun linkEditionsTo(workUri: String, editionUris: Collection<String>) {
         dao.linkEditionWorks(editionUris.map { EditionWorkCrossRef(it, workUri) })
     }
 
-    /** The Wikipedia extract: the French summary when inventaire.io has one, else the frwiki page. */
+    /**
+     * The Wikipedia extract, in the phone's language, French otherwise (iOS feature 0063). For each language, the
+     * summary inventaire.io has first, then the Wikipedia article. One already stored is never fetched again.
+     */
     suspend fun syncExtract(uri: String) {
         if (dao.extract(uri)?.content?.isNotEmpty() == true) return
-        val summaries: SummariesDto = runCatching {
-            api.get<SummariesDto>("/api/data/summaries", "uri" to uri, "langs" to "fr", "refresh" to "false")
-        }.getOrNull() ?: return
-        val summary = summaries.summaries.firstOrNull { it.key == WikidataProperty.SUMMARY && it.lang == "fr" }
-        val extract: ExtractDto? = if (summary != null) {
-            ExtractDto(summary.text.orEmpty(), summary.link.orEmpty())
-        } else {
-            val title: String = summaries.summaries.firstOrNull { it.key == "frwiki" }?.sitelink?.title ?: return
-            runCatching { api.get<ExtractDto>("/api/data/wp-extract", "lang" to "fr", "title" to title) }.getOrNull()
+        val extract: ExtractDto = fetchExtract(uri) ?: return
+        dao.upsertExtract(WpExtractEntity(uri, extract.extract, extract.url))
+    }
+
+    private suspend fun fetchExtract(uri: String): ExtractDto? {
+        val languages: List<String> = listOf(ContentLanguage.preferred, "fr").distinct()
+        val summaries: List<SummaryDto> = runCatching {
+            api.get<SummariesDto>("/api/data/summaries", "uri" to uri, "langs" to languages.joinToString("|"), "refresh" to "false")
+        }.getOrNull()?.summaries ?: return null
+        return languages.firstNotNullOfOrNull { language ->
+            val summary: SummaryDto? = summaries.firstOrNull { it.key == WikidataProperty.SUMMARY && it.lang == language }
+            if (summary != null) return@firstNotNullOfOrNull ExtractDto(summary.text.orEmpty(), summary.link.orEmpty())
+            val title: String = summaries.firstOrNull { it.key == "${language}wiki" }?.sitelink?.title ?: return@firstNotNullOfOrNull null
+            runCatching { api.get<ExtractDto>("/api/data/wp-extract", "lang" to language, "title" to title) }.getOrNull()
         }
-        if (extract != null) dao.upsertExtract(WpExtractEntity(uri, extract.extract, extract.url))
     }
 
     suspend fun setPreferredEdition(workUri: String, editionUri: String) = dao.setPreferredEdition(workUri, editionUri)
@@ -246,7 +322,7 @@ class EntityRepository(
                 "/api/entities/by-uris",
                 "uris" to batch.joinToString("|"),
                 "attributes" to "info|labels|claims|image",
-                "lang" to "fr",
+                "lang" to ContentLanguage.preferred,
             )
             response.entities.forEach { (key, value) -> result.putIfAbsent(key, value) }
         }

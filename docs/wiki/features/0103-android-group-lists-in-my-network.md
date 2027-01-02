@@ -23,7 +23,8 @@ members of my groups ([0046](0046-android-groups.md)). #185, the Activité tab o
 - **At launch.** Groups are held in memory, not in Room: a group member's list already stored shows once the
   groups have synced, a few seconds in. Friends' lists show at once, as before.
 - **Recherche and the Fiche livre unchanged.** Android's Recherche has no lists section (iOS 0098 not ported);
-  « Dans les listes » on the Fiche livre keeps my lists and my friends'.
+  « Dans les listes » on the Fiche livre keeps my lists and my friends'. Since
+  [0124](0124-android-lists-friends-and-groups-in-search.md), Recherche has a lists section, without my groups' lists.
 
 ## Technical surface
 

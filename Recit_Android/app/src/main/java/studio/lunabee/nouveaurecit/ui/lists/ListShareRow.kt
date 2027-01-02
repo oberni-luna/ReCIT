@@ -13,9 +13,9 @@ import studio.lunabee.nouveaurecit.ui.common.ListCard
 import studio.lunabee.nouveaurecit.ui.common.shareLink
 
 /**
- * iOS `ListShareRow`: « Partager » on the selected element, under « Déplacer dans une autre liste » — [url] opens the
- * list on this element, [subject] is the element's title. The screen leaves it out on a list visible to its creator
- * alone, and for an element the server has not created yet.
+ * iOS `ListShareRow`: « Partager » on the selected element, under « Déplacer dans une autre liste » — [url] opens its
+ * book, or in a list of authors the list on this element ([elementLink]); [subject] is the element's title. The screen
+ * leaves it out on a list visible to its creator alone, and for an element the server has not created yet.
  */
 @Composable
 internal fun ListShareRow(url: String, subject: String) {

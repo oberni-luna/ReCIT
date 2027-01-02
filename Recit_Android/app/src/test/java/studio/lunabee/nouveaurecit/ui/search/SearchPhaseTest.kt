@@ -1,7 +1,9 @@
 package studio.lunabee.nouveaurecit.ui.search
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import studio.lunabee.nouveaurecit.data.SearchResult
 
@@ -83,5 +85,15 @@ class SearchPhaseTest {
         assertNull(RemoteSearchState.Loaded(listOf(result)).sign)
         assertEquals(listOf(result), RemoteSearchState.Loaded(listOf(result)).results)
         assertEquals(emptyList<SearchResult>(), RemoteSearchState.Failed.results)
+    }
+
+    @Test
+    fun anEditionIsOfferedOnlyOnceInventaireAnswered() {
+        val result = SearchResult("1", SearchResult.Type.Works, "wd:Q1", "Germinal", null, null, 1.0)
+        assertTrue(RemoteSearchState.Loaded(listOf(result)).hasAnswered)
+        assertTrue(RemoteSearchState.Loaded(emptyList()).hasAnswered)
+        assertFalse(RemoteSearchState.Idle.hasAnswered)
+        assertFalse(RemoteSearchState.Loading.hasAnswered)
+        assertFalse(RemoteSearchState.Failed.hasAnswered)
     }
 }

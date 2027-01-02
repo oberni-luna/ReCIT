@@ -1,6 +1,7 @@
 package studio.lunabee.nouveaurecit.ui.inventory
 
 import studio.lunabee.nouveaurecit.data.SyncStatus
+import studio.lunabee.nouveaurecit.data.db.UserEntity
 import kotlin.math.roundToInt
 
 /** `InventoryFirstSyncState` (feature 0027): where a user's first inventory sync stands. */
@@ -25,5 +26,9 @@ sealed interface FirstSyncState {
             progress != null -> Running(progress)
             else -> Waiting
         }
+
+        /** [user]'s, among everyone's [progress]; a reader the store does not hold has no sync to wait for. */
+        fun of(user: UserEntity?, progress: Map<String, SyncStatus.Progress>): FirstSyncState =
+            if (user == null) Synced else from(user.lastInventorySync, progress[user.id])
     }
 }

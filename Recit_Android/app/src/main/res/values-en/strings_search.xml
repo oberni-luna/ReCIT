@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- English values of values/strings_search.xml, from ReCIT_iOS/Localizable.xcstrings. -->
+<resources>
+    <string name="search_section_lists">Lists</string>
+    <string name="search_section_friends">Friends</string>
+    <string name="search_section_groups">Groups</string>
+    <string name="search_results_add_edition">Add an edition</string>
+</resources>

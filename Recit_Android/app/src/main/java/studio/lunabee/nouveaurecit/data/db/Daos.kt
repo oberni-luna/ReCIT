@@ -40,6 +40,9 @@ interface UserDao {
     @Query("SELECT * FROM users")
     suspend fun all(): List<UserEntity>
 
+    @Query("SELECT * FROM users")
+    fun observeAll(): Flow<List<UserEntity>>
+
     @Upsert
     suspend fun upsert(users: List<UserEntity>)
 
@@ -70,6 +73,9 @@ interface EntityDao {
 
     @Query("SELECT e.* FROM editions e INNER JOIN edition_works ew ON ew.editionUri = e.uri WHERE ew.workUri = :workUri")
     fun observeEditionsOfWork(workUri: String): Flow<List<EditionEntity>>
+
+    @Query("SELECT e.* FROM editions e INNER JOIN edition_works ew ON ew.editionUri = e.uri WHERE ew.workUri = :workUri")
+    suspend fun editionsOfWork(workUri: String): List<EditionEntity>
 
     @Query("SELECT workUri FROM edition_works WHERE editionUri = :editionUri")
     suspend fun workUris(editionUri: String): List<String>
@@ -133,12 +139,41 @@ interface EntityDao {
     @Query("DELETE FROM edition_works WHERE editionUri = :editionUri AND workUri IN (:workUris)")
     suspend fun unlinkEditionWorks(editionUri: String, workUris: List<String>)
 
+    /** A work relieved of the editions inventaire.io no longer lists under it. */
+    @Query("DELETE FROM edition_works WHERE workUri = :workUri AND editionUri IN (:editionUris)")
+    suspend fun unlinkWorkEditions(workUri: String, editionUris: List<String>)
+
+    /** The works of [goneUri], added to those of [keptUri] it was merged into. */
+    @Query("INSERT OR IGNORE INTO edition_works (editionUri, workUri) SELECT :keptUri, workUri FROM edition_works WHERE editionUri = :goneUri")
+    suspend fun copyEditionWorks(goneUri: String, keptUri: String)
+
+    @Query("DELETE FROM edition_works WHERE editionUri = :editionUri")
+    suspend fun deleteWorksOfEdition(editionUri: String)
+
+    @Query("DELETE FROM editions WHERE uri = :uri")
+    suspend fun deleteEdition(uri: String)
+
     /** A work relieved of authors it no longer names (« Modifier l'œuvre »). */
     @Query("DELETE FROM work_authors WHERE workUri = :workUri AND authorUri IN (:authorUris)")
     suspend fun unlinkWorkAuthors(workUri: String, authorUris: List<String>)
 
     @Query("UPDATE works SET preferredEditionUri = :editionUri WHERE uri = :workUri")
     suspend fun setPreferredEdition(workUri: String, editionUri: String)
+
+    @Query("UPDATE works SET preferredEditionUri = :keptUri WHERE preferredEditionUri = :goneUri")
+    suspend fun replacePreferredEdition(goneUri: String, keptUri: String)
+
+    @Query("UPDATE works SET dismissedDuplicatesSignature = :signature WHERE uri = :workUri")
+    suspend fun setDismissedDuplicates(workUri: String, signature: String)
+
+    @Query("UPDATE works SET editionsRefreshedAt = :at WHERE uri = :workUri")
+    suspend fun setEditionsRefreshedAt(workUri: String, at: Long)
+
+    @Query("SELECT mergeReportsRefreshedAt FROM works WHERE uri = :workUri")
+    suspend fun mergeReportsRefreshedAt(workUri: String): Long?
+
+    @Query("UPDATE works SET mergeReportsRefreshedAt = :at WHERE uri = :workUri")
+    suspend fun setMergeReportsRefreshedAt(workUri: String, at: Long)
 
     @Query("SELECT * FROM wp_extracts WHERE uri = :uri")
     fun observeExtract(uri: String): Flow<WpExtractEntity?>
@@ -211,6 +246,10 @@ interface InventoryDao {
 
     @Upsert
     suspend fun upsert(items: List<InventoryItemEntity>)
+
+    /** The copies of an edition merged into another, filed under the one kept. */
+    @Query("UPDATE inventory_items SET editionUri = :keptUri WHERE editionUri = :goneUri")
+    suspend fun moveToEdition(goneUri: String, keptUri: String)
 
     @Query("UPDATE inventory_items SET transactionType = :transaction WHERE id = :id")
     suspend fun setTransaction(id: String, transaction: String)
@@ -359,4 +398,34 @@ interface ListDao {
     /** How many of the store's lists are mine — the account-deletion summary, the line under my name. */
     @Query("SELECT COUNT(*) FROM lists WHERE creatorId IS NULL OR creatorId = :myId")
     fun observeMyCount(myId: String?): Flow<Int>
+}
+
+@Dao
+interface TransactionDao {
+    @Transaction
+    @Query("SELECT * FROM transactions")
+    fun observeAll(): Flow<List<TransactionRow>>
+
+    @Transaction
+    @Query("SELECT * FROM transactions WHERE id = :id")
+    fun observe(id: String): Flow<TransactionRow?>
+
+    @Query("SELECT * FROM transactions WHERE id = :id")
+    suspend fun get(id: String): TransactionEntity?
+
+    @Query("SELECT * FROM transaction_messages WHERE transactionId = :transactionId")
+    suspend fun messages(transactionId: String): List<TransactionMessageEntity>
+
+    @Upsert
+    suspend fun upsert(transactions: List<TransactionEntity>)
+
+    @Upsert
+    suspend fun upsertMessages(messages: List<TransactionMessageEntity>)
+
+    @Query("DELETE FROM transaction_messages WHERE id IN (:ids)")
+    suspend fun deleteMessages(ids: List<String>)
+
+    /** The messages go with their Échange. */
+    @Query("DELETE FROM transactions")
+    suspend fun deleteAll()
 }

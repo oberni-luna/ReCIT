@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Réseau › Groupes (feature 0046, the Android port of iOS features 0028 and 0033). English values of
+  ReCIT_iOS/Localizable.xcstrings, keys with '.' turned into '_'.
+-->
+<resources>
+    <!-- The segmented control of the Réseau tab -->
+    <string name="network_segment_friends">Friends</string>
+    <string name="network_segment_groups">Groups</string>
+
+    <!-- The Groupes segment -->
+    <string name="groups_invitations">Invitations</string>
+    <string name="groups_requests_sent">Requests sent</string>
+    <string name="groups_create">Create a group</string>
+    <string name="groups_load_failed">Your groups could not be loaded. Pull to try again.</string>
+    <string name="groups_invited_by">Invited by %1$s</string>
+    <plurals name="groups_members_count">
+        <item quantity="one">%1$d member</item>
+        <item quantity="other">%1$d members</item>
+    </plurals>
+    <plurals name="groups_requests_pending">
+        <item quantity="one">%1$d request to review</item>
+        <item quantity="other">%1$d requests to review</item>
+    </plurals>
+
+    <!-- Where I stand in a group -->
+    <string name="groups_role_admin">Admin</string>
+    <string name="groups_request_sent">Request sent</string>
+    <string name="groups_invitation_received">Invitation</string>
+    <string name="groups_invitation_sent">Invited</string>
+
+    <!-- A group's screen -->
+    <string name="groups_access_open">Open to all</string>
+    <string name="groups_access_on_request">On request</string>
+    <string name="groups_detail_load_failed">This group could not be loaded</string>
+    <string name="groups_detail_load_failed_message">Check your connection, then come back to it.</string>
+    <string name="groups_requests_to_review">Requests to review</string>
+    <string name="groups_members">Members</string>
+    <plurals name="groups_members_see_all">
+        <item quantity="one">See the member</item>
+        <item quantity="other">See the %1$d members</item>
+    </plurals>
+
+    <!-- The members, by role -->
+    <string name="groups_members_admins">Admins</string>
+    <string name="groups_members_members">Members</string>
+    <string name="groups_members_invited">Invitations sent</string>
+
+    <!-- What I can do from where I stand -->
+    <string name="groups_join">Join the group</string>
+    <string name="groups_join_note">This group is open to all: you will be a member at once.</string>
+    <string name="groups_request">Ask to join</string>
+    <string name="groups_request_note">An admin reviews every request. You’ll see the group’s books once yours is accepted.</string>
+    <string name="groups_request_awaiting">Request sent</string>
+    <string name="groups_request_cancel">Cancel the request</string>
+    <string name="groups_leave">Leave the group</string>
+    <string name="groups_leave_confirm">Leave “%1$s”?</string>
+    <string name="groups_leave_last_admin">You are the only admin: make another member an admin before leaving the group.</string>
+
+    <!-- Finding a group -->
+    <string name="groups_search_prompt">Group name</string>
+    <string name="groups_search_header">Groups</string>
+    <string name="groups_search_footer">Only the groups visible in the search appear here.</string>
+    <string name="groups_search_title">Find a group</string>
+    <string name="groups_search_explanation">Search a group by its name: a reading club, a neighbourhood, a building. Open it to join, or to ask to join.</string>
+    <string name="groups_search_no_results">No group found</string>
+    <string name="groups_search_no_results_message">No visible group matches “%1$s”.</string>
+
+    <!-- Running a group -->
+    <string name="groups_settings">Group settings</string>
+    <string name="groups_member_make_admin">Make admin</string>
+    <string name="groups_member_make_admin_confirm">Make %1$s an admin?</string>
+    <string name="groups_member_make_admin_message">An admin accepts requests, changes the settings and removes members. It cannot be undone from the app.</string>
+    <string name="groups_member_kick">Remove from the group</string>
+    <string name="groups_member_kick_confirm">Remove %1$s from the group?</string>
+    <string name="groups_member_kick_message">To come back, this person will have to ask or be invited again.</string>
+
+    <!-- Inviting friends -->
+    <string name="groups_invite">Invite friends</string>
+    <string name="groups_invite_action">Invite</string>
+    <string name="groups_invite_already_member">Member</string>
+    <string name="groups_invite_declined">Declined</string>
+    <string name="groups_invite_friends">Your friends</string>
+    <string name="groups_invite_footer">Any member can invite. The invitation appears in Network › Groups for the friend you invite.</string>
+    <string name="groups_invite_no_friends">No friend to invite</string>
+    <string name="groups_invite_no_friends_message">Invitations go to your friends. Add some from Network › Friends.</string>
+    <string name="groups_invite_prompt">Search your friends</string>
+
+    <!-- Creating a group, and its settings -->
+    <string name="groups_form_new">New group</string>
+    <string name="groups_form_name">Name</string>
+    <string name="groups_form_name_too_long">A group name is %1$d characters at most.</string>
+    <string name="groups_form_description">Description (optional)</string>
+    <string name="groups_form_access">Who can come in</string>
+    <string name="groups_form_searchable">Visible in the search</string>
+    <string name="groups_form_searchable_detail">Any inventaire.io reader can find the group.</string>
+    <string name="groups_form_open">Open to all</string>
+    <string name="groups_form_open_on">Anyone who asks comes in at once.</string>
+    <string name="groups_form_open_off">Off: every request waits for an admin.</string>
+    <string name="groups_form_create">Create the group</string>
+    <string name="groups_form_create_note">You will be its admin, and can invite your friends as soon as it exists.</string>
+    <string name="groups_form_create_failed">inventaire.io did not create the group. Check your connection and try again in a moment.</string>
+    <string name="groups_form_address">Address: inventaire.io/groups/%1$s</string>
+    <string name="groups_form_picture_add">Add a photo</string>
+    <string name="groups_form_picture_change">Change photo</string>
+    <string name="groups_form_picture_remove">Remove photo</string>
+</resources>

@@ -8,6 +8,9 @@ the iOS form ([0071](0071-a-request-names-what-it-asks-for.md)): no « Type » p
 The rest of the transactions is still not ported: the list, a transaction's screen, its messages, accepting,
 declining, returning. A request made from Android is answered on inventaire.io's website or in the iOS app.
 
+> Since [0125](0125-android-transactions.md), the rest is ported: an Échange is stored, followed and answered on Android,
+> and the snackbar of a request sent opens it.
+
 ## What it does
 
 **An entry on a friend's copy.** Someone else's copy offered for lending, selling or giving gets a line of its own,

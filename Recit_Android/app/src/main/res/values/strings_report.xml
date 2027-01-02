@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- « Signalement » (iOS feature 0017). The subject and the body are the mail iOS writes, word for word. -->
+<resources>
+    <string name="report_action">Signalement</string>
+    <string name="report_mail_unavailable">Aucune application e-mail n’a pu s’ouvrir. Écris-nous à\u202f:</string>
+
+    <string name="report_subject_user">Signalement : %1$s</string>
+    <string name="report_subject_transaction">Signalement : %1$s — %2$s</string>
+    <string name="report_body_intro">Décris ci-dessous ce que tu signales. Nous lisons chaque signalement et répondons dès que possible.</string>
+    <string name="report_body_user">Membre signalé·e : %1$s (%2$s)</string>
+    <string name="report_body_transaction">Échange : %1$s</string>
+    <string name="report_body_reporter">Signalé par : %1$s</string>
+    <string name="report_body_version">Version de l\'app : %1$s</string>
+</resources>

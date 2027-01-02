@@ -5,6 +5,7 @@ import androidx.navigation3.runtime.NavKey
 import studio.lunabee.nouveaurecit.ui.book.AuthorScreen
 import studio.lunabee.nouveaurecit.ui.book.BookScreen
 import studio.lunabee.nouveaurecit.ui.book.WorkScreen
+import studio.lunabee.nouveaurecit.ui.book.duplicates.EditionDuplicatesScreen
 import studio.lunabee.nouveaurecit.ui.editedition.EditEditionScreen
 import studio.lunabee.nouveaurecit.ui.inventory.InventoryScreen
 import studio.lunabee.nouveaurecit.ui.inventory.ShelfScreen
@@ -29,6 +30,8 @@ import studio.lunabee.nouveaurecit.ui.profile.edit.EditProfileScreen
 import studio.lunabee.nouveaurecit.ui.search.FriendsLatestBooksScreen
 import studio.lunabee.nouveaurecit.ui.search.LocalSearchResultsScreen
 import studio.lunabee.nouveaurecit.ui.search.SearchScreen
+import studio.lunabee.nouveaurecit.ui.transactions.AllTransactionsScreen
+import studio.lunabee.nouveaurecit.ui.transactions.TransactionScreen
 
 /**
  * `viewForDestination(_:)`: the one place a [Destination] becomes a screen. Every tab's
@@ -42,6 +45,7 @@ fun EntryProviderScope<NavKey>.appEntries(navigator: Navigator) {
     entry<Destination.ProfileRoot> { ProfileScreen(navigator) }
     entry<Destination.Author> { AuthorScreen(it, navigator) }
     entry<Destination.Work> { WorkScreen(it, navigator) }
+    entry<Destination.EditionDuplicates> { EditionDuplicatesScreen(it, navigator) }
     entry<Destination.Book> { BookScreen(it, navigator) }
     entry<Destination.EditEdition> { EditEditionScreen(it, navigator) }
     entry<Destination.User> { UserScreen(it, navigator) }
@@ -55,6 +59,8 @@ fun EntryProviderScope<NavKey>.appEntries(navigator: Navigator) {
     entry<Destination.GroupMembers> { GroupMembersScreen(it, navigator) }
     entry<Destination.FindGroups> { FindGroupsScreen(navigator) }
     entry<Destination.InviteToGroup> { InviteToGroupScreen(it, navigator) }
+    entry<Destination.AllTransactions> { AllTransactionsScreen(navigator) }
+    entry<Destination.Transaction> { TransactionScreen(it, navigator) }
     entry<Destination.DeleteAccount> { DeleteAccountScreen(navigator) }
     entry<Destination.AboutInventaire> { AboutInventaireScreen(navigator) }
     entry<Destination.EditProfile> { EditProfileScreen(navigator) }

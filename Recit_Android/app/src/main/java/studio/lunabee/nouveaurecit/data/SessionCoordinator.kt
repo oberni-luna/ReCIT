@@ -25,8 +25,8 @@ import studio.lunabee.nouveaurecit.network.dto.UserDto
  * `RootView+RefreshUserData` and `RootView+ForgetSignedOutUser`: the sync order of a signed-in
  * launch, and what a signed-out one forgets.
  *
- * Order: my user → my shelves → my inventory → relations → groups → lists → my friends' lists → each
- * friend's shelves then inventory, never-synced friends first. A `401` on the first call is the only thing that signs
+ * Order: my user → my shelves → my inventory → relations → groups → lists → transactions → my friends'
+ * lists → each friend's shelves then inventory, never-synced friends first. A `401` on the first call is the only thing that signs
  * the user out (ADR 0008); every later failure is logged and the next domain carries on.
  */
 class SessionCoordinator(
@@ -38,6 +38,7 @@ class SessionCoordinator(
     private val shelves: ShelfRepository,
     private val inventory: InventoryRepository,
     private val lists: ListRepository,
+    private val transactions: TransactionRepository,
     private val sortSession: SortSession,
     private val syncStatus: SyncStatus,
 ) {
@@ -58,7 +59,12 @@ class SessionCoordinator(
             syncAccount()
         } catch (error: Exception) {
             Log.w(TAG, "user sync failed", error)
-            if (SessionExpiry.isSessionGone(error)) signOut()
+            if (SessionExpiry.isSessionGone(error)) {
+                signOut()
+            } else {
+                // Nothing more will run: the Échanges, which no screen shows as failed, stop waiting.
+                syncStatus.mark(SyncStatus.Domain.Transactions, SyncStatus.State.Failed)
+            }
             return@withLock
         }
         val me: UserEntity = users.myUser() ?: return@withLock
@@ -67,12 +73,13 @@ class SessionCoordinator(
         sync(SyncStatus.Domain.Community) { users.syncRelations() }
         sync(SyncStatus.Domain.Groups) { groups.syncMyGroups(me.id) }
         sync(SyncStatus.Domain.Lists) { lists.syncLists(me) }
-        // Outside the tracking: the Lists tab's placeholder waits on my lists alone.
+        sync(SyncStatus.Domain.Transactions) { transactions.syncTransactions() }
+        // On its own: the Lists tab shows my lists without waiting for these.
         // After the groups: their members are read from those held in memory.
-        runCatching {
+        sync(SyncStatus.Domain.NetworkLists) {
             val myGroups: List<ReaderGroup> = groups.myGroups.first().mine
             lists.syncNetworkLists(NetworkListCreators.of(users.friends().map { it.id }, myGroups, me.id))
-        }.onFailure { Log.w(TAG, "network lists", it) }
+        }
         syncFriendsInventories()
     }
 

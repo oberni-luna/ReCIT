@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   Réseau › Activité (the Android port of iOS #180). French values of ReCIT_iOS/Localizable.xcstrings,
-  keys with '.' turned into '_'. The app is in French only, so the catalogue's English is not ported.
+  keys with '.' turned into '_'.
 -->
 <resources>
     <string name="network_segment_activity">Activité</string>
-    <string name="network_add_friend">Ajouter un·e ami·e</string>
 
     <!-- À la une -->
     <string name="activity_featured_caption">Le livre du mois</string>
     <string name="activity_featured_period">du %1$s au %2$s</string>
+    <string name="activity_featured_period_month">du %1$s au %2$s %3$s</string>
     <plurals name="activity_featured_holders">
         <item quantity="one">Chez %d ami·e</item>
         <item quantity="many">Chez %d ami·es</item>

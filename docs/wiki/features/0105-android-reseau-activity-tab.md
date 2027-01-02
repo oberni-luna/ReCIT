@@ -36,8 +36,9 @@ récentes shows my groups' lists with their label. Ami·es and Groupes are [0046
   first covers (as in « Ranger mes livres », no drag), « <avatar> • N œuvres » (a group member's list: the groups
   glyph and the group's name, 0103), the name, the start of the description. Cards of a row share a height.
 - **Empty.** Each empty section is hidden. With no friend and no group, Activité shows only the paper tag of
-  « Chez mes amis », which opens « Ajouter des ami·es lecteur·ices ».
-- **Strings** are French only: the Android app has no `values-en`.
+  « Chez mes amis », which opens « Ajouter des ami·es lecteur·ices ». Since
+  [0127](0127-android-painted-empty-screens.md), it shows a painting with two buttons.
+- **Strings** were French only. Since [0118](0118-android-in-english.md), they are also in English.
 
 ## The score
 

@@ -61,5 +61,5 @@ sole admin can delete. Invitations and requests still pending do not stop the de
 - Installed on a device as a debug build, never tried there nor on a simulator; the menu's subtitle under a disabled
   destructive entry is unchecked by eye.
 - The end-to-end scenario was not run, and does not cover it.
-- Android has no deletion.
+- Android had no deletion; ported since in [0121](0121-android-deleting-a-group.md).
 - No Figma frame.

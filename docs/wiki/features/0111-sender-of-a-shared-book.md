@@ -1,7 +1,8 @@
 # A shared book says who sent it
 
 Closed on 2026-12-31, tasks [#215](https://github.com/oberni-luna/ReCIT/issues/215) (PR #224) and
-[#216](https://github.com/oberni-luna/ReCIT/issues/216) (PR #226), sprint « Partage de livre ». iOS only.
+[#216](https://github.com/oberni-luna/ReCIT/issues/216) (PR #226), sprint « Partage de livre ». iOS only;
+the Android port is [0122](0122-android-book-sender-and-qr-code.md).
 
 A book link used to hold only the book. It now says who shares it, and the Fiche livre it opens shows a
 « Partagé par » card with a way to become friends.

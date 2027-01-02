@@ -121,6 +121,14 @@ class ReaderGroupTest {
     }
 
     @Test
+    fun onlyTheOneAdminCanDeleteAGroupWhoeverElseIsInIt() {
+        assertTrue(group().canDelete("admin"))
+        assertTrue(group(members = listOf("m", "n")).canDelete("admin"))
+        assertFalse(group(admins = listOf("admin", "b")).canDelete("admin"))
+        assertFalse(group(members = listOf("m")).canDelete("m"))
+    }
+
+    @Test
     fun cancellingARequestTakesMeOut() {
         assertNull(group(requested = listOf("me")).applying(GroupAction.CancelRequest, by = "me").role(of = "me"))
     }

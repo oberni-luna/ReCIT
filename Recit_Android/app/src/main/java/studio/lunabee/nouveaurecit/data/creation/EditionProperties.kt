@@ -131,6 +131,12 @@ data class EditionProperties(
         return with(property, landed)
     }
 
+    /** Whether these values, read from the server, already hold what [update] asks for. */
+    fun shows(update: EditionClaimUpdate): Boolean {
+        val held: List<ClaimLiteral> = claims[update.property].orEmpty()
+        return (update.oldValue == null || update.oldValue !in held) && (update.newValue == null || update.newValue in held)
+    }
+
     /** Whether the values differ from [original] in a way the save has to send or create. */
     fun differs(original: EditionProperties): Boolean = pendingEntities.isNotEmpty() || updates(original, "").isNotEmpty()
 

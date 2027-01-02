@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -103,11 +104,11 @@ fun ProfileScreen(navigator: Navigator) {
             modifier = Modifier.fillMaxSize().padding(padding),
             contentPadding = PaddingValues(vertical = Spacing.medium),
         ) {
-            user?.let { me: UserEntity ->
-                // The card shares the account's item: one of its own, inserted above the first visible item once
-                // Google Play answers, would land out of sight over the top of the list.
-                item(key = "header") {
-                    Column {
+            // Always there, and never without height: the list stays on the first item it showed, so an account that
+            // arrived above « À propos » would land out of sight over the top. The card shares the item for that reason.
+            item(key = "header") {
+                Column(Modifier.heightIn(min = 1.dp)) {
+                    user?.let { me: UserEntity ->
                         AnimatedVisibility(visible = showsSupportCard) {
                             SupportExLibrisCard(
                                 onDonate = supportViewModel::openSheet,
@@ -118,6 +119,8 @@ fun ProfileScreen(navigator: Navigator) {
                         UserHeader(user = me, itemCount = itemCount, shelfCount = shelfCount, listCount = listCount)
                     }
                 }
+            }
+            if (user != null) {
                 item(key = "editProfile") {
                     ProfileLinkRow(
                         text = stringResource(R.string.profile_edit),

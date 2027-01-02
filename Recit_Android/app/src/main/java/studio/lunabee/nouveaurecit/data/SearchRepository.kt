@@ -47,7 +47,7 @@ class SearchRepository(private val api: ApiService) {
             "/api/search",
             "types" to types.joinToString("|") { it.raw },
             "search" to trimmed,
-            "lang" to "fr",
+            "lang" to ContentLanguage.preferred,
             "limit" to "$limit",
             "offset" to "0",
             "exact" to "false",

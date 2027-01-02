@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  « Modifier l'édition » and the pages it pushes (iOS features 0049, 0050; issue 0144). English values of
+  ReCIT_iOS/Localizable.xcstrings (edit_edition.*, edit_work.*, edition_property.*, edition_format.*,
+  entity_picker.*, and the create_book.* the form shares with the scanner's « Nouvelle édition »), keys
+  with '.' turned into '_'. The edition_property_* names are the ones EditionProperty.labelKey gives.
+  edition_property_names_and is Android's own: the « et » of a list of names, which iOS formats itself.
+-->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- The form -->
+    <string name="edit_edition_title">Edit edition</string>
+    <string name="edit_edition_title_header">Title</string>
+    <string name="edit_edition_subtitle_field">Subtitle of this edition</string>
+    <string name="edit_edition_cover_header">Cover and ISBN</string>
+    <string name="edit_edition_cover_footer">Tap the cover to replace or remove it. The ISBN can’t be changed from here: it’s how the book is found when scanned.</string>
+    <string name="edit_edition_isbn">ISBN</string>
+    <string name="edit_edition_isbn10">ISBN-10</string>
+    <string name="edit_edition_isbn13">ISBN-13</string>
+    <string name="edit_edition_remove">Remove</string>
+
+    <string name="edit_edition_works_add">Add a work</string>
+    <string name="edit_edition_works_detach">Detach</string>
+    <string name="edit_edition_works_empty_help">An edition belongs to at least one work: add one to save.</string>
+    <string name="edit_edition_works_help">Tap a work to edit it. Swipe it left to detach it from this edition. An anthology has several.</string>
+    <string name="edit_edition_works_new_help">Tap the new work to give it an author: it can’t be created without one.</string>
+    <string name="edit_edition_work_add_author">Add an author</string>
+    <string name="edit_edition_work_new_author">Created on inventaire.io when you save</string>
+    <string name="edit_edition_work_search_empty_title">Which work is this an edition of?</string>
+    <string name="edit_edition_work_search_empty_message">Search for its title or its author. If the work is not on inventaire.io, you can create it.</string>
+
+    <string name="edit_edition_publication_header">Publication</string>
+    <string name="edit_edition_publication_footer">Publishers and collections are chosen among inventaire.io’s, or created. A year alone is enough for the date.</string>
+    <string name="edit_edition_format_header">Format</string>
+    <string name="edit_edition_format_footer">Paperback, hardback, pocket, comic album, ebook or audiobook.</string>
+    <string name="edit_edition_contributors_header">Also made this edition</string>
+    <string name="edit_edition_contributors_footer">The work’s authors are under “Edition of”. Here, the people who made this very edition. Each role can name several.</string>
+    <string name="edit_edition_databases_header">Library catalogues</string>
+    <string name="edit_edition_databases_footer">BnF, Open Library, SUDOC, VIAF… twenty-two catalogues in all. Swipe an identifier to remove it.</string>
+    <string name="edit_edition_databases_add">Add an identifier</string>
+    <string name="edit_edition_links_header">On the web</string>
+    <string name="edit_edition_links_footer">Official website, blog, social networks. Swipe a link to remove it.</string>
+    <string name="edit_edition_links_add">Add a link</string>
+
+    <!-- The pages it pushes -->
+    <string name="edit_edition_values_add">Add</string>
+    <string name="edit_edition_values_footer">Swipe left to remove.</string>
+    <string name="edit_edition_date_precision">Precision</string>
+    <string name="edit_edition_date_year">Year</string>
+    <string name="edit_edition_date_month">Month</string>
+    <string name="edit_edition_date_day">Day</string>
+    <string name="edit_edition_date_footer">No more precise than the book prints: often the year alone.</string>
+    <string name="edit_edition_date_remove">Remove the date</string>
+    <string name="edit_edition_identifiers_add">Add</string>
+    <string name="edit_edition_identifiers_catalog_footer">The identifier is checked against the catalogue’s format before it is added.</string>
+    <string name="edit_edition_identifiers_example" tools:ignore="Typos">Example: %1$s</string>
+    <string name="edit_edition_identifiers_invalid">This is not a valid %1$s identifier.</string>
+
+    <string name="edit_work_title">Edit work</string>
+    <string name="edit_work_header">The work</string>
+    <string name="edit_work_add_other_author">Add another author</string>
+    <string name="edit_work_new_help">Name who wrote it: the work is created with its authors when the edition is saved.</string>
+
+    <string name="entity_picker_prompt">Search</string>
+    <string name="entity_picker_existing">Already on inventaire.io</string>
+    <string name="entity_picker_why_existing">Pick an existing entry to avoid a duplicate, which only an admin could merge.</string>
+    <string name="entity_picker_create">Create “%1$s”</string>
+    <string name="entity_picker_no_result">Nothing of that name on inventaire.io.</string>
+    <string name="entity_picker_collection_needs_publisher">A collection is created under its publisher: choose the publisher first.</string>
+
+    <!-- What a save that did not land in full says -->
+    <string name="edit_edition_failure_account_title">Editing needs an account</string>
+    <string name="edit_edition_failure_account_body">Your inventaire.io session has expired. Sign in again, then save: what you wrote is kept.</string>
+    <string name="edit_edition_failure_refused_title">inventaire.io refused this change</string>
+    <string name="edit_edition_failure_refused_body">The title or the cover may not be accepted as they are — this edition can also be edited on inventaire.io itself.</string>
+    <string name="edit_edition_failure_network_title">The change did not go through</string>
+    <string name="edit_edition_failure_network_body">inventaire.io did not answer. What you wrote is kept here, and trying again sends only what has not gone through.</string>
+
+    <!-- The catalogue's properties -->
+    <string name="edition_property_publisher">Publisher</string>
+    <string name="edition_property_publisher_placeholder">Choose a publisher</string>
+    <string name="edition_property_collection">Collection</string>
+    <string name="edition_property_collection_placeholder">Choose a collection</string>
+    <string name="edition_property_publication_date">Publication date</string>
+    <string name="edition_property_publication_date_placeholder">Add a date</string>
+    <string name="edition_property_language">Language of this edition</string>
+    <string name="edition_property_language_placeholder">Choose a language</string>
+    <string name="edition_property_format">Format</string>
+    <string name="edition_property_format_placeholder">Choose a format</string>
+    <string name="edition_property_pages">Number of pages</string>
+    <string name="edition_property_volumes">Number of volumes</string>
+    <string name="edition_property_count_placeholder">Add</string>
+    <string name="edition_property_person_placeholder">Add</string>
+    <string name="edition_property_names_and">and</string>
+
+    <string name="edition_property_translator">Translation</string>
+    <string name="edition_property_illustrator">Illustrations</string>
+    <string name="edition_property_cover_artist">Cover art</string>
+    <string name="edition_property_preface">Preface</string>
+    <string name="edition_property_afterword">Afterword</string>
+    <string name="edition_property_editor">Editor</string>
+
+    <string name="edition_property_bnf">BnF</string>
+    <string name="edition_property_open_library">Open Library</string>
+    <string name="edition_property_sudoc">SUDOC</string>
+    <string name="edition_property_viaf">VIAF</string>
+    <string name="edition_property_oclc">OCLC</string>
+    <string name="edition_property_google_books">Google Books</string>
+    <string name="edition_property_goodreads">Goodreads</string>
+    <string name="edition_property_bookbrainz">BookBrainz</string>
+    <string name="edition_property_noosfere">NooSFere</string>
+    <string name="edition_property_isfdb">ISFDB</string>
+    <string name="edition_property_dnb">DNB</string>
+    <string name="edition_property_gnd">GND</string>
+    <string name="edition_property_swb">SWB</string>
+    <string name="edition_property_bne">BNE</string>
+    <string name="edition_property_lccn">Library of Congress (LCCN)</string>
+    <string name="edition_property_british_library">British Library</string>
+    <string name="edition_property_libris">LIBRIS</string>
+    <string name="edition_property_bn_argentina">National Library of Argentina</string>
+    <string name="edition_property_czech_national_bibliography">Czech National Bibliography</string>
+    <string name="edition_property_hathitrust">HathiTrust</string>
+    <string name="edition_property_runeberg">Project Runeberg</string>
+    <string name="edition_property_doi">DOI</string>
+
+    <string name="edition_property_official_website">Official website</string>
+    <string name="edition_property_blog">Blog</string>
+    <string name="edition_property_mastodon">Mastodon</string>
+    <string name="edition_property_bluesky">Bluesky</string>
+    <string name="edition_property_instagram">Instagram</string>
+    <string name="edition_property_facebook">Facebook</string>
+    <string name="edition_property_x">X</string>
+    <string name="edition_property_youtube">YouTube</string>
+    <string name="edition_property_threads">Threads</string>
+    <string name="edition_property_tiktok">TikTok</string>
+
+    <string name="edition_format_paperback">Paperback</string>
+    <string name="edition_format_hardback">Hardback</string>
+    <string name="edition_format_pocket">Pocket edition</string>
+    <string name="edition_format_comic_album">Comic album</string>
+    <string name="edition_format_ebook">Ebook</string>
+    <string name="edition_format_audiobook">Audiobook</string>
+    <string name="edition_format_none">None</string>
+
+    <!-- Shared with the scanner's « Nouvelle édition » -->
+    <string name="create_book_edition_of">Edition of</string>
+    <string name="create_book_new_work_title">New work</string>
+    <string name="create_book_new_work_title_field">Title of the work</string>
+
+    <string name="create_book_cover_add">Add a cover</string>
+    <string name="create_book_cover_change">Change the cover</string>
+    <string name="create_book_cover_camera">Take a photo</string>
+    <string name="create_book_cover_photos">Choose from the gallery</string>
+    <string name="create_book_cover_remove">Remove the cover</string>
+    <string name="create_book_cover_replace">Replace with</string>
+
+    <string name="create_book_search_prompt">Title or author</string>
+    <string name="create_book_search_results">Works on inventaire.io</string>
+    <string name="create_book_search_why_existing">Pick the work this book is an edition of, even if it is a translation or another cover: that is what avoids a duplicate.</string>
+    <string name="create_book_search_none_match">None of these: create the work</string>
+    <string name="create_book_search_create">Create the work “%1$s”</string>
+    <string name="create_book_search_no_result">No work of that name on inventaire.io. Check the spelling, or search for the author, before creating one.</string>
+
+    <string name="create_book_notice_title">Bibliographic data</string>
+    <string name="create_book_notice_body">Works, editions and authors come from Wikidata and from inventaire.io’s own database. What you enter becomes public, under the CC0 licence, and editable by anyone.</string>
+    <string name="create_book_notice_learn_more">Learn more</string>
+
+    <string name="create_book_help_what">What they are</string>
+    <string name="create_book_help_what_body">They describe works, editions, authors and publishers: inventaire.io’s “entities”.</string>
+    <string name="create_book_help_from">Where they come from</string>
+    <string name="create_book_help_from_body">Mostly from Wikidata, the open database behind Wikipedia. What is missing there, inventaire.io creates in its own database, under the CC0 licence.</string>
+    <string name="create_book_help_publish">What you publish</string>
+    <string name="create_book_help_publish_body">What you enter is public as soon as it is sent, and editable by anyone. Improving it improves Wikidata and the projects that use it.</string>
+    <string name="create_book_help_further">Learn more</string>
+    <string name="create_book_help_wiki">Data on the inventaire.io wiki</string>
+    <string name="create_book_help_chat">Ask a question on the project’s chat</string>
+    <string name="create_book_help_contributions">See my contributions</string>
+</resources>

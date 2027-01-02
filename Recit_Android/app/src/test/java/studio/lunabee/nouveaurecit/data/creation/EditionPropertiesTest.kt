@@ -228,6 +228,8 @@ class EditionPropertiesTest {
         assertEquals("2023", PublicationDate.parse("2023")!!.displayed(french))
         assertEquals("mars 2023", PublicationDate.parse("2023-03")!!.displayed(french))
         assertEquals("15 mars 2023", PublicationDate.parse("2023-03-15")!!.displayed(french))
+        assertEquals("March 2023", PublicationDate.parse("2023-03")!!.displayed(java.util.Locale.US))
+        assertEquals("March 15, 2023", PublicationDate.parse("2023-03-15")!!.displayed(java.util.Locale.US))
 
         val picked: PublicationDate = PublicationDate.parse("2023-03")!!.with(java.time.LocalDate.of(1971, 6, 2))
         assertEquals("1971-06", picked.claim)

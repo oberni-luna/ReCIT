@@ -3,6 +3,7 @@ package studio.lunabee.nouveaurecit.data.creation
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import studio.lunabee.nouveaurecit.data.ContentLanguage
 import studio.lunabee.nouveaurecit.data.images.ImageContainer
 import studio.lunabee.nouveaurecit.data.images.ImageUpload
 import studio.lunabee.nouveaurecit.data.model.EntityLabel
@@ -123,7 +124,7 @@ class EntityCreationRepository(
             "/api/search",
             "types" to types.joinToString("|") { it.raw },
             "search" to trimmed,
-            "lang" to "fr",
+            "lang" to ContentLanguage.preferred,
             "limit" to "$limit",
             "offset" to "0",
             "exact" to "false",
@@ -148,7 +149,7 @@ class EntityCreationRepository(
                 "/api/entities/by-uris",
                 "uris" to results.joinToString("|") { it.uri },
                 "attributes" to "labels|claims",
-                "lang" to "fr",
+                "lang" to ContentLanguage.preferred,
                 "relatives" to WikidataProperty.AUTHOR,
             )
         }
@@ -170,7 +171,7 @@ class EntityCreationRepository(
             "/api/entities/by-uris",
             "uris" to uri,
             "attributes" to "info|claims|labels",
-            "lang" to "fr",
+            "lang" to ContentLanguage.preferred,
             "relatives" to NAMED_RELATIVES,
         )
         val entities: Map<String, EntityResultDto> = response.entities
@@ -189,7 +190,7 @@ class EntityCreationRepository(
                     "/api/entities/by-uris",
                     "uris" to missing.joinToString("|"),
                     "attributes" to "labels",
-                    "lang" to "fr",
+                    "lang" to ContentLanguage.preferred,
                 )
             }
             named?.entities?.values?.forEach { dto -> displayName(dto)?.let { labels.putIfAbsent(dto.uri, it) } }
@@ -208,7 +209,7 @@ class EntityCreationRepository(
             "/api/entities/by-uris",
             "uris" to uris.joinToString("|"),
             "attributes" to "labels|claims",
-            "lang" to "fr",
+            "lang" to ContentLanguage.preferred,
             "relatives" to WikidataProperty.AUTHOR,
         )
         val byUri: Map<String, EntityResultDto> = response.entities.values.associateBy { it.uri } + response.entities
@@ -258,7 +259,7 @@ class EntityCreationRepository(
             "/api/entities/by-uris",
             "uris" to uri,
             "attributes" to "info|claims|labels",
-            "lang" to "fr",
+            "lang" to ContentLanguage.preferred,
         )
         val entity: EntityResultDto = response.entities[response.redirects?.get(uri) ?: uri]
             ?: response.entities.values.firstOrNull()
@@ -277,7 +278,7 @@ class EntityCreationRepository(
                     "/api/entities/by-uris",
                     "uris" to uris.joinToString("|"),
                     "attributes" to "labels",
-                    "lang" to "fr",
+                    "lang" to ContentLanguage.preferred,
                 )
             }?.entities?.values?.mapNotNull { dto -> displayName(dto)?.let { dto.uri to it } }?.toMap().orEmpty()
         }

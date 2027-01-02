@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The Inventaire tab (issue 0103): shelves, the shelf screen and form; and the Recherche tab
+  (feature 0037), whose keys keep their inventory_search_ prefix as the iOS catalogue does.
+  English values of ReCIT_iOS/Localizable.xcstrings, keys with '.' turned into '_'. Keys other
+  features may also need (the sync captions, « Retirer de », « Créer et ajouter », « Ajouté à »)
+  carry an `inventory_` / `shelf_` prefix so that no two strings_<feature>.xml define one name.
+  Strings iOS hard-codes in Swift (« Étagères », the shelf form) take a `shelves_` / `shelf_` key.
+-->
+<resources>
+    <!-- First sync banner (feature 0027) -->
+    <string name="inventory_sync_mine_title">Syncing your books</string>
+    <string name="inventory_sync_count_arriving">%1$d of %2$d books · they appear as they arrive</string>
+    <string name="inventory_sync_count">%1$d of %2$d books</string>
+    <string name="inventory_sync_waiting">Waiting</string>
+    <string name="inventory_sync_preparing">Getting ready to sync…</string>
+    <string name="inventory_sync_percent">%1$d%%</string>
+
+    <!-- Shelves section (literals on iOS) -->
+    <string name="shelves_section_title">Shelves</string>
+    <string name="shelves_section_add">Add</string>
+    <string name="shelves_all_books">All books · %1$d</string>
+
+    <!-- Empty shelf (feature 0021) -->
+    <string name="shelf_empty_scan_heading">First step: add your books</string>
+    <string name="shelf_empty_scan_body">Scan the ones you have at hand, or look them up by title.</string>
+    <string name="shelf_empty_sort_heading">Next step: shelve your books</string>
+    <string name="shelf_empty_sort_body">Your books are here. Now give them a place on your shelves.</string>
+    <string name="shelf_empty_action_search_title">Search</string>
+    <string name="shelf_empty_action_search_detail">by title or author</string>
+    <string name="shelf_empty_action_add_title">Add books</string>
+    <string name="shelf_empty_action_add_detail">from your inventory</string>
+
+    <!-- « Ajouter des livres » on an étagère (iOS feature 0089) -->
+    <string name="shelf_add_books_title">Add to “%1$s”</string>
+    <string name="shelf_add_books_search_prompt">Title or author</string>
+    <string name="shelf_add_books_search_clear">Clear</string>
+    <string name="shelf_add_books_search_empty">None of your books match “%1$s”</string>
+    <string name="shelf_add_books_all_on_shelf">All your books are already on this shelf</string>
+    <string name="shelf_add_books_no_books">You have no books yet</string>
+    <plurals name="shelf_add_books_submit">
+        <item quantity="one">Add %1$d book</item>
+        <item quantity="other">Add %1$d books</item>
+    </plurals>
+
+    <!-- The search (features 0014 and 0037) -->
+    <string name="inventory_search_placeholder">Search</string>
+    <string name="inventory_search_recents_section">Recent searches</string>
+    <string name="inventory_search_recents_clear">Clear</string>
+    <string name="inventory_search_recents_empty_title">No recent searches</string>
+    <string name="inventory_search_recents_empty_message">Your recent searches will appear here.</string>
+    <string name="inventory_search_local_section">In my books and my friends’</string>
+    <string name="inventory_search_see_all">See all</string>
+    <string name="inventory_search_remote_section">Search on inventaire.io</string>
+    <string name="inventory_search_suggestion_works">Books containing %1$s</string>
+    <string name="inventory_search_suggestion_humans">Authors containing %1$s</string>
+    <string name="inventory_search_suggestion_everything">Search %1$s on inventaire.io</string>
+    <string name="inventory_search_loading">Searching inventaire.io…</string>
+    <string name="inventory_search_results_empty_title">No result</string>
+    <string name="inventory_search_results_empty_message">No book and no author matches “%1$s” on inventaire.io. Try another spelling, or fewer words.</string>
+    <string name="inventory_search_error_title">The search did not go through</string>
+    <string name="inventory_search_error_message">inventaire.io did not answer. Check your connection, then try again — your own books are still listed above.</string>
+    <string name="inventory_search_error_retry">Try again</string>
+    <string name="inventory_search_results_works">Books · %1$d</string>
+    <string name="inventory_search_results_humans">Authors · %1$d</string>
+    <string name="inventory_search_friends_section">At my friends\'</string>
+    <string name="inventory_search_friends_section_cover">%1$s, %2$s’s copy</string>
+    <string name="inventory_search_friends_section_invite_title">Find readers</string>
+    <string name="inventory_search_friends_section_invite_detail">Your friends’ books will show here.</string>
+
+    <!-- Shelf screen -->
+    <string name="shelf_detail_edit">Edit</string>
+    <string name="shelf_detail_empty">This shelf is empty</string>
+    <string name="shelf_tab_books">Books • %1$d</string>
+    <string name="shelf_tab_books_description">Books, %1$d</string>
+    <string name="shelf_tab_presentation">About</string>
+    <string name="shelf_presentation_empty">This shelf has no description</string>
+    <string name="shelf_info_visibility">Visible to</string>
+    <string name="shelf_info_created">Created on</string>
+    <string name="shelf_info_updated">Updated on</string>
+    <string name="shelf_remove_from_named">Remove from %1$s</string>
+
+    <!-- Shelf form (literals on iOS) -->
+    <string name="shelf_form_title_new">New shelf</string>
+    <string name="shelf_form_title_edit">Edit shelf</string>
+    <string name="shelf_form_close">Close</string>
+    <string name="shelf_form_name">Shelf name</string>
+    <string name="shelf_form_description">Description (optional)</string>
+    <string name="shelf_form_visibility">Visible to</string>
+    <string name="shelf_form_visibility_private">Only me</string>
+    <string name="shelf_form_visibility_friends">My friends</string>
+    <string name="shelf_form_visibility_public">Everyone</string>
+    <string name="shelf_form_create">Create</string>
+    <string name="shelf_form_save">Save</string>
+    <string name="shelf_form_create_and_add">Create and add</string>
+    <string name="shelf_form_delete">Delete shelf</string>
+    <string name="shelf_form_delete_confirm_title">Delete this shelf?</string>
+    <string name="shelf_form_delete_confirm_message">Your books are kept: they stay in your inventory and on your other shelves. Only the shelf is deleted.</string>
+    <string name="shelf_form_cancel">Cancel</string>
+    <string name="shelf_added_to_named">Added to %1$s</string>
+</resources>

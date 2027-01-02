@@ -63,7 +63,7 @@ object Merges {
 
     fun author(existing: AuthorEntity?, dto: EntityResultDto): AuthorEntity {
         val name: String? = EntityLabel.resolve(dto.labels, dto.originalLang)
-        val subtitle: String? = dto.descriptions?.let { it["fr"] ?: it["en"] }
+        val subtitle: String? = EntityDescription.resolve(dto.descriptions)
         val image: String? = ImageUrl.absolute(dto.image?.url)
         val born: String? = dto.claimString(WikidataProperty.DATE_OF_BIRTH)
         val died: String? = dto.claimString(WikidataProperty.DATE_OF_DEATH)
@@ -90,7 +90,7 @@ object Merges {
 
     fun work(existing: WorkEntity?, dto: EntityResultDto): WorkEntity {
         val title: String? = EntityLabel.resolve(dto.labels, dto.originalLang)
-        val subtitle: String? = dto.descriptions?.let { it["fr"] ?: it["en"] }
+        val subtitle: String? = EntityDescription.resolve(dto.descriptions)
         val image: String? = ImageUrl.absolute(dto.image?.url)
         val date: String? = dto.claimString(WikidataProperty.PUBLICATION_DATE)
         if (existing == null) {

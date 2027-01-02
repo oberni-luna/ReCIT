@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  « Ranger mes livres » (features 0010 and 0032) and the bilan after a scan. English values of
+  ReCIT_iOS/Localizable.xcstrings (manual_sort.*, onboarding.tally.*), keys with '.' turned into '_'
+  under a sort_ prefix. iOS's « %#@shelves@ : %2$@. » substitutions are plurals carrying both
+  arguments.
+  The menu « Ranger dans… » and the sort tag's detail are Android's own: there is no proposal here.
+-->
+<resources>
+    <string name="sort_title">Sort my books</string>
+    <string name="sort_syncing">Reading your inventory…</string>
+    <string name="sort_shelves_header">Shelves</string>
+    <string name="sort_card_title">%1$s · %2$d</string>
+    <string name="sort_pill_new">New</string>
+    <string name="sort_pill_modified">Modified</string>
+    <string name="sort_mark_applying">Saving</string>
+    <string name="sort_mark_failed">Saving failed</string>
+    <string name="sort_create_shelf">New shelf</string>
+    <string name="sort_unshelved_header">Books to file · %1$d</string>
+    <string name="sort_unshelved_empty">Every one of your books is on a shelf.</string>
+    <string name="sort_file_into">File into %1$s</string>
+    <string name="sort_file_into_menu">File into…</string>
+    <string name="sort_unshelve">Take %1$s off this shelf</string>
+    <string name="sort_discard">Discard</string>
+    <string name="sort_apply">Save</string>
+    <string name="sort_discard_confirm_title">Discard your arrangement?</string>
+    <string name="sort_discard_confirm_action">Discard</string>
+    <string name="sort_leave_confirm_title">Leave without saving?</string>
+    <string name="sort_leave_confirm_message">Your changes are not saved yet. You will find them here when you come back.</string>
+    <string name="sort_leave_confirm_action">Leave</string>
+
+    <string name="sort_footer_idle">Nothing to save for now.</string>
+    <string name="sort_footer_idle_no_shelf">Drag books onto the shelves to file them.</string>
+    <string name="sort_recap_nothing_to_save">Your changes cancel each other out: there is nothing to save.</string>
+    <plurals name="sort_recap_shelves_to_create">
+        <item quantity="one">%1$d shelf to create</item>
+        <item quantity="other">%1$d shelves to create</item>
+    </plurals>
+    <plurals name="sort_recap_shelves_modified">
+        <item quantity="one">%1$d shelf modified</item>
+        <item quantity="other">%1$d shelves modified</item>
+    </plurals>
+    <plurals name="sort_recap_books_filed">
+        <item quantity="one">%1$d book filed</item>
+        <item quantity="other">%1$d books filed</item>
+    </plurals>
+    <plurals name="sort_recap_books_left">
+        <item quantity="one">%1$d book still on no shelf</item>
+        <item quantity="other">%1$d books still on no shelf</item>
+    </plurals>
+
+    <string name="sort_report_nothing_to_save">There was nothing to save: your changes cancelled each other out.</string>
+    <plurals name="sort_report_all_landed">
+        <item quantity="one">%1$d shelf has been saved.</item>
+        <item quantity="other">%1$d shelves have been saved.</item>
+    </plurals>
+    <string name="sort_report_stopped">Saving stopped partway. What was saved is kept.</string>
+    <string name="sort_report_stopped_none_landed">No shelf was saved.</string>
+    <plurals name="sort_report_stopped_landed">
+        <item quantity="one">%1$d shelf was saved: %2$s.</item>
+        <item quantity="other">%1$d shelves were saved: %2$s.</item>
+    </plurals>
+    <plurals name="sort_report_stopped_failed">
+        <item quantity="one">%1$d shelf could not be saved and may exist without all of its books: %2$s.</item>
+        <item quantity="other">%1$d shelves could not be saved and may exist without all of their books: %2$s.</item>
+    </plurals>
+    <plurals name="sort_report_stopped_not_attempted">
+        <item quantity="one">%1$d shelf was not touched: %2$s.</item>
+        <item quantity="other">%1$d shelves were not touched: %2$s.</item>
+    </plurals>
+    <string name="sort_report_stopped_resume">Tap “Save” to finish.</string>
+    <string name="sort_list_and">and</string>
+
+    <string name="sort_error_shelf_missing">“%1$s” is no longer one of your shelves.</string>
+    <string name="sort_error_books_missing">The books to file into “%1$s” are no longer in your inventory.</string>
+    <string name="sort_create_name_taken">A shelf named “%1$s” is already in this list.</string>
+
+    <string name="sort_shelf_detail_empty">No book on this shelf yet.</string>
+    <string name="sort_shelf_detail_swipe_hint">Swipe a book to take it off this shelf.</string>
+
+    <plurals name="sort_tally_title">
+        <item quantity="one">%1$d book added</item>
+        <item quantity="other">%1$d books added</item>
+    </plurals>
+    <string name="sort_tally_body">They are not on any shelf.</string>
+    <string name="sort_tally_sort">Sort my books</string>
+    <string name="sort_tally_continue_without_sorting">Continue without sorting</string>
+
+    <string name="shelves_action_sort">Sort</string>
+    <string name="shelf_empty_action_sort_title">Sort my books</string>
+    <string name="shelf_empty_action_sort_detail">by dragging them onto shelves</string>
+</resources>

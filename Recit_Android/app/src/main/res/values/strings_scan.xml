@@ -9,6 +9,9 @@
     <string name="scan_finish">Terminer</string>
     <string name="scan_caption_not_found">Cette édition n\'existe pas sur inventaire.io</string>
     <string name="scan_caption_owned">Dans mon inventaire</string>
+    <!-- Read by TalkBack while a barcode is looked up; drawn as a skeleton. -->
+    <string name="scan_placeholder_title">Le livre que tu scannes</string>
+    <string name="scan_placeholder_author">Prénom Nom</string>
 
     <string name="scan_permission_title">Le scanner a besoin de l\'appareil photo</string>
     <string name="scan_permission_ask_message">Ex-libris lit le code-barres de tes livres avec l\'appareil photo, pour les ajouter l\'un après l\'autre.</string>

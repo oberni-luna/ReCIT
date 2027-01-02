@@ -12,13 +12,13 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import studio.lunabee.nouveaurecit.AppContainer
+import studio.lunabee.nouveaurecit.data.ContentLanguage
 import studio.lunabee.nouveaurecit.data.book.EditionLanguageFilter
 import studio.lunabee.nouveaurecit.data.db.AuthorEntity
 import studio.lunabee.nouveaurecit.data.db.EditionEntity
 import studio.lunabee.nouveaurecit.data.db.WorkEntity
 import studio.lunabee.nouveaurecit.data.db.WorkWithAuthors
 import studio.lunabee.nouveaurecit.data.model.EntityListType
-import java.util.Locale
 
 /** `WorkEditionGatewayView.ViewState`, reduced to what decides the frame. */
 sealed interface WorkPhase {
@@ -99,7 +99,7 @@ class WorkViewModel(
     private val listing: Flow<EditionLanguageListing> = combine(
         container.entities.entities.observeEditionsOfWork(workUri),
         chosenLanguage,
-    ) { editions, chosen -> EditionLanguageListing.of(editions, chosen, Locale.getDefault().language) }
+    ) { editions, chosen -> EditionLanguageListing.of(editions, chosen, ContentLanguage.preferred) }
 
     private val lists: Flow<List<MembershipEntry>> = container.lists.observeMyLists().map { all ->
         all.filter { it.list.type == EntityListType.Work }

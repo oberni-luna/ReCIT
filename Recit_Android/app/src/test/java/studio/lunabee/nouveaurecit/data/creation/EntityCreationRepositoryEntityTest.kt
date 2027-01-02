@@ -10,9 +10,12 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.fail
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
+import studio.lunabee.nouveaurecit.data.PhoneLocaleRule
 import studio.lunabee.nouveaurecit.network.ApiService
 import studio.lunabee.nouveaurecit.network.NetworkError
+import java.util.Locale
 
 /**
  * `EntityCreationModelEntityTests` (iOS feature 0057): reading and saving a work or a person on its own,
@@ -21,6 +24,9 @@ import studio.lunabee.nouveaurecit.network.NetworkError
  * the claims before the labels) and what a failure halfway leaves: what landed is not sent again.
  */
 class EntityCreationRepositoryEntityTest {
+    @get:Rule
+    val phone: PhoneLocaleRule = PhoneLocaleRule(Locale.FRENCH)
+
     private lateinit var server: MockWebServer
     private lateinit var repository: EntityCreationRepository
 

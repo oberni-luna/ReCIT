@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Shared strings: the shell, the account flow, and what more than one feature says.
+  English values of ReCIT_iOS/Localizable.xcstrings, keys with '.' turned into '_'.
+  A feature's own strings live in strings_<feature>.xml next to this file.
+-->
+<resources>
+    <string name="app_name">Ex-libris</string>
+
+    <!-- Tabs -->
+    <string name="tab_inventory">Inventory</string>
+    <string name="tab_lists">Lists</string>
+    <string name="tab_community">Network</string>
+    <string name="tab_search">Search</string>
+
+    <!-- Common actions -->
+    <string name="action_back">Back</string>
+    <string name="action_more">More</string>
+    <string name="action_share">Share</string>
+    <string name="action_add">Add</string>
+    <string name="action_edit">Edit</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_close">Close</string>
+    <string name="action_submit">Submit</string>
+    <string name="action_save">Save</string>
+    <string name="action_retry">Try again</string>
+    <string name="action_see">Show</string>
+
+    <string name="error_generic">An error occurred</string>
+    <string name="error_with_message">Error: %1$s</string>
+    <string name="sync_loading">Syncing…</string>
+
+    <!-- Transaction types -->
+    <string name="transaction_type_lending">To lend</string>
+    <string name="transaction_type_inventorying">Not available</string>
+    <string name="transaction_type_selling">For sale</string>
+    <string name="transaction_type_giving">To give</string>
+
+    <string name="inventory_owned_by_prefix">Owned by</string>
+    <string name="user_member_since">Member since %1$s</string>
+
+    <!-- List types -->
+    <string name="list_type_work">Work</string>
+    <string name="list_type_author">Author</string>
+    <string name="list_type_publisher">Publisher</string>
+
+    <!-- Welcome -->
+    <string name="welcome_app_name">Ex-libris</string>
+    <string name="welcome_tagline">Your books, and the ones going around.</string>
+    <string name="welcome_pitch">Organise your books, share them with the people close to you.</string>
+    <string name="welcome_link_waiting">Sign in to open this link.</string>
+    <string name="welcome_footnote">Your account and your books are hosted by inventaire.io, the open database.</string>
+
+    <!-- Sign in -->
+    <string name="login_button_signin">Sign in</string>
+    <string name="login_button_create_account">Create an account</string>
+    <string name="login_subtitle">Sign in to your inventaire.io account.</string>
+    <string name="login_username">Username</string>
+    <string name="login_password">Password</string>
+    <string name="login_button_forgot_password">Forgot password?</string>
+
+    <string name="auth_error_invalid_credentials">Incorrect username or password.</string>
+    <string name="auth_error_rate_limited">Too many attempts. Try again in a few minutes.</string>
+    <string name="auth_error_network">Could not reach the server. Check your internet connection.</string>
+    <string name="auth_error_generic">Sorry, the server didn’t answer. Please try again later.</string>
+
+    <!-- Sign up -->
+    <string name="signup_subtitle">You are creating an account on inventaire.io: that’s where your books will be hosted.</string>
+    <string name="signup_email">Email address</string>
+    <string name="signup_button_create">Create my account</string>
+    <string name="signup_footnote">By continuing, you accept inventaire.io’s terms.</string>
+    <string name="signup_error_username_taken">This username is already taken.</string>
+    <string name="signup_error_username_invalid">This username cannot be used. Try another one.</string>
+    <string name="signup_error_email_taken">An account already uses this email address.</string>
+    <string name="signup_error_email_invalid">This email address is not valid.</string>
+    <string name="signup_error_password_rejected">This password was not accepted. Try a longer one.</string>
+
+    <!-- Reset password -->
+    <string name="reset_title">Forgot password</string>
+    <string name="reset_lead">Enter your account’s email address to get a link and choose a new password.</string>
+    <string name="reset_button_send">Send the link</string>
+    <string name="reset_sent_title">Check your email</string>
+    <string name="reset_sent_body">If an account exists for %1$s, an email has just gone out with a link to choose a new password.</string>
+</resources>

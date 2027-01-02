@@ -20,6 +20,7 @@ import studio.lunabee.nouveaurecit.network.dto.EntityResultDto
 import studio.lunabee.nouveaurecit.network.dto.EntityResultsDto
 import studio.lunabee.nouveaurecit.network.dto.ExtractDto
 import studio.lunabee.nouveaurecit.network.dto.SummariesDto
+import studio.lunabee.nouveaurecit.network.dto.SummaryDto
 import studio.lunabee.nouveaurecit.network.dto.WikidataProperty
 import studio.lunabee.nouveaurecit.network.dto.WorkEditionsDto
 
@@ -49,7 +50,7 @@ class EntityRepository(
             val query: MutableList<Pair<String, String>> = mutableListOf(
                 "uris" to batch.joinToString("|"),
                 "attributes" to "info|labels|descriptions|claims|image",
-                "lang" to "fr",
+                "lang" to ContentLanguage.preferred,
             )
             if (autocreate) query += "autocreate" to "true"
             api.get<EntityResultsDto>("/api/entities/by-uris", *query.toTypedArray()).entities.values
@@ -159,20 +160,27 @@ class EntityRepository(
         dao.linkEditionWorks(editionUris.map { EditionWorkCrossRef(it, workUri) })
     }
 
-    /** The Wikipedia extract: the French summary when inventaire.io has one, else the frwiki page. */
+    /**
+     * The Wikipedia extract, in the phone's language, French otherwise (iOS feature 0063). For each language, the
+     * summary inventaire.io has first, then the Wikipedia article. One already stored is never fetched again.
+     */
     suspend fun syncExtract(uri: String) {
         if (dao.extract(uri)?.content?.isNotEmpty() == true) return
-        val summaries: SummariesDto = runCatching {
-            api.get<SummariesDto>("/api/data/summaries", "uri" to uri, "langs" to "fr", "refresh" to "false")
-        }.getOrNull() ?: return
-        val summary = summaries.summaries.firstOrNull { it.key == WikidataProperty.SUMMARY && it.lang == "fr" }
-        val extract: ExtractDto? = if (summary != null) {
-            ExtractDto(summary.text.orEmpty(), summary.link.orEmpty())
-        } else {
-            val title: String = summaries.summaries.firstOrNull { it.key == "frwiki" }?.sitelink?.title ?: return
-            runCatching { api.get<ExtractDto>("/api/data/wp-extract", "lang" to "fr", "title" to title) }.getOrNull()
+        val extract: ExtractDto = fetchExtract(uri) ?: return
+        dao.upsertExtract(WpExtractEntity(uri, extract.extract, extract.url))
+    }
+
+    private suspend fun fetchExtract(uri: String): ExtractDto? {
+        val languages: List<String> = listOf(ContentLanguage.preferred, "fr").distinct()
+        val summaries: List<SummaryDto> = runCatching {
+            api.get<SummariesDto>("/api/data/summaries", "uri" to uri, "langs" to languages.joinToString("|"), "refresh" to "false")
+        }.getOrNull()?.summaries ?: return null
+        return languages.firstNotNullOfOrNull { language ->
+            val summary: SummaryDto? = summaries.firstOrNull { it.key == WikidataProperty.SUMMARY && it.lang == language }
+            if (summary != null) return@firstNotNullOfOrNull ExtractDto(summary.text.orEmpty(), summary.link.orEmpty())
+            val title: String = summaries.firstOrNull { it.key == "${language}wiki" }?.sitelink?.title ?: return@firstNotNullOfOrNull null
+            runCatching { api.get<ExtractDto>("/api/data/wp-extract", "lang" to language, "title" to title) }.getOrNull()
         }
-        if (extract != null) dao.upsertExtract(WpExtractEntity(uri, extract.extract, extract.url))
     }
 
     suspend fun setPreferredEdition(workUri: String, editionUri: String) = dao.setPreferredEdition(workUri, editionUri)
@@ -246,7 +254,7 @@ class EntityRepository(
                 "/api/entities/by-uris",
                 "uris" to batch.joinToString("|"),
                 "attributes" to "info|labels|claims|image",
-                "lang" to "fr",
+                "lang" to ContentLanguage.preferred,
             )
             response.entities.forEach { (key, value) -> result.putIfAbsent(key, value) }
         }

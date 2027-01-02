@@ -17,7 +17,7 @@ class EntityEditTest {
     private val personUri: String = "inv:person"
 
     private fun work(properties: EditionProperties = EditionProperties(catalogue = EditionPropertyCatalogue.Work)): EntityEdit =
-        EntityEdit.open(uri = workUri, labels = mapOf("en" to "Fireflies", "fr" to "Lucioles"), properties = properties)
+        EntityEdit.open(uri = workUri, labels = mapOf("en" to "Fireflies", "fr" to "Lucioles"), properties = properties, preferredLanguage = "fr")
 
     private fun person(properties: EditionProperties = EditionProperties(catalogue = EditionPropertyCatalogue.Human)): EntityEdit =
         EntityEdit.open(uri = personUri, labels = mapOf("fr" to "Lucie Durand"), properties = properties)
@@ -39,6 +39,19 @@ class EntityEditTest {
         assertEquals(edit.addingLabel("de"), edit.addingLabel("de").addingLabel("de"))
         // An empty label added changes nothing.
         assertFalse(edit.addingLabel("de").hasChanges)
+    }
+
+    @Test
+    fun theLabelInThePhonesLanguageIsTheOneShown() {
+        val edit: EntityEdit = EntityEdit.open(
+            uri = workUri,
+            labels = mapOf("en" to "Fireflies", "fr" to "Lucioles"),
+            properties = EditionProperties(catalogue = EditionPropertyCatalogue.Work),
+            preferredLanguage = "en",
+        )
+
+        assertEquals(listOf("en", "fr"), edit.labels.map { it.language })
+        assertEquals("en", edit.labelLanguage)
     }
 
     @Test

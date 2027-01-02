@@ -2,10 +2,12 @@ package studio.lunabee.nouveaurecit.data
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Rule
 import org.junit.Test
 import studio.lunabee.nouveaurecit.data.model.EntityLabel
 import studio.lunabee.nouveaurecit.data.model.Merges
 import studio.lunabee.nouveaurecit.network.dto.EntityResultDto
+import java.util.Locale
 
 /*
  * `EntityLabelTests`: the name a work or an author wears, and where Wikidata keeps it now.
@@ -15,10 +17,22 @@ import studio.lunabee.nouveaurecit.network.dto.EntityResultDto
  * in whichever language the JSON listed first.
  */
 class EntityLabelTest {
+    @get:Rule
+    val phone: PhoneLocaleRule = PhoneLocaleRule(Locale.FRENCH)
+
     @Test
-    fun french_comes_first_then_english() {
-        assertEquals("Les Misérables", EntityLabel.resolve(mapOf("en" to "The Wretched", "fr" to "Les Misérables", "mul" to "x")))
-        assertEquals("The Wretched", EntityLabel.resolve(mapOf("en" to "The Wretched", "mul" to "x")))
+    fun the_phones_language_comes_first() {
+        val labels: Map<String, String> = mapOf("en" to "The Hunchback of Notre-Dame", "fr" to "Notre-Dame de Paris", "mul" to "x")
+        assertEquals("The Hunchback of Notre-Dame", EntityLabel.resolve(labels, preferredLanguage = "en"))
+        assertEquals("Notre-Dame de Paris", EntityLabel.resolve(labels, preferredLanguage = "fr"))
+        assertEquals("en", EntityLabel.language(labels, preferredLanguage = "en"))
+    }
+
+    @Test
+    fun without_the_phones_language_french_comes_first_then_english() {
+        val labels: Map<String, String> = mapOf("en" to "The Wretched", "fr" to "Les Misérables", "mul" to "x")
+        assertEquals("Les Misérables", EntityLabel.resolve(labels, preferredLanguage = "ja"))
+        assertEquals("The Wretched", EntityLabel.resolve(labels - "fr", preferredLanguage = "ja"))
     }
 
     @Test
@@ -58,5 +72,13 @@ class EntityLabelTest {
         assertEquals("Victor Hugo", Merges.author(Merges.author(null, hugo).copy(name = "Виктор Гюго"), hugo).name)
         val war = EntityResultDto(uri = "wd:Q161531", originalLang = "ru", labels = linkedMapOf("de" to "Krieg und Frieden", "ru" to "Война и мир"))
         assertEquals("Война и мир", Merges.work(null, war).title)
+    }
+
+    @Test
+    fun an_author_is_described_in_the_phones_language() {
+        val hugo = EntityResultDto(uri = "wd:Q535", descriptions = mapOf("fr" to "écrivain français", "en" to "French writer"))
+        assertEquals("écrivain français", Merges.author(null, hugo).subtitle)
+        Locale.setDefault(Locale.UK)
+        assertEquals("French writer", Merges.author(null, hugo).subtitle)
     }
 }

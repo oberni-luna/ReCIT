@@ -66,6 +66,18 @@ android {
         }
     }
 
+    androidResources {
+        // The app's two languages, `res/xml/locales_config.xml`'s. The libraries bring eighty more, and Android picks the
+        // app's language among all of them: a phone in Japanese then English got Japanese, so French strings.
+        localeFilters += listOf("fr", "en")
+    }
+
+    bundle {
+        // Both languages in every install: Play would otherwise leave French out on an English phone, where the app can
+        // still be set to French.
+        language { enableSplit = false }
+    }
+
     buildFeatures {
         compose = true
         buildConfig = true

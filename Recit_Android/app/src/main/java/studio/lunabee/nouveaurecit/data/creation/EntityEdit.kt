@@ -1,5 +1,6 @@
 package studio.lunabee.nouveaurecit.data.creation
 
+import studio.lunabee.nouveaurecit.data.ContentLanguage
 import studio.lunabee.nouveaurecit.data.model.EntityLabel
 import java.util.UUID
 
@@ -134,8 +135,9 @@ data class EntityEdit(
             labels: Map<String, String>,
             properties: EditionProperties,
             originalLanguage: String? = null,
+            preferredLanguage: String = ContentLanguage.preferred,
         ): EntityEdit {
-            val shown: String? = EntityLabel.language(labels, originalLanguage)
+            val shown: String? = EntityLabel.language(labels, originalLanguage, preferredLanguage)
             val ordered: List<String> = labels.keys.sortedWith(compareBy<String> { it != shown }.thenBy { it })
             return EntityEdit(
                 uri = uri,

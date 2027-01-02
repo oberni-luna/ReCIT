@@ -1,8 +1,11 @@
 package studio.lunabee.nouveaurecit.data.network
 
+import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** `ActivityFeaturedPeriodTests`: the days À la une counts, the month named once within a month, twice across two. */
@@ -14,12 +17,16 @@ class NetworkFeaturedPeriodTest {
 
     @Test
     fun names_the_month_once_within_a_month() {
-        assertEquals(NetworkFeaturedPeriod("12", "18 décembre"), NetworkFeaturedPeriod.of(date(12, 12)..date(12, 18), zone))
+        val period: NetworkFeaturedPeriod = NetworkFeaturedPeriod.of(date(12, 12)..date(12, 18), zone)
+        assertEquals(NetworkFeaturedPeriod(LocalDate.of(2026, 12, 12), LocalDate.of(2026, 12, 18)), period)
+        assertTrue(period.withinOneMonth)
     }
 
     @Test
     fun names_both_months_across_two_months() {
-        assertEquals(NetworkFeaturedPeriod("28 novembre", "4 décembre"), NetworkFeaturedPeriod.of(date(11, 28)..date(12, 4), zone))
+        val period: NetworkFeaturedPeriod = NetworkFeaturedPeriod.of(date(11, 28)..date(12, 4), zone)
+        assertEquals(NetworkFeaturedPeriod(LocalDate.of(2026, 11, 28), LocalDate.of(2026, 12, 4)), period)
+        assertFalse(period.withinOneMonth)
     }
 
     @Test
@@ -28,6 +35,6 @@ class NetworkFeaturedPeriodTest {
 
         assertEquals(date(11, 19), interval.start, 0.0)
         assertEquals(date(12, 19), interval.endInclusive, 0.0)
-        assertEquals(NetworkFeaturedPeriod("19 novembre", "19 décembre"), NetworkFeaturedPeriod.of(interval, zone))
+        assertEquals(NetworkFeaturedPeriod(LocalDate.of(2026, 11, 19), LocalDate.of(2026, 12, 19)), NetworkFeaturedPeriod.of(interval, zone))
     }
 }

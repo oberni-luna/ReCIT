@@ -136,7 +136,7 @@ class EntityListViewModel(
     }
 
     val state: StateFlow<State> = combine(listState, selectedCopies) { current, copies ->
-        current.copy(whereToFind = whereToFind(current, copies))
+        current.copy(whereToFind = WhereToFind.of(current.list?.type, current.selectedRow, copies))
     }.stateIn(viewModelScope, SharingStarted.Eagerly, State())
 
     init {
@@ -217,13 +217,6 @@ class EntityListViewModel(
     private fun setSelection(result: CoverFlowSelection.Result) {
         selection.value = result
         _arrival.update { it.select(result.selected) }
-    }
-
-    /** [copies] may still be those of the book just left: they are then not shown. */
-    private fun whereToFind(state: State, copies: WorkCopies?): WhereToFind? {
-        if (state.list?.type != EntityListType.Work) return null
-        val row: ListElementRowModel = state.selectedRow ?: return null
-        return WhereToFind(row.uri, row.title, row.firstAuthor, copies?.takeIf { it.workUri == row.uri })
     }
 
     private fun rowsOf(entry: ListWithElements?): Flow<List<ListElementRowModel>> {

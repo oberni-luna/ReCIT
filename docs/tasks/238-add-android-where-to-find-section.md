@@ -1,6 +1,6 @@
 ---
 issue: 238
-status: to-test
+status: to-close
 wiki: [[lists]], [[android]], [[0090-where-to-find-a-book]], [[0072-android-transaction-request]]
 note: Android port of iOS #81. Started from « the Recyclivre and Chez mon libraire links do not exist on Android ». Grilled 2027-01-02.
 created: 2027-01-02
@@ -73,13 +73,24 @@ Out of scope: Custom Tabs, other bookshops, links on the Fiche livre, an e2e ste
 - `MenuLine.Action.isEnabled`: a disabled line is dimmed and wraps.
 - Section: `ui/lists/ListWhereToFindSection.kt`, cross-fade keyed on the work uri. « Ajouté le … » in `ListSelectedTitle`; « Retirer de la liste » absent from read-only lists.
 - No Room change.
-- Tests: `BookshopTest` (5), `WorkCopiesTest` (5), `TransactionRequestRuleTest` (3).
-- Build: `./gradlew :app:assembleDebug :app:testDebugUnitTest` → BUILD SUCCESSFUL, 816 tests, 0 failures.
+- Tests: `BookshopTest` (5), `WorkCopiesTest` (5), `TransactionRequestRuleTest` (3), `WhereToFindTest` (3).
+- Build: `./gradlew :app:assembleDebug :app:testDebugUnitTest` → BUILD SUCCESSFUL, 819 tests, 0 failures.
 
 ## Review
 
+Round `validation`, one verifier over the whole diff, lenses style ✓ elegance ✓ structure ✓ correctness ✓. Three minor findings, all fixed, second pass clean:
+- [correctness] `FriendItemRow`: the long press buzzed twice; manual haptic removed, `combinedClickable` has its own.
+- [correctness] `ActionsDropdown`: a disabled line was about 2.2:1 in light; now `foregroundSecondary`.
+- [structure] « no section for authors » and « never the previous book's copies » had no test; moved to `WhereToFind.of(type, row, copies)`, 3 tests.
+
 ## Verification
 
-manual validation — not run by agent
+Driven by the agent on an emulator (Pixel 8, API 35), signed in with two accounts, before the review fixes unless said:
+- ✅ section last, both links, each opens its site in Chrome; cover change changes the section; dark mode
+- ✅ friend's row above the links, tap opens the profile; a friend's list, read-only, shows the section
+- ✅ long press: « Emprunter à », then the form (nothing sent); « ne prête pas »; on the Fiche livre « dans ton inventaire » (also after the fixes) and « ne prête pas »
+- ✅ « Ajouté le … » under the title
+- Not seen: a list of authors (unit-tested), the sites' result pages (Chrome's first-run terms), « Acheter à » / « Récupérer de »
+- One ANR right after a long press, app blocked in the renderer, Mac load 377; three repeats without it. Probably the host, not proven.
 
 ## Feedback

@@ -19,9 +19,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.hapticfeedback.HapticFeedback
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import studio.lunabee.nouveaurecit.R
@@ -52,7 +49,6 @@ internal fun FriendItemRow(
     modifier: Modifier = Modifier,
 ) {
     val owner: UserEntity = row.owner ?: return
-    val haptics: HapticFeedback = LocalHapticFeedback.current
     var expanded: Boolean by remember { mutableStateOf(false) }
     Box(modifier) {
         Box(
@@ -60,10 +56,7 @@ internal fun FriendItemRow(
                 .fillMaxWidth()
                 .combinedClickable(
                     onLongClickLabel = stringResource(R.string.action_more),
-                    onLongClick = {
-                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                        expanded = true
-                    },
+                    onLongClick = { expanded = true },
                     onClick = onOpenFriend,
                 )
                 .padding(horizontal = Spacing.medium, vertical = Spacing.sMedium),

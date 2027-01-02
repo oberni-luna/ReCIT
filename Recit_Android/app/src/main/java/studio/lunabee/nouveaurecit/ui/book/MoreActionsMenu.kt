@@ -111,7 +111,7 @@ internal fun ActionsDropdown(expanded: Boolean, onDismiss: () -> Unit, lines: Li
             val action: MenuLine.Action? = line as? MenuLine.Action
             val isEnabled: Boolean = action?.isEnabled ?: true
             val tint: Color = when {
-                !isEnabled -> RecitTheme.colors.foregroundDisable
+                !isEnabled -> RecitTheme.colors.foregroundSecondary
                 action?.isDestructive == true -> RecitTheme.colors.foregroundError
                 else -> iconTint
             }

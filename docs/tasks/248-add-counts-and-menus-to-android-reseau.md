@@ -1,6 +1,6 @@
 ---
 issue: 248
-status: to-test
+status: to-close
 wiki: [[network]], [[android]], [[0109-network-count]], [[0110-network-header-counts]]
 note: Android catch-up with iOS, asked by Olivier on 2027-01-02, to run unattended. Spec written by Claude from the iOS feature docs, without a question round.
 created: 2027-01-02
@@ -39,6 +39,11 @@ stacked on: wa/197-add-android-invite-link @ b50ca4ff
 - Build: `:app:assembleDebug :app:testDebugUnitTest :e2e:assembleDebug` green, 836 tests.
 
 ## Review
+
+Round `validation`, 2027-01-02. Two minor findings, both fixed.
+
+- 🟡 [elegance] `NetworkViewModel.myUsername` rebuilt what `UserRepository.myUsername` exposes → it reads the repository's.
+- 🟡 [style] One KDoc line not re-wrapped → re-wrapped.
 
 ## Verification
 

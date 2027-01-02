@@ -72,6 +72,12 @@ android {
         localeFilters += listOf("fr", "en")
     }
 
+    bundle {
+        // Both languages in every install: Play would otherwise leave French out on an English phone, where the app can
+        // still be set to French.
+        language { enableSplit = false }
+    }
+
     buildFeatures {
         compose = true
         buildConfig = true

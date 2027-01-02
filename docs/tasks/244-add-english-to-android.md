@@ -1,6 +1,6 @@
 ---
 issue: 244
-status: to-test
+status: to-close
 wiki: [[android]], [[0063-content-in-the-phones-language]]
 note: Android catch-up with iOS, asked by Olivier on 2027-01-02, to run unattended. Spec written by Claude from the iOS feature docs, without a question round.
 created: 2027-01-02
@@ -30,7 +30,7 @@ Rules shared by the sprint:
 
 ## Implementation
 
-- Texts: `res/values-en/`, 932 keys in 15 files; about 60 sentences have no iOS equivalent and were translated here. `res/xml/locales_config.xml`, `localeFilters` fr and en. French stays the default.
+- Texts: `res/values-en/`, 932 keys in 15 files; about 60 sentences have no iOS equivalent and were translated here. `res/xml/locales_config.xml`, `localeFilters` fr and en, no language split in the Play bundle. French stays the default.
 - Content: `data/ContentLanguage.kt` and `data/model/EntityDescription.kt`, used by every repository. The store is not migrated: an entity turns at its next fetch, a stored Wikipedia summary never does, as on iOS.
 - Dates follow the phone, region included.
 - `res/TranslationsTest` compares the keys and arguments of every `strings*.xml` of both folders: it fails when a later task forgets a language.
@@ -41,6 +41,9 @@ Rules shared by the sprint:
 - Build: `:app:assembleDebug :app:testDebugUnitTest :e2e:assembleDebug` green, 842 tests, also with the JVM in ja-JP.
 
 ## Review
+
+- Round `validation`, one verifier, four lenses: one finding, fixed.
+- 🔴 correctness: `android:defaultLocale="fr"` turned a French app to English at random on Android 15, after a change of appearance or font size, as soon as English was among the phone's languages. Reproduced, then gone without the attribute. Keys, arguments, plurals and wording: nothing to report.
 
 ## Verification
 

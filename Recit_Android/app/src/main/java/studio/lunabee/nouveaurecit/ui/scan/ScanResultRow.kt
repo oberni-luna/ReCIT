@@ -15,6 +15,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.QrCodeScanner
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
@@ -70,7 +71,8 @@ object ScanOverlayPalette {
  *
  * An unknown edition says so, and its button — in the place of the « + » — opens « Nouveau livre »
  * (feature 0020). It carries the same glyph; only its label tells the two apart, as on iOS. Without
- * [onCreate] — the list's scanner — the row says it and nothing more. [addLabel] names what « + » does.
+ * [onCreate] — the list's scanner — the row says it and nothing more. A book not found for now has [onRetry] in that place instead.
+ * [addLabel] names what « + » does.
  */
 @Composable
 fun ScanResultRow(
@@ -79,6 +81,7 @@ fun ScanResultRow(
     onAdd: () -> Unit,
     onCreate: (() -> Unit)?,
     modifier: Modifier = Modifier,
+    onRetry: () -> Unit = {},
     addLabel: String = stringResource(R.string.action_add_to_inventory),
 ) {
     val book: ScannedBook = state.book ?: placeholderBook()
@@ -132,7 +135,11 @@ fun ScanResultRow(
             )
         }
         if (state is BatchScanState.NotFound) {
-            if (onCreate != null) {
+            if (state.isForNow) {
+                ScanRoundButton(onClick = onRetry, enabled = true, contentDescription = stringResource(R.string.list_scan_retry)) {
+                    Icon(imageVector = Icons.Default.Refresh, contentDescription = null)
+                }
+            } else if (onCreate != null) {
                 ScanRoundButton(onClick = onCreate, enabled = true, contentDescription = stringResource(R.string.create_book_row_action)) {
                     Icon(imageVector = Icons.Default.Add, contentDescription = null)
                 }
@@ -145,7 +152,7 @@ fun ScanResultRow(
 
 @Composable
 private fun caption(state: BatchScanState, book: ScannedBook): String = when (state) {
-    is BatchScanState.NotFound -> stringResource(R.string.scan_caption_not_found)
+    is BatchScanState.NotFound -> stringResource(if (state.isForNow) R.string.list_scan_not_found_for_now else R.string.scan_caption_not_found)
     is BatchScanState.AlreadyOwned -> stringResource(R.string.scan_caption_owned)
     is BatchScanState.Added -> stringResource(R.string.edition_added_to_inventory)
     else -> book.authorsLine

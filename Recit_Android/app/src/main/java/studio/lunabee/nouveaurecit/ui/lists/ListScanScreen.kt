@@ -53,8 +53,8 @@ import studio.lunabee.nouveaurecit.ui.scan.rememberCameraAccess
  * rising with its cover and the batch scanner's round « + », which adds the edition's work to the list
  * and closes. A collection asks which of its works, « Toutes les œuvres » last. A book the list already
  * holds raises « Ce livre est déjà dans « … » » — « Le voir » lands on it, « Continuer » scans another.
- * An unknown edition, or one without a work, is said on the row and nothing more: no « Nouveau livre »
- * from here, it would file the book into the inventory as well.
+ * An unknown edition is said on the row and nothing more: no « Nouveau livre » from here, it would file
+ * the book into the inventory as well. A lookup that did not go through offers « Réessayer » instead.
  */
 @Composable
 internal fun ListScanScreen(
@@ -71,7 +71,7 @@ internal fun ListScanScreen(
     ) {
         val container: AppContainer = LocalAppContainer.current
         val scope: CoroutineScope = rememberCoroutineScope()
-        val session: ListScanSession = remember { ListScanSession(container, scope) }
+        val session: ListScanSession = remember { ListScanSession(scope) { code -> findBookForList(container, code) } }
         val state: BatchScanState by session.state.collectAsStateWithLifecycle()
         val cameraAccess: CameraAccessState = rememberCameraAccess()
         val haptics: HapticFeedback = LocalHapticFeedback.current
@@ -124,6 +124,7 @@ internal fun ListScanScreen(
                                         if (works.size > 1) choice = works else finish(works.map { it.uri })
                                     },
                                     onCreate = null,
+                                    onRetry = { if (session.retry()) haptics.performHapticFeedback(HapticFeedbackType.SegmentTick) },
                                     addLabel = stringResource(R.string.list_add_action),
                                 )
                             } else {

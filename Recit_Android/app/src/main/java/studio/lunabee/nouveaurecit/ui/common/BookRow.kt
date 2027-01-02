@@ -11,7 +11,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.text.style.TextOverflow
+import studio.lunabee.nouveaurecit.R
+import studio.lunabee.nouveaurecit.data.book.AuthorNamesSummary
 import studio.lunabee.nouveaurecit.designsystem.CellThumbnail
 import studio.lunabee.nouveaurecit.designsystem.RecitTheme
 import studio.lunabee.nouveaurecit.designsystem.Spacing
@@ -20,7 +23,7 @@ import studio.lunabee.nouveaurecit.designsystem.ThumbnailSize
 
 /**
  * The one row for a book — or an author·ice — wherever the app lists them: the 2:3 cover, the
- * title, who wrote it, a grey line of subtitle or description, then [footer] for whatever state is
+ * title, who wrote it (three names at most, then how many others), a grey line of subtitle or description, then [footer] for whatever state is
  * worth saying (a transaction, an owner). Inventory, shelves, lists, search and authors all draw
  * it, so a book looks the same from every screen.
  *
@@ -34,7 +37,7 @@ fun BookRow(
     imageUrl: String?,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    authors: String? = null,
+    authorNames: List<String> = emptyList(),
     subtitle: String? = null,
     isPerson: Boolean = false,
     footer: (@Composable () -> Unit)? = null,
@@ -64,8 +67,8 @@ fun BookRow(
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
-            authors?.takeIf { it.isNotBlank() }?.let {
-                Text(it, style = RecitTheme.typography.content300, color = RecitTheme.colors.foregroundDefault, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            authorsLine(authorNames).takeIf { it.isNotBlank() }?.let {
+                Text(it, style = RecitTheme.typography.content300, color = RecitTheme.colors.foregroundDefault)
             }
             subtitle?.takeIf { it.isNotBlank() }?.let {
                 Text(it, style = RecitTheme.typography.footnote200, color = RecitTheme.colors.foregroundSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -77,3 +80,7 @@ fun BookRow(
         trailing?.let { Box(Modifier.align(Alignment.CenterVertically)) { it() } }
     }
 }
+
+@Composable
+private fun authorsLine(names: List<String>): String =
+    AuthorNamesSummary(names).line { count -> pluralStringResource(R.plurals.book_row_other_authors, count, count) }

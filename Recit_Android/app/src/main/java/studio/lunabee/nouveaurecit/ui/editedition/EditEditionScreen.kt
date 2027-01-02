@@ -147,7 +147,7 @@ fun EditEditionScreen(destination: Destination.EditEdition, navigator: Navigator
                 pop = viewModel::pop,
                 actions = help,
                 onOpenEntity = viewModel::openEntity,
-                wikidataOnly = EntityEdit.linksWikidataOnly(page.uri),
+                wikidataOnly = EntityEdit.linksWikidataOnly(entity.uri),
             )
         }
     }

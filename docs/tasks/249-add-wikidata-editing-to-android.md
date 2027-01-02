@@ -1,6 +1,6 @@
 ---
 issue: 249
-status: to-test
+status: to-close
 wiki: [[book-and-editions]], [[android]], [[0070-wikidata-account-and-editing]]
 note: Android catch-up with iOS, asked by Olivier on 2027-01-02, to run unattended. Spec written by Claude from the iOS feature docs, without a question round.
 created: 2027-01-02
@@ -30,9 +30,22 @@ Rules shared by the sprint:
 - Wikidata editions stay read-only. The forms open from « Modifier l'édition » only, as on iOS.
 - Doubt: results are filtered on the phone after the search, as on iOS, so a page can say none was found when Wikidata has one.
 - No edit was ever sent to Wikidata.
-- Build: `:app:assembleDebug :app:testDebugUnitTest` green, 825 tests.
+- Labels: the entity is read without `lang`, or the server answers one label and the others look missing. The form shows the preferred label, the original language's and those the reader adds, for `inv:` and `wd:` alike; « Ajouter dans une autre langue » opens a label the entity already has on its value.
+- Series and rank: on Wikidata the rank is a qualifier of the series. Once a series is taken away the rank is sent again after the new one, or dropped when no series is left.
+- Lost answers: inventaire.io adds a Wikidata claim without looking at those there. `EntityEdit.unconfirmed` keeps the request that failed without a 4xx; the next save first reads the entity again with `refresh=true` (the server's copy may be stale), moves what landed out of what is left to send, and sends nothing when that read fails. It counts as a change, so « Enregistrer » stays available and leaving asks.
+- Not covered: leaving the form after a lost answer forgets it, and reopening may read the server's stale copy; a normal claim hidden by a « preferred » one is not seen by the re-read.
+- Build: `:app:assembleDebug :app:testDebugUnitTest` green, 837 tests.
 
 ## Review
+
+Round `validation`, 2027-01-02. Six findings, all fixed; the sixth came from the re-review of the first five. Re-verified clean.
+
+- 🔴 [correctness] The entity was read with `lang=fr`, so existing labels were offered as missing and written over unseen → read without `lang`, a label already there opens filled.
+- 🟠 [correctness] Replacing a Wikidata work's series lost its rank, and removing both sent a request the server refuses → the rank follows the series.
+- 🟠 [correctness] A claim that landed without an answer was added a second time by the retry → the entity is read again before anything is sent.
+- 🟡 [correctness] `wikidataOnly` came from `page.uri` → the canonical `entity.uri`.
+- 🟡 [style] `EditionClaims` said Wikidata editions need an account → kept read-only by choice, as on iOS.
+- 🟡 [correctness] A change undone after a lost answer could stay on Wikidata → `unconfirmed` counts in `hasChanges`, and `settled` also handles an unanswered label.
 
 ## Verification
 

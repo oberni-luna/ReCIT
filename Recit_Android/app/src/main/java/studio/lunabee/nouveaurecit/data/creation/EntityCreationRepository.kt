@@ -247,22 +247,14 @@ class EntityCreationRepository(
 
     /**
      * What inventaire.io holds about a work or a person, read fresh to open « Modifier l'œuvre » or
-     * « Modifier l'auteur·ice »: its labels and every property of its catalogue, the entities they name
-     * labelled by a second call. `relatives` is not asked: it does not know every property a work or a
+     * « Modifier l'auteur·ice »: its labels in every language and every property of its catalogue, the
+     * entities they name labelled by a second call. `relatives` is not asked: it does not know every property a work or a
      * person can name. A name that does not come keeps the uri.
      *
      * Public, so cookieless. Throws when the answer holds no work or person the form could change.
      */
     suspend fun editableEntity(uri: String): EntityEdit {
-        val response: EditableEditionsDto = publicApi.get(
-            "/api/entities/by-uris",
-            "uris" to uri,
-            "attributes" to "info|claims|labels",
-            "lang" to ContentLanguage.preferred,
-        )
-        val entity: EntityResultDto = response.entities[response.redirects?.get(uri) ?: uri]
-            ?: response.entities.values.firstOrNull()
-            ?: throw NetworkError.BadResponse()
+        val entity: EntityResultDto = heldEntity(uri)
         val catalogue: EditionPropertyCatalogue = EditionPropertyCatalogue.of(entity.type)
             ?.takeIf { it != EditionPropertyCatalogue.Edition && EntityEdit.canEdit(entity.uri) }
             ?: throw NetworkError.BadResponse()
@@ -290,15 +282,54 @@ class EntityCreationRepository(
     }
 
     /**
+     * A work or a person as inventaire.io holds it, without `lang`: with one, the server answers a single label
+     * and the others look missing. [params] are added to the query.
+     */
+    private suspend fun heldEntity(uri: String, vararg params: Pair<String, String>): EntityResultDto {
+        val response: EditableEditionsDto = publicApi.get(
+            "/api/entities/by-uris",
+            "uris" to uri,
+            "attributes" to "info|claims|labels",
+            *params,
+        )
+        return response.entities[response.redirects?.get(uri) ?: uri]
+            ?: response.entities.values.firstOrNull()
+            ?: throw NetworkError.BadResponse()
+    }
+
+    /**
      * Runs what « Modifier l'œuvre » or « Modifier l'auteur·ice » changed, one request at a time in the
      * order [EntityEdit.nextStep] gives — the people to create, the claims, the labels.
      *
      * Answers [EntitySaveResult.Saved], or [EntitySaveResult.Failed] carrying the edit as far as it got:
      * what landed has moved into it, and is neither sent nor created again.
+     *
+     * On Wikidata a claim is added without a look at those already there. A request that failed without being
+     * refused may have landed, so the next save starts by reading the entity again, and sends nothing when it
+     * cannot.
      */
     suspend fun saveEntity(edit: EntityEdit): EntitySaveResult {
-        val (landed: EntityEdit, error: Exception?) = runSteps(edit, { it.nextStep }, ::run)
-        return if (error == null) EntitySaveResult.Saved(landed) else EntitySaveResult.Failed(landed, error)
+        val settled: EntityEdit = try {
+            settle(edit)
+        } catch (cancellation: CancellationException) {
+            throw cancellation
+        } catch (error: Exception) {
+            return EntitySaveResult.Failed(edit, error)
+        }
+        val (landed: EntityEdit, error: Exception?) = runSteps(settled, { it.nextStep }, ::run)
+        if (error == null) return EntitySaveResult.Saved(landed)
+        val mayHaveLanded: Boolean = EntityEdit.linksWikidataOnly(landed.uri) && CreateBookFailure.from(error) == CreateBookFailure.Network
+        return EntitySaveResult.Failed(if (mayHaveLanded) landed.copy(unconfirmed = landed.nextStep) else landed, error)
+    }
+
+    /**
+     * [edit] less what its unanswered request turns out to have done; [edit] itself when there is none. Read with
+     * `refresh`: inventaire.io keeps a copy of Wikidata's entities, and renews it only after an edit it saw succeed.
+     */
+    private suspend fun settle(edit: EntityEdit): EntityEdit {
+        if (edit.unconfirmed == null) return edit
+        val held: EntityResultDto = heldEntity(edit.uri, "refresh" to "true")
+        return edit.settled(held.labels, EditionProperties.fromClaims(held.claims, emptyMap(), edit.catalogue))
     }
 
     /**

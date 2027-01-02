@@ -8,6 +8,8 @@ import okhttp3.OkHttpClient
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Before
 import org.junit.Rule
@@ -83,7 +85,7 @@ class EntityCreationRepositoryEntityTest {
     fun aWorkIsReadCookielessInItsCatalogueItsEntitiesNamedByASecondCall() = runTest {
         answer(
             """{"entities":{"inv:work":{"uri":"inv:work","type":"work","originalLang":"fr",
-              "labels":{"en":"Fireflies","fr":"Lucioles"},
+              "labels":{"en":"Fireflies","fr":"Lucioles","it":"Lucciole"},
               "claims":{"wdt:P31":["wd:Q7725634"],"wdt:P50":["inv:lucie"],"wdt:P407":["wd:Q150"],"wdt:P1545":["2"],
                 "wdt:P648":["OL36858W"]}}}}""",
         )
@@ -95,7 +97,9 @@ class EntityCreationRepositoryEntityTest {
         val edit: EntityEdit = repository.editableEntity(workUri)
 
         assertEquals(EditionPropertyCatalogue.Work, edit.catalogue)
-        assertEquals(listOf("fr", "en"), edit.labels.map { it.language })
+        // One field for the original language, which is the one shown; the others open on what the entity has.
+        assertEquals(listOf("fr"), edit.labels.map { it.language })
+        assertEquals("Fireflies", edit.addingLabel("en").labels.last().value)
         assertEquals("Lucioles", edit.displayName)
         assertEquals(listOf("Lucie Durand"), edit.properties.entities(WorkProperties.Author).map { it.label })
         // A work's `wdt:P407` is its original language, an entity.
@@ -107,7 +111,10 @@ class EntityCreationRepositoryEntityTest {
         val requests: List<RecordedRequest> = requests()
         assertEquals(listOf("public", "public"), requests.map { it.headers[CLIENT_HEADER] })
         assertEquals("info|claims|labels", requests[0].url.queryParameter("attributes"))
+        // With a `lang` the server answers one label, and the others would be written over unseen.
+        assertNull(requests[0].url.queryParameter("lang"))
         assertEquals("inv:lucie|wd:Q150", requests[1].url.queryParameter("uris"))
+        assertEquals("fr", requests[1].url.queryParameter("lang"))
     }
 
     @Test
@@ -128,13 +135,20 @@ class EntityCreationRepositoryEntityTest {
 
     @Test
     fun aWikidataWorkIsReadLikeAnyOther() = runTest {
-        answer("""{"entities":{"wd:Q1":{"uri":"wd:Q1","type":"work","labels":{"fr":"Le Comte de Monte-Cristo"}}}}""")
+        answer(
+            """{"entities":{"wd:Q1":{"uri":"wd:Q1","type":"work","originalLang":"it",
+              "labels":{"de":"Der Graf von Monte Christo","fr":"Le Comte de Monte-Cristo","it":"Il conte di Montecristo"}}}}""",
+        )
 
         val edit: EntityEdit = repository.editableEntity("wd:Q1")
 
         assertEquals("wd:Q1", edit.uri)
         assertEquals(EditionPropertyCatalogue.Work, edit.catalogue)
         assertEquals("Le Comte de Monte-Cristo", edit.displayName)
+        assertEquals(listOf("fr", "it"), edit.labels.map { it.language })
+        assertEquals("Der Graf von Monte Christo", edit.addingLabel("de").labels.last().value)
+        assertFalse(edit.addingLabel("de").hasChanges)
+        assertNull(requests().single().url.queryParameter("lang"))
     }
 
     @Test
@@ -208,6 +222,129 @@ class EntityCreationRepositoryEntityTest {
         assertEquals(EditionClaimUpdate(workUri, "wdt:P1545", null, ClaimLiteral.Text("3")), claim(requests[2]))
         assertEquals(EntityLabelUpdate(workUri, "fr", "Lucioles, quinze fictions"), label(requests[3]))
         assertFalse((retried as? EntitySaveResult.Saved ?: return@runTest fail("expected a success")).edit.hasChanges)
+    }
+
+    // Saving on Wikidata, where a claim sent twice is stated twice
+
+    /** A Wikidata work given two subjects and a new title. */
+    private fun wikidataEdit(): EntityEdit {
+        val start: EntityEdit = EntityEdit.open("wd:Q1", mapOf("fr" to "Lucioles"), EditionProperties(catalogue = EditionPropertyCatalogue.Work))
+        return start
+            .copy(
+                properties = start.properties
+                    .add(EditionEntityValue(uri = "wd:Q5", label = "Mer"), WorkProperties.MainSubject)
+                    .add(EditionEntityValue(uri = "wd:Q6", label = "Nuit"), WorkProperties.MainSubject),
+            )
+            .withLabel("fr", "Lucioles II")
+    }
+
+    private suspend fun failedSave(edit: EntityEdit): EntitySaveResult.Failed =
+        repository.saveEntity(edit) as? EntitySaveResult.Failed ?: throw AssertionError("expected a failure")
+
+    @Test
+    fun aClaimThatLandedWithoutAnAnswerIsNotSentAgain() = runTest {
+        answer("", code = 504)
+        val failed: EntitySaveResult.Failed = failedSave(wikidataEdit())
+
+        answer("""{"entities":{"wd:Q1":{"uri":"wd:Q1","type":"work","labels":{"fr":"Lucioles"},"claims":{"wdt:P921":["wd:Q5"]}}}}""")
+        ok()
+        ok()
+        val retried: EntitySaveResult = repository.saveEntity(failed.edit)
+
+        val requests: List<RecordedRequest> = requests()
+        assertEquals(
+            listOf("/api/entities/update-claim", "/api/entities/by-uris", "/api/entities/update-claim", "/api/entities/update-label"),
+            requests.map { it.url.encodedPath },
+        )
+        assertEquals("true", requests[1].url.queryParameter("refresh"))
+        assertNull(requests[1].url.queryParameter("lang"))
+        assertEquals(EditionClaimUpdate("wd:Q1", "wdt:P921", null, ClaimLiteral.Text("wd:Q6")), claim(requests[2]))
+        assertFalse((retried as? EntitySaveResult.Saved ?: return@runTest fail("expected a success")).edit.hasChanges)
+    }
+
+    @Test
+    fun aClaimThatDidNotLandIsSentAgainOnceTheEntityWasRead() = runTest {
+        answer("", code = 500)
+        val failed: EntitySaveResult.Failed = failedSave(wikidataEdit())
+
+        answer("""{"entities":{"wd:Q1":{"uri":"wd:Q1","type":"work","labels":{"fr":"Lucioles"}}}}""")
+        repeat(3) { ok() }
+        val retried: EntitySaveResult = repository.saveEntity(failed.edit)
+
+        assertEquals(ClaimLiteral.Text("wd:Q5"), claim(requests()[2]).newValue)
+        assertFalse((retried as? EntitySaveResult.Saved ?: return@runTest fail("expected a success")).edit.hasChanges)
+    }
+
+    @Test
+    fun nothingIsSentWhileTheEntityCannotBeReadAgain() = runTest {
+        answer("", code = 500)
+        answer("", code = 503)
+        answer("", code = 503)
+
+        val failed: EntitySaveResult.Failed = failedSave(wikidataEdit())
+        val unread: EntitySaveResult.Failed = failedSave(failed.edit)
+        val stillUnread: EntitySaveResult.Failed = failedSave(unread.edit)
+
+        assertEquals(CreateBookFailure.Network, stillUnread.failure)
+        assertEquals(failed.edit, stillUnread.edit)
+        assertEquals(
+            listOf("/api/entities/update-claim", "/api/entities/by-uris", "/api/entities/by-uris"),
+            requests().map { it.url.encodedPath },
+        )
+    }
+
+    @Test
+    fun anUnansweredAdditionUndoneSinceCanStillBeSavedAndIsTakenAway() = runTest {
+        answer("", code = 504)
+        val start: EntityEdit = EntityEdit.open("wd:Q1", mapOf("fr" to "Lucioles"), EditionProperties(catalogue = EditionPropertyCatalogue.Work))
+        val added: EntityEdit = start.copy(properties = start.properties.add(EditionEntityValue(uri = "wd:Q5", label = "Mer"), WorkProperties.MainSubject))
+        val undone: EntityEdit = failedSave(added).edit.copy(properties = start.properties)
+        assertTrue(undone.isSaveable)
+
+        answer("""{"entities":{"wd:Q1":{"uri":"wd:Q1","type":"work","labels":{"fr":"Lucioles"},"claims":{"wdt:P921":["wd:Q5"]}}}}""")
+        ok()
+        val saved: EntitySaveResult = repository.saveEntity(undone)
+
+        assertEquals(EditionClaimUpdate("wd:Q1", "wdt:P921", ClaimLiteral.Text("wd:Q5"), null), claim(requests()[2]))
+        assertEquals(EntitySaveResult.Saved(start), saved)
+    }
+
+    @Test
+    fun anUnansweredTitleTypedBackSinceIsSentAgainAsItWas() = runTest {
+        answer("", code = 504)
+        val start: EntityEdit = EntityEdit.open("wd:Q1", mapOf("fr" to "Lucioles"), EditionProperties(catalogue = EditionPropertyCatalogue.Work))
+        val undone: EntityEdit = failedSave(start.withLabel("fr", "Lucioles II")).edit.withLabel("fr", "Lucioles")
+
+        answer("""{"entities":{"wd:Q1":{"uri":"wd:Q1","type":"work","labels":{"fr":"Lucioles II"}}}}""")
+        ok()
+        val saved: EntitySaveResult = repository.saveEntity(undone)
+
+        assertEquals(EntityLabelUpdate("wd:Q1", "fr", "Lucioles"), label(requests()[2]))
+        assertEquals(EntitySaveResult.Saved(start), saved)
+    }
+
+    @Test
+    fun anUnansweredChangeUndoneThatNeverLandedIsSavedWithoutARequest() = runTest {
+        answer("", code = 504)
+        val start: EntityEdit = EntityEdit.open("wd:Q1", mapOf("fr" to "Lucioles"), EditionProperties(catalogue = EditionPropertyCatalogue.Work))
+        val undone: EntityEdit = failedSave(start.withLabel("fr", "Lucioles II")).edit.withLabel("fr", "Lucioles")
+
+        answer("""{"entities":{"wd:Q1":{"uri":"wd:Q1","type":"work","labels":{"fr":"Lucioles"}}}}""")
+
+        assertEquals(EntitySaveResult.Saved(start), repository.saveEntity(undone))
+        assertEquals(2, server.requestCount)
+    }
+
+    @Test
+    fun aRefusalOnWikidataIsRetriedWithoutReadingAgain() = runTest {
+        answer("""{"status_verbose":"invalid value"}""", code = 400)
+        val failed: EntitySaveResult.Failed = failedSave(wikidataEdit())
+        assertNull(failed.edit.unconfirmed)
+
+        repeat(3) { ok() }
+        repository.saveEntity(failed.edit)
+
+        assertFalse(requests().any { it.url.encodedPath == "/api/entities/by-uris" })
     }
 
     private companion object {

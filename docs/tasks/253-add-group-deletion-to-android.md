@@ -1,6 +1,6 @@
 ---
 issue: 253
-status: to-test
+status: to-close
 wiki: [[network]], [[android]], [[0056-deleting-a-group]]
 note: Android catch-up with iOS, asked by Olivier on 2027-01-02, to run unattended. Spec written by Claude from the iOS feature docs, without a question round.
 created: 2027-01-02
@@ -33,6 +33,9 @@ Rules shared by the sprint:
 - Build: `:app:assembleDebug :app:testDebugUnitTest` green, 825 tests.
 
 ## Review
+
+- Round `validation`, one verifier, four lenses: one finding, fixed, re-verified clean.
+- 🟡 correctness: a member's profile opened over the group while it was being deleted was closed in its place, leaving an endless spinner. `Navigator.remove(destination)` takes out the group itself; at the root of the link dialog the dialog still closes.
 
 ## Verification
 

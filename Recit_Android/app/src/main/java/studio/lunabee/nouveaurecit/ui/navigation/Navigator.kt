@@ -16,6 +16,12 @@ class Navigator(private val backStack: NavBackStack<NavKey>) {
         if (backStack.size > 1) backStack.removeAt(backStack.lastIndex)
     }
 
+    /** Takes [destination] out of the stack, wherever it stands but at the root: what was pushed over it stays on screen. */
+    fun remove(destination: Destination) {
+        val index: Int = backStack.lastIndexOf(destination)
+        if (index > 0) backStack.removeAt(index)
+    }
+
     fun popToRoot() {
         while (backStack.size > 1) backStack.removeAt(backStack.lastIndex)
     }

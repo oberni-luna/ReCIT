@@ -94,7 +94,8 @@ fun GroupScreen(destination: Destination.Group, navigator: Navigator) {
             GroupDeletion.Idle, GroupDeletion.Running -> Unit
             is GroupDeletion.Deleted -> {
                 messenger.show(context.getString(R.string.groups_deleted, ended.name))
-                closeStack?.invoke() ?: navigator.pop()
+                // Not `pop()`: a member's profile may have been opened over the group while it was being deleted.
+                closeStack?.invoke() ?: navigator.remove(destination)
             }
             GroupDeletion.OtherAdmins -> {
                 messenger.showError(context.getString(R.string.groups_delete_other_admins))

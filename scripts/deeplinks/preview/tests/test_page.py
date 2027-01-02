@@ -181,7 +181,7 @@ class InvitationPageTests(unittest.TestCase):
             f'<a class="badge badge--app-store" href="{APP_STORE_URL}">',
             f'<a class="badge badge--google-play" href="{GOOGLE_PLAY_URL}">',
             '<li><span class="step-number">2</span>',
-            '<p class="step-label">Touche à nouveau <a href="exlibris://invite/L%C3%A9a">ce lien</a></p>',
+            '<p class="step-label">Appuie à nouveau sur <a href="exlibris://invite/L%C3%A9a">ce lien</a></p>',
             '<a href="https://inventaire.io/users/L%C3%A9a">Continuer sur inventaire.io\u00a0→</a>',
             "Ex-libris s'appuie sur inventaire.io, une base de livres libre et ouverte.",
             "Ton compte inventaire.io fonctionne dans l'app.",

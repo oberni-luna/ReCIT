@@ -14,7 +14,8 @@ import java.util.UUID
  * first, then the claims go one at a time, then the labels. What landed moves into [original] and
  * [originalLabels], so a retry sends only what is left.
  *
- * Only inventaire.io's own entities are opened ([canEdit]): a Wikidata one is changed on Wikidata.
+ * A Wikidata work or person opens like one of inventaire.io's own ([canEdit]): inventaire.io sends the change on
+ * to Wikidata, and its properties name Wikidata entities only ([linksWikidataOnly]).
  *
  * Immutable. Open one with [open]; change [properties] with [copy], the labels through the functions below.
  */
@@ -151,9 +152,16 @@ data class EntityEdit(
 
         /**
          * Whether the work or person behind this uri opens in « Modifier l'œuvre » or « Modifier
-         * l'auteur·ice »: inventaire.io's own only. A Wikidata one is changed on Wikidata, through an
-         * account this app does not hold.
+         * l'auteur·ice »: inventaire.io's own, and Wikidata's — which inventaire.io changes on Wikidata, under
+         * the reader's Wikidata account when it is linked, with its bot otherwise.
          */
-        fun canEdit(uri: String?): Boolean = uri?.startsWith("inv:") == true
+        fun canEdit(uri: String?): Boolean = uri != null && (uri.startsWith("inv:") || linksWikidataOnly(uri))
+
+        /**
+         * Whether its properties may name only Wikidata entities: inventaire.io refuses to link a Wikidata
+         * entity to one of its own (« wikidata entities can't link to inventaire entities »), which rules out
+         * creating one from its form too.
+         */
+        fun linksWikidataOnly(uri: String): Boolean = uri.startsWith("wd:")
     }
 }

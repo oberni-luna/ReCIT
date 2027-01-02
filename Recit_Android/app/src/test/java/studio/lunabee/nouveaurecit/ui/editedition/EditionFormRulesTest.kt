@@ -10,6 +10,7 @@ import studio.lunabee.nouveaurecit.data.creation.EditionProperties
 import studio.lunabee.nouveaurecit.data.creation.EditionProperty
 import studio.lunabee.nouveaurecit.data.creation.EditionPropertyCatalogue
 import studio.lunabee.nouveaurecit.data.creation.EditionWork
+import studio.lunabee.nouveaurecit.data.creation.EntitySearchHit
 import studio.lunabee.nouveaurecit.data.creation.NewBookAuthor
 import studio.lunabee.nouveaurecit.data.creation.PublicationDate
 import studio.lunabee.nouveaurecit.data.creation.WorkEdit
@@ -30,8 +31,8 @@ class EditionFormRulesTest {
     }
 
     @Test
-    fun aWorkOpensItsPageUnlessItLivesOnWikidata() {
-        assertFalse(EditionFormRules.opensWork(WorkEdit.existing(EditionWork(uri = "wd:Q1", title = "Dune"))))
+    fun aWorkOpensItsPageWhereverItLives() {
+        assertTrue(EditionFormRules.opensWork(WorkEdit.existing(EditionWork(uri = "wd:Q1", title = "Dune"))))
         assertTrue(EditionFormRules.opensWork(WorkEdit.newTitled("Dune")))
         assertTrue(EditionFormRules.opensWork(WorkEdit.existing(EditionWork(uri = "inv:1", title = "Dune"))))
     }
@@ -57,6 +58,16 @@ class EditionFormRulesTest {
         assertFalse(EditionFormRules.offersCreation(EditionProperty.Language, "français"))
         assertTrue(EditionFormRules.offersCreation(EditionProperty.Publisher, "Gallimard"))
         assertFalse(EditionFormRules.offersCreation(EditionProperty.Publisher, "  "))
+    }
+
+    @Test
+    fun aWikidataEntitysPickerListsWikidatasResultsAloneAndCreatesNone() {
+        val results: List<EntitySearchHit> = listOf("wd:Q42", "inv:abc", "wd:Q1").map { EntitySearchHit(uri = it, label = it) }
+
+        assertEquals(listOf("wd:Q42", "wd:Q1"), EditionFormRules.candidates(results, wikidataOnly = true).map { it.uri })
+        assertEquals(results, EditionFormRules.candidates(results, wikidataOnly = false))
+        assertTrue(EditionFormRules.offersCreation(WorkProperties.Author, "Le Guin"))
+        assertFalse(EditionFormRules.offersCreation(WorkProperties.Author, "Le Guin", wikidataOnly = true))
     }
 
     @Test

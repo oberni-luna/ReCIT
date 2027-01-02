@@ -1,6 +1,6 @@
 ---
 issue: 249
-status: todo
+status: to-test
 wiki: [[book-and-editions]], [[android]], [[0070-wikidata-account-and-editing]]
 note: Android catch-up with iOS, asked by Olivier on 2027-01-02, to run unattended. Spec written by Claude from the iOS feature docs, without a question round.
 created: 2027-01-02
@@ -25,8 +25,17 @@ Rules shared by the sprint:
 
 ## Implementation
 
+- `EntityEdit.canEdit` takes `inv:` and `wd:`; `EntityEdit.linksWikidataOnly` drives the notice (`WikidataEditNotice.kt`) and the pickers: `wd:` results only, no « Créer », a footer naming wikidata.org.
+- `enabledOAuth` read into `AccountSettings.linksWikidata`; until the account has synced, the notice names inventaire.io's bot, as on iOS.
+- Wikidata editions stay read-only. The forms open from « Modifier l'édition » only, as on iOS.
+- Doubt: results are filtered on the phone after the search, as on iOS, so a page can say none was found when Wikidata has one.
+- No edit was ever sent to Wikidata.
+- Build: `:app:assembleDebug :app:testDebugUnitTest` green, 825 tests.
+
 ## Review
 
 ## Verification
+
+Build and unit tests only. On screen: see the sprint test branch run.
 
 ## Feedback

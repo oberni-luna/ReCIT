@@ -222,11 +222,27 @@ class EntityEditTest {
     }
 
     @Test
-    fun onlyInventaireEntitiesAreEditable() {
+    fun inventairesEntitiesAndWikidatasAreEditableAndNothingElse() {
         assertTrue(EntityEdit.canEdit("inv:work"))
-        assertFalse(EntityEdit.canEdit("wd:Q1"))
+        assertTrue(EntityEdit.canEdit("wd:Q1"))
         assertFalse(EntityEdit.canEdit("isbn:9782370493002"))
+        assertFalse(EntityEdit.canEdit(""))
         assertFalse(EntityEdit.canEdit(null))
-        assertFalse(EntityEdit.open("wd:Q1", mapOf("fr" to "Dune"), EditionProperties(catalogue = EditionPropertyCatalogue.Work)).withLabel("fr", "Dune II").isSaveable)
+    }
+
+    @Test
+    fun onlyAWikidataEntityIsRestrictedToNamingWikidataEntities() {
+        assertTrue(EntityEdit.linksWikidataOnly("wd:Q1"))
+        assertFalse(EntityEdit.linksWikidataOnly("inv:work"))
+    }
+
+    @Test
+    fun aWikidataWorksTitleGoesOutOnItsWikidataUri() {
+        val edit: EntityEdit = EntityEdit
+            .open("wd:Q1", mapOf("fr" to "Dune"), EditionProperties(catalogue = EditionPropertyCatalogue.Work))
+            .withLabel("fr", "Dune II")
+
+        assertTrue(edit.isSaveable)
+        assertEquals(listOf(EntityLabelUpdate("wd:Q1", "fr", "Dune II")), edit.labelUpdates)
     }
 }

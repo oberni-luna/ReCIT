@@ -127,10 +127,21 @@ class EntityCreationRepositoryEntityTest {
     }
 
     @Test
-    fun aWikidataWorkOrAnEditionIsNotOpened() = runTest {
+    fun aWikidataWorkIsReadLikeAnyOther() = runTest {
         answer("""{"entities":{"wd:Q1":{"uri":"wd:Q1","type":"work","labels":{"fr":"Le Comte de Monte-Cristo"}}}}""")
+
+        val edit: EntityEdit = repository.editableEntity("wd:Q1")
+
+        assertEquals("wd:Q1", edit.uri)
+        assertEquals(EditionPropertyCatalogue.Work, edit.catalogue)
+        assertEquals("Le Comte de Monte-Cristo", edit.displayName)
+    }
+
+    @Test
+    fun anEditionIsNotOpenedWhereverItLives() = runTest {
+        answer("""{"entities":{"wd:Q2":{"uri":"wd:Q2","type":"edition"}}}""")
         answer("""{"entities":{"inv:e":{"uri":"inv:e","type":"edition"}}}""")
-        for (uri in listOf("wd:Q1", "inv:e")) {
+        for (uri in listOf("wd:Q2", "inv:e")) {
             try {
                 repository.editableEntity(uri)
                 fail("expected a failure for $uri")

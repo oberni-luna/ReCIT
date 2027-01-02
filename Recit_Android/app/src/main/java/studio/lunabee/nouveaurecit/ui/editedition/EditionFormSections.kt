@@ -62,8 +62,7 @@ import java.util.UUID
 /**
  * `EditionWorksSection`: the works the edition is an edition of, then « Ajouter une œuvre ». Touching a
  * work opens « Modifier l'œuvre », the only place its title and authors change — saved there, for one
- * that exists — unless it is a Wikidata one, which leads nowhere; swiping it to the left detaches it from
- * the edition. The work itself stays on inventaire.io.
+ * that exists; swiping it to the left detaches it from the edition. The work itself stays on inventaire.io.
  */
 @Composable
 fun EditionWorksSection(

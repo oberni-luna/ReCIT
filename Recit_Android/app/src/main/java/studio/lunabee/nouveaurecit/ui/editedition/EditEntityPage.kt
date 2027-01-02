@@ -28,6 +28,9 @@ import studio.lunabee.nouveaurecit.designsystem.Spacing
  * Going back over changes not saved asks « Quitter sans enregistrer ? », as « Ranger mes livres » does:
  * what is dropped was never sent, so the answer is « Quitter », not styled destructive.
  *
+ * A Wikidata work or person opens here too: inventaire.io sends the change on to Wikidata, and
+ * [WikidataEditNotice] says under whose name.
+ *
  * [edit] is `null` until the entity is read; [isUnreadable] once reading it failed.
  */
 @Composable
@@ -73,6 +76,7 @@ fun EditEntityPage(
                             )
                         }
                     }
+                    if (EntityEdit.linksWikidataOnly(edit.uri)) item(key = "wikidata") { WikidataEditNotice() }
                     when (edit.catalogue) {
                         EditionPropertyCatalogue.Work -> editWorkForm(edit, actions)
                         EditionPropertyCatalogue.Human -> editAuthorForm(edit, actions)

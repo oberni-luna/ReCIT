@@ -251,8 +251,7 @@ class EntityCreationRepository(
      * labelled by a second call. `relatives` is not asked: it does not know every property a work or a
      * person can name. A name that does not come keeps the uri.
      *
-     * Public, so cookieless. Throws when the answer holds no `inv:` work or person: the form could send
-     * nothing about it.
+     * Public, so cookieless. Throws when the answer holds no work or person the form could change.
      */
     suspend fun editableEntity(uri: String): EntityEdit {
         val response: EditableEditionsDto = publicApi.get(

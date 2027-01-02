@@ -36,13 +36,19 @@ Rules shared by the sprint:
 - e2e sign-in reads `e2e.welcome.signIn`, `e2e.login.submit`, `e2e.login.failure`. Compiled, not run.
 - Divergences from iOS: gaps tighten with the keyboard up; no fade above « Continuer »; typed text survives a rotation, not the process's death.
 - Not tested: the view model's wiring (delay, cancel, resend).
-- Doubt: three fields and « Continuer » with the keyboard up on a 360×640 dp phone.
+- Small phone, keyboard up: `AuthWallFold` drops the app's name and moves the tabs beside the back arrow under 400 dp of height. iOS has no such step.
+- The covers drift slowly, as on iOS; the wall itself does not jump when the form opens. iOS also stops them in low-power mode, Android does not.
 - Build: `:app:assembleDebug :app:testDebugUnitTest :e2e:assembleDebug` green, 834 tests.
 
 ## Review
 
 ## Verification
 
-Build and unit tests only. On screen: see the sprint test branch run.
+On an emulator, signed out, no form sent:
+- ✅ 360×640 dp, keyboard up: the fields and « Continuer » visible on both tabs (fixed after a first pass)
+- ✅ The name typed stays from one tab to the other
+- ✅ Back arrow light on the wall, in both modes (fixed after a first pass)
+- ✅ A link opened signed out shows « Connecte-toi pour ouvrir ce lien. »
+- ⚪ Not checked: signing in, a refused password, a password manager, text size 1.3 with the keyboard up
 
 ## Feedback

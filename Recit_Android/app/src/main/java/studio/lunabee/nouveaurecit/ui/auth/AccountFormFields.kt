@@ -49,7 +49,7 @@ import studio.lunabee.nouveaurecit.ui.common.CapsuleTabs
 fun AccountFormFields(
     form: AccountForm,
     viewModel: AccountFormViewModel,
-    isFolded: Boolean,
+    fold: AuthWallFold,
     onForgotPassword: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -58,6 +58,8 @@ fun AccountFormFields(
     val fieldRequesters: Map<AuthFailure.SignupField, BringIntoViewRequester> =
         remember { AuthFailure.SignupField.entries.associateWith { BringIntoViewRequester() } }
     val messageRequester: BringIntoViewRequester = remember { BringIntoViewRequester() }
+    val isFolded: Boolean = fold != AuthWallFold.Open
+    val isCompact: Boolean = fold == AuthWallFold.Compact
     val gap: Dp by animateDpAsState(if (isFolded) Spacing.small else Spacing.medium, label = "gap")
     val fieldGap: Dp by animateDpAsState(if (isFolded) Spacing.small else Spacing.sMedium, label = "fieldGap")
 
@@ -86,6 +88,7 @@ fun AccountFormFields(
                 label = stringResource(R.string.login_username),
                 value = form.username.text,
                 onValueChange = viewModel::onUsername,
+                isCompact = isCompact,
                 contentType = ContentType.Username,
                 isChecking = form.isChecking(AuthFailure.SignupField.Username),
                 message = form.message(AuthFailure.SignupField.Username)?.let { stringResource(it) },
@@ -99,6 +102,7 @@ fun AccountFormFields(
                     label = stringResource(R.string.signup_email),
                     value = form.email.text,
                     onValueChange = viewModel::onEmail,
+                    isCompact = isCompact,
                     contentType = ContentType.EmailAddress,
                     keyboardType = KeyboardType.Email,
                     isChecking = form.isChecking(AuthFailure.SignupField.Email),
@@ -114,6 +118,7 @@ fun AccountFormFields(
                 label = stringResource(R.string.login_password),
                 value = form.password,
                 onValueChange = viewModel::onPassword,
+                isCompact = isCompact,
                 contentType = if (form.tab == AccountTab.CreateAccount) ContentType.NewPassword else ContentType.Password,
                 isSecure = true,
                 imeAction = ImeAction.Done,

@@ -1,5 +1,6 @@
 package studio.lunabee.nouveaurecit.ui.auth
 
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -48,13 +49,12 @@ import studio.lunabee.nouveaurecit.designsystem.Spacing
 
 private const val VEIL_OPACITY: Float = 0.35f
 private val BoxShape: Shape = RoundedCornerShape(18.dp)
-private val LabelSpacing: Dp = 6.dp
 
 /**
  * `VeiledField`, a field of the account form standing on the wall of covers: its label inside the box, black
  * laid over the green, a pale outline that lights up with the keyboard and turns coral on an error, which is
  * said under the box. The whole box takes the touch. [isSecure] puts dots in place of the text, and a button
- * that shows it.
+ * that shows it. [isCompact] lowers the box, for a small phone with its keyboard up.
  */
 @Composable
 fun VeiledField(
@@ -63,6 +63,7 @@ fun VeiledField(
     onValueChange: (String) -> Unit,
     contentType: ContentType,
     modifier: Modifier = Modifier,
+    isCompact: Boolean = false,
     isSecure: Boolean = false,
     keyboardType: KeyboardType = KeyboardType.Text,
     imeAction: ImeAction = ImeAction.Next,
@@ -72,6 +73,8 @@ fun VeiledField(
     val interactions: MutableInteractionSource = remember { MutableInteractionSource() }
     val isFocused: Boolean by interactions.collectIsFocusedAsState()
     var isRevealed: Boolean by rememberSaveable { mutableStateOf(false) }
+    val inset: Dp by animateDpAsState(if (isCompact) 6.dp else Spacing.sMedium, label = "inset")
+    val labelSpacing: Dp by animateDpAsState(if (isCompact) Spacing.xxSmall else 6.dp, label = "labelSpacing")
     val tint: Color = RecitTheme.colors.foregroundTinted
 
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.xSmall)) {
@@ -105,9 +108,9 @@ fun VeiledField(
                             color = if (message != null) Primitive.Red200 else tint.copy(alpha = if (isFocused) 1f else 0.5f),
                             shape = BoxShape,
                         )
-                        .padding(Spacing.sMedium),
+                        .padding(horizontal = Spacing.sMedium, vertical = inset),
                 ) {
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(LabelSpacing)) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(labelSpacing)) {
                         FieldLabel(label = label, isFocused = isFocused, isChecking = isChecking)
                         input()
                     }

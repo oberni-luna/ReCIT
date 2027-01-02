@@ -27,23 +27,27 @@ import studio.lunabee.nouveaurecit.designsystem.Spacing
 /** The height of the back button the folded name stands beside. */
 private val FoldedHeight: Dp = 48.dp
 
+/** What is left of it once the name is gone too: the tabs then stand beside the back button. */
+private val CompactHeight: Dp = 8.dp
+
 /** How much sooner than the fold the tagline and the promise are gone, before the fields reach their place. */
 private const val FADING_PACE: Float = 3f
 
 /**
  * `AuthWallHeadline`: the welcome's name, tagline and promise, which stay over the form. Folded, only the name
- * is left, at the size of a bar's title. The three lines are always laid out at the same distances: folding
+ * is left, at the size of a bar's title, and nothing at all once [compacting]. The three lines are always laid out at the same distances: folding
  * fades the last two and takes back their room.
  */
 @Composable
-fun AuthWallHeadline(folding: () -> Float, modifier: Modifier = Modifier) {
+fun AuthWallHeadline(folding: () -> Float, compacting: () -> Float, modifier: Modifier = Modifier) {
     val foldedScale: Float = RecitTheme.typography.title50.fontSize.value / RecitTheme.typography.title200.fontSize.value
     Column(
         modifier = modifier
             .fillMaxWidth()
             .layout { measurable, constraints ->
                 val placeable: Placeable = measurable.measure(constraints)
-                layout(placeable.width, lerp(placeable.height, FoldedHeight.roundToPx(), folding())) { placeable.place(0, 0) }
+                val foldedHeight: Int = lerp(FoldedHeight.roundToPx(), CompactHeight.roundToPx(), compacting())
+                layout(placeable.width, lerp(placeable.height, foldedHeight, folding())) { placeable.place(0, 0) }
             }
             .padding(horizontal = Spacing.medium),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -60,6 +64,7 @@ fun AuthWallHeadline(folding: () -> Float, modifier: Modifier = Modifier) {
                         val scale: Float = lerp(1f, foldedScale, folding())
                         scaleX = scale
                         scaleY = scale
+                        alpha = 1 - compacting()
                     },
             )
         }

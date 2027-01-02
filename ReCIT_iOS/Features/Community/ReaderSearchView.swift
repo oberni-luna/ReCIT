@@ -107,7 +107,7 @@ struct ReaderSearchView: View {
                             .foregroundStyle(.foregroundTinted)
                             .accessibilityIdentifier(AccessibilityID.share)
                     } header: {
-                        Text("network.email_invitation.section")
+                        Text("network.not_on_inventaire.section")
                             .textStyle(.action200)
                             .foregroundStyle(.foregroundSecondary)
                     }

@@ -47,7 +47,7 @@ Design: Figma, page `Empty screens`, section `Écrans vides · Œuvres` (`1321:5
   (« Pas encore sur inventaire.io ? », while searching) opens the system share sheet. It shares my own profile
   link `link.exlibris.lunabee.ovh/users/<me>` with the subject « Rejoins-moi sur Ex-libris ». Before my user
   is known, the button is absent. On the empty Ami·es it is the primary button, above « Ajouter des ami·es »
-  ([#232](https://github.com/oberni-luna/ReCIT/issues/232)). Groups keep « Inviter par e-mail » ([0100](0100-email-invitations.md)).
+  ([#232](https://github.com/oberni-luna/ReCIT/issues/232)). Groups kept « Inviter par e-mail » ([0100](0100-email-invitations.md)) until its removal in January 2027.
 - **What stays from [0021](0021-empty-shelf-first-steps.md).** With books but no étagère, the « Ranger » card stays.
   Its heading now uses the painted states' title style (`.title50`), wraps on two lines and uses tutoiement. The card keeps a populated shelf's height at default sizes and grows taller when large text needs room, the tag still on the plank. With étagères but no book, the normal screen stays: header, carousel, « Tous les livres ».
   The `.scan` errand is gone.
@@ -100,7 +100,5 @@ Design: Figma, page `Empty screens`, section `Écrans vides · Œuvres` (`1321:5
 - **Ida lisant une lettre** is the 800 × 903 file. The HD one (3086 × 4000) crops the door on the right.
 - **No Alegreya Italic** is bundled, so painting titles are upright where the mockup has them in italic.
 - **Author lists**: the primary button reads « Ajouter un·e auteur·ice », while the sentence still speaks of books.
-- **The friends' e-mail invitation path** (`EmailInvitationTarget.friends`, its sheet and strings) is still in the
-  code, though nothing in the app leads to it any more.
 - **The sorting tips** of [0015](0015-sorting-tips.md) still come back after their cross until the gesture is
   learned. The user wants a close to be final: that is a separate task.

@@ -76,7 +76,7 @@
         <item quantity="many">%1$d étagères n\'ont pas été traitées : %2$s.</item>
         <item quantity="other">%1$d étagères n\'ont pas été traitées : %2$s.</item>
     </plurals>
-    <string name="sort_report_stopped_resume">Touche «\u202FEnregistrer\u202F» pour finir.</string>
+    <string name="sort_report_stopped_resume">Appuie sur «\u202FEnregistrer\u202F» pour finir.</string>
     <string name="sort_list_and">et</string>
 
     <string name="sort_error_shelf_missing">« %1$s » ne fait plus partie de tes étagères.</string>

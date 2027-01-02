@@ -24,7 +24,6 @@ struct InviteToGroupView: View {
     let groupId: String
 
     @State private var query: String = ""
-    @State private var isInvitingByEmail: Bool = false
 
     private var group: ReaderGroup? {
         groupModel.group(id: groupId, among: storedGroups)
@@ -74,22 +73,10 @@ struct InviteToGroupView: View {
                         GroupNote("groups.invite.footer")
                     }
                 }
-
-                if isQuerying {
-                    EmailInvitationSection(.group(id: groupId)) {
-                        isInvitingByEmail = true
-                    }
-                }
             }
             .textCase(nil)
         }
         .applyListBackground()
-        .sheet(isPresented: $isInvitingByEmail) {
-            EmailInvitationSheet(
-                initialAddresses: EmailInvitationList.initialText(fromSearch: query),
-                target: .group(id: groupId)
-            )
-        }
         .navigationTitle("groups.invite")
         .navigationBarTitleDisplayMode(.inline)
         .searchable(

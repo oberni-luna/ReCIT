@@ -1,5 +1,9 @@
 # Inviting a friend, or someone into a group, by email
 
+> **Removed** in January 2027, code, strings and tests. The friends' side had already given way to the invite link of
+> [0108](0108-personal-invite-link.md); a group's « Inviter des ami·es » now lists my friends and nothing else. The
+> Android port, #163, was dropped. What follows describes the feature as it was; « What inventaire.io does » still holds.
+
 Shipped on 2026-11-18, iOS only (issue #162). A reader not found by « Ajouter des ami·es lecteur·ices », or a friend
 missing from a group's « Inviter des ami·es », can now be invited by email. inventaire.io already had the endpoint;
 the app never called it. Mockups: Figma, page Réseau, section « Réseau · Inviter par e-mail » (`1118:5596`, I1 to I5

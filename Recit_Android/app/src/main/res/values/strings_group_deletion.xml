@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="groups_delete">Supprimer le groupe</string>
+    <string name="groups_delete_confirm">Supprimer « %1$s » ?</string>
+    <string name="groups_delete_confirm_message_no_member">Le groupe disparaîtra d’inventaire.io. Impossible de revenir en arrière.</string>
+    <plurals name="groups_delete_confirm_message">
+        <item quantity="one">Son membre en sera retiré·e, puis le groupe disparaîtra d’inventaire.io. Impossible de revenir en arrière.</item>
+        <item quantity="many">Ses %1$d membres en seront retiré·es, puis le groupe disparaîtra d’inventaire.io. Impossible de revenir en arrière.</item>
+        <item quantity="other">Ses %1$d membres en seront retiré·es, puis le groupe disparaîtra d’inventaire.io. Impossible de revenir en arrière.</item>
+    </plurals>
+    <string name="groups_delete_other_admins">Le groupe compte un·e autre admin : il faut en être l’unique admin pour le supprimer.</string>
+    <string name="groups_deleted">Groupe « %1$s » supprimé</string>
+</resources>

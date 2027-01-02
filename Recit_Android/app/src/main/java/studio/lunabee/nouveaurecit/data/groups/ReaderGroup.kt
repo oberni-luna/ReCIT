@@ -81,6 +81,13 @@ data class ReaderGroup(
     }
 
     /**
+     * Whether [userId] can delete the group. inventaire.io has no deletion: it drops a group once its
+     * last admin leaves (`deleteGroupIfEmpty`, on `group:leave`), and that admin may leave only once
+     * the members are gone. Another admin cannot be removed, so only the sole admin can delete.
+     */
+    fun canDelete(userId: String): Boolean = admins.map { it.user } == listOf(userId)
+
+    /**
      * The group as it will be once [by] has made [action], to [on] when the gesture is about someone
      * else.
      *

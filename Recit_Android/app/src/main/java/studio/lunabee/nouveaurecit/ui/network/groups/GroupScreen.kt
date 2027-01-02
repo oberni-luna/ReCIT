@@ -1,5 +1,7 @@
 package studio.lunabee.nouveaurecit.ui.network.groups
 
+import android.content.Context
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -10,35 +12,30 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.MeetingRoom
-import androidx.compose.material.icons.outlined.PersonAdd
-import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MenuDefaults
-import androidx.compose.material3.MenuItemColors
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import studio.lunabee.nouveaurecit.R
 import studio.lunabee.nouveaurecit.data.db.UserEntity
@@ -57,10 +54,11 @@ import studio.lunabee.nouveaurecit.designsystem.TagLabel
 import studio.lunabee.nouveaurecit.designsystem.TagStyle
 import studio.lunabee.nouveaurecit.designsystem.ThumbnailSize
 import studio.lunabee.nouveaurecit.ui.common.EnlargeablePhoto
+import studio.lunabee.nouveaurecit.ui.common.LocalMessenger
+import studio.lunabee.nouveaurecit.ui.common.LocalStackClose
+import studio.lunabee.nouveaurecit.ui.common.Messenger
 import studio.lunabee.nouveaurecit.ui.common.RecitTopBar
-import studio.lunabee.nouveaurecit.ui.common.ShareLinkMenuItem
 import studio.lunabee.nouveaurecit.ui.common.recitViewModel
-import studio.lunabee.nouveaurecit.ui.navigation.DeepLink
 import studio.lunabee.nouveaurecit.ui.navigation.Destination
 import studio.lunabee.nouveaurecit.ui.navigation.Navigator
 import studio.lunabee.nouveaurecit.ui.network.LinkRow
@@ -81,32 +79,57 @@ fun GroupScreen(destination: Destination.Group, navigator: Navigator) {
     val myUserId: String? by viewModel.myUserId.collectAsStateWithLifecycle()
     val people: Map<String, UserEntity> by viewModel.people.collectAsStateWithLifecycle()
     val loadFailed: Boolean by viewModel.loadFailed.collectAsStateWithLifecycle()
+    val deletion: GroupDeletion by viewModel.deletion.collectAsStateWithLifecycle()
     var isConfirmingLeave: Boolean by rememberSaveable { mutableStateOf(false) }
+    var isConfirmingDeletion: Boolean by rememberSaveable { mutableStateOf(false) }
     var isEditingSettings: Boolean by rememberSaveable { mutableStateOf(false) }
     val current: ReaderGroup? = group
-    val myRole: GroupRole? = current?.role(of = myUserId)
+    val isDeleting: Boolean = deletion == GroupDeletion.Running
+    val closeStack: (() -> Unit)? = LocalStackClose.current
+    val messenger: Messenger = LocalMessenger.current
+    val context: Context = LocalContext.current
+
+    LaunchedEffect(deletion) {
+        when (val ended: GroupDeletion = deletion) {
+            GroupDeletion.Idle, GroupDeletion.Running -> Unit
+            is GroupDeletion.Deleted -> {
+                messenger.show(context.getString(R.string.groups_deleted, ended.name))
+                // Not `pop()`: a member's profile may have been opened over the group while it was being deleted.
+                closeStack?.invoke() ?: navigator.remove(destination)
+            }
+            GroupDeletion.OtherAdmins -> {
+                messenger.showError(context.getString(R.string.groups_delete_other_admins))
+                viewModel.acknowledgeDeletion()
+            }
+        }
+    }
+    BackHandler(enabled = isDeleting) {}
 
     Scaffold(
         topBar = {
-            RecitTopBar(
-                title = current?.name.orEmpty(),
-                onBack = navigator::pop,
-                actions = {
-                    val link: DeepLink? = current?.slug?.let { DeepLink.Group(it) }?.takeIf { it.url != null }
-                    if (current != null && (myRole?.belongs == true || link != null)) {
-                        GroupMenu(
-                            name = current.name,
-                            link = link,
-                            isMember = myRole?.belongs == true,
-                            isAdmin = myRole == GroupRole.Admin,
-                            canLeave = myUserId?.let(current::canLeave) == true,
-                            onSettings = { isEditingSettings = true },
-                            onInvite = { navigator.push(Destination.InviteToGroup(current.id)) },
-                            onLeave = { isConfirmingLeave = true },
-                        )
-                    }
-                },
-            )
+            // At the root of the link dialog, « Fermer » goes as the chevron does while the deletion runs.
+            CompositionLocalProvider(LocalStackClose provides closeStack.takeUnless { isDeleting }) {
+                RecitTopBar(
+                    title = current?.name.orEmpty(),
+                    onBack = if (isDeleting) null else navigator::pop,
+                    actions = {
+                        when {
+                            isDeleting -> CircularProgressIndicator(
+                                color = RecitTheme.colors.foregroundTinted,
+                                modifier = Modifier.padding(end = Spacing.medium).size(24.dp),
+                            )
+                            current != null -> GroupMenu(
+                                group = current,
+                                myUserId = myUserId,
+                                onSettings = { isEditingSettings = true },
+                                onInvite = { navigator.push(Destination.InviteToGroup(current.id)) },
+                                onLeave = { isConfirmingLeave = true },
+                                onDelete = { isConfirmingDeletion = true },
+                            )
+                        }
+                    },
+                )
+            }
         },
         containerColor = RecitTheme.colors.backgroundDefault,
     ) { padding ->
@@ -154,80 +177,39 @@ fun GroupScreen(destination: Destination.Group, navigator: Navigator) {
             onDismiss = { isConfirmingLeave = false },
         )
     }
-}
 
-/**
- * The « … » of a group: « Partager » for whoever sees it, a member or not, when it has a [link]; then, for a
- * member, its settings for an admin, inviting for anyone, and « Quitter », greyed for the last admin of a group
- * with members.
- */
-@Composable
-private fun GroupMenu(
-    name: String,
-    link: DeepLink?,
-    isMember: Boolean,
-    isAdmin: Boolean,
-    canLeave: Boolean,
-    onSettings: () -> Unit,
-    onInvite: () -> Unit,
-    onLeave: () -> Unit,
-) {
-    var expanded: Boolean by rememberSaveable { mutableStateOf(false) }
-    Box {
-        IconButton(onClick = { expanded = true }) {
-            Icon(painterResource(R.drawable.ic_more), contentDescription = stringResource(R.string.action_more))
-        }
-        DropdownMenu(
-            expanded = expanded,
-            onDismissRequest = { expanded = false },
-            containerColor = RecitTheme.colors.backgroundDefault,
-        ) {
-            if (link != null) {
-                ShareLinkMenuItem(link, name, onClick = { expanded = false })
-            }
-            if (isMember) {
-                if (isAdmin) {
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.groups_settings)) },
-                        leadingIcon = { Icon(Icons.Outlined.Tune, contentDescription = null) },
-                        colors = menuItemColors(),
-                        onClick = {
-                            expanded = false
-                            onSettings()
-                        },
-                    )
-                }
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.groups_invite)) },
-                    leadingIcon = { Icon(Icons.Outlined.PersonAdd, contentDescription = null) },
-                    colors = menuItemColors(),
-                    onClick = {
-                        expanded = false
-                        onInvite()
-                    },
-                )
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.groups_leave)) },
-                    leadingIcon = { Icon(Icons.AutoMirrored.Outlined.Logout, contentDescription = null) },
-                    enabled = canLeave,
-                    colors = menuItemColors(),
-                    onClick = {
-                        expanded = false
-                        onLeave()
-                    },
-                )
-            }
-        }
+    if (isConfirmingDeletion && current != null) {
+        DeleteGroupDialog(
+            group = current,
+            onConfirm = {
+                isConfirmingDeletion = false
+                viewModel.deleteGroup()
+            },
+            onDismiss = { isConfirmingDeletion = false },
+        )
     }
 }
 
+/**
+ * « Supprimer « Club » ? »: how many members it removes first, and that it cannot be undone. None is
+ * a sentence of its own, since neither language has a plural form for zero.
+ */
 @Composable
-private fun menuItemColors(): MenuItemColors = MenuDefaults.itemColors(
-    textColor = RecitTheme.colors.foregroundDefault,
-    leadingIconColor = RecitTheme.colors.foregroundDefault,
-    disabledTextColor = RecitTheme.colors.foregroundDisable,
-    disabledLeadingIconColor = RecitTheme.colors.foregroundDisable,
-)
+private fun DeleteGroupDialog(group: ReaderGroup, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    val removedCount: Int = group.members.size
+    ConfirmDialog(
+        title = stringResource(R.string.groups_delete_confirm, group.name),
+        message = if (removedCount == 0) {
+            stringResource(R.string.groups_delete_confirm_message_no_member)
+        } else {
+            pluralStringResource(R.plurals.groups_delete_confirm_message, removedCount, removedCount)
+        },
+        confirmLabel = stringResource(R.string.groups_delete),
+        cancelLabel = stringResource(R.string.action_cancel),
+        onConfirm = onConfirm,
+        onDismiss = onDismiss,
+    )
+}
 
 @Composable
 private fun GroupContent(

@@ -45,8 +45,8 @@ import kotlin.coroutines.cancellation.CancellationException
  *
  * **Writes are optimistic** (ADR 0001): a gesture is applied to the group first, through the same
  * transition the server runs ([ReaderGroup.applying]), then sent by the [runner]; a refusal puts the
- * previous value back and speaks through the snackbar. Creating a group and setting its picture are
- * the exceptions — see [createGroup] and [updatePicture].
+ * previous value back and speaks through the snackbar. Creating a group, setting its picture and
+ * deleting it are the exceptions — see [createGroup], [updatePicture] and [deleteGroup].
  *
  * [myUserId] is `UserRepository`'s: every gesture is made in that reader's name, and every role a
  * screen shows is theirs.
@@ -179,13 +179,7 @@ class GroupRepository(
         return runner.run(
             apply = { _groups.update { it + (groupId to next) } },
             revert = { _groups.update { it + (groupId to current) } },
-            request = {
-                api.send<GroupActionPayload, OkStatusDto>(
-                    path = "/api/groups/${action.path}",
-                    method = "PUT",
-                    body = GroupActionPayload(group = groupId, user = target.takeIf { action.targetsAnotherUser }),
-                )
-            },
+            request = { putAction(action, groupId, target) },
             reconcile = {
                 // Only a request that is still waiting needs remembering: a request to an open group
                 // let me straight in, and `/api/groups` will name it from now on.
@@ -266,6 +260,41 @@ class GroupRepository(
         }
     }
 
+    // Deleting
+
+    /**
+     * Deletes a group I am the only admin of. inventaire.io has no endpoint for it: it drops a group
+     * when its last admin leaves, which it allows only once no member is left. So each member is
+     * removed, then I leave. The group is read first, so that someone who joined since the screen
+     * opened is counted, and an admin named meanwhile stops it ([GroupTransitionError.OtherAdmins]).
+     *
+     * **Not optimistic**, like [createGroup]: it cannot be taken back, and it takes one call per
+     * member. A refusal halfway stops there and is thrown. The members already removed stay removed,
+     * and the group is read again so that the screen shows who is left.
+     */
+    suspend fun deleteGroup(groupId: String) {
+        val me: String = myUserId.value ?: throw CancellationException("Nobody is signed in")
+        val group: ReaderGroup = fetchGroup(groupId)
+        if (!group.canDelete(me)) throw GroupTransitionError.OtherAdmins()
+
+        try {
+            group.members.forEach { putAction(GroupAction.Kick, groupId, it.user) }
+            putAction(GroupAction.Leave, groupId)
+        } catch (cancellation: CancellationException) {
+            throw cancellation
+        } catch (refusal: Exception) {
+            try {
+                fetchGroup(groupId)
+            } catch (cancellation: CancellationException) {
+                throw cancellation
+            } catch (_: Exception) {
+                // The refusal is what the reader has to hear about.
+            }
+            throw refusal
+        }
+        _groups.update { it - groupId }
+    }
+
     // Signing out
 
     /** Leaves nothing of the last account's groups. The ledger is keyed by account, and stays for when they come back. */
@@ -281,6 +310,15 @@ class GroupRepository(
         val answer: GroupByIdDto = api.get("/api/groups/by-id", "id" to id)
         people.store(answer.users)
         return ReaderGroup.of(answer.group)
+    }
+
+    /** `PUT /api/groups/<action>`, naming [target] when the gesture is about someone else. */
+    private suspend fun putAction(action: GroupAction, groupId: String, target: String? = null) {
+        api.send<GroupActionPayload, OkStatusDto>(
+            path = "/api/groups/${action.path}",
+            method = "PUT",
+            body = GroupActionPayload(group = groupId, user = target.takeIf { action.targetsAnotherUser }),
+        )
     }
 
     /** `PUT /api/groups/update-settings`, one attribute. */

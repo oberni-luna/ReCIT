@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Réseau's counts and the entries of its « + » (iOS #202, #203, #204, #206). -->
+<resources>
+    <!-- Under the title: « 1 236 livres • 17 listes », mine included -->
+    <plurals name="network_count_books">
+        <item quantity="one">%1$,d book</item>
+        <item quantity="other">%1$,d books</item>
+    </plurals>
+    <plurals name="network_count_lists">
+        <item quantity="one">%1$,d list</item>
+        <item quantity="other">%1$,d lists</item>
+    </plurals>
+    <string name="network_count">%1$s • %2$s</string>
+
+    <!-- The sections' headers, and what a screen reader says instead -->
+    <string name="network_friends_count">Friends • %1$,d</string>
+    <string name="network_friends_count_description">Friends, %1$,d</string>
+    <string name="network_my_groups_count">My groups • %1$,d</string>
+    <string name="network_my_groups_count_description">My groups, %1$,d</string>
+
+    <!-- The « + » menu, and the sections under my friends and my groups -->
+    <string name="network_find_friend">Find a friend</string>
+    <string name="network_join_group">Join a group</string>
+</resources>

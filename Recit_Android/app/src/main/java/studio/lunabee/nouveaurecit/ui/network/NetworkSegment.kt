@@ -26,6 +26,21 @@ enum class NetworkSegment(@StringRes val title: Int, val testTag: String) {
     Activity(R.string.network_segment_activity, "e2e.network.segment.activity"),
     Friends(R.string.network_segment_friends, "e2e.network.segment.friends"),
     Groups(R.string.network_segment_groups, "e2e.network.segment.groups"),
+    ;
+
+    /** The « + » finds and invites friends where friends are what one looks at. */
+    val offersFriendActions: Boolean
+        get() = when (this) {
+            Activity, Friends -> true
+            Groups -> false
+        }
+
+    /** The « + » joins and creates groups where groups are what one looks at. */
+    val offersGroupActions: Boolean
+        get() = when (this) {
+            Activity, Groups -> true
+            Friends -> false
+        }
 }
 
 /**

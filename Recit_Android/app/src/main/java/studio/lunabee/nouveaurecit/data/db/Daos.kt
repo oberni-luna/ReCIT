@@ -40,6 +40,9 @@ interface UserDao {
     @Query("SELECT * FROM users")
     suspend fun all(): List<UserEntity>
 
+    @Query("SELECT * FROM users")
+    fun observeAll(): Flow<List<UserEntity>>
+
     @Upsert
     suspend fun upsert(users: List<UserEntity>)
 

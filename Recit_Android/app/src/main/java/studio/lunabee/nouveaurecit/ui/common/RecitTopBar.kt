@@ -1,5 +1,6 @@
 package studio.lunabee.nouveaurecit.ui.common
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
@@ -27,6 +28,8 @@ import studio.lunabee.nouveaurecit.designsystem.RecitTheme
  *   a pull-to-refresh, [LargeTitleRefreshBox] hooks the connection instead, inside the refresh);
  * - [RecitTopBar] is `.inline` — a pushed screen, centred, with the `Back` chevron.
  *
+ * `subtitle` is `.navigationSubtitle`: one line under the large title, still there once it has folded.
+ *
  * `actions` is the toolbar: `.primaryAction` / `.confirmationAction` items go there;
  * `navigationIcon` is `.topBarLeading`, shown when there is no back button — on a pushed screen it
  * stands in for the chevron where there is another way out, a flow's close cross.
@@ -40,6 +43,7 @@ import studio.lunabee.nouveaurecit.designsystem.RecitTheme
 fun RecitLargeTopBar(
     title: String,
     scrollBehavior: TopAppBarScrollBehavior,
+    subtitle: String? = null,
     onBack: (() -> Unit)? = null,
     navigationIcon: @Composable () -> Unit = {},
     containerColor: Color = RecitTheme.colors.backgroundDefault,
@@ -47,7 +51,18 @@ fun RecitLargeTopBar(
 ) {
     LargeTopAppBar(
         title = {
-            Text(text = title, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Column {
+                Text(text = title, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (subtitle != null) {
+                    Text(
+                        text = subtitle,
+                        style = RecitTheme.typography.content200,
+                        color = RecitTheme.colors.foregroundSecondary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
         },
         navigationIcon = { LeadingButton(onBack, navigationIcon) },
         actions = actions,

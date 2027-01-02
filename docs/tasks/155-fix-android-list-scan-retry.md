@@ -1,6 +1,6 @@
 ---
 issue: 155
-status: to-test
+status: to-close
 wiki: [[lists]], [[android]], [[0078-book-row-names-three-authors]]
 note: Android catch-up with iOS, asked by Olivier on 2027-01-02, to run unattended. Spec written by Claude from the iOS feature docs, without a question round.
 created: 2027-01-02
@@ -32,6 +32,8 @@ Rules shared by the sprint:
 - Build: `:app:assembleDebug :app:testDebugUnitTest` green, 836 tests.
 
 ## Review
+
+- Round `validation`, one verifier, four lenses: no finding.
 
 ## Verification
 

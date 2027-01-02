@@ -99,7 +99,7 @@ fun FindGroupsScreen(navigator: Navigator) {
     Scaffold(
         topBar = {
             Column {
-                RecitTopBar(title = stringResource(R.string.groups_find), onBack = navigator::pop)
+                RecitTopBar(title = stringResource(R.string.network_join_group), onBack = navigator::pop)
                 RecitSearchField(
                     query = state.query,
                     onQueryChange = viewModel::onQueryChange,

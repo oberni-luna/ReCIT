@@ -58,6 +58,9 @@ class UserRepository(
     fun observeUsers(ids: Collection<String>): Flow<Map<String, UserEntity>> =
         if (ids.isEmpty()) flowOf(emptyMap()) else dao.observeMany(ids.toList()).map { users -> users.associateBy { it.id } }
 
+    /** Every reader the store holds: me, my friends, my groups' members, and those met elsewhere. */
+    fun observeAll(): Flow<List<UserEntity>> = dao.observeAll()
+
     fun observeByRelation(relation: UserRelation): Flow<List<UserEntity>> =
         _myUserId.flatMapLatest { id -> dao.observeByRelation(id.orEmpty(), relation) }
 

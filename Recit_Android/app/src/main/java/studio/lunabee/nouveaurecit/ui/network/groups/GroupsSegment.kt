@@ -47,6 +47,7 @@ import studio.lunabee.nouveaurecit.designsystem.SyncingInlineRow
 import studio.lunabee.nouveaurecit.ui.common.recitViewModel
 import studio.lunabee.nouveaurecit.ui.navigation.Destination
 import studio.lunabee.nouveaurecit.ui.navigation.Navigator
+import studio.lunabee.nouveaurecit.ui.network.CountedSectionHeader
 import studio.lunabee.nouveaurecit.ui.network.LinkRow
 import studio.lunabee.nouveaurecit.ui.network.SectionCard
 
@@ -118,7 +119,7 @@ fun GroupsSegment(navigator: Navigator, onCreate: () -> Unit) {
                         title = stringResource(R.string.groups_empty_title),
                         message = stringResource(R.string.groups_empty_message),
                         icon = Icons.Outlined.Groups,
-                        actionTitle = stringResource(R.string.groups_find),
+                        actionTitle = stringResource(R.string.network_join_group),
                         onAction = { navigator.push(Destination.FindGroups) },
                         modifier = Modifier.fillMaxWidth(),
                     )
@@ -148,7 +149,13 @@ fun GroupsSegment(navigator: Navigator, onCreate: () -> Unit) {
                     }
                 }
                 if (groups.mine.isNotEmpty()) {
-                    item(key = "mine-header") { SectionHeader(stringResource(R.string.groups_mine)) }
+                    item(key = "mine-header") {
+                        CountedSectionHeader(
+                            title = R.string.network_my_groups_count,
+                            description = R.string.network_my_groups_count_description,
+                            count = groups.mine.size,
+                        )
+                    }
                     item(key = "mine") {
                         SectionCard {
                             groups.mine.forEachIndexed { index, group ->
@@ -176,7 +183,7 @@ fun GroupsSegment(navigator: Navigator, onCreate: () -> Unit) {
                 }
                 item(key = "links") {
                     SectionCard(Modifier.padding(top = Spacing.medium)) {
-                        LinkRow(stringResource(R.string.groups_find)) { navigator.push(Destination.FindGroups) }
+                        LinkRow(stringResource(R.string.network_join_group)) { navigator.push(Destination.FindGroups) }
                         RowDivider()
                         LinkRow(stringResource(R.string.groups_create), onClick = onCreate)
                     }

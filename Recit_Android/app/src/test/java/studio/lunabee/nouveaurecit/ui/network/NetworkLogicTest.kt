@@ -39,6 +39,12 @@ class NetworkLogicTest {
     }
 
     @Test
+    fun theAddMenuOffersWhatTheSegmentIsAbout() {
+        assertEquals(listOf(NetworkSegment.Activity, NetworkSegment.Friends), NetworkSegment.entries.filter { it.offersFriendActions })
+        assertEquals(listOf(NetworkSegment.Activity, NetworkSegment.Groups), NetworkSegment.entries.filter { it.offersGroupActions })
+    }
+
+    @Test
     fun readerTrailingFollowsTheRelation() {
         assertEquals(ReaderTrailing.Add, readerTrailing(UserRelation.None))
         assertEquals(ReaderTrailing.Sent, readerTrailing(UserRelation.RequestSent))

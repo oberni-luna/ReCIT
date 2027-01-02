@@ -1,6 +1,6 @@
 ---
 issue: 248
-status: todo
+status: to-test
 wiki: [[network]], [[android]], [[0109-network-count]], [[0110-network-header-counts]]
 note: Android catch-up with iOS, asked by Olivier on 2027-01-02, to run unattended. Spec written by Claude from the iOS feature docs, without a question round.
 created: 2027-01-02
@@ -29,8 +29,19 @@ Rules shared by the sprint:
 
 ## Implementation
 
+stacked on: wa/197-add-android-invite-link @ b50ca4ff
+
+- Count: `ui/network/NetworkCount.kt` (pure), shown through `RecitTopBar`'s new `subtitle`. Menus: `NetworkAddMenu.kt`. Headers: « Ami·es • N », « Mes groupes • N ».
+- « Trouver un groupe » reads « Rejoindre un groupe » everywhere (`network_join_group`), as iOS #203.
+- Keys removed from `values/`: `groups_find`, `groups_mine`, `network_add_friend`. #244 holds their English: whichever lands second deletes them from `values-en/`, or `TranslationsTest` fails.
+- Divergences from iOS: groups are in memory, so at launch the count leaves their members out until they load, then jumps; the empty states are left to #250.
+- Doubts to check on screen: the subtitle at the largest font size; the title moving when the count first arrives.
+- Build: `:app:assembleDebug :app:testDebugUnitTest :e2e:assembleDebug` green, 836 tests.
+
 ## Review
 
 ## Verification
+
+Build and unit tests only. On screen: see the sprint test branch run.
 
 ## Feedback

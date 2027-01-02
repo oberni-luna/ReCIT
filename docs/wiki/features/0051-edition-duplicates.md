@@ -117,7 +117,7 @@ SnackBar résume : « Les deux éditions n'en font plus qu'une. Un doublon est s
   `e2e.duplicates.*` sont posés.
 - **Les listes et les étagères** qui citent l'uri d'une édition fusionnée ne sont pas réécrites : la prochaine
   synchronisation et la redirection du serveur s'en chargent.
-- **Android** : rien.
+- **Android** : rien ici ; porté depuis dans [0128](0128-android-edition-duplicates.md).
 - `docs/wiki/design-system/figma-library.md` ne recense pas encore la section `Doublons` ni `Cell / Edition`.
 
 ## Écarts avec Figma (le code fait foi)

@@ -1,7 +1,7 @@
 # Painted empty screens
 
-Closed on 2026-12-20, task [#193](https://github.com/oberni-luna/ReCIT/issues/193), PR #195. iOS only; the
-Android port is another task.
+Closed on 2026-12-20, task [#193](https://github.com/oberni-luna/ReCIT/issues/193), PR #195. iOS only;
+the Android port is [0127](0127-android-painted-empty-screens.md).
 
 Every empty screen shows a painting by Vilhelm Hammershøi (1864–1916). The paintings are in the public domain.
 Each one hangs in a wooden frame with a mat, with its credits under it, then a title, a sentence and up to two

@@ -204,7 +204,7 @@ are windows of their own, where `testTagsAsResourceId` does not reach: those are
   The share sheet's text preview is Android 10+; the App Links step depends on the emulator having fetched
   `assetlinks.json` for the debug key of the Mac that built the APK.
 
-- **Not yet seen whole.** On 2026-10-30 the steps were played on the app's session (`e2eKeepSession`): 25 of 27 OK
+- **First full runs.** On 2026-10-30 the steps were played on the app's session (`e2eKeepSession`): 25 of 27 OK
   in the best full run, and « Suppression de l'étagère » OK on its own (`e2eOnly`) once its carousel swipes were
   fixed — never yet inside a full run. The run through `scripts/e2e-android.sh` with signing in and out
   (`build/e2e-android/20261030-170619/`) ended 21 OK / 7 KO: sign-in, restart, scan, sorting, the list and sign-out
@@ -212,6 +212,9 @@ are windows of their own, where `testTagsAsResourceId` does not reach: those are
   464 (the app, then Settings, Calendar and the clock raised ANRs at 17:20); the friend's book, Victor Hugo and
   « Autres éditions » timed out earlier in the same run. The emulator kept going down all afternoon for the same
   reason: run it on a Mac that is not also running simulators.
+- **2027-01-02, on the merged `sprint/android-1-7`** (`build/e2e-android/20270102-173020/`): 37 OK / 1 KO in four
+  minutes, sign-in and sign-out included. The KO, « Lien par-dessus le Profil », was a defect of the app: the Profil
+  opened scrolled to its end ([0125](0125-android-transactions.md)). Fixed, not replayed.
 - The scanner is exercised through the seam: the lookup, the already-owned gate, the add and the bilan are tested,
   not CameraX nor ML Kit.
 - « Suppression des livres » removes **every** book of the account, as on iOS: the account is a test account.

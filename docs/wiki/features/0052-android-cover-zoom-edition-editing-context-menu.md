@@ -10,6 +10,9 @@ work-first « Nouveau livre » of [0047](0047-new-book-work-first.md) and 0050, 
 title-and-one-author form of [0043](0043-android-create-a-missing-book.md). The PRD and the issues were
 scaffolding and were never committed; they were numbered past every number git history has seen.
 
+> Since [0120](0120-android-wikidata-editing.md), a Wikidata work opens « Modifier l'œuvre » too. A Wikidata edition is
+> still read-only.
+
 ## What it does
 
 **The cover, full screen.** A tap on the cover of the entity header — the book screen, the work's

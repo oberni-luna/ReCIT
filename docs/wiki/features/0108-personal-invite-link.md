@@ -1,7 +1,7 @@
 # A personal invite link
 
 Closed on 2026-12-21, task [#194](https://github.com/oberni-luna/ReCIT/issues/194), PR #199, sprint « Réseau ».
-iOS and the link server; the Android port is #197.
+iOS and the link server; the Android port is [0119](0119-android-personal-invite-link.md).
 
 « Inviter des ami·es » used to share my profile link. It now shares `link.exlibris.lunabee.ovh/invite/<me>`, a link
 that has someone install the app and then ask me as a friend in one touch.
@@ -61,7 +61,7 @@ that has someone install the app and then ask me as a friend in one touch.
 
 ## Not done
 
-- Android (#197). No e2e step: it would send a real friend request on inventaire.io.
+- No e2e step: it would send a real friend request on inventaire.io.
 - If the relations never sync (offline after sign-in) and I leave the inviter's profile, the invitation stays
   pending and may show on a later visit to that profile.
 - The AASA's new path can take up to 6 h to reach phones through Apple's CDN.

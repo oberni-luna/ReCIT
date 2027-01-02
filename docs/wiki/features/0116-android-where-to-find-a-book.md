@@ -33,7 +33,7 @@ Closed on 2027-01-02, task [#238](https://github.com/oberni-luna/ReCIT/issues/23
   `foregroundSecondary`, since `foregroundDisable` was too pale to read in light mode.
 - `ui/common/ExternalLinkRow.kt`, `ui/lists/ListWhereToFindSection.kt`. Each screen hosts `TransactionRequestSheet`
   outside its `LazyColumn`.
-- No Room change. French only.
+- No Room change. French only, until [0118](0118-android-in-english.md).
 
 ## Tests
 

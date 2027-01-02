@@ -36,7 +36,7 @@ went wrong, with no hint that waiting is the fix. `scripts/e2e.sh` met it on eve
 
 ## Not done / owed
 
-- Android: `Recit_Android/…/auth/model/AuthFailure.kt` has the same gap, out of scope here (draft task #47).
+- Android had the same gap, out of scope here; ported since in [0091](0091-android-catches-up-with-1-10-0.md).
 - Not seen on screen: the agent did not make the sign-in screen meet a real `429`. Owed by hand: the new sentence
   under both fields, and a wrong password still reading « Nom d'utilisateur·ice ou mot de passe incorrect. ».
   e2e was not run.

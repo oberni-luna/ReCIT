@@ -1,7 +1,7 @@
 # A book's QR code
 
 Closed on 2026-12-31, task [#217](https://github.com/oberni-luna/ReCIT/issues/217), PR #225, sprint « Partage de
-livre ». iOS only.
+livre ». iOS only; the Android port is [0122](0122-android-book-sender-and-qr-code.md).
 
 « Montrer le QR code », under « Partager » in the Fiche livre's « … », opens a sheet with the book's title and a code.
 Someone facing me scans it with their camera, with or without Ex-libris.
@@ -23,4 +23,4 @@ Someone facing me scans it with their camera, with or without Ex-libris.
 
 ## Not done
 
-- Sharing the image, a code for a list or a profile, Android.
+- Sharing the image, a code for a list or a profile.

@@ -56,7 +56,6 @@ answer.
 
 ## Not done
 
-- Android: Recherche unchanged, and its « Nouveau livre » button still reads « Ajouter ce livre »; for the next
-  Android catch-up.
+- Android: Recherche unchanged then; ported since in [0124](0124-android-lists-friends-and-groups-in-search.md).
 - Seen on an iPhone by the reader for the sections; « Tout voir » screens, the new row and the previews' groups not
   seen running. No PR screenshots: the only signed-in simulator was in use by another task. e2e not run.

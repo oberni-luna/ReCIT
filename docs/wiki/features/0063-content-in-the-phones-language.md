@@ -50,5 +50,4 @@ French sees no change.
 ## Not done, not verified
 
 - Built and unit suite green (1069 passed). Not seen on a simulator; e2e not run.
-- **Android** (`Recit_Android/`) still sends `lang=fr` in `EntityRepository`, `SearchRepository` and
-  `EntityCreationRepository`.
+- **Android** still sent `lang=fr` then; ported since in [0118](0118-android-in-english.md).

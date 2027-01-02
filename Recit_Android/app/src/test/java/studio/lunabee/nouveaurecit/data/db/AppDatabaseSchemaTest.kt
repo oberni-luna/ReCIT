@@ -14,7 +14,8 @@ import java.io.File
 
 /**
  * The exported schemas the last auto-migrations are derived from: version 3 only adds `inventory_items.notes`,
- * a `NOT NULL` column with a default, and version 4 two tables, so neither upgrade loses a row. No
+ * a `NOT NULL` column with a default, version 4 two tables, and version 5 columns of editions and works that are
+ * nullable or have a default, so no upgrade loses a row. No
  * `MigrationTestHelper` here — it needs an instrumented test, which the project does not run.
  */
 class AppDatabaseSchemaTest {
@@ -52,6 +53,32 @@ class AppDatabaseSchemaTest {
         val after: Map<String, JsonObject> = tables(4)
         assertEquals(before, after - setOf("transactions", "transaction_messages"))
         assertEquals(before.keys + setOf("transactions", "transaction_messages"), after.keys)
+    }
+
+    @Test
+    fun version_5_only_adds_columns_an_old_row_can_do_without() {
+        val before: Map<String, JsonObject> = tables(4)
+        val after: Map<String, JsonObject> = tables(5)
+        val grown: Set<String> = setOf("editions", "works")
+        assertEquals(before - grown, after - grown)
+
+        val added: Map<String, Map<String, JsonObject>> = grown.associateWith { name ->
+            val held: Map<String, JsonObject> = fields(before.getValue(name))
+            val all: Map<String, JsonObject> = fields(after.getValue(name))
+            assertEquals(held, all - (all.keys - held.keys))
+            all - held.keys
+        }
+        assertEquals(setOf("dismissedDuplicatesSignature", "editionsRefreshedAt", "mergeReportsRefreshedAt"), added.getValue("works").keys)
+        assertEquals(
+            setOf(
+                "isbn", "publisherUri", "publisherName", "collectionUri", "collectionName", "publicationDate", "invUri",
+                "differentFromUris", "pendingMergeTargetUris",
+            ),
+            added.getValue("editions").keys,
+        )
+        val required: List<JsonObject> = added.values.flatMap { it.values }.filter { it["notNull"]?.jsonPrimitive?.content == "true" }
+        assertEquals(listOf("'[]'", "'[]'"), required.map { it.getValue("defaultValue").jsonPrimitive.content })
+        assertEquals(emptyList<String>(), Converters().toStrings("[]"))
     }
 
     @Test

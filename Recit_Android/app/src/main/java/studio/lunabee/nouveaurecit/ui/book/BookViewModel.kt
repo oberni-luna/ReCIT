@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -18,6 +19,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import studio.lunabee.nouveaurecit.AppContainer
 import studio.lunabee.nouveaurecit.data.book.WorkEditionResolver
+import studio.lunabee.nouveaurecit.data.book.goneEditions
 import studio.lunabee.nouveaurecit.data.db.AuthorEntity
 import studio.lunabee.nouveaurecit.data.db.EditionEntity
 import studio.lunabee.nouveaurecit.data.db.EditionWithWorks
@@ -111,6 +113,7 @@ class BookViewModel(
     private val phase: MutableStateFlow<BookPhase> = MutableStateFlow(BookPhase.Loading)
     private val worksWithOtherEditionUris: MutableStateFlow<List<String>> = MutableStateFlow(emptyList())
     private val summaryLoading: MutableStateFlow<Boolean> = MutableStateFlow(true)
+    private var loading: Job? = null
     private val backgroundScope: CoroutineScope get() = container.applicationScope
 
     /** The header while [BookAnchor.BestEditionOfWork] resolves: the search result's title and cover. */
@@ -221,12 +224,12 @@ class BookViewModel(
 
     init {
         load()
+        viewModelScope.launch { editionUri.goneEditions(container.entities::observeEdition).collect(::reloadGone) }
     }
 
     /** `load(entityModel:modelContext:)`, re-run by « Réessayer ». */
     fun load() {
-        viewModelScope.launch {
-            phase.value = BookPhase.Loading
+        startLoading {
             when (anchor) {
                 is BookAnchor.BestEditionOfWork -> resolveBestEdition(anchor.uri)
                 is BookAnchor.Edition -> loadEdition(anchor.uri)
@@ -235,6 +238,28 @@ class BookViewModel(
                     if (uri == null) phase.value = BookPhase.NoResult else loadEdition(uri)
                 }
             }
+        }
+    }
+
+    /**
+     * The edition on screen left the store: merged into another from « Éditions », further up the back stack. A copy
+     * already points at the one kept; otherwise inventaire.io redirects [uri] to it. Deleting the account empties the
+     * store too, and nothing is written back into it then.
+     */
+    private fun reloadGone(uri: String) {
+        if (container.users.myUserId.value == null) return
+        startLoading {
+            val copyEditionUri: String? = (anchor as? BookAnchor.Item)?.let { container.database.inventoryDao().get(it.itemId)?.editionUri }
+            loadEdition(copyEditionUri ?: uri)
+        }
+    }
+
+    /** One load at a time: an older one still waiting for its answer would bring back an edition merged meanwhile. */
+    private fun startLoading(block: suspend () -> Unit) {
+        loading?.cancel()
+        loading = viewModelScope.launch {
+            phase.value = BookPhase.Loading
+            block()
         }
     }
 

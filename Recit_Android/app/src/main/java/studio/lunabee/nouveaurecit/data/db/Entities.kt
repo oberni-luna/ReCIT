@@ -5,6 +5,7 @@ import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import studio.lunabee.nouveaurecit.data.book.EditionBibliographicClaims
 import studio.lunabee.nouveaurecit.data.groups.ReaderGroup
 import studio.lunabee.nouveaurecit.data.lists.NetworkListOwner
 import studio.lunabee.nouveaurecit.data.model.EntityListType
@@ -54,7 +55,25 @@ data class EditionEntity(
     val image: String? = null,
     val series: String? = null,
     val numberOfPages: Int? = null,
-)
+    /*
+     * What tells this edition apart from the others of its work (iOS feature 0051), added in version 5: the ISBN as
+     * the server writes it, the publisher and the collection with their names, the publication date as given.
+     */
+    val isbn: String? = null,
+    val publisherUri: String? = null,
+    val publisherName: String? = null,
+    val collectionUri: String? = null,
+    val collectionName: String? = null,
+    val publicationDate: String? = null,
+    /** `inv:<id>`, the only uri a merge takes as `from`; none for a Wikidata edition. */
+    val invUri: String? = null,
+    /** The editions this one was declared different from (`wdt:P1889`): never proposed as its duplicates. */
+    @ColumnInfo(defaultValue = "[]") val differentFromUris: List<String> = emptyList(),
+    /** The editions inventaire.io's team may merge this one into, an open task each. The server's answer replaces it whole. */
+    @ColumnInfo(defaultValue = "[]") val pendingMergeTargetUris: List<String> = emptyList(),
+) {
+    val publicationYear: String? get() = EditionBibliographicClaims.year(publicationDate)
+}
 
 @Entity(tableName = "works")
 data class WorkEntity(
@@ -66,6 +85,12 @@ data class WorkEntity(
     val image: String? = null,
     val publicationDate: String? = null,
     val preferredEditionUri: String? = null,
+    /** The duplicates the banner of « Éditions » showed when it was closed: it comes back when they change. */
+    val dismissedDuplicatesSignature: String? = null,
+    /** When every edition held was last read again, in milliseconds (`EditionsFreshness`). */
+    val editionsRefreshedAt: Long? = null,
+    /** When the open merge tasks of its editions were last all read, in milliseconds (`EditionsFreshness`). */
+    val mergeReportsRefreshedAt: Long? = null,
 )
 
 @Entity(tableName = "authors")

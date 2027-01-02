@@ -1,5 +1,6 @@
 package studio.lunabee.nouveaurecit.data.model
 
+import studio.lunabee.nouveaurecit.data.book.EditionBibliographicClaims
 import studio.lunabee.nouveaurecit.data.db.AuthorEntity
 import studio.lunabee.nouveaurecit.data.db.EditionEntity
 import studio.lunabee.nouveaurecit.data.db.EntityListEntity
@@ -135,7 +136,7 @@ object Merges {
                 lang = dto.originalLang,
                 image = image,
                 numberOfPages = pages,
-            )
+            ).withBibliographicClaims(dto)
         }
         return existing.copy(
             title = title ?: existing.title,
@@ -143,6 +144,27 @@ object Merges {
             lang = dto.originalLang ?: existing.lang,
             image = image ?: existing.image,
             numberOfPages = pages ?: existing.numberOfPages,
+        ).withBibliographicClaims(dto)
+    }
+
+    /**
+     * An answer with claims carries all of them, so the ones it lacks were removed and their columns are emptied. One
+     * without any is sparse and empties nothing. A publisher or a collection that changed drops the name of the old one.
+     */
+    private fun EditionEntity.withBibliographicClaims(dto: EntityResultDto): EditionEntity {
+        val claims: EditionBibliographicClaims = EditionBibliographicClaims.of(dto)
+        val isWhole: Boolean = dto.claims.isNotEmpty()
+        val publisher: String? = if (isWhole) claims.publisherUri else publisherUri
+        val collection: String? = if (isWhole) claims.collectionUri else collectionUri
+        return copy(
+            isbn = if (isWhole) claims.isbn else isbn,
+            publisherUri = publisher,
+            publisherName = publisherName.takeIf { publisher == publisherUri },
+            collectionUri = collection,
+            collectionName = collectionName.takeIf { collection == collectionUri },
+            publicationDate = if (isWhole) claims.publicationDate else publicationDate,
+            invUri = claims.invUri ?: invUri,
+            differentFromUris = (differentFromUris + claims.differentFromUris).distinct(),
         )
     }
 

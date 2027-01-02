@@ -2,6 +2,7 @@ package studio.lunabee.nouveaurecit.ui.navigation
 
 import androidx.navigation3.runtime.NavKey
 import kotlinx.serialization.Serializable
+import studio.lunabee.nouveaurecit.data.book.EditionLanguageFilter
 import studio.lunabee.nouveaurecit.ui.search.LocalSearchKind
 
 /**
@@ -26,6 +27,9 @@ sealed interface Destination : NavKey {
 
     /** A work: one edition opens the book, several open the edition picker. */
     @Serializable data class Work(val uri: String) : Destination
+
+    /** « Les comparer », from « Éditions »: the duplicates among the work's editions in [language], a pair at a time. */
+    @Serializable data class EditionDuplicates(val workUri: String, val language: EditionLanguageFilter) : Destination
 
     /**
      * One book. [senderUsername] is who sent the Ex-libris link it is opened by, when the link names them: carried by

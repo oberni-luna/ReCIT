@@ -1,5 +1,6 @@
 package studio.lunabee.nouveaurecit.data.book
 
+import kotlinx.serialization.Serializable
 import java.util.Locale
 
 /**
@@ -11,11 +12,15 @@ import java.util.Locale
  * `originalLang`), never guessed: most Wikidata editions have none, and they are listed under
  * [Unspecified] rather than counted where they probably belong.
  */
+@Serializable
 sealed interface EditionLanguageFilter {
+    @Serializable
     data object All : EditionLanguageFilter
 
+    @Serializable
     data class Code(val code: String) : EditionLanguageFilter
 
+    @Serializable
     data object Unspecified : EditionLanguageFilter
 
     fun admits(lang: String?): Boolean = when (this) {

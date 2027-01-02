@@ -19,6 +19,8 @@ data class EntityResultsDto(val entities: Map<String, EntityResultDto> = emptyMa
 @Serializable
 data class EntityResultDto(
     val uri: String,
+    /** The id of the document inventaire.io holds for it — `inv:<invId>` is then a uri of its own. */
+    val invId: String? = null,
     val lastrevid: Long? = null,
     val type: String? = null,
     val originalLang: String? = null,
@@ -103,4 +105,6 @@ object WikidataProperty {
     const val PUBLISHER: String = "wdt:P123"
     const val ISBN_13: String = "wdt:P212"
     const val ISBN_10: String = "wdt:P957"
+    const val COLLECTION: String = "wdt:P195"
+    const val DIFFERENT_FROM: String = "wdt:P1889"
 }

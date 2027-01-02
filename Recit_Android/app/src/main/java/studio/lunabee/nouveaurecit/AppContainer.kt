@@ -29,6 +29,8 @@ import studio.lunabee.nouveaurecit.data.UserPreferences
 import studio.lunabee.nouveaurecit.data.UserRepository
 import studio.lunabee.nouveaurecit.data.creation.EntityCreationRepository
 import studio.lunabee.nouveaurecit.data.db.AppDatabase
+import studio.lunabee.nouveaurecit.data.duplicates.EditionDuplicatesRepository
+import studio.lunabee.nouveaurecit.data.duplicates.RoomEditionDuplicatesStore
 import studio.lunabee.nouveaurecit.data.groups.PreferencesGroupRequestLedger
 import studio.lunabee.nouveaurecit.data.shelves.RoomShelfMembershipStore
 import studio.lunabee.nouveaurecit.data.shelves.ShelfMembership
@@ -125,6 +127,15 @@ class AppContainer(context: Context) {
         runner = optimisticRunner,
         myUserId = users.myUserId,
         fetchReaders = users::fetchMissing,
+    )
+
+    /** The duplicates of « Éditions » (iOS feature 0051): a merge is server-first and sent once. */
+    val editionDuplicates: EditionDuplicatesRepository = EditionDuplicatesRepository(
+        api = api,
+        store = RoomEditionDuplicatesStore(database),
+        runner = optimisticRunner,
+        scope = applicationScope,
+        refreshEdition = { uri -> entities.refreshEdition(uri) },
     )
     val coverWall: CoverWallRepository = CoverWallRepository(publicApi, preferences)
 

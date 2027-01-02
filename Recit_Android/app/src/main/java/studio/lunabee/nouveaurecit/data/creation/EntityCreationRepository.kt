@@ -7,6 +7,7 @@ import studio.lunabee.nouveaurecit.data.ContentLanguage
 import studio.lunabee.nouveaurecit.data.images.ImageContainer
 import studio.lunabee.nouveaurecit.data.images.ImageUpload
 import studio.lunabee.nouveaurecit.data.model.EntityLabel
+import studio.lunabee.nouveaurecit.data.model.displayName
 import studio.lunabee.nouveaurecit.network.ApiService
 import studio.lunabee.nouveaurecit.network.ImageUrl
 import studio.lunabee.nouveaurecit.network.NetworkError
@@ -181,7 +182,7 @@ class EntityCreationRepository(
         val unnamed: EditionClaims = EditionClaims.from(edition) ?: throw NetworkError.BadResponse()
 
         val labels: MutableMap<String, String> = entities.values
-            .mapNotNull { dto -> displayName(dto)?.let { dto.uri to it } }
+            .mapNotNull { dto -> dto.displayName?.let { dto.uri to it } }
             .toMap(LinkedHashMap())
         val missing: List<String> = unnamed.properties.entityUris.filter { it !in labels }
         if (missing.isNotEmpty()) {
@@ -193,7 +194,7 @@ class EntityCreationRepository(
                     "lang" to ContentLanguage.preferred,
                 )
             }
-            named?.entities?.values?.forEach { dto -> displayName(dto)?.let { labels.putIfAbsent(dto.uri, it) } }
+            named?.entities?.values?.forEach { dto -> dto.displayName?.let { labels.putIfAbsent(dto.uri, it) } }
         }
         return EditionClaims.from(edition, labels) ?: unnamed
     }
@@ -271,7 +272,7 @@ class EntityCreationRepository(
                     "attributes" to "labels",
                     "lang" to ContentLanguage.preferred,
                 )
-            }?.entities?.values?.mapNotNull { dto -> displayName(dto)?.let { dto.uri to it } }?.toMap().orEmpty()
+            }?.entities?.values?.mapNotNull { dto -> dto.displayName?.let { dto.uri to it } }?.toMap().orEmpty()
         }
         return EntityEdit.open(
             uri = entity.uri,
@@ -419,10 +420,6 @@ class EntityCreationRepository(
     /** `POST /api/entities`: one entity created on inventaire.io, answered by the uri it was created under. */
     private suspend fun createEntity(labels: Map<String, String>, claims: Map<String, List<String>>): String =
         api.send<EntityCreationRequest, CreatedEntityDto>("/api/entities", body = EntityCreationRequest(labels, claims)).entity.uri
-
-    /** The name the form shows for an entity: its label, or — for a collection, which has none — its title. */
-    private fun displayName(dto: EntityResultDto): String? =
-        EntityLabel.resolve(dto.labels, dto.originalLang) ?: dto.claimString(WikidataProperty.TITLE)
 
     private suspend fun readFile(path: String): ByteArray? = withContext(Dispatchers.IO) {
         runCatching { File(path).readBytes() }.getOrNull()

@@ -13,7 +13,8 @@ import androidx.room.TypeConverters
  * Version 2 adds a list's `creatorId` and a reader's `bio`, two nullable columns: Room derives the
  * migration from the exported schemas, so the cache of 1.2.0 survives the update. Version 3 adds an
  * item's `notes`, the Note privée, a column defaulting to `""`. Version 4 adds the two
- * tables of the Échanges.
+ * tables of the Échanges. Version 5 adds what the duplicates of « Éditions » are found from, on editions and works:
+ * nullable columns, and two lists defaulting to `[]`.
  */
 @Database(
     entities = [
@@ -32,12 +33,13 @@ import androidx.room.TypeConverters
         TransactionEntity::class,
         TransactionMessageEntity::class,
     ],
-    version = 4,
+    version = 5,
     exportSchema = true,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
         AutoMigration(from = 2, to = 3),
         AutoMigration(from = 3, to = 4),
+        AutoMigration(from = 4, to = 5),
     ],
 )
 @TypeConverters(Converters::class)

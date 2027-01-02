@@ -160,7 +160,7 @@ def _steps(urls: PageURLs, app: str) -> str:
 {_badges(urls)}
 </div></li>
 <li><span class="step-number">2</span><div class="step">
-<p class="step-label">Touche à nouveau <a href="{escape(app)}">ce lien</a></p>
+<p class="step-label">Appuie à nouveau sur <a href="{escape(app)}">ce lien</a></p>
 </div></li>
 </ol>
 {_elsewhere(urls, INVITATION_ACCOUNT_NOTE)}

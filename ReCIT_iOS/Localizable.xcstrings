@@ -4723,7 +4723,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce n’est pas la bonne œuvre ? Touche-la pour chercher à nouveau, ou glisse dessus pour la détacher de cette édition."
+            "value" : "Ce n’est pas la bonne œuvre ? Appuie dessus pour chercher à nouveau, ou glisse-la pour la détacher de cette édition."
           }
         }
       }
@@ -7728,7 +7728,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Touche une œuvre pour la modifier. Glisse-la vers la gauche pour la détacher de cette édition. Un recueil en réunit plusieurs."
+            "value" : "Appuie sur une œuvre pour la modifier. Glisse-la vers la gauche pour la détacher de cette édition. Un recueil en réunit plusieurs."
           }
         }
       }
@@ -7744,7 +7744,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Touche la nouvelle œuvre pour lui donner un·e auteur·ice : elle ne se crée pas sans."
+            "value" : "Appuie sur la nouvelle œuvre pour lui donner un·e auteur·ice : elle ne se crée pas sans."
           }
         }
       }
@@ -15107,7 +15107,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Touche « Enregistrer » pour finir."
+            "value" : "Appuie sur « Enregistrer » pour finir."
           }
         }
       }

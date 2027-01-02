@@ -21,8 +21,8 @@
     <string name="edit_edition_works_add">Ajouter une œuvre</string>
     <string name="edit_edition_works_detach">Détacher</string>
     <string name="edit_edition_works_empty_help">Une édition est celle d’une œuvre au moins : ajoutes-en une pour pouvoir enregistrer.</string>
-    <string name="edit_edition_works_help">Touche une œuvre pour la modifier. Glisse-la vers la gauche pour la détacher de cette édition. Un recueil en réunit plusieurs.</string>
-    <string name="edit_edition_works_new_help">Touche la nouvelle œuvre pour lui donner un·e auteur·ice : elle ne se crée pas sans.</string>
+    <string name="edit_edition_works_help">Appuie sur une œuvre pour la modifier. Glisse-la vers la gauche pour la détacher de cette édition. Un recueil en réunit plusieurs.</string>
+    <string name="edit_edition_works_new_help">Appuie sur la nouvelle œuvre pour lui donner un·e auteur·ice : elle ne se crée pas sans.</string>
     <string name="edit_edition_work_add_author">Ajouter un·e auteur·ice</string>
     <string name="edit_edition_work_new_author">Créé·e sur inventaire.io à l’enregistrement</string>
     <string name="edit_edition_work_search_empty_title">De quelle œuvre est-ce une édition ?</string>

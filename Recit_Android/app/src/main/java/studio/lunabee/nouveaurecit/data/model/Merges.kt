@@ -147,18 +147,22 @@ object Merges {
         ).withBibliographicClaims(dto)
     }
 
-    /** A publisher or a collection that changed drops the name of the old one. */
+    /**
+     * An answer with claims carries all of them, so the ones it lacks were removed and their columns are emptied. One
+     * without any is sparse and empties nothing. A publisher or a collection that changed drops the name of the old one.
+     */
     private fun EditionEntity.withBibliographicClaims(dto: EntityResultDto): EditionEntity {
         val claims: EditionBibliographicClaims = EditionBibliographicClaims.of(dto)
-        val publisher: String? = claims.publisherUri ?: publisherUri
-        val collection: String? = claims.collectionUri ?: collectionUri
+        val isWhole: Boolean = dto.claims.isNotEmpty()
+        val publisher: String? = if (isWhole) claims.publisherUri else publisherUri
+        val collection: String? = if (isWhole) claims.collectionUri else collectionUri
         return copy(
-            isbn = claims.isbn ?: isbn,
+            isbn = if (isWhole) claims.isbn else isbn,
             publisherUri = publisher,
             publisherName = publisherName.takeIf { publisher == publisherUri },
             collectionUri = collection,
             collectionName = collectionName.takeIf { collection == collectionUri },
-            publicationDate = claims.publicationDate ?: publicationDate,
+            publicationDate = if (isWhole) claims.publicationDate else publicationDate,
             invUri = claims.invUri ?: invUri,
             differentFromUris = (differentFromUris + claims.differentFromUris).distinct(),
         )

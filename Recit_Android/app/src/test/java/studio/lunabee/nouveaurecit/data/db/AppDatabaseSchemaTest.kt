@@ -68,7 +68,7 @@ class AppDatabaseSchemaTest {
             assertEquals(held, all - (all.keys - held.keys))
             all - held.keys
         }
-        assertEquals(setOf("dismissedDuplicatesSignature", "editionsRefreshedAt"), added.getValue("works").keys)
+        assertEquals(setOf("dismissedDuplicatesSignature", "editionsRefreshedAt", "mergeReportsRefreshedAt"), added.getValue("works").keys)
         assertEquals(
             setOf(
                 "isbn", "publisherUri", "publisherName", "collectionUri", "collectionName", "publicationDate", "invUri",

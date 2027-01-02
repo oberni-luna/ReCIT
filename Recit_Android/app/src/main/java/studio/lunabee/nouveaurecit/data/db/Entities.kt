@@ -89,6 +89,8 @@ data class WorkEntity(
     val dismissedDuplicatesSignature: String? = null,
     /** When every edition held was last read again, in milliseconds (`EditionsFreshness`). */
     val editionsRefreshedAt: Long? = null,
+    /** When the open merge tasks of its editions were last all read, in milliseconds (`EditionsFreshness`). */
+    val mergeReportsRefreshedAt: Long? = null,
 )
 
 @Entity(tableName = "authors")

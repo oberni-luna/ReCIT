@@ -159,11 +159,11 @@ class WorkViewModel(
                     return@launch
                 }
                 phase.value = WorkPhase.Loaded(editionsSynced = false)
-                val readEverything: Boolean = container.entities.syncWorkEditions(workUri)
+                val now: Long = System.currentTimeMillis()
+                container.entities.syncWorkEditions(workUri, now)
                 val loaded: WorkPhase.Loaded = WorkPhase.Loaded(editionsSynced = true, singleEditionUri = singleEditionUri())
-                phase.value = loaded.copy(readsReports = readEverything)
-                // The merge tasks follow the editions' rhythm: one call per fifty of them.
-                if (readEverything) container.editionDuplicates.refreshPendingReports(workUri)
+                phase.value = loaded.copy(readsReports = true)
+                container.editionDuplicates.refreshPendingReports(workUri, now)
                 phase.value = loaded
             } catch (cancellation: CancellationException) {
                 throw cancellation

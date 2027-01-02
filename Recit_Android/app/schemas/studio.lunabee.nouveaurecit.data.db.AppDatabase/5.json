@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 5,
-    "identityHash": "7fdb5755068aff72c1cb5a84cbb6a760",
+    "identityHash": "bc6622012b22ef10eebc386c83a542c2",
     "entities": [
       {
         "tableName": "users",
@@ -193,7 +193,7 @@
       },
       {
         "tableName": "works",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`uri` TEXT NOT NULL, `lastrevid` INTEGER NOT NULL, `title` TEXT NOT NULL, `subtitle` TEXT, `originalLang` TEXT, `image` TEXT, `publicationDate` TEXT, `preferredEditionUri` TEXT, `dismissedDuplicatesSignature` TEXT, `editionsRefreshedAt` INTEGER, PRIMARY KEY(`uri`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`uri` TEXT NOT NULL, `lastrevid` INTEGER NOT NULL, `title` TEXT NOT NULL, `subtitle` TEXT, `originalLang` TEXT, `image` TEXT, `publicationDate` TEXT, `preferredEditionUri` TEXT, `dismissedDuplicatesSignature` TEXT, `editionsRefreshedAt` INTEGER, `mergeReportsRefreshedAt` INTEGER, PRIMARY KEY(`uri`))",
         "fields": [
           {
             "fieldPath": "uri",
@@ -246,6 +246,11 @@
           {
             "fieldPath": "editionsRefreshedAt",
             "columnName": "editionsRefreshedAt",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "mergeReportsRefreshedAt",
+            "columnName": "mergeReportsRefreshedAt",
             "affinity": "INTEGER"
           }
         ],
@@ -950,7 +955,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '7fdb5755068aff72c1cb5a84cbb6a760')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'bc6622012b22ef10eebc386c83a542c2')"
     ]
   }
 }

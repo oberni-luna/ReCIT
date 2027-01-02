@@ -59,10 +59,27 @@ class EditionBibliographicClaimsTest {
     @Test
     fun a_publisher_that_changes_forgets_the_old_ones_name() {
         val edition: EditionEntity = Merges.edition(null, full).copy(publisherName = "Gallimard", collectionName = "Folio")
-        val moved: EditionEntity = Merges.edition(edition, dto(claims = arrayOf("wdt:P123" to "wd:P")))
+        val moved: EditionEntity = Merges.edition(edition, dto(claims = arrayOf("wdt:P123" to "wd:P", "wdt:P195" to "wd:F")))
         assertEquals("wd:P", moved.publisherUri)
         assertNull(moved.publisherName)
         assertEquals("Folio", moved.collectionName)
+    }
+
+    @Test
+    fun a_claim_removed_on_the_server_empties_its_column() {
+        val edition: EditionEntity = Merges.edition(null, full).copy(publisherName = "Gallimard", collectionName = "Folio")
+        val stripped: EditionEntity = Merges.edition(edition, dto(claims = arrayOf("wdt:P629" to "wd:W1")))
+        assertEquals(
+            edition.copy(
+                isbn = null,
+                publisherUri = null,
+                publisherName = null,
+                collectionUri = null,
+                collectionName = null,
+                publicationDate = null,
+            ),
+            stripped,
+        )
     }
 
     @Test

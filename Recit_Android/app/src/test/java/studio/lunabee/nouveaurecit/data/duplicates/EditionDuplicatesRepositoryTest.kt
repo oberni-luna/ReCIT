@@ -229,6 +229,39 @@ class EditionDuplicatesRepositoryTest {
     }
 
     @Test
+    fun theMergeTasksAreAskedAgainAfterAFailureAndThenOnceADay() = runBlocking {
+        val now = 1_000_000_000_000
+        val day: Long = 24 * 60 * 60 * 1_000L
+
+        answer("{}", code = 500)
+        repository.refreshPendingReports("wd:W1", now)
+        assertNull(store.reportsRefreshedAt("wd:W1"))
+
+        answer("""{"tasks":{}}""")
+        repository.refreshPendingReports("wd:W1", now + 1)
+        assertEquals(now + 1, store.reportsRefreshedAt("wd:W1"))
+
+        repository.refreshPendingReports("wd:W1", now + day)
+        assertEquals(2, server.requestCount)
+
+        answer("""{"tasks":{}}""")
+        repository.refreshPendingReports("wd:W1", now + day + 2)
+        assertEquals(3, server.requestCount)
+    }
+
+    @Test
+    fun oneBatchThatFailsLeavesTheMergeTasksToReadAgain() = runBlocking {
+        store.add((1..60).map { EditionEntity(uri = "inv:E$it", title = "Tome $it") })
+        answer("{}", code = 500)
+        answer("""{"tasks":{}}""")
+
+        repository.refreshPendingReports("wd:W1")
+
+        assertEquals(2, server.requestCount)
+        assertNull(store.reportsRefreshedAt("wd:W1"))
+    }
+
+    @Test
     fun aCopyCountThatFailsIsSaidNowhere() = runBlocking {
         answer("{}", code = 500)
         assertNull(repository.copyCount("inv:A"))

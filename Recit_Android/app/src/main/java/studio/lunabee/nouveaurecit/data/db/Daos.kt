@@ -169,6 +169,12 @@ interface EntityDao {
     @Query("UPDATE works SET editionsRefreshedAt = :at WHERE uri = :workUri")
     suspend fun setEditionsRefreshedAt(workUri: String, at: Long)
 
+    @Query("SELECT mergeReportsRefreshedAt FROM works WHERE uri = :workUri")
+    suspend fun mergeReportsRefreshedAt(workUri: String): Long?
+
+    @Query("UPDATE works SET mergeReportsRefreshedAt = :at WHERE uri = :workUri")
+    suspend fun setMergeReportsRefreshedAt(workUri: String, at: Long)
+
     @Query("SELECT * FROM wp_extracts WHERE uri = :uri")
     fun observeExtract(uri: String): Flow<WpExtractEntity?>
 

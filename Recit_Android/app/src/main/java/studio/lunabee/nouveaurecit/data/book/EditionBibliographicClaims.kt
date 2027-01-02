@@ -5,7 +5,7 @@ import studio.lunabee.nouveaurecit.network.dto.WikidataProperty
 
 /**
  * `EditionBibliographicClaims.swift`: what tells two editions of one work apart, read off an edition's claims. A
- * field is `null`, or empty, when the claim is absent, which means « not said », never « removed ».
+ * field is `null`, or empty, when the claim is absent: removed in an answer that carries claims, not said in one without.
  */
 data class EditionBibliographicClaims(
     /** The ISBN-13 as the server writes it, hyphens included, or else the ISBN-10. */

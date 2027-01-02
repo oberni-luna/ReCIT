@@ -11,6 +11,11 @@ interface EditionDuplicatesStore {
 
     suspend fun editionsOfWork(workUri: String): List<EditionEntity>
 
+    /** When the open merge tasks of the work's editions were last all read, in milliseconds. */
+    suspend fun reportsRefreshedAt(workUri: String): Long?
+
+    suspend fun setReportsRefreshedAt(workUri: String, at: Long)
+
     /** Rewrites those of [uris] the store still holds, in one go. */
     suspend fun update(uris: Collection<String>, transform: (EditionEntity) -> EditionEntity)
 
@@ -25,6 +30,10 @@ class RoomEditionDuplicatesStore(private val db: AppDatabase) : EditionDuplicate
     override suspend fun edition(uri: String): EditionEntity? = dao.edition(uri)
 
     override suspend fun editionsOfWork(workUri: String): List<EditionEntity> = dao.editionsOfWork(workUri)
+
+    override suspend fun reportsRefreshedAt(workUri: String): Long? = dao.mergeReportsRefreshedAt(workUri)
+
+    override suspend fun setReportsRefreshedAt(workUri: String, at: Long) = dao.setMergeReportsRefreshedAt(workUri, at)
 
     override suspend fun update(uris: Collection<String>, transform: (EditionEntity) -> EditionEntity) = db.withTransaction {
         uris.chunked(MAX_ARGUMENTS).forEach { batch -> dao.upsertEditions(dao.editions(batch).map(transform)) }

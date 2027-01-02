@@ -150,39 +150,43 @@ class EntityRepository(
      * read again once a day only ([EditionsFreshness]). One inventaire.io no longer names is detached from the work,
      * not deleted: copies and lists may still point at it. A failed call keeps the batches before it.
      *
-     * Answers whether the editions already listed were read again too.
+     * An edition that leaves the store meanwhile, merged into another, is not brought back by an answer asked before.
      */
-    suspend fun syncWorkEditions(workUri: String, now: Long = System.currentTimeMillis()): Boolean {
+    suspend fun syncWorkEditions(workUri: String, now: Long = System.currentTimeMillis()) {
         val uris: List<String> = editionUris(workUri)
         val isStale: Boolean = EditionsFreshness.isStale(dao.work(workUri)?.editionsRefreshedAt, now)
         val listedHere: Set<String> = dao.editionsOfWork(workUri).map { it.uri }.toSet()
         val (listed: List<String>, missing: List<String>) = uris.partition { it in listedHere }
         // Held through a copy or another work: shown at once, read again below.
         // Chunked: SQLite before 3.32 takes 999 arguments at most, and a work can have thousands of editions.
-        missing.chunked(500).forEach { batch -> linkEditionsTo(workUri, dao.editions(batch).map { it.uri }) }
+        val heldElsewhere: List<String> = missing.chunked(500).flatMap { batch ->
+            dao.editions(batch).map { it.uri }.also { linkEditionsTo(workUri, it) }
+        }
+        val heldAtStart: Set<String> = listedHere + heldElsewhere
 
         val known: MutableSet<String> = uris.toMutableSet()
         (if (isStale) missing + listed else missing).chunked(50).forEach { batch ->
             val dtos: List<EntityResultDto> = fetchEntities(batch).distinctBy { it.uri }
-            upsertEditionsOf(workUri, dtos)
+            upsertEditionsOf(workUri, dtos, heldAtStart)
             known += dtos.map { it.uri }
         }
 
         (listedHere - known).chunked(500).forEach { batch -> dao.unlinkWorkEditions(workUri, batch) }
         namePublishersAndCollections(workUri)
         if (isStale) dao.setEditionsRefreshedAt(workUri, now)
-        return isStale
     }
 
     /**
      * Every work an edition names is linked, without fetching the ones the store lacks: that would multiply the calls,
-     * and the links alone tell an edition of one work from one that gathers several.
+     * and the links alone tell an edition of one work from one that gathers several. One of [heldAtStart] the store no
+     * longer holds is skipped.
      */
-    private suspend fun upsertEditionsOf(workUri: String, dtos: List<EntityResultDto>) {
+    private suspend fun upsertEditionsOf(workUri: String, dtos: List<EntityResultDto>, heldAtStart: Set<String>) {
         val held: Map<String, EditionEntity> = dao.editions(dtos.map { it.uri }).associateBy { it.uri }
-        dao.upsertEditions(dtos.map { Merges.edition(held[it.uri], it) })
+        val current: List<EntityResultDto> = dtos.filter { it.uri in held || it.uri !in heldAtStart }
+        dao.upsertEditions(current.map { Merges.edition(held[it.uri], it) })
         dao.linkEditionWorks(
-            dtos.flatMap { dto ->
+            current.flatMap { dto ->
                 (dto.claimStrings(WikidataProperty.EDITION_OF) + workUri).distinct().map { EditionWorkCrossRef(dto.uri, it) }
             },
         )
@@ -211,7 +215,7 @@ class EntityRepository(
                 "/api/entities/by-uris",
                 "uris" to uris.joinToString("|"),
                 "attributes" to "info|labels|claims",
-                "lang" to "fr",
+                "lang" to ContentLanguage.preferred,
             )
         } catch (_: NetworkError) {
             return emptyMap()

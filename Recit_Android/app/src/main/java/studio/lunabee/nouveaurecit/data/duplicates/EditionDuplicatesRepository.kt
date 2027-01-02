@@ -5,6 +5,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import studio.lunabee.nouveaurecit.data.OptimisticRunner
+import studio.lunabee.nouveaurecit.data.book.EditionsFreshness
 import studio.lunabee.nouveaurecit.data.creation.ClaimLiteral
 import studio.lunabee.nouveaurecit.data.creation.EditionClaimUpdate
 import studio.lunabee.nouveaurecit.data.db.EditionEntity
@@ -95,15 +96,24 @@ class EditionDuplicatesRepository(
     /**
      * Records the open merge tasks on each edition of the work they would take away, whoever reported them. An answer
      * is the whole truth for the uris asked, so a closed task takes its tag away; a failed call changes nothing.
+     *
+     * Once a day, on a rhythm of its own: a call that failed, or a screen left before the last answer, has the tasks
+     * asked for again at the next visit, without the editions.
      */
-    suspend fun refreshPendingReports(workUri: String) {
+    suspend fun refreshPendingReports(workUri: String, now: Long = System.currentTimeMillis()) {
+        if (!EditionsFreshness.isStale(store.reportsRefreshedAt(workUri), now)) return
         val uriByMergeUri: Map<String, String> = store.editionsOfWork(workUri)
             .mapNotNull { edition -> EditionFacts.of(edition).mergeUri?.let { it to edition.uri } }
             .toMap()
+        var allRead: Boolean = true
         for (batch in uriByMergeUri.keys.sorted().chunked(50)) {
             val tasks = quietly {
                 api.get<MergeTasksDto>("/api/tasks/by-uris", "uris" to batch.joinToString("|"), "type" to "merge").tasks
-            } ?: continue
+            }
+            if (tasks == null) {
+                allRead = false
+                continue
+            }
             val targets: Map<String, List<String>> = batch.associate { mergeUri ->
                 val open = tasks[mergeUri].orEmpty().filter { it.state == null && (it.type ?: "merge") == "merge" }
                 uriByMergeUri.getValue(mergeUri) to open.map { it.suggestionUri }
@@ -113,6 +123,7 @@ class EditionDuplicatesRepository(
                 store.update(changed) { it.copy(pendingMergeTargetUris = targets[it.uri].orEmpty()) }
             }
         }
+        if (allRead) store.setReportsRefreshedAt(workUri, now)
     }
 
     private suspend fun <T> quietly(call: suspend () -> T): T? = try {

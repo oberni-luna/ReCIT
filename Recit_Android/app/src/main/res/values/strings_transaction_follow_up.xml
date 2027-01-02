@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  An Échange once asked for: its list, its screen, its tab on a friend's profile (iOS features 0017, 0071 and 0086).
+  In a log or a description, %1$s is the other reader, drawn in bold.
+-->
+<resources>
+    <string name="transactions_title">Tous les échanges</string>
+    <string name="transactions_current">Échanges en cours</string>
+    <string name="transactions_finished">Échanges terminés</string>
+    <string name="transactions_current_empty">Aucun échange en cours</string>
+    <string name="transactions_empty">Aucun échange</string>
+    <string name="transactions_unread">Non lu</string>
+
+    <string name="user_transactions_tab">Échanges • %1$d</string>
+    <string name="user_transactions_tab_description">Échanges, %1$d</string>
+    <string name="user_transactions_tab_description_unread">Échanges, %1$d, non lu</string>
+    <string name="user_transactions_current">En cours</string>
+    <string name="user_transactions_finished">Terminés</string>
+    <string name="user_transactions_empty_title">Aucun échange avec %1$s</string>
+    <string name="user_transactions_empty_message">Les livres que l’un·e demandera à l’autre s’afficheront ici.</string>
+
+    <string name="transaction_title">Échange</string>
+    <string name="transaction_messages">Messages</string>
+    <string name="transaction_message_write">Envoyer un message</string>
+    <string name="transaction_message_label">Ton message</string>
+
+    <string name="transaction_state_requested">Demandé</string>
+    <string name="transaction_state_accepted">Accepté</string>
+    <string name="transaction_state_confirmed">Confirmé</string>
+    <string name="transaction_state_returned">Retourné</string>
+    <string name="transaction_state_declined">Refusé</string>
+    <string name="transaction_state_cancelled">Annulé</string>
+
+    <string name="transaction_action_accept">Accepter</string>
+    <string name="transaction_action_decline">Refuser</string>
+    <string name="transaction_action_cancel">Annuler la demande</string>
+    <string name="transaction_action_confirm">Confirmer</string>
+    <string name="transaction_action_complete">Terminer</string>
+    <string name="transaction_actions_more">Plus d’actions</string>
+    <string name="transaction_actions_confirm_title">Confirmer cette action\u202f?</string>
+    <string name="transaction_actions_confirm_message">Cette action est définitive.</string>
+
+    <string name="transaction_desc_inventoried">Inventorié</string>
+    <string name="transaction_desc_owner_lending">%1$s souhaite l’emprunter</string>
+    <string name="transaction_desc_owner_selling">%1$s souhaite l’acheter</string>
+    <string name="transaction_desc_owner_giving">%1$s souhaite le récupérer</string>
+
+    <string name="transaction_log_requester_requested">Tu as fait une demande à %1$s</string>
+    <string name="transaction_log_requester_accepted">%1$s a accepté la demande</string>
+    <string name="transaction_log_requester_confirmed">Tu as confirmé la réception</string>
+    <string name="transaction_log_requester_returned">Tu as retourné le livre</string>
+    <string name="transaction_log_requester_declined">%1$s a refusé cette demande</string>
+    <string name="transaction_log_owner_requested">%1$s t’a fait une demande</string>
+    <string name="transaction_log_owner_accepted">Tu as accepté la demande</string>
+    <string name="transaction_log_owner_confirmed">%1$s a confirmé la réception</string>
+    <string name="transaction_log_owner_returned">Tu as récupéré le livre</string>
+    <string name="transaction_log_owner_declined">Tu as refusé cette demande</string>
+    <string name="transaction_log_cancelled">Échange annulé</string>
+</resources>

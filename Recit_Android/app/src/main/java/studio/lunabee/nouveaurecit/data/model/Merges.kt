@@ -6,8 +6,12 @@ import studio.lunabee.nouveaurecit.data.db.EntityListEntity
 import studio.lunabee.nouveaurecit.data.db.EntityListItemEntity
 import studio.lunabee.nouveaurecit.data.db.InventoryItemEntity
 import studio.lunabee.nouveaurecit.data.db.ShelfEntity
+import studio.lunabee.nouveaurecit.data.db.TransactionEntity
+import studio.lunabee.nouveaurecit.data.db.TransactionMessageEntity
 import studio.lunabee.nouveaurecit.data.db.UserEntity
 import studio.lunabee.nouveaurecit.data.db.WorkEntity
+import studio.lunabee.nouveaurecit.data.transactions.TransactionAction
+import studio.lunabee.nouveaurecit.data.transactions.TransactionState
 import studio.lunabee.nouveaurecit.network.ImageUrl
 import studio.lunabee.nouveaurecit.network.dto.EntityResultDto
 import studio.lunabee.nouveaurecit.network.dto.EntitySnapshotDto
@@ -15,6 +19,8 @@ import studio.lunabee.nouveaurecit.network.dto.ItemDto
 import studio.lunabee.nouveaurecit.network.dto.ListDto
 import studio.lunabee.nouveaurecit.network.dto.ListElementDto
 import studio.lunabee.nouveaurecit.network.dto.ShelfDto
+import studio.lunabee.nouveaurecit.network.dto.TransactionDto
+import studio.lunabee.nouveaurecit.network.dto.TransactionMessageDto
 import studio.lunabee.nouveaurecit.network.dto.UserDto
 import studio.lunabee.nouveaurecit.network.dto.WikidataProperty
 import java.text.Normalizer
@@ -206,6 +212,31 @@ object Merges {
             searchIndex = index,
         )
     }
+
+    /** The server always sends a transaction whole, but for the book's snapshot. */
+    fun transaction(existing: TransactionEntity?, dto: TransactionDto): TransactionEntity = TransactionEntity(
+        id = dto.id,
+        rev = dto.rev,
+        itemId = dto.item,
+        ownerId = dto.owner,
+        requesterId = dto.requester,
+        type = TransactionType.from(dto.transaction) ?: TransactionType.Inventorying,
+        state = TransactionState.from(dto.state),
+        actions = dto.actions.map { TransactionAction(TransactionState.from(it.action), it.timestamp) },
+        created = dto.created,
+        isReadByOwner = dto.read.owner,
+        isReadByRequester = dto.read.requester,
+        bookTitle = dto.snapshot?.entity?.title ?: existing?.bookTitle,
+        bookImage = ImageUrl.absolute(dto.snapshot?.entity?.image) ?: existing?.bookImage,
+    )
+
+    fun transactionMessage(transactionId: String, dto: TransactionMessageDto): TransactionMessageEntity = TransactionMessageEntity(
+        id = dto.id,
+        transactionId = transactionId,
+        userId = dto.user,
+        text = dto.message,
+        created = dto.created,
+    )
 
     fun shelf(existing: ShelfEntity?, dto: ShelfDto): ShelfEntity {
         if (existing == null) {

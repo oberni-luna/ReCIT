@@ -11,6 +11,11 @@ import studio.lunabee.nouveaurecit.data.model.EntityListType
 import studio.lunabee.nouveaurecit.data.model.TransactionType
 import studio.lunabee.nouveaurecit.data.model.UserRelation
 import studio.lunabee.nouveaurecit.data.model.Visibility
+import studio.lunabee.nouveaurecit.data.transactions.TransactionAction
+import studio.lunabee.nouveaurecit.data.transactions.TransactionRole
+import studio.lunabee.nouveaurecit.data.transactions.TransactionState
+import studio.lunabee.nouveaurecit.data.transactions.TransactionStateMachine
+import studio.lunabee.nouveaurecit.data.transactions.TransactionTransition
 
 /*
  * The SwiftData `@Model` types, as Room rows. The server owns identity, so every row is keyed by
@@ -216,4 +221,69 @@ data class WpExtractEntity(
     @PrimaryKey val uri: String,
     val content: String,
     val url: String,
+)
+
+/**
+ * An Échange (`UserTransaction`). The book is the copy [itemId] names; [bookTitle] and [bookImage] are the
+ * server's own snapshot of it, for when the copy has left the store — given away, or its owner no longer a friend.
+ */
+@Entity(tableName = "transactions")
+data class TransactionEntity(
+    @PrimaryKey val id: String,
+    val rev: String,
+    val itemId: String,
+    val ownerId: String,
+    val requesterId: String,
+    @ColumnInfo(name = "transactionType") val type: TransactionType,
+    val state: TransactionState,
+    val actions: List<TransactionAction>,
+    val created: Double,
+    /** inventaire.io's `read.owner` and `read.requester`: `true` once that side has read the Échange. */
+    val isReadByOwner: Boolean,
+    val isReadByRequester: Boolean,
+    val bookTitle: String? = null,
+    val bookImage: String? = null,
+) {
+    val isCurrent: Boolean get() = !state.isFinished(type)
+
+    val lastActionAt: Double get() = actions.maxOfOrNull { it.timestamp } ?: created
+
+    /** The side [userId] is on, `null` for neither. */
+    fun role(userId: String?): TransactionRole? = when (userId) {
+        requesterId -> TransactionRole.Requester
+        ownerId -> TransactionRole.Owner
+        else -> null
+    }
+
+    /** What [userId] can do now, the step forward and the others alike. */
+    fun availableTransitions(userId: String?): List<TransactionTransition> =
+        role(userId)?.let { TransactionStateMachine.available(type, state, it) }.orEmpty()
+
+    /** Whether nothing in the Échange waits to be read by [userId]: no dot then, on its row or on the tab. */
+    fun isRead(userId: String?): Boolean = when (role(userId)) {
+        TransactionRole.Requester -> isReadByRequester
+        TransactionRole.Owner -> isReadByOwner
+        null -> true
+    }
+
+    fun withRead(userId: String?, isRead: Boolean): TransactionEntity = when (role(userId)) {
+        TransactionRole.Requester -> copy(isReadByRequester = isRead)
+        TransactionRole.Owner -> copy(isReadByOwner = isRead)
+        null -> this
+    }
+}
+
+@Entity(
+    tableName = "transaction_messages",
+    indices = [Index("transactionId")],
+    foreignKeys = [
+        ForeignKey(entity = TransactionEntity::class, parentColumns = ["id"], childColumns = ["transactionId"], onDelete = ForeignKey.CASCADE),
+    ],
+)
+data class TransactionMessageEntity(
+    @PrimaryKey val id: String,
+    val transactionId: String,
+    val userId: String,
+    val text: String,
+    val created: Double,
 )

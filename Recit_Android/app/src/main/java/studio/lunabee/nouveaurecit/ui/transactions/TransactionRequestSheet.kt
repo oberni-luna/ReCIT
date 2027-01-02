@@ -27,11 +27,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.withStyle
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
@@ -51,6 +46,7 @@ import studio.lunabee.nouveaurecit.ui.common.LocalAppContainer
 import studio.lunabee.nouveaurecit.ui.common.LocalMessenger
 import studio.lunabee.nouveaurecit.ui.common.Messenger
 import studio.lunabee.nouveaurecit.ui.navigation.CoversTabs
+import studio.lunabee.nouveaurecit.ui.navigation.Destination
 
 /**
  * `TransactionFormView` for a new request, full height: « Emprunter Dune à Anne », the sentence
@@ -62,11 +58,12 @@ import studio.lunabee.nouveaurecit.ui.navigation.CoversTabs
  *
  * Server-first, in the application scope: closing the sheet mid-request stops the waiting, not the
  * request. A refusal the server explains (already asked, held by someone else, no longer offered)
- * closes the sheet with the reason; any other failure keeps it open with the message typed.
+ * closes the sheet with the reason; any other failure keeps it open with the message typed. Once sent,
+ * the snackbar's « Voir » opens the Échange through [onPush].
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun TransactionRequestSheet(itemId: String, onDismiss: () -> Unit) {
+fun TransactionRequestSheet(itemId: String, onPush: (Destination) -> Unit, onDismiss: () -> Unit) {
     val container: AppContainer = LocalAppContainer.current
     val messenger: Messenger = LocalMessenger.current
     val resources: Resources = LocalResources.current
@@ -96,8 +93,10 @@ fun TransactionRequestSheet(itemId: String, onDismiss: () -> Unit) {
         // The outcome is said from the application scope, so it is said even once the sheet is gone.
         val sending: Deferred<Boolean> = container.applicationScope.async {
             try {
-                container.transactions.request(itemId, text)
-                messenger.show(resources.getString(R.string.transaction_request_sent, ownerName))
+                val transactionId: String = container.transactions.request(itemId, text)
+                messenger.show(resources.getString(R.string.transaction_request_sent, ownerName), resources.getString(R.string.action_see)) {
+                    onPush(Destination.Transaction(transactionId))
+                }
                 true
             } catch (cancellation: CancellationException) {
                 throw cancellation
@@ -182,16 +181,4 @@ private class RequestedCopy(row: ItemRow) {
     val title: String = row.title
     val ownerName: String = row.owner?.username.orEmpty()
     val wording: TransactionRequestWording? = TransactionRequestWording.of(row.item.transaction)
-}
-
-/** The sentence with the owner's name in bold, as iOS's `**%@**`. */
-private fun boldName(sentence: String, name: String): AnnotatedString = buildAnnotatedString {
-    val start: Int = sentence.lastIndexOf(name)
-    if (name.isEmpty() || start < 0) {
-        append(sentence)
-        return@buildAnnotatedString
-    }
-    append(sentence.substring(0, start))
-    withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(name) }
-    append(sentence.substring(start + name.length))
 }

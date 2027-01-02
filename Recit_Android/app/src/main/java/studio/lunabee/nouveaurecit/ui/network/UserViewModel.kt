@@ -19,6 +19,7 @@ import studio.lunabee.nouveaurecit.data.db.ItemRow
 import studio.lunabee.nouveaurecit.data.db.ShelfWithItems
 import studio.lunabee.nouveaurecit.data.db.UserEntity
 import studio.lunabee.nouveaurecit.data.model.UserRelation
+import studio.lunabee.nouveaurecit.data.transactions.TransactionSections
 import studio.lunabee.nouveaurecit.ui.lists.ListRowFeed
 import studio.lunabee.nouveaurecit.ui.lists.ListRowModel
 
@@ -40,6 +41,11 @@ class UserViewModel(private val container: AppContainer, val userId: String) : V
     /** `OwnedItemCountText`: my own count, read from the store so it moves with every add and delete. */
     val localItemCount: StateFlow<Int> = container.inventory.observeCountOf(userId)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
+
+    /** The Échanges page: those between them and me, either way. */
+    val transactions: StateFlow<TransactionSections> = container.transactions.observeAll()
+        .map { TransactionSections(it, userId) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), TransactionSections(emptyList()))
 
     val firstSyncProgress: StateFlow<Map<String, SyncStatus.Progress>> = container.syncStatus.firstSyncProgress
 

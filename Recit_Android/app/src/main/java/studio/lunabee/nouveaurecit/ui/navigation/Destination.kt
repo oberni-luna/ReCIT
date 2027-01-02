@@ -69,6 +69,11 @@ sealed interface Destination : NavKey {
 
     @Serializable data class InviteToGroup(val id: String) : Destination
 
+    /** Every Échange of mine, from the Profil. */
+    @Serializable data object AllTransactions : Destination
+
+    @Serializable data class Transaction(val id: String) : Destination
+
     @Serializable data object DeleteAccount : Destination
 
     /** « Modifier le profil » (feature 0055): its position page is a state of the form, not a destination. */

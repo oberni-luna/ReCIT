@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import studio.lunabee.nouveaurecit.AppContainer
 import studio.lunabee.nouveaurecit.data.db.UserEntity
+import studio.lunabee.nouveaurecit.ui.transactions.TransactionsFeed
 
 /** `ProfileView`'s state: my user, the count under my name, and signing out. */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -34,6 +35,10 @@ class ProfileViewModel(private val container: AppContainer) : ViewModel() {
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT), 0)
     val listCount: StateFlow<Int> = container.lists.observeMyCount()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT), 0)
+
+    /** `null` until Room answers. */
+    val transactions: StateFlow<TransactionsFeed?> = TransactionsFeed.of(container)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT), null)
 
     private val _isSigningOut: MutableStateFlow<Boolean> = MutableStateFlow(false)
     val isSigningOut: StateFlow<Boolean> = _isSigningOut.asStateFlow()

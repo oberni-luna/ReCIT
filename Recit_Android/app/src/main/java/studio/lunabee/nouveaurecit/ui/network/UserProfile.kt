@@ -27,6 +27,7 @@ import studio.lunabee.nouveaurecit.data.SyncStatus
 import studio.lunabee.nouveaurecit.data.db.ItemRow
 import studio.lunabee.nouveaurecit.data.db.ShelfWithItems
 import studio.lunabee.nouveaurecit.data.db.UserEntity
+import studio.lunabee.nouveaurecit.data.transactions.TransactionSections
 import studio.lunabee.nouveaurecit.ui.common.CapsuleTab
 import studio.lunabee.nouveaurecit.ui.lists.ListRowModel
 import studio.lunabee.nouveaurecit.ui.navigation.Destination
@@ -35,7 +36,7 @@ import studio.lunabee.nouveaurecit.ui.navigation.Navigator
 /**
  * `UserDetailView` + `UserProfilePager` (iOS features 0064, 0066, 0067), shaped like the Contacts card of
  * Messages: the header over pages side by side, each scrolling on its own — Inventaire, Listes,
- * Présentation for a friend or for me, one page for anyone else. A swipe turns the page and the capsule
+ * Échanges, Présentation for a friend, the same without Échanges for me (feature 0086), one page for anyone else. A swipe turns the page and the capsule
  * follows the finger; the header folds by the page on screen, blended between two pages mid-swipe.
  */
 @Composable
@@ -48,7 +49,8 @@ internal fun UserProfile(
     onAskToAdd: () -> Unit,
     bottomPadding: Dp,
 ) {
-    val pageCount: Int = if (showsTabs) UserProfileTab.entries.size else 1
+    val tabs: List<UserProfileTab> = if (showsTabs) UserProfileTab.pages(isMine = isMe) else emptyList()
+    val pageCount: Int = tabs.size.coerceAtLeast(1)
     val pagerState: PagerState = rememberPagerState { pageCount }
     val pageStates: List<LazyListState> = List(pageCount) { index -> key(index) { rememberLazyListState() } }
     val metrics: UserProfileHeaderMetrics = rememberUserProfileHeaderMetrics()
@@ -70,6 +72,8 @@ internal fun UserProfile(
     val syncProgress: Map<String, SyncStatus.Progress> by viewModel.firstSyncProgress.collectAsStateWithLifecycle()
     val lists: List<ListRowModel> by viewModel.lists.collectAsStateWithLifecycle()
     val listsLoad: UserListsLoad by viewModel.listsLoad.collectAsStateWithLifecycle()
+    val transactions: TransactionSections by viewModel.transactions.collectAsStateWithLifecycle()
+    val myUserId: String? by viewModel.myUserId.collectAsStateWithLifecycle()
     val syncState: FirstSyncState = FirstSyncState.of(user.lastInventorySync, syncProgress[user.id])
     // Mine is synced whole and kept in step locally; anyone else's count is the server's snapshot.
     val itemCount: Int = if (isMe && user.lastInventorySync != null) localCount else user.itemCount
@@ -84,13 +88,14 @@ internal fun UserProfile(
                 headerRoom = headerRoom,
                 bottomPadding = bottomPadding,
             ) {
-                when {
-                    !showsTabs -> userClosedItems(user = user, actions = viewModel.actions, onAskToAdd = onAskToAdd)
-                    else -> when (UserProfileTab.entries[page]) {
-                        UserProfileTab.Inventory -> userInventoryItems(user, shelves, items, syncState, navigator)
-                        UserProfileTab.Lists -> userListsItems(user, lists, listsLoad) { navigator.push(Destination.EntityList(it)) }
-                        UserProfileTab.Presentation -> userPresentationItems(user)
+                when (tabs.getOrNull(page)) {
+                    null -> userClosedItems(user = user, actions = viewModel.actions, onAskToAdd = onAskToAdd)
+                    UserProfileTab.Inventory -> userInventoryItems(user, shelves, items, syncState, navigator)
+                    UserProfileTab.Lists -> userListsItems(user, lists, listsLoad) { navigator.push(Destination.EntityList(it)) }
+                    UserProfileTab.Transactions -> userTransactionsItems(user, transactions, myUserId) {
+                        navigator.push(Destination.Transaction(it))
                     }
+                    UserProfileTab.Presentation -> userPresentationItems(user)
                 }
             }
         }
@@ -99,7 +104,14 @@ internal fun UserProfile(
             progress = { progress.value },
             backdrop = { backdrop.value },
             metrics = metrics,
-            tabs = if (showsTabs) userProfileTabs(itemCount, lists.size, listsLoad) else null,
+            tabs = tabs.map { tab ->
+                when (tab) {
+                    UserProfileTab.Inventory -> inventoryTab(itemCount)
+                    UserProfileTab.Lists -> listsTab(lists.size, listsLoad)
+                    UserProfileTab.Transactions -> transactionsTab(transactions, myUserId)
+                    UserProfileTab.Presentation -> CapsuleTab(stringResource(R.string.network_user_tab_presentation))
+                }
+            },
             pagerState = pagerState,
             // The header's height at rest, whatever the fold it was measured at: folding takes the fold's
             // whole distance off it, its top rising and its picture and name shrinking.
@@ -108,22 +120,35 @@ internal fun UserProfile(
     }
 }
 
-/** `UserProfileTabLabel`: « Inventaire • 540 », « Listes • 4 » — « Listes » alone while the first fetch runs with nothing stored — and « Présentation ». */
+/** « Inventaire • 540 ». */
 @Composable
-private fun userProfileTabs(itemCount: Int, listCount: Int, listsLoad: UserListsLoad): List<CapsuleTab> = UserProfileTab.entries.map { tab ->
-    when (tab) {
-        UserProfileTab.Inventory -> CapsuleTab(
-            label = stringResource(R.string.network_user_tab_inventory, itemCount),
-            description = pluralStringResource(R.plurals.network_user_tab_inventory_description, itemCount, itemCount),
+private fun inventoryTab(itemCount: Int): CapsuleTab = CapsuleTab(
+    label = stringResource(R.string.network_user_tab_inventory, itemCount),
+    description = pluralStringResource(R.plurals.network_user_tab_inventory_description, itemCount, itemCount),
+)
+
+/** « Listes • 4 » — « Listes » alone while the first fetch runs with nothing stored. */
+@Composable
+private fun listsTab(listCount: Int, listsLoad: UserListsLoad): CapsuleTab =
+    if (listCount == 0 && listsLoad == UserListsLoad.Loading) {
+        CapsuleTab(stringResource(R.string.network_user_tab_lists_loading))
+    } else {
+        CapsuleTab(
+            label = stringResource(R.string.network_user_tab_lists, listCount),
+            description = stringResource(R.string.network_user_tab_lists_description, listCount),
         )
-        UserProfileTab.Lists -> if (listCount == 0 && listsLoad == UserListsLoad.Loading) {
-            CapsuleTab(stringResource(R.string.network_user_tab_lists_loading))
-        } else {
-            CapsuleTab(
-                label = stringResource(R.string.network_user_tab_lists, listCount),
-                description = stringResource(R.string.network_user_tab_lists_description, listCount),
-            )
-        }
-        UserProfileTab.Presentation -> CapsuleTab(stringResource(R.string.network_user_tab_presentation))
     }
+
+/** `UserTransactionsTabTitle`: « Échanges • 3 », and a dot while one waits to be read on my side. */
+@Composable
+private fun transactionsTab(sections: TransactionSections, myUserId: String?): CapsuleTab {
+    val hasUnread: Boolean = sections.hasUnread(myUserId)
+    return CapsuleTab(
+        label = stringResource(R.string.user_transactions_tab, sections.count),
+        description = stringResource(
+            if (hasUnread) R.string.user_transactions_tab_description_unread else R.string.user_transactions_tab_description,
+            sections.count,
+        ),
+        hasDot = hasUnread,
+    )
 }

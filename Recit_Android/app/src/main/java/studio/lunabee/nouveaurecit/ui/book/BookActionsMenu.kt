@@ -139,7 +139,7 @@ internal fun BookActionsHost(
     }
     createsShelfFor?.let { itemId -> ShelfFormSheet(shelfId = null, fileItemId = itemId, onDismiss = { createsShelfFor = null }) }
     createsListFor?.let { workUri -> ListFormSheet(listId = null, fileWorkUri = workUri, onDismiss = { createsListFor = null }) }
-    requestsItem?.let { itemId -> TransactionRequestSheet(itemId = itemId, onDismiss = { requestsItem = null }) }
+    requestsItem?.let { itemId -> TransactionRequestSheet(itemId = itemId, onPush = onPush, onDismiss = { requestsItem = null }) }
 }
 
 /**

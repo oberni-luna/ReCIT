@@ -5,7 +5,7 @@ package studio.lunabee.nouveaurecit.ui.profile
  * is spent — from the local store, so no spinner stands in front of the warning.
  *
  * The iOS type has a fourth count, the transactions in progress, and the sentence about other
- * people it leads to. Transactions are not ported to Android, so neither is that line.
+ * people it leads to: that line is not ported.
  */
 data class AccountDeletionSummary(
     val books: Int,

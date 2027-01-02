@@ -29,6 +29,18 @@ fun Context.shareLink(url: String, subject: String) {
     startActivity(Intent.createChooser(send, null))
 }
 
+/**
+ * iOS `DeepLinkShareLink.invite(from:)`: shares the Lien d'invitation of [username], me. `null` while I am unknown, or
+ * when no link can carry my name: nothing to offer then.
+ */
+@Composable
+fun inviteLinkSharing(username: String?): (() -> Unit)? {
+    val url: String = username?.let { DeepLink.Invite(it).url } ?: return null
+    val context: Context = LocalContext.current
+    val subject: String = stringResource(R.string.invite_share_subject)
+    return { context.shareLink(url, subject) }
+}
+
 /** The share icon of a top bar, beside what is already there. */
 @Composable
 fun ShareLinkButton(link: DeepLink, subject: String) {

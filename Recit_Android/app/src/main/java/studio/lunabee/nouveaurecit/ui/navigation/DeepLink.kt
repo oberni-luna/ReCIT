@@ -15,18 +15,22 @@ import java.net.URI
 /**
  * iOS `DeepLink`, `NavigationDestination+DeepLink` and `DeepLinkHandling`: an Ex-libris link,
  * `https://link.exlibris.lunabee.ovh/<path>`, and where it lands. The paths are inventaire.io's own, so the link's
- * server only has to send the same path to inventaire.io when the app is not installed (`scripts/deeplinks/`). The
- * manifest claims the domain, and its `assetlinks.json` vouches for the app.
+ * server only has to send the same path to inventaire.io when the app is not installed (`scripts/deeplinks/`) — but
+ * `/invite/<username>`, which inventaire.io knows as `/users/<username>`. The manifest claims the domain, and its
+ * `assetlinks.json` vouches for the app.
+ *
+ * An invitation also comes as `exlibris://invite/<username>`, the one URL of the app's own scheme: the download page
+ * links to it, because a browser does not hand the app a link to the page it shows.
  *
  * A path segment is decoded before it is read, and ends up in a query string: a segment that is not a whole match of
  * what inventaire.io allows makes the URL no link at all.
  */
 sealed interface DeepLink {
-    /** The page's path, the same on the app's domain and on inventaire.io. */
+    /** The page's path on the app's domain, the same on inventaire.io but for an [Invite]. */
     val path: String
 
     /** The same page on inventaire.io: where the link goes when the app cannot open it. */
-    val webUrl: String get() = "https://inventaire.io$path"
+    val webUrl: String get() = "https://inventaire.io" + inventairePath(path)
 
     /**
      * The link itself, `https://link.exlibris.lunabee.ovh/<path>`: what « Partager » hands the share sheet. `null`
@@ -69,8 +73,16 @@ sealed interface DeepLink {
         override val path: String get() = "/shelves/$id"
     }
 
+    /** A reader's Lien d'invitation: an invitation to befriend them, by their username, in whatever case it was typed. */
+    data class Invite(val username: String) : DeepLink {
+        override val path: String get() = "/invite/$username"
+    }
+
     companion object {
         const val HOST: String = "link.exlibris.lunabee.ovh"
+
+        /** The app's own URL scheme, declared in the manifest, which carries invitations only. */
+        private const val SCHEME: String = "exlibris"
 
         private val ENTITY_URI: Regex = Regex("(isbn|wd|inv):[A-Za-z0-9-]+")
 
@@ -89,24 +101,32 @@ sealed interface DeepLink {
         /** The link [url] is, or `null` for any URL that is not one of the app's links, or one of a shape it does not open. */
         fun parse(url: String): DeepLink? {
             val parsed: URI = runCatching { URI(url) }.getOrNull() ?: return null
-            if (parsed.scheme != "https" || parsed.host != HOST) return null
             val components: List<String> = parsed.path.orEmpty().split("/").filter { it.isNotEmpty() }
-            return list(components) ?: page(components)
+            return when (parsed.scheme to parsed.host) {
+                "https" to HOST -> list(components) ?: page(components)
+                SCHEME to "invite" -> page(listOf("invite") + components)
+                else -> null
+            }
         }
 
         /**
          * The same page on inventaire.io for a URL on the app's domain, link or not: its path and query as they came,
-         * which is what the link's server answers when the app is not installed. Where a URL the app claims but does
-         * not open goes. Read off the string, as the server reads its request line: a character [URI] refuses is still
-         * a page inventaire.io may answer. `null` for a URL on any other domain.
+         * but for an invitation ([inventairePath]), which is what the link's server answers when the app is not
+         * installed. Where a URL the app claims but does not open goes. Read off the string, as the server reads its
+         * request line: a character [URI] refuses is still a page inventaire.io may answer. `null` for a URL on any
+         * other domain.
          */
         fun inventaireUrl(url: String): String? {
             val origin: String = "https://$HOST"
             if (!url.startsWith(origin)) return null
             val pathAndQuery: String = url.substring(origin.length)
             if (pathAndQuery.isNotEmpty() && pathAndQuery.first() !in "/?#") return null
-            return "https://inventaire.io" + pathAndQuery.substringBefore('#')
+            return "https://inventaire.io" + inventairePath(pathAndQuery.substringBefore('#'))
         }
+
+        /** The path of the same page on inventaire.io: an invitation is the inviting reader's page. */
+        private fun inventairePath(path: String): String =
+            if (path.startsWith("/invite/")) "/users/" + path.removePrefix("/invite/") else path
 
         /** `lists/<id>`, or `lists/<id>/element/<elementId>`: the two paths inventaire.io's web client gives a list. */
         private fun list(components: List<String>): DeepLink? {
@@ -119,7 +139,10 @@ sealed interface DeepLink {
             }
         }
 
-        /** `entity/<uri>`, `users/<username>`, `groups/<slug>`, `items/<id>`, `shelves/<id>`: a page named by one segment. */
+        /**
+         * `entity/<uri>`, `users/<username>`, `groups/<slug>`, `items/<id>`, `shelves/<id>`, `invite/<username>`: a
+         * page named by one segment.
+         */
         private fun page(components: List<String>): DeepLink? {
             if (components.size != 2) return null
             val value: String = components[1]
@@ -129,6 +152,7 @@ sealed interface DeepLink {
                 "groups" -> Group(value).takeIf { SLUG.matches(value) }
                 "items" -> Item(value).takeIf { COUCH_ID.matches(value) }
                 "shelves" -> Shelf(value).takeIf { COUCH_ID.matches(value) }
+                "invite" -> Invite(value).takeIf { USERNAME.matches(value) }
                 else -> null
             }
         }
@@ -148,7 +172,8 @@ sealed interface DeepLink {
             shelves: ShelfRepository,
         ): LinkTarget? = when (link) {
             is Entity -> destination(link.uri, entities)?.let { LinkTarget.Screen(AppTab.Search, it) }
-            is User -> users.getOrFetchUser(link.username)?.let { userTarget(it.id, users.myUserId.value) }
+            is User -> readerTarget(link.username, users)
+            is Invite -> readerTarget(link.username, users)
             is Group -> LinkTarget.Screen(AppTab.Network, Destination.Group(groups.groupId(link.slug)))
             is EntityList -> linkedList(link.id, lists, users)?.let {
                 LinkTarget.Screen(AppTab.Lists, listDestination(it, link.elementId))
@@ -156,6 +181,9 @@ sealed interface DeepLink {
             is Item -> itemDestination(link.id, inventory)?.let { LinkTarget.Screen(AppTab.Inventory, it) }
             is Shelf -> shelfDestination(link.id, shelves, users)?.let { LinkTarget.Screen(AppTab.Inventory, it) }
         }
+
+        private suspend fun readerTarget(username: String, users: UserRepository): LinkTarget? =
+            users.getOrFetchUser(username)?.let { userTarget(it.id, users.myUserId.value) }
 
         /**
          * A linked copy: the Fiche livre anchored on it when Room holds it, mine or a friend's, which says whose it is

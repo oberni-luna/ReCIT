@@ -303,6 +303,70 @@ class DeepLinkTest {
         assertNull(DeepLink.destination(entity("wd:Q3", null)))
     }
 
+    @Test
+    fun a_book_link_says_who_sends_it_and_names_their_copy() {
+        val path: String = "https://link.exlibris.lunabee.ovh/entity/isbn:9782070360024"
+        val uri: String = "isbn:9782070360024"
+        mapOf(
+            path to DeepLink.Entity(uri),
+            "$path?from=ada_l" to DeepLink.Entity(uri, from = "ada_l"),
+            "$path?item=$ITEM_ID" to DeepLink.Entity(uri, item = ITEM_ID),
+            "$path?from=ada_l&item=$ITEM_ID" to DeepLink.Entity(uri, from = "ada_l", item = ITEM_ID),
+            "$path?from=Ana%C3%AFs&item=$ITEM_ID" to DeepLink.Entity(uri, from = "Anaïs", item = ITEM_ID),
+        ).forEach { (url, link) ->
+            assertEquals(url, link, DeepLink.parse(url))
+            assertEquals(url, link.url)
+        }
+    }
+
+    @Test
+    fun a_parameter_outside_inventaires_rule_is_left_out_alone_and_the_book_still_opens() {
+        val book = DeepLink.Entity("wd:Q535")
+        mapOf(
+            "from=a%26autocreate=true" to book,
+            "item=zzz" to book,
+            "from=&item=" to book,
+            "from&item" to book,
+            "from=%FF" to book,
+            "from=%zz" to book,
+            "from=a|b" to book,
+            "sender=ada_l" to book,
+            "from=ada_l#item=$ITEM_ID" to book.copy(from = "ada_l"),
+            "from=ada_l&item=zzz" to book.copy(from = "ada_l"),
+            "from=ada_l&item=$ITEM_ID%7C$ITEM_ID" to book.copy(from = "ada_l"),
+            "from=ada.l&item=$ITEM_ID" to book.copy(item = ITEM_ID),
+        ).forEach { (query, link) ->
+            assertEquals(query, link, DeepLink.parse("https://link.exlibris.lunabee.ovh/entity/wd:Q535?$query"))
+        }
+    }
+
+    @Test
+    fun the_first_of_a_repeated_parameter_is_the_one_read_even_when_it_is_left_out() {
+        val path: String = "https://link.exlibris.lunabee.ovh/entity/wd:Q535"
+        assertEquals(DeepLink.Entity("wd:Q535", from = "ada_l"), DeepLink.parse("$path?from=ada_l&from=grace_h"))
+        assertEquals(DeepLink.Entity("wd:Q535"), DeepLink.parse("$path?from=a&from=grace_h"))
+    }
+
+    @Test
+    fun the_page_on_inventaire_does_not_carry_the_links_parameters() {
+        assertEquals("https://inventaire.io/entity/wd:Q535", DeepLink.entity("wd:Q535", "ada_l", ITEM_ID).webUrl)
+    }
+
+    @Test
+    fun a_sender_or_a_copy_no_link_can_carry_is_left_out_and_the_book_is_still_shared() {
+        assertEquals(DeepLink.Entity("wd:Q535", item = ITEM_ID), DeepLink.entity("wd:Q535", sender = "ada.l", copyId = ITEM_ID))
+        assertEquals(DeepLink.Entity("wd:Q535", from = "ada_l"), DeepLink.entity("wd:Q535", sender = "ada_l", copyId = "optimistic:1"))
+        assertNotNull(DeepLink.entity("wd:Q535", sender = null).url)
+    }
+
+    @Test
+    fun the_sender_goes_with_the_book_the_link_opens_and_with_nothing_else() {
+        val book = Destination.Book(BookAnchor.Edition("isbn:9782070360024"))
+        assertEquals(book.copy(senderUsername = "ada_l"), book.sentBy("ada_l"))
+        assertEquals(book, book.sentBy(null))
+        assertEquals(Destination.Author("wd:Q535"), Destination.Author("wd:Q535").sentBy("ada_l"))
+    }
+
     private fun entity(uri: String, type: String?): EntityResultDto =
         EntityResultDto(uri = uri, type = type, labels = mapOf("fr" to "Titre"))
 

@@ -11,6 +11,7 @@ import studio.lunabee.nouveaurecit.data.db.ListWithElements
 import studio.lunabee.nouveaurecit.data.model.EntityLabel
 import studio.lunabee.nouveaurecit.network.dto.EntityResultDto
 import java.net.URI
+import java.net.URLDecoder
 
 /**
  * iOS `DeepLink`, `NavigationDestination+DeepLink` and `DeepLinkHandling`: an Ex-libris link,
@@ -23,13 +24,20 @@ import java.net.URI
  * links to it, because a browser does not hand the app a link to the page it shows.
  *
  * A path segment is decoded before it is read, and ends up in a query string: a segment that is not a whole match of
- * what inventaire.io allows makes the URL no link at all.
+ * what inventaire.io allows makes the URL no link at all. A query parameter is held to the same rules, but one that
+ * fails them is only left out: the page still opens.
  */
 sealed interface DeepLink {
     /** The page's path on the app's domain, the same on inventaire.io but for an [Invite]. */
     val path: String
 
-    /** The same page on inventaire.io: where the link goes when the app cannot open it. */
+    /** The link's parameters, encoded; `null` when it has none, so that [url] ends on its path. */
+    val query: String? get() = null
+
+    /**
+     * The same page on inventaire.io: where the link goes when the app cannot open it. Without the link's parameters,
+     * which only the app reads.
+     */
     val webUrl: String get() = "https://inventaire.io" + inventairePath(path)
 
     /**
@@ -39,13 +47,22 @@ sealed interface DeepLink {
      */
     val url: String?
         get() {
-            val built: String = runCatching { URI("https", HOST, path, null).toASCIIString() }.getOrNull() ?: return null
+            val built: String = runCatching { URI("https", HOST, path, query, null).toASCIIString() }.getOrNull() ?: return null
             return built.takeIf { parse(it) == this }
         }
 
-    /** A book, a work or an author, by its inventaire.io uri: `isbn:…`, `wd:…`, `inv:…`. */
-    data class Entity(val uri: String) : DeepLink {
+    /**
+     * A book, a work or an author, by its inventaire.io uri: `isbn:…`, `wd:…`, `inv:…`. [from] is the username of who
+     * sent the link, [item] the id of their copy of the book. Anyone can write either one in a link: they prove nothing
+     * about who sent it. Built by [entity], which leaves out what no link can carry.
+     */
+    data class Entity(val uri: String, val from: String? = null, val item: String? = null) : DeepLink {
         override val path: String get() = "/entity/$uri"
+
+        override val query: String?
+            get() = listOfNotNull(from?.let { "$FROM=$it" }, item?.let { "$ITEM=$it" })
+                .joinToString("&")
+                .ifEmpty { null }
     }
 
     /** A reader, by their username, in whatever case it was typed. */
@@ -84,6 +101,9 @@ sealed interface DeepLink {
         /** The app's own URL scheme, declared in the manifest, which carries invitations only. */
         private const val SCHEME: String = "exlibris"
 
+        private const val FROM: String = "from"
+        private const val ITEM: String = "item"
+
         private val ENTITY_URI: Regex = Regex("(isbn|wd|inv):[A-Za-z0-9-]+")
 
         /** inventaire.io's rule, `Username` in `server/lib/regex.ts`: two to twenty letters, digits or `_`, in any script. */
@@ -98,13 +118,31 @@ sealed interface DeepLink {
         /** A document id in inventaire.io's CouchDB: 32 lower-case hexadecimal digits. */
         private val COUCH_ID: Regex = Regex("[0-9a-f]{32}")
 
-        /** The link [url] is, or `null` for any URL that is not one of the app's links, or one of a shape it does not open. */
+        /**
+         * The link to the entity [uri] that says who sends it, the one link of a Fiche livre, an Œuvre or a list's book,
+         * whichever way it is handed over. A parameter that is not a whole match of inventaire.io's rule is left out,
+         * alone.
+         *
+         * @param sender the username of who sends the link, `null` while unknown: the link names nobody.
+         * @param copyId the id of their copy to lend, if they have one.
+         */
+        fun entity(uri: String, sender: String?, copyId: String? = null): Entity = Entity(
+            uri = uri,
+            from = sender?.takeIf(USERNAME::matches),
+            item = copyId?.takeIf(COUCH_ID::matches),
+        )
+
+        /**
+         * The link [url] is, or `null` for any URL that is not one of the app's links, or one of a shape it does not open.
+         * The query is read apart: a character [URI] refuses there must not keep the page from opening.
+         */
         fun parse(url: String): DeepLink? {
-            val parsed: URI = runCatching { URI(url) }.getOrNull() ?: return null
+            val page: String = url.substringBefore('#')
+            val parsed: URI = runCatching { URI(page.substringBefore('?')) }.getOrNull() ?: return null
             val components: List<String> = parsed.path.orEmpty().split("/").filter { it.isNotEmpty() }
             return when (parsed.scheme to parsed.host) {
-                "https" to HOST -> list(components) ?: page(components)
-                SCHEME to "invite" -> page(listOf("invite") + components)
+                "https" to HOST -> list(components) ?: page(components, page.substringAfter('?', missingDelimiterValue = ""))
+                SCHEME to "invite" -> page(listOf("invite") + components, query = "")
                 else -> null
             }
         }
@@ -141,13 +179,13 @@ sealed interface DeepLink {
 
         /**
          * `entity/<uri>`, `users/<username>`, `groups/<slug>`, `items/<id>`, `shelves/<id>`, `invite/<username>`: a
-         * page named by one segment.
+         * page named by one segment. An entity also takes the parameters of [query].
          */
-        private fun page(components: List<String>): DeepLink? {
+        private fun page(components: List<String>, query: String): DeepLink? {
             if (components.size != 2) return null
             val value: String = components[1]
             return when (components[0]) {
-                "entity" -> Entity(value).takeIf { ENTITY_URI.matches(value) }
+                "entity" -> entity(value, parameter(FROM, query), parameter(ITEM, query)).takeIf { ENTITY_URI.matches(value) }
                 "users" -> User(value).takeIf { USERNAME.matches(value) }
                 "groups" -> Group(value).takeIf { SLUG.matches(value) }
                 "items" -> Item(value).takeIf { COUCH_ID.matches(value) }
@@ -155,6 +193,12 @@ sealed interface DeepLink {
                 "invite" -> Invite(value).takeIf { USERNAME.matches(value) }
                 else -> null
             }
+        }
+
+        /** The value of the first [name] in [query], decoded; `null` without one, or for one that cannot be decoded. */
+        private fun parameter(name: String, query: String): String? {
+            val value: String = query.split('&').firstOrNull { it.substringBefore('=') == name }?.substringAfter('=', "") ?: return null
+            return runCatching { URLDecoder.decode(value, "UTF-8") }.getOrNull()
         }
 
         /**
@@ -171,7 +215,7 @@ sealed interface DeepLink {
             inventory: InventoryRepository,
             shelves: ShelfRepository,
         ): LinkTarget? = when (link) {
-            is Entity -> destination(link.uri, entities)?.let { LinkTarget.Screen(AppTab.Search, it) }
+            is Entity -> destination(link.uri, entities)?.let { LinkTarget.Screen(AppTab.Search, it.sentBy(link.from)) }
             is User -> readerTarget(link.username, users)
             is Invite -> readerTarget(link.username, users)
             is Group -> LinkTarget.Screen(AppTab.Network, Destination.Group(groups.groupId(link.slug)))

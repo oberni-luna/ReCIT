@@ -6,6 +6,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -42,6 +43,9 @@ class UserRepository(
     val myUserId: StateFlow<String?> = _myUserId.asStateFlow()
 
     val myUser: Flow<UserEntity?> = _myUserId.flatMapLatest { id -> id?.let(dao::observe) ?: flowOf(null) }
+
+    /** Who a book's link says it comes from. */
+    val myUsername: Flow<String?> = myUser.map { it?.username }.distinctUntilChanged()
 
     fun observeUser(id: String): Flow<UserEntity?> = dao.observe(id)
 

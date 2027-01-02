@@ -1,6 +1,6 @@
 ---
 issue: 245
-status: todo
+status: to-test
 wiki: [[book-and-editions]], [[android]], [[0111-sender-of-a-shared-book]], [[0112-book-qr-code]]
 note: Android catch-up with iOS, asked by Olivier on 2027-01-02, to run unattended. Spec written by Claude from the iOS feature docs, without a question round.
 created: 2027-01-02
@@ -30,8 +30,20 @@ Rules shared by the sprint:
 
 ## Implementation
 
+stacked on: wa/243-add-inventory-button-to-book-screen @ 91d16e13, wa/197-add-android-invite-link @ b50ca4ff
+
+- `DeepLink.entity(uri, sender, copyId)` is the one builder of a book's link. Card: `data/user/SenderCardState.kt`, `ui/book/BookSender*.kt`. Copy to lend: `data/inventory/BorrowableCopy.kt`. QR code: `ui/book/qrcode/`.
+- New library, `com.google.zxing:core` 3.5.4: it only encodes, the scanner stays on ML Kit.
+- The list's selected book shares `/entity/…?from=`; an author keeps `/lists/…/element/…`.
+- A malformed query no longer stops a link from opening, whatever its type.
+- Divergences from iOS: the card waits for a relations sync completed since launch, no card while it fails; the QR sheet has neither title bar nor close button.
+- Doubts to check on screen: the QR sheet above the link dialog; a release build (R8) with ZXing.
+- Build: `:app:assembleDebug :app:testDebugUnitTest :e2e:assembleDebug` green, 862 tests.
+
 ## Review
 
 ## Verification
+
+Build and unit tests only. On screen: see the sprint test branch run.
 
 ## Feedback

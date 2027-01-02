@@ -52,6 +52,8 @@ extension OptimisticMutating {
     ///     with no row is a trap, not a nil (issues 0065, 0067), so when any subject has left
     ///     the store neither closure runs: there is nothing left to align, and nothing to put
     ///     back. A failure is still reported. They are in `InFlightWrites` until the task ends.
+    ///   - reportsFailure: `false` for a write the reader did not ask for: its failure is
+    ///     reverted without a word.
     /// - Returns: The background task, so callers (and tests) can await completion.
     @discardableResult
     func optimistic(
@@ -60,7 +62,8 @@ extension OptimisticMutating {
         apply: () -> Void,
         revert: @escaping () -> Void,
         request: @escaping () async throws -> Void,
-        reconcile: @escaping () async throws -> Void = {}
+        reconcile: @escaping () async throws -> Void = {},
+        reportsFailure: Bool = true
     ) -> Task<Void, Never> {
         apply()
         try? modelContext.save()
@@ -84,7 +87,9 @@ extension OptimisticMutating {
                     revert()
                     try? modelContext.save()
                 }
-                self?.errorReporter?.report(error)
+                if reportsFailure {
+                    self?.errorReporter?.report(error)
+                }
             }
         }
     }

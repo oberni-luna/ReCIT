@@ -37,8 +37,14 @@ enum TransactionStateMachine {
         .init(event: .close, from: .confirmed, to: .returned, actor: .owner, requiresMessage: false)
     ]
 
-    /// The transitions a given role can trigger from a given state, in table order.
-    static func available(from state: State, role: TransactionRole) -> [TransactionTransition] {
-        transitions.filter { $0.from == state && $0.actor == role }
+    /// The transitions a given role can trigger from a given state, in table order. None once a
+    /// transaction of that type is finished: a copy given or sold is never returned.
+    static func available(
+        for type: TransactionType,
+        from state: State,
+        role: TransactionRole
+    ) -> [TransactionTransition] {
+        guard state.isFinished(for: type) == false else { return [] }
+        return transitions.filter { $0.from == state && $0.actor == role }
     }
 }

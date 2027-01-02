@@ -71,6 +71,20 @@ struct TransactionSectionsTests {
     }
 
     @Test
+    func `a confirmed gift or sale is over, a confirmed loan is not`() {
+        let confirmed: [UserTransaction] = [
+            transaction("lent", type: .lending, state: .confirmed),
+            transaction("given", type: .giving, state: .confirmed),
+            transaction("sold", type: .selling, state: .confirmed)
+        ]
+
+        let sections: TransactionSections = .init(confirmed)
+
+        #expect(sections.current.map(\._id) == ["lent"])
+        #expect(Set(sections.finished.map(\._id)) == ["given", "sold"])
+    }
+
+    @Test
     func `sorts each section by its last action, the newest first`() {
         let transactions: [UserTransaction] = [
             transaction("old", state: .accepted, lastAction: 10),
@@ -101,13 +115,13 @@ struct TransactionSectionsTests {
             "asked",
             owner: camille,
             requester: myself,
-            readStatus: .init(owner: false, requester: true)
+            readStatus: .init(owner: true, requester: false)
         )
         let unreadByThem: UserTransaction = transaction(
             "lent",
             owner: myself,
             requester: camille,
-            readStatus: .init(owner: false, requester: true)
+            readStatus: .init(owner: true, requester: false)
         )
 
         #expect(unreadByMe.isRead(by: myself._id) == false)
@@ -116,13 +130,22 @@ struct TransactionSectionsTests {
         #expect(TransactionSections([unreadByThem], with: camille._id).hasUnread(by: myself._id) == false)
     }
 
+    @Test
+    func `nothing waits to be read by someone on neither side`() {
+        let unread: UserTransaction = transaction("asked", readStatus: .init(owner: false, requester: false))
+
+        #expect(unread.isRead(by: sacha._id))
+        #expect(unread.isRead(by: nil))
+    }
+
     private func transaction(
         _ id: String,
         owner: User? = nil,
         requester: User? = nil,
+        type: TransactionType = .lending,
         state: UserTransaction.TransactionState = .requested,
         lastAction: TimeInterval = 0,
-        readStatus: UserTransaction.MessageReadStatus = .init(owner: false, requester: false)
+        readStatus: UserTransaction.MessageReadStatus = .init(owner: true, requester: true)
     ) -> UserTransaction {
         let copyOwner: User = owner ?? camille
         let asker: User = requester ?? myself
@@ -137,7 +160,7 @@ struct TransactionSectionsTests {
             item: item,
             owner: copyOwner,
             requester: asker,
-            type: .lending,
+            type: type,
             created: .init(timeIntervalSince1970: 0),
             messages: [],
             state: state,

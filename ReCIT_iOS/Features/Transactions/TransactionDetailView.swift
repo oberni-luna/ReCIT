@@ -62,7 +62,7 @@ struct TransactionDetailView: View {
             .textCase(nil)
         }
         .applyListBackground()
-        .formActionBar(isPresented: transaction.state.isFinished == false) {
+        .formActionBar(isPresented: transaction.isCurrent) {
             if let user = userModel.myUser {
                 TransactionActionsBar(
                     transaction: transaction,
@@ -79,6 +79,12 @@ struct TransactionDetailView: View {
         .toolbar { toolbarContent }
         .sheet(isPresented: $showMessageForm) {
             TransactionFormView(transaction: transaction, transition: nil)
+        }
+        // Read once shown, and again when a sync brings a new revision. Not keyed on the unread
+        // flag: a refusal puts it back, which would ask again without end.
+        .task(id: transaction._rev) {
+            guard let user = userModel.myUser else { return }
+            transactionModel.markAsRead(transaction, by: user, modelContext: modelContext)
         }
     }
 

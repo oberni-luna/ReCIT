@@ -15,8 +15,12 @@ struct TransactionStateMachineTests {
 
     typealias State = UserTransaction.TransactionState
 
-    private func events(from state: State, role: TransactionRole) -> Set<TransactionEvent> {
-        Set(TransactionStateMachine.available(from: state, role: role).map(\.event))
+    private func events(
+        for type: TransactionType = .lending,
+        from state: State,
+        role: TransactionRole
+    ) -> Set<TransactionEvent> {
+        Set(TransactionStateMachine.available(for: type, from: state, role: role).map(\.event))
     }
 
     // MARK: - Requested
@@ -45,24 +49,46 @@ struct TransactionStateMachineTests {
 
     // MARK: - Confirmed
 
-    @Test("From confirmed, the owner can close and the requester can do nothing")
-    func confirmed() {
+    @Test
+    func `a confirmed loan can be closed by its owner alone`() {
+        #expect(State.confirmed.isFinished(for: .lending) == false)
         #expect(events(from: .confirmed, role: .owner) == [.close])
         #expect(events(from: .confirmed, role: .requester).isEmpty)
     }
 
-    // MARK: - Finished states
-
-    @Test("Finished states offer no transition to anyone", arguments: [State.returned, .declined, .cancelled])
-    func finishedStatesAreTerminal(state: State) {
-        #expect(state.isFinished)
-        #expect(events(from: state, role: .owner).isEmpty)
-        #expect(events(from: state, role: .requester).isEmpty)
+    @Test(arguments: [TransactionType.giving, .selling])
+    func `a confirmed gift or sale is finished, with nothing left to close`(type: TransactionType) {
+        #expect(State.confirmed.isFinished(for: type))
+        #expect(events(for: type, from: .confirmed, role: .owner).isEmpty)
+        #expect(events(for: type, from: .confirmed, role: .requester).isEmpty)
     }
 
-    @Test("Non-finished states are not terminal", arguments: [State.requested, .accepted, .confirmed])
-    func openStatesAreNotFinished(state: State) {
-        #expect(!state.isFinished)
+    @Test(arguments: [TransactionType.lending, .giving, .selling])
+    func `a transaction of any type moves the same way up to its confirmation`(type: TransactionType) {
+        #expect(events(for: type, from: .requested, role: .owner) == [.accept, .reject])
+        #expect(events(for: type, from: .requested, role: .requester) == [.cancel])
+        #expect(events(for: type, from: .accepted, role: .owner) == [.cancel])
+        #expect(events(for: type, from: .accepted, role: .requester) == [.confirm, .cancel])
+    }
+
+    // MARK: - Finished states
+
+    @Test(arguments: [State.returned, .declined, .cancelled], [TransactionType.lending, .giving, .selling])
+    func `finished states offer no transition to anyone`(
+        state: State,
+        type: TransactionType
+    ) {
+        #expect(state.isFinished(for: type))
+        #expect(events(for: type, from: state, role: .owner).isEmpty)
+        #expect(events(for: type, from: state, role: .requester).isEmpty)
+    }
+
+    @Test(arguments: [State.requested, .accepted], [TransactionType.lending, .giving, .selling])
+    func `a transaction not confirmed yet is not finished`(
+        state: State,
+        type: TransactionType
+    ) {
+        #expect(state.isFinished(for: type) == false)
     }
 
     // MARK: - Resulting states
@@ -79,7 +105,8 @@ struct TransactionStateMachineTests {
             (.confirmed, .owner, .close, .returned)
         ]
         for (from, role, event, expected) in map {
-            let transition = TransactionStateMachine.available(from: from, role: role).first { $0.event == event }
+            let transition: TransactionTransition? = TransactionStateMachine.available(for: .lending, from: from, role: role)
+                .first { $0.event == event }
             #expect(transition?.to == expected, "\(event) from \(from) as \(role)")
         }
     }
@@ -99,7 +126,8 @@ struct TransactionStateMachineTests {
         let states: [State] = [.requested, .accepted, .confirmed, .returned, .declined, .cancelled]
         for state in states {
             for role in [TransactionRole.owner, .requester] {
-                let defaults = TransactionStateMachine.available(from: state, role: role).filter(\.event.isDefault)
+                let defaults: [TransactionTransition] = TransactionStateMachine.available(for: .lending, from: state, role: role)
+                    .filter(\.event.isDefault)
                 #expect(defaults.count <= 1, "\(state)/\(role)")
             }
         }

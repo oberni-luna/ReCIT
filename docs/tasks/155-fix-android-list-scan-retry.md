@@ -1,6 +1,6 @@
 ---
 issue: 155
-status: todo
+status: to-test
 wiki: [[lists]], [[android]], [[0078-book-row-names-three-authors]]
 note: Android catch-up with iOS, asked by Olivier on 2027-01-02, to run unattended. Spec written by Claude from the iOS feature docs, without a question round.
 created: 2027-01-02
@@ -26,8 +26,15 @@ Rules shared by the sprint:
 
 ## Implementation
 
+- Scanner: `ui/lists/ListScanLookup.kt`; `NotFound` and `LookupFailed` carry `isForNow`, set by the list scanner only. A failure, a 10 s timeout or an edition without its works → « Introuvable pour l'instant » and « Réessayer ». No edition for the ISBN → the former message, without a button, where iOS offers the retry in every case.
+- An edition that really has no work offers a retry that never succeeds, as on iOS.
+- Authors: `data/book/AuthorNamesSummary.kt`, applied inside `BookRow`, whose `authors: String?` became `authorNames: List<String>`: a branch that still passes `authors =` will not compile once merged.
+- Build: `:app:assembleDebug :app:testDebugUnitTest` green, 836 tests.
+
 ## Review
 
 ## Verification
+
+Build and unit tests only. On screen: see the sprint test branch run.
 
 ## Feedback

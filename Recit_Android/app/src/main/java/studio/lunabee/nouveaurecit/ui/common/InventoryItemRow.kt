@@ -45,7 +45,7 @@ fun InventoryItemRow(
         modifier = modifier,
         onLongClick = onLongClick,
         onLongClickLabel = onLongClickLabel,
-        authors = row.authorNames.joinToString(", "),
+        authorNames = row.authorNames,
         subtitle = row.subtitle,
         footer = if (showsTransaction || owner != null) {
             {

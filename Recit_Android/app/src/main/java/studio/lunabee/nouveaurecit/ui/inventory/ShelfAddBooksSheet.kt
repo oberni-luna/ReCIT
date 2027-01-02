@@ -147,7 +147,7 @@ private fun ShelfAddBookRow(row: ItemRow, isTicked: Boolean, onToggle: () -> Uni
         title = row.title,
         imageUrl = row.image,
         onClick = onToggle,
-        authors = row.authorNames.joinToString(", "),
+        authorNames = row.authorNames,
         modifier = Modifier.semantics {
             role = Role.Checkbox
             toggleableState = ToggleableState(isTicked)

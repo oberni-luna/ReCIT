@@ -28,4 +28,3 @@ Before sign-in: the welcome wall of covers and the native account flow. After: t
 - [0114 The App Clip's book, once the app is installed](features/0114-shared-book-after-install.md) — the first launch after the App Clip: signed in, a waiting screen, then the book
 - [0115 One account screen, on the wall of covers](features/0115-one-account-screen-on-the-wall.md) — welcome, sign-in and sign-up in one screen with two tabs, in the app and the App Clip; the keyboard stays still between fields
 - [0129 One account screen, on the wall of covers, on Android](features/0129-android-one-account-screen.md) — the port of 0115 without the App Clip: two doors, then two capsule tabs, name and password kept; no session code changed
-- [0130 Donations to Ex-libris, on Android](features/0130-android-donations.md) — the port of 0034's donations through Google Play Billing; the card stays hidden until the three products exist in the Play Console

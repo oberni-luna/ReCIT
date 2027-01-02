@@ -107,9 +107,8 @@ Nothing new is persisted and nothing new talks to the server.
   - the group's red dot and the gap under a group's header (0033, 0036);
   - the press that locks halfway (0036).
 - **No donations.** The café card and the donation sheet would need Play Billing, a new dependency,
-  and products on the Play Console. À propos and the version were ported without them. Since
-  [0130](0130-android-donations.md), Android has the card and the sheet, hidden until
-  the products exist.
+  and products on the Play Console. À propos and the version were ported without them. A port was
+  built for 1.7 (#254) and taken out before it shipped, so as not to depend on Google Play.
 - **An overlay, not a `ModalBottomSheet`.** A sheet window hosting a Navigation 3 stack, with its
   back handling on top, was the riskier of the two. The cost is that the sheet cannot be swiped
   down.
@@ -136,6 +135,6 @@ Nothing new is persisted and nothing new talks to the server.
   - TalkBack throughout.
 - **No end-to-end scenario or instrumented test** exists for Android.
 - **Not ported:** donations; and, as before (feature 0031), the scanner, sorting, groups,
-  transactions and the full-screen cover. Since [0130](0130-android-donations.md) and
-  [0125](0125-android-transactions.md), donations and transactions are ported.
+  transactions and the full-screen cover. Since [0125](0125-android-transactions.md),
+  transactions are ported.
 - No Figma pass.

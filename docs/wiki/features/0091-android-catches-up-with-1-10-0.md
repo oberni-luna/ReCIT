@@ -13,7 +13,7 @@ Nouveau livre from Recherche ([0087](0087-book-creation-from-search.md)), the `4
 Left out on purpose: the Échanges tab of a friend's profile ([0086](0086-a-friends-transactions-tab.md), Android syncs
 no transactions yet), Wikidata account linking ([0070](0070-wikidata-account-and-editing.md)), donations.
 
-> Since then: the Échanges tab in [0125](0125-android-transactions.md), donations in [0130](0130-android-donations.md),
+> Since then: the Échanges tab in [0125](0125-android-transactions.md),
 > and editing Wikidata works and people, without account linking, in [0120](0120-android-wikidata-editing.md). Since
 > [0124](0124-android-lists-friends-and-groups-in-search.md), « Ajouter une édition » replaces « Ajouter ce livre ».
 

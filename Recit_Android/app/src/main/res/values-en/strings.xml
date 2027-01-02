@@ -50,12 +50,10 @@
     <string name="welcome_tagline">Your books, and the ones going around.</string>
     <string name="welcome_pitch">Organise your books, share them with the people close to you.</string>
     <string name="welcome_link_waiting">Sign in to open this link.</string>
-    <string name="welcome_footnote">Your account and your books are hosted by inventaire.io, the open database.</string>
 
     <!-- Sign in -->
     <string name="login_button_signin">Sign in</string>
     <string name="login_button_create_account">Create an account</string>
-    <string name="login_subtitle">Sign in to your inventaire.io account.</string>
     <string name="login_username">Username</string>
     <string name="login_password">Password</string>
     <string name="login_button_forgot_password">Forgot password?</string>
@@ -66,10 +64,7 @@
     <string name="auth_error_generic">Sorry, the server didn’t answer. Please try again later.</string>
 
     <!-- Sign up -->
-    <string name="signup_subtitle">You are creating an account on inventaire.io: that’s where your books will be hosted.</string>
     <string name="signup_email">Email address</string>
-    <string name="signup_button_create">Create my account</string>
-    <string name="signup_footnote">By continuing, you accept inventaire.io’s terms.</string>
     <string name="signup_error_username_taken">This username is already taken.</string>
     <string name="signup_error_username_invalid">This username cannot be used. Try another one.</string>
     <string name="signup_error_email_taken">An account already uses this email address.</string>

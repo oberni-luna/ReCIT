@@ -1,6 +1,6 @@
 ---
 issue: 197
-status: todo
+status: to-test
 wiki: [[network]], [[android]], [[0108-personal-invite-link]]
 note: Android catch-up with iOS, asked by Olivier on 2027-01-02, to run unattended. Spec written by Claude from the iOS feature docs, without a question round.
 created: 2027-01-02
@@ -33,8 +33,17 @@ Rules shared by the sprint:
 
 ## Implementation
 
+- `DeepLink.Invite` (https and `exlibris://invite/`), manifest prefix and scheme, `TabRouter` keeps the invitation until the relations have synced. Sheet: `ui/network/InvitationSheet.kt`.
+- Reused by later tasks: `RelationActions.befriend(user, onAccepted)` and `inviteLinkSharing(username)` in `ShareLink.kt`.
+- Wording: iOS's current sentence, « Chacun·e verra les livres de l'autre. », not the older one quoted in the criteria.
+- Divergences from iOS: the sheet waits for a community sync completed in this launch (Android does not persist that marker), which comes after the étagères and the inventory, so it can be late on a cold start; no sheet while that sync fails. The screen's title stays « Ajouter des ami·es ».
+- Doubt to check on screen: a link opened while the Profil is up, the sheet must rise above the link dialog.
+- Build: `:app:assembleDebug :app:testDebugUnitTest` green, 829 tests.
+
 ## Review
 
 ## Verification
+
+Build and unit tests only. On screen: see the sprint test branch run.
 
 ## Feedback

@@ -8,7 +8,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import studio.lunabee.nouveaurecit.AppContainer
@@ -49,6 +51,11 @@ class UserViewModel(private val container: AppContainer, val userId: String) : V
         if (userId in syncing) UserListsLoad.Loading else load
     }.stateIn(viewModelScope, SharingStarted.Eagerly, UserListsLoad.Loading)
 
+    /** Whether my relations have been read from inventaire.io since launch, so that [storedRelation] can be trusted. */
+    val relationsAreSynced: StateFlow<Boolean> = container.syncStatus.domains
+        .map { it[SyncStatus.Domain.Community] == SyncStatus.State.Completed }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
     val actions: RelationActions = RelationActions(container, viewModelScope)
 
     init {
@@ -59,6 +66,9 @@ class UserViewModel(private val container: AppContainer, val userId: String) : V
             syncLists(stored.first())
         }
     }
+
+    /** The relation as the store holds it now: [user] may lag behind a sync that has just ended. */
+    suspend fun storedRelation(): UserRelation = container.users.observeUser(userId).filterNotNull().first().relation
 
     /**
      * A friend's lists are fetched each time their profile opens — not at launch, where every friend's

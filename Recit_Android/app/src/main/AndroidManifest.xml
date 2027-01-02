@@ -27,7 +27,7 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
             <!-- Ex-libris links: a book, a work or an author by its inventaire.io uri, a reader by their username, a group
-                 by its slug (ui/navigation/DeepLink.kt).
+                 by its slug, a reader's invitation by their username (ui/navigation/DeepLink.kt).
                  Verified against https://link.exlibris.lunabee.ovh/.well-known/assetlinks.json, scripts/deeplinks/. -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
@@ -42,6 +42,17 @@
                 <data android:pathPrefix="/lists/" />
                 <data android:pathPrefix="/items/" />
                 <data android:pathPrefix="/shelves/" />
+                <data android:pathPrefix="/invite/" />
+            </intent-filter>
+            <!-- exlibris://invite/<username>: what the download page links to, since a browser does not hand the app a
+                 link to the page it shows. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="exlibris"
+                    android:host="invite" />
             </intent-filter>
         </activity>
 

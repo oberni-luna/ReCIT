@@ -8,6 +8,7 @@ import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
+import studio.lunabee.nouveaurecit.data.model.UserRelation
 
 /**
  * `Features/MainNavigation/TabRouter.swift`: what the shell shows, held in one place because
@@ -22,7 +23,11 @@ import androidx.compose.runtime.staticCompositionLocalOf
  * 143). The Profil is known here; « Ranger mes livres » and every other overlay say so with [CoversTabs].
  */
 @Stable
-class TabRouter(selected: AppTab = AppTab.Inventory, isProfilePresented: Boolean = false) {
+class TabRouter(
+    selected: AppTab = AppTab.Inventory,
+    isProfilePresented: Boolean = false,
+    invitingUserId: String? = null,
+) {
     var selected: AppTab by mutableStateOf(selected)
         private set
 
@@ -49,6 +54,16 @@ class TabRouter(selected: AppTab = AppTab.Inventory, isProfilePresented: Boolean
 
     /** The overlays up over the tabs but the Profil — sort flow, bottom sheets, dialogs —, counted by [CoversTabs]. */
     var overlayCount: Int by mutableIntStateOf(0)
+        private set
+
+    /** Whether the Profil or another overlay hides the tabs. */
+    val isCovered: Boolean get() = isProfilePresented || overlayCount > 0
+
+    /**
+     * The reader whose Lien d'invitation opened their profile, until that profile has shown the Feuille d'invitation,
+     * or found it has nothing to offer. A flag, like the field request. See [consumeInvitation].
+     */
+    var invitingUserId: String? by mutableStateOf(invitingUserId)
         private set
 
     /**
@@ -87,10 +102,16 @@ class TabRouter(selected: AppTab = AppTab.Inventory, isProfilePresented: Boolean
     /**
      * An Ex-libris link's [target]: on its tab when nothing covers the tabs, else in the link dialog over what does.
      * My own name opens the Profil — in the dialog over another overlay, and nothing more when the Profil is up.
-     * Returns `null` when the router has done all there was to do.
+     * Returns `null` when the router has done all there was to do. A link to a reader sets who invites me, or that
+     * nobody does; [isInvitation] says it was their Lien d'invitation. My own is only my Profil.
      */
-    fun openLink(target: LinkTarget): LinkLanding? {
-        val isCovered: Boolean = isProfilePresented || overlayCount > 0
+    fun openLink(target: LinkTarget, isInvitation: Boolean = false): LinkLanding? {
+        when (target) {
+            LinkTarget.Profile -> invitingUserId = null
+            is LinkTarget.Screen -> (target.destination as? Destination.User)?.let { reader ->
+                invitingUserId = reader.id.takeIf { isInvitation }
+            }
+        }
         return when {
             target == LinkTarget.Profile && isProfilePresented -> null
             isCovered -> LinkLanding.InDialog(target)
@@ -129,6 +150,18 @@ class TabRouter(selected: AppTab = AppTab.Inventory, isProfilePresented: Boolean
         return true
     }
 
+    /**
+     * Whether the profile of [userId] shows the Feuille d'invitation: their invitation opened it, and it still has
+     * something to offer. Forgets the invitation, shown or not, so that it is acted on once — but only once
+     * [relationsAreSynced]: a link opened signed out reaches the profile before my relations do, when every reader
+     * still reads as a stranger.
+     */
+    fun consumeInvitation(userId: String, relation: UserRelation, relationsAreSynced: Boolean): Boolean {
+        if (invitingUserId != userId || !relationsAreSynced) return false
+        invitingUserId = null
+        return relation.isOpenToInvitation
+    }
+
     /** The avatar at the top left of Inventaire, Listes and Réseau. The tab behind does not change. */
     fun openProfile() {
         isProfilePresented = true
@@ -139,10 +172,10 @@ class TabRouter(selected: AppTab = AppTab.Inventory, isProfilePresented: Boolean
     }
 
     companion object {
-        /** Keeps the tab and the sheet across process death, as the back stacks are kept. */
+        /** Keeps the tab, the sheet and a pending invitation across process death, as the back stacks are kept. */
         val Saver: Saver<TabRouter, Any> = listSaver(
-            save = { listOf(it.selected.name, it.isProfilePresented) },
-            restore = { TabRouter(AppTab.valueOf(it[0] as String), it[1] as Boolean) },
+            save = { listOf(it.selected.name, it.isProfilePresented, it.invitingUserId) },
+            restore = { TabRouter(AppTab.valueOf(it[0] as String), it[1] as Boolean, it[2] as String?) },
         )
     }
 }

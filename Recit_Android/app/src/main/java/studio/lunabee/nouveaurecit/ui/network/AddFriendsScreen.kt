@@ -45,6 +45,7 @@ import studio.lunabee.nouveaurecit.designsystem.RecitTheme
 import studio.lunabee.nouveaurecit.designsystem.SectionHeader
 import studio.lunabee.nouveaurecit.designsystem.Spacing
 import studio.lunabee.nouveaurecit.ui.common.RecitTopBar
+import studio.lunabee.nouveaurecit.ui.common.inviteLinkSharing
 import studio.lunabee.nouveaurecit.ui.common.recitViewModel
 import studio.lunabee.nouveaurecit.ui.navigation.Destination
 import studio.lunabee.nouveaurecit.ui.navigation.Navigator
@@ -74,6 +75,11 @@ class AddFriendsViewModel(private val container: AppContainer) : ViewModel() {
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     val firstSyncProgress: StateFlow<Map<String, SyncStatus.Progress>> = container.syncStatus.firstSyncProgress
+
+    /** Whose Lien d'invitation « Inviter un·e ami·e » shares; `null` until my user is known. */
+    val myUsername: StateFlow<String?> = container.users.myUser
+        .map { it?.username }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     val actions: RelationActions = RelationActions(container, viewModelScope)
 
@@ -111,7 +117,8 @@ class AddFriendsViewModel(private val container: AppContainer) : ViewModel() {
 /**
  * `ReaderSearchView`: looking a reader up on inventaire.io by username — the only reader search
  * the server has. At rest it lists the requests already in flight (« Demandes en cours »); from
- * the first character typed they go, so nobody stands twice on the screen.
+ * the first character typed they go, so nobody stands twice on the screen. Last, whatever the field holds,
+ * « Pas encore sur inventaire.io ? » shares my Lien d'invitation: the reader one has come to add may have no account.
  */
 @Composable
 fun AddFriendsScreen(navigator: Navigator) {
@@ -120,6 +127,8 @@ fun AddFriendsScreen(navigator: Navigator) {
     val pendingAll: List<UserEntity> by viewModel.pending.collectAsStateWithLifecycle()
     val results: List<UserEntity> by viewModel.results.collectAsStateWithLifecycle()
     val progress: Map<String, SyncStatus.Progress> by viewModel.firstSyncProgress.collectAsStateWithLifecycle()
+    val myUsername: String? by viewModel.myUsername.collectAsStateWithLifecycle()
+    val shareInviteLink: (() -> Unit)? = inviteLinkSharing(myUsername)
     val pending: List<UserEntity> = if (state.isQuerying) emptyList() else pendingAll
 
     Scaffold(
@@ -154,6 +163,17 @@ fun AddFriendsScreen(navigator: Navigator) {
             } else if (state.showsPlaceholder(pending.size)) {
                 item(key = "placeholder") {
                     SearchPlaceholder(state)
+                }
+            }
+
+            if (shareInviteLink != null) {
+                item(key = "invite-header") {
+                    SectionHeader(stringResource(R.string.invite_section))
+                }
+                item(key = "invite") {
+                    SectionCard {
+                        LinkRow(stringResource(R.string.invite_friend), onClick = shareInviteLink)
+                    }
                 }
             }
         }

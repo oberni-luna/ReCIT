@@ -161,7 +161,7 @@ fun MainScaffold() {
                 runCatching { uriHandler.openUri(link.webUrl) }
                 return@collect
             }
-            when (val landing: LinkLanding? = router.openLink(target)) {
+            when (val landing: LinkLanding? = router.openLink(target, isInvitation = link is DeepLink.Invite)) {
                 is LinkLanding.OnTab -> Navigator(stacks.getValue(landing.tab)).run {
                     popToRoot()
                     push(landing.destination)

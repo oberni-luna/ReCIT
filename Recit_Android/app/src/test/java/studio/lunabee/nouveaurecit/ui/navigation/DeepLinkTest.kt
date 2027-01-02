@@ -109,6 +109,50 @@ class DeepLinkTest {
     }
 
     @Test
+    fun an_invitation_comes_on_the_apps_domain_or_under_its_own_scheme() {
+        mapOf(
+            "https://link.exlibris.lunabee.ovh/invite/OlivierB_test4" to "OlivierB_test4",
+            "https://link.exlibris.lunabee.ovh/invite/Ana%C3%AFs" to "Anaïs",
+            "exlibris://invite/OlivierB_test4" to "OlivierB_test4",
+            "exlibris://invite/Ana%C3%AFs" to "Anaïs",
+        ).forEach { (url, username) -> assertEquals(url, DeepLink.Invite(username), DeepLink.parse(url)) }
+    }
+
+    @Test
+    fun the_apps_scheme_carries_nothing_but_an_invitation_to_a_valid_username() {
+        listOf(
+            "exlibris://users/maxlath",
+            "exlibris://entity/wd:Q535",
+            "exlibris://link.exlibris.lunabee.ovh/invite/maxlath",
+            "exlibris:///invite/maxlath",
+            "exlibris://invite",
+            "exlibris://invite/",
+            "exlibris://invite/a",
+            "exlibris://invite/a%26b",
+            "exlibris://invite/maxlath/inventory",
+            "exlibris://invite/invite/maxlath",
+            "https://invite/maxlath",
+            "https://link.exlibris.lunabee.ovh/invite",
+            "https://link.exlibris.lunabee.ovh/invite/a%7Cb",
+            "https://link.exlibris.lunabee.ovh/invite/maxlath/inventory",
+        ).forEach { url -> assertNull(url, DeepLink.parse(url)) }
+    }
+
+    @Test
+    fun an_invitation_is_the_readers_page_on_inventaire() {
+        assertEquals("https://inventaire.io/users/maxlath", DeepLink.Invite("maxlath").webUrl)
+        assertEquals(
+            "https://inventaire.io/users/max.lath?lang=fr",
+            DeepLink.inventaireUrl("https://link.exlibris.lunabee.ovh/invite/max.lath?lang=fr"),
+        )
+        assertEquals(
+            "https://inventaire.io/groups/invite/x",
+            DeepLink.inventaireUrl("https://link.exlibris.lunabee.ovh/groups/invite/x"),
+        )
+        assertNull(DeepLink.inventaireUrl("exlibris://invite/max.lath"))
+    }
+
+    @Test
     fun a_list_link_carries_its_id_and_the_element_it_names_if_any() {
         assertEquals(DeepLink.EntityList(LIST_ID), DeepLink.parse("https://link.exlibris.lunabee.ovh/lists/$LIST_ID"))
         assertEquals(
@@ -204,6 +248,7 @@ class DeepLinkTest {
             DeepLink.EntityList(LIST_ID, ELEMENT_ID),
             DeepLink.Item(ITEM_ID),
             DeepLink.Shelf(SHELF_ID),
+            DeepLink.Invite("Anaïs"),
         ).forEach { link ->
             val url: String? = link.url
             assertNotNull(link.toString(), url)
@@ -223,6 +268,7 @@ class DeepLinkTest {
             DeepLink.EntityList(LIST_ID, ELEMENT_ID).url,
         )
         assertEquals("https://link.exlibris.lunabee.ovh/shelves/$SHELF_ID", DeepLink.Shelf(SHELF_ID).url)
+        assertEquals("https://link.exlibris.lunabee.ovh/invite/maxlath", DeepLink.Invite("maxlath").url)
     }
 
     @Test
@@ -232,6 +278,7 @@ class DeepLinkTest {
             DeepLink.EntityList(LIST_ID, "optimistic:$ELEMENT_ID"),
             DeepLink.Shelf("optimistic:$SHELF_ID"),
             DeepLink.User("a"),
+            DeepLink.Invite("a"),
             DeepLink.Group("le club"),
             DeepLink.Entity("Q535"),
         ).forEach { link -> assertNull(link.toString(), link.url) }

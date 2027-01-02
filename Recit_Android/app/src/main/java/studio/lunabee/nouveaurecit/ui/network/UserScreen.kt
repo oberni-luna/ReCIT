@@ -116,6 +116,8 @@ fun UserScreen(destination: Destination.User, navigator: Navigator) {
             onDismiss = { isConfirmingRequest = false },
         )
     }
+
+    if (current != null) InvitationSheetPresenter(current, viewModel)
 }
 
 /**

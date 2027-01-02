@@ -128,6 +128,7 @@ private fun ShelfDetailPages(
                     books = state.books,
                     shelfName = shelf.name,
                     ownerId = shelf.ownerId,
+                    syncState = state.syncState,
                     onPush = onPush,
                     onRemove = if (state.isMine) onRemove else null,
                     onAddBooks = if (state.isMine) onAddBooks else null,

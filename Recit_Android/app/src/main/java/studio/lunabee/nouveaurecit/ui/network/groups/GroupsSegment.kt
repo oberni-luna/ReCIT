@@ -105,14 +105,7 @@ fun GroupsSegment(navigator: Navigator, onCreate: () -> Unit) {
                     modifier = Modifier.padding(horizontal = Spacing.medium, vertical = Spacing.small),
                 )
             }
-            GroupsSegmentState.Failed -> item(key = "failed") {
-                Text(
-                    text = stringResource(R.string.groups_load_failed),
-                    style = RecitTheme.typography.content300,
-                    color = RecitTheme.colors.foregroundSecondary,
-                    modifier = Modifier.fillMaxWidth().padding(Spacing.medium),
-                )
-            }
+            GroupsSegmentState.Failed -> item(key = "failed") { GroupsLoadFailed() }
             GroupsSegmentState.Empty -> item(key = "empty") { NoGroup(onFind = findGroup, onCreate = onCreate) }
             GroupsSegmentState.Groups -> {
                 if (groups.invitations.isNotEmpty()) {

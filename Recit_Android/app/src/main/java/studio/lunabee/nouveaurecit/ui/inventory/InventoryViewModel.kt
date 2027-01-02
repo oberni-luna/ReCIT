@@ -32,9 +32,8 @@ class InventoryViewModel(private val container: AppContainer) : ViewModel() {
         .flatMapLatest { id -> id?.let(container.inventory::observeItemsOf) ?: flowOf(null) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
-    val syncState: StateFlow<FirstSyncState> = combine(myUser, container.syncStatus.firstSyncProgress) { user, progress ->
-        if (user == null) FirstSyncState.Synced else FirstSyncState.from(user.lastInventorySync, progress[user.id])
-    }.stateIn(viewModelScope, SharingStarted.Eagerly, FirstSyncState.Synced)
+    val syncState: StateFlow<FirstSyncState> = combine(myUser, container.syncStatus.firstSyncProgress, FirstSyncState::of)
+        .stateIn(viewModelScope, SharingStarted.Eagerly, FirstSyncState.Synced)
 
     private val _isRefreshing: MutableStateFlow<Boolean> = MutableStateFlow(false)
     val isRefreshing: StateFlow<Boolean> = _isRefreshing.asStateFlow()

@@ -23,6 +23,7 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -58,6 +59,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
@@ -192,7 +194,8 @@ private fun Window.blurBehind(radius: Int) {
 /**
  * The picture over the veil. [onBackdropLevel] is told how far in the veil is, from 0 to 1, each time
  * that changes — fading in, then out with a swipe down —, for the blur behind to follow it. A [caption] hangs from
- * the fitted picture's bottom edge, which leaves it room; it steps aside while the picture is magnified.
+ * the fitted picture's bottom edge, which leaves it a [CaptionRoom], and scrolls when that is too short; it steps
+ * aside while the picture is magnified.
  */
 @Composable
 private fun FullScreenCover(
@@ -222,8 +225,13 @@ private fun FullScreenCover(
         fade.animateTo(1f, tween(BackdropFadeMillis, easing = LinearOutSlowInEasing))
     }
     // Kept free above the picture as well as under it, so the picture stays centred.
-    val captionGap: Float = with(LocalDensity.current) { Spacing.large.toPx() }
-    val captionReserve: Float = if (caption == null) 0f else (captionHeight + captionGap).coerceAtMost(screen.height / 3f)
+    val density: Density = LocalDensity.current
+    val captionRoom = CaptionRoom(
+        screenHeight = screen.height,
+        gap = with(density) { Spacing.large.toPx() },
+        bottomInset = WindowInsets.safeDrawing.getBottom(density).toFloat(),
+    )
+    val captionReserve: Float = if (caption == null) 0f else captionRoom.reserve(captionHeight)
     val fitted: Size = remember(intrinsic, screen, captionReserve) {
         if (intrinsic.isSpecified && intrinsic.minDimension > 0f && screen.minDimension > 0f) {
             val room = Size(screen.width, screen.height - 2 * captionReserve)
@@ -343,7 +351,7 @@ private fun FullScreenCover(
                         translationX = offset.x
                         translationY = offset.y + swiped
                     }
-                    .padding(vertical = with(LocalDensity.current) { captionReserve.toDp() }),
+                    .padding(vertical = with(density) { captionReserve.toDp() }),
             )
             if (loading) {
                 CircularProgressIndicator(color = RecitTheme.colors.foregroundSecondary)
@@ -352,12 +360,15 @@ private fun FullScreenCover(
         if (caption != null) {
             FullScreenCaptionText(
                 caption = caption,
+                // A scroll takes the swipes and pinches over it from the picture: none when it fits, nor while faded out.
+                scrolls = captionRoom.isFull(captionHeight) && !shown.isZoomed,
                 modifier = Modifier
                     .onSizeChanged { captionHeight = it.height }
                     .graphicsLayer {
                         alpha = if (fitted == Size.Zero) 0f else captionAlpha * backdropLevel()
-                        translationY = (screen.height + fitted.height) / 2f + captionGap + swiped
-                    },
+                        translationY = (screen.height + fitted.height) / 2f + captionRoom.gap + swiped
+                    }
+                    .heightIn(max = with(density) { captionRoom.maxCaptionHeight.toDp() }),
             )
         }
         Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing), contentAlignment = Alignment.TopEnd) {

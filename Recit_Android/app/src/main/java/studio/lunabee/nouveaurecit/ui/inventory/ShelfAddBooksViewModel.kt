@@ -13,17 +13,18 @@ import kotlinx.coroutines.launch
 import studio.lunabee.nouveaurecit.AppContainer
 import studio.lunabee.nouveaurecit.data.db.ItemRow
 
-/** `ShelfAddBooksSheet`'s store: my books, which of them stand on [shelfId], and the one write. */
+/** `ShelfAddBooksSheet`'s store: my books, which of them stand on [shelfId], where my first sync stands, and the one write. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ShelfAddBooksViewModel(private val container: AppContainer, private val shelfId: String) : ViewModel() {
-    data class Books(val mine: List<ItemRow>, val onShelf: Set<String>)
+    data class Books(val mine: List<ItemRow>, val onShelf: Set<String>, val syncState: FirstSyncState)
 
-    /** Null until both have been read once, so no empty sentence flashes before the books. */
+    /** Null until all have been read once, so no empty sentence flashes before the books. */
     val books: StateFlow<Books?> = combine(
         container.users.myUserId.flatMapLatest { id -> id?.let(container.inventory::observeItemsOf) ?: flowOf(null) },
         container.shelves.observeShelf(shelfId),
-    ) { items, shelf ->
-        items?.let { Books(it, shelf?.items.orEmpty().map { row -> row.item.id }.toSet()) }
+        combine(container.users.myUser, container.syncStatus.firstSyncProgress, FirstSyncState::of),
+    ) { items, shelf, syncState ->
+        items?.let { Books(it, shelf?.items.orEmpty().map { row -> row.item.id }.toSet(), syncState) }
     }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     /** Optimistic, in the application scope: the sheet closes as the books reach the étagère. */

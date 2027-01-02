@@ -1,6 +1,6 @@
 ---
 issue: 250
-status: to-test
+status: to-close
 wiki: [[platform-and-design]], [[android]], [[0106-painted-empty-screens]]
 note: Android catch-up with iOS, asked by Olivier on 2027-01-02, to run unattended. Spec written by Claude from the iOS feature docs, without a question round.
 created: 2027-01-02
@@ -40,9 +40,18 @@ stacked on: wa/248-add-counts-and-menus-to-android-reseau @ 7b214ba3, wa/247-add
 - e2e: the Activité step reads `e2e.activity.empty.addFriends`. Compiled, not run.
 - Divergences from iOS: a publisher list keeps the plain empty state; painting titles in a synthesized italic; the Plein écran opens without the zoom out of the frame; a list whose works are still being fetched is blank.
 - Doubt: an empty étagère opened from a link over another overlay opens the scanner under the link dialog.
-- Build: `:app:assembleDebug :app:testDebugUnitTest :e2e:assembleDebug` green, 866 tests.
+- Build: `:app:assembleDebug :app:testDebugUnitTest :e2e:assembleDebug` green, 1026 tests.
 
 ## Review
+
+### Round `validation` — 2027-01-02
+
+Four findings, all fixed.
+
+- 🟠 [correctness] `ShelfBooksPage.kt`, `ShelfAddBooksSheet.kt`: an étagère, or my inventory, announced empty while its owner's first sync was not over → `PendingBooks` stands in for the painting: the syncing row while the sync runs, « En attente » without a spinner while it does not.
+- 🟡 [correctness] `NetworkScreen.kt`: a failed first read of the groups passed for an empty network → `networkAbsence`, built on `groupsSegmentState`, shows the load-failed sentence of Groupes.
+- 🟡 [correctness] `FullScreenCover.kt`: a tall caption was cut at the foot of the screen → `CaptionRoom` bounds it to its reserve, bottom inset counted, and it scrolls past that.
+- 🟡 [style] `E2EScenarioTest.kt`: two KDocs still named the invitation tag → « the empty state's button ».
 
 ## Verification
 

@@ -59,7 +59,8 @@ import studio.lunabee.nouveaurecit.ui.navigation.TabRouter
  * always there; « Ajouter N livres » pinned at the foot, disabled at 0. The button files the ticked books in
  * one optimistic `add-items` and closes the sheet: they are on the étagère behind it at once. No removal here:
  * removal is the swipe on the étagère's page. On an empty inventory, a painting alone (iOS feature 0106): its two
- * ways in close the sheet for the scanner or Recherche. What shows and what is added: [ShelfAddBooksSelection].
+ * ways in close the sheet for the scanner or Recherche; [PendingBooks] instead until my first sync is
+ * over. What shows and what is added: [ShelfAddBooksSelection].
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -96,16 +97,21 @@ fun ShelfAddBooksSheet(shelfId: String, shelfName: String, onDismiss: () -> Unit
                 modifier = Modifier.padding(start = Spacing.medium, end = Spacing.xSmall),
             )
             if (hasNoBook) {
-                NoBookToAdd(
-                    onScan = {
-                        onDismiss()
-                        sortFlow.presentScanning()
-                    },
-                    onSearch = {
-                        onDismiss()
-                        router.openSearch()
-                    },
-                )
+                val syncState: FirstSyncState = books?.syncState ?: FirstSyncState.Synced
+                if (syncState == FirstSyncState.Synced) {
+                    NoBookToAdd(
+                        onScan = {
+                            onDismiss()
+                            sortFlow.presentScanning()
+                        },
+                        onSearch = {
+                            onDismiss()
+                            router.openSearch()
+                        },
+                    )
+                } else {
+                    PendingBooks(syncState)
+                }
                 return@Column
             }
             RecitSearchField(

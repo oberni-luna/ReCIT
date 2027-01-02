@@ -45,13 +45,15 @@ import studio.lunabee.nouveaurecit.ui.navigation.Destination
  * `ShelfBooksPage` (iOS feature 0089): the étagère's books in one inset grouped card, newest first; a touch opens
  * the Fiche livre. On mine, a swipe takes a book off and « Ajouter des livres » is pinned at the foot, sliding
  * with the page. Empty, a painting (iOS feature 0106), and the same button under it in place of the pinned one;
- * without a button on someone else's, [ownerId]'s, which names them.
+ * without a button on someone else's, [ownerId]'s, which names them. Until the owner's first sync is over
+ * ([syncState]), missing books are [PendingBooks], not an empty étagère: the étagères sync before the books.
  */
 @Composable
 internal fun ShelfBooksPage(
     books: List<ItemRow>,
     shelfName: String,
     ownerId: String,
+    syncState: FirstSyncState,
     onPush: (Destination) -> Unit,
     onRemove: ((String) -> Unit)?,
     onAddBooks: (() -> Unit)?,
@@ -59,7 +61,9 @@ internal fun ShelfBooksPage(
 ) {
     Column(modifier.fillMaxSize()) {
         Box(Modifier.weight(1f).fillMaxWidth()) {
-            if (books.isEmpty()) {
+            if (books.isEmpty() && syncState != FirstSyncState.Synced) {
+                PendingBooks(syncState)
+            } else if (books.isEmpty()) {
                 EmptyShelf(ownerId = ownerId, onAddBooks = onAddBooks)
             } else {
                 LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(vertical = Spacing.small)) {

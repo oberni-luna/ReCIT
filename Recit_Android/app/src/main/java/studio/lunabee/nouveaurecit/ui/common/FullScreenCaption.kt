@@ -1,9 +1,12 @@
 package studio.lunabee.nouveaurecit.ui.common
 
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -20,11 +23,16 @@ import studio.lunabee.nouveaurecit.designsystem.Spacing
  */
 data class FullScreenCaption(val title: String, val byline: String, val provenance: String)
 
-/** iOS `FullScreenCoverCaptionView`: three centred lines over the veil, read by TalkBack as one. */
+/** iOS `FullScreenCoverCaptionView`: three centred lines over the veil, read by TalkBack as one; it [scrolls] when they are cut. */
 @Composable
-internal fun FullScreenCaptionText(caption: FullScreenCaption, modifier: Modifier = Modifier) {
+internal fun FullScreenCaptionText(caption: FullScreenCaption, scrolls: Boolean, modifier: Modifier = Modifier) {
+    val scrollState: ScrollState = rememberScrollState()
     Column(
-        modifier = modifier.fillMaxWidth().padding(horizontal = Spacing.large).semantics(mergeDescendants = true) {},
+        modifier = modifier
+            .fillMaxWidth()
+            .then(if (scrolls) Modifier.verticalScroll(scrollState) else Modifier)
+            .padding(horizontal = Spacing.large)
+            .semantics(mergeDescendants = true) {},
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Spacing.xSmall),
     ) {

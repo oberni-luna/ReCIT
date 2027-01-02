@@ -6,6 +6,7 @@ import studio.lunabee.nouveaurecit.data.SyncStatus
 import studio.lunabee.nouveaurecit.data.db.EditionEntity
 import studio.lunabee.nouveaurecit.data.db.InventoryItemEntity
 import studio.lunabee.nouveaurecit.data.db.ItemRow
+import studio.lunabee.nouveaurecit.data.db.UserEntity
 import studio.lunabee.nouveaurecit.data.model.Merges
 import studio.lunabee.nouveaurecit.data.model.TransactionType
 import studio.lunabee.nouveaurecit.data.model.Visibility
@@ -44,6 +45,16 @@ class ShelfLogicTest {
         assertEquals(0.25f, running.fraction)
         assertEquals(25, running.percent)
         assertEquals(null, FirstSyncState.from(null, SyncStatus.Progress()).percent)
+    }
+
+    @Test
+    fun anOwnersFirstSyncIsReadAmongEveryonesProgress() {
+        val lea = UserEntity(id = "lea", username = "Léa")
+        val progress = SyncStatus.Progress(received = 1, announced = 4)
+        assertEquals(FirstSyncState.Running(progress), FirstSyncState.of(lea, mapOf("lea" to progress)))
+        assertEquals(FirstSyncState.Waiting, FirstSyncState.of(lea, mapOf("ines" to progress)))
+        assertEquals(FirstSyncState.Synced, FirstSyncState.of(lea.copy(lastInventorySync = 1.0), emptyMap()))
+        assertEquals(FirstSyncState.Synced, FirstSyncState.of(user = null, progress = emptyMap()))
     }
 
     @Test

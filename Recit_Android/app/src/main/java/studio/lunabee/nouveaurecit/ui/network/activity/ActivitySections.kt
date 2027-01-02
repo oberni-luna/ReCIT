@@ -25,25 +25,29 @@ import studio.lunabee.nouveaurecit.ui.navigation.Destination
 import studio.lunabee.nouveaurecit.ui.navigation.LocalTabRouter
 import studio.lunabee.nouveaurecit.ui.navigation.Navigator
 import studio.lunabee.nouveaurecit.ui.navigation.TabRouter
+import studio.lunabee.nouveaurecit.ui.network.groups.GroupsLoadFailed
 
 /**
- * `NetworkActivityView` + `ActivitySections`: Réseau › Activité — the syncing row while my network is first read
- * ([isSyncing]), a painting alone when I have neither friends nor groups ([activity] `null`),
- * else À la une, Nouveautés, the palmarès and Listes récentes, each left out when empty.
+ * `NetworkActivityView` + `ActivitySections`: Réseau › Activité. With neither friends nor groups in the store
+ * ([activity] `null`), what [absence] says: the syncing row while my network is first read, a sentence when my groups
+ * could not be, or a painting alone. Else À la une, Nouveautés, the palmarès and Listes récentes, each left out when empty.
  */
 @Composable
-internal fun ActivitySections(activity: NetworkActivity?, isSyncing: Boolean, navigator: Navigator) {
+internal fun ActivitySections(activity: NetworkActivity?, absence: NetworkAbsence, navigator: Navigator) {
     val router: TabRouter = LocalTabRouter.current
     LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = Spacing.large)) {
-        when {
-            isSyncing -> item(key = "syncing") {
-                SyncingInlineRow(message = stringResource(R.string.sync_loading), modifier = Modifier.padding(horizontal = Spacing.medium))
-            }
-            activity == null -> item(key = "empty") {
-                NoNetwork(
-                    onAddFriends = { navigator.push(Destination.AddFriends) },
-                    onFindGroup = { navigator.push(Destination.FindGroups) },
-                )
+        when (activity) {
+            null -> when (absence) {
+                NetworkAbsence.Syncing -> item(key = "syncing") {
+                    SyncingInlineRow(message = stringResource(R.string.sync_loading), modifier = Modifier.padding(horizontal = Spacing.medium))
+                }
+                NetworkAbsence.GroupsFailed -> item(key = "failed") { GroupsLoadFailed() }
+                NetworkAbsence.Empty -> item(key = "empty") {
+                    NoNetwork(
+                        onAddFriends = { navigator.push(Destination.AddFriends) },
+                        onFindGroup = { navigator.push(Destination.FindGroups) },
+                    )
+                }
             }
             else -> {
                 val featured: ActivityFeatured? = activity.featured

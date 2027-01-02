@@ -68,12 +68,15 @@ import studio.lunabee.nouveaurecit.ui.navigation.Destination
 import studio.lunabee.nouveaurecit.ui.navigation.Navigator
 import studio.lunabee.nouveaurecit.ui.network.activity.ActivityBackdrop
 import studio.lunabee.nouveaurecit.ui.network.activity.ActivitySections
+import studio.lunabee.nouveaurecit.ui.network.activity.NetworkAbsence
 import studio.lunabee.nouveaurecit.ui.network.activity.NetworkActivity
 import studio.lunabee.nouveaurecit.ui.network.activity.NetworkActivityFeed
 import studio.lunabee.nouveaurecit.ui.network.activity.activityBackdropUrl
+import studio.lunabee.nouveaurecit.ui.network.activity.networkAbsence
 import studio.lunabee.nouveaurecit.ui.network.groups.CreateGroupSheet
 import studio.lunabee.nouveaurecit.ui.network.groups.GroupsSegment
 import studio.lunabee.nouveaurecit.ui.network.groups.RowDivider
+import studio.lunabee.nouveaurecit.ui.network.groups.groupsSegmentState
 import studio.lunabee.nouveaurecit.ui.profile.ProfileAvatarButton
 import studio.lunabee.nouveaurecit.ui.profile.ProfileViewModel
 
@@ -91,12 +94,17 @@ class NetworkViewModel(private val container: AppContainer) : ViewModel() {
     ) { friends, hasSettled -> friendsSectionState(hasSettled, friends.size) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), FriendsSectionState.Syncing)
 
-    /** My friends and my groups have both been read: an empty network is one. The groups come after the friends. */
-    val isNetworkKnown: StateFlow<Boolean> = combine(
+    /** What Activité says while [activity] is `null`. */
+    val absence: StateFlow<NetworkAbsence> = combine(
         container.syncStatus.hasSettled(SyncStatus.Domain.Community),
-        container.syncStatus.hasSettled(SyncStatus.Domain.Groups),
-        Boolean::and,
-    ).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+        combine(
+            container.groups.myGroups,
+            container.groups.hasLoaded,
+            container.syncStatus.domains.map { it[SyncStatus.Domain.Groups] },
+            ::groupsSegmentState,
+        ),
+        ::networkAbsence,
+    ).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), NetworkAbsence.Syncing)
 
     /** Each friend's first-sync state, keyed by id — the bar under their name. */
     val syncStates: StateFlow<Map<String, FirstSyncState>> =
@@ -269,17 +277,13 @@ fun NetworkScreen(navigator: Navigator) {
 }
 
 /**
- * `NetworkActivityView` — Réseau › Activité: the syncing row while my network is first read, the painting
- * when I have neither friends nor groups, else the sections.
+ * `NetworkActivityView` — Réseau › Activité: the syncing row while my network is first read, a sentence when my
+ * groups could not be, the painting when I have neither friends nor groups, else the sections.
  */
 @Composable
 private fun ActivitySegment(viewModel: NetworkViewModel, activity: NetworkActivity?, navigator: Navigator) {
-    val isNetworkKnown: Boolean by viewModel.isNetworkKnown.collectAsStateWithLifecycle()
-    ActivitySections(
-        activity = activity,
-        isSyncing = activity == null && !isNetworkKnown,
-        navigator = navigator,
-    )
+    val absence: NetworkAbsence by viewModel.absence.collectAsStateWithLifecycle()
+    ActivitySections(activity = activity, absence = absence, navigator = navigator)
 }
 
 /**

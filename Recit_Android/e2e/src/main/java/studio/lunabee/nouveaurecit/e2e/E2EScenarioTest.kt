@@ -774,7 +774,7 @@ class E2EScenarioTest {
 
     /**
      * Réseau opens on Activité, its segment selected, with something of the network on it: a section, or the
-     * invitation tag of an account with neither friends nor groups. Left there, so the step's screenshot is Activité.
+     * empty state's button of an account with neither friends nor groups. Left there, so the step's screenshot is Activité.
      */
     private fun visitNetworkActivity(): String {
         openTab(TAB_NETWORK)
@@ -953,7 +953,7 @@ class E2EScenarioTest {
         const val SORT_SHELF_PREFIX: String = "e2e.sortShelf."
         const val ACTIVITY_SEGMENT: String = "e2e.network.segment.activity"
 
-        /** What says Activité is drawn, and how the report names it: its sections, or the invitation tag. */
+        /** What says Activité is drawn, and how the report names it: its sections, or the empty state's button. */
         val ACTIVITY_MARKERS: Map<String, String> = linkedMapOf(
             "e2e.activity.featured" to "« Le livre du mois »",
             "e2e.activity.latestBook" to "les nouveautés",

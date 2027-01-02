@@ -13,10 +13,12 @@ import studio.lunabee.nouveaurecit.AppContainer
 import studio.lunabee.nouveaurecit.R
 import studio.lunabee.nouveaurecit.data.SyncStatus
 import studio.lunabee.nouveaurecit.data.db.EditionWithWorks
+import studio.lunabee.nouveaurecit.data.db.InventoryItemEntity
 import studio.lunabee.nouveaurecit.data.db.ItemRow
 import studio.lunabee.nouveaurecit.data.db.ShelfWithItems
 import studio.lunabee.nouveaurecit.data.db.UserEntity
 import studio.lunabee.nouveaurecit.data.inventory.BookAdditionRule
+import studio.lunabee.nouveaurecit.data.inventory.borrowableCopy
 import studio.lunabee.nouveaurecit.data.model.EntityListType
 import studio.lunabee.nouveaurecit.data.transactions.TransactionRequestTarget
 import studio.lunabee.nouveaurecit.ui.common.Messenger
@@ -27,8 +29,14 @@ data class MembershipEntry(val id: String, val name: String, val isMember: Boole
 /**
  * The copies of [editionUri], split on the ownership line: mine, and other people's. They carry the
  * edition they were read for, so an edition just shown is never taken for one nobody has.
+ * [borrowable] is the one of mine that the book's link names.
  */
-data class EditionOwnership(val editionUri: String?, val mine: ItemRow?, val others: List<ItemRow>)
+data class EditionOwnership(
+    val editionUri: String?,
+    val mine: ItemRow?,
+    val others: List<ItemRow>,
+    val borrowable: InventoryItemEntity?,
+)
 
 /** What the book's menu needs to know about one edition, read from Room. */
 data class BookActionsState(
@@ -118,7 +126,12 @@ class BookActions(
 
     val ownership: Flow<EditionOwnership> = combine(items, myUserId) { (uri, rows), me ->
         val mine: ItemRow? = rows.firstOrNull { me != null && it.item.ownerId == me }
-        EditionOwnership(uri, mine, rows.filter { it.item.ownerId != me && it.owner != null })
+        EditionOwnership(
+            editionUri = uri,
+            mine = mine,
+            others = rows.filter { it.item.ownerId != me && it.owner != null },
+            borrowable = rows.map(ItemRow::item).borrowableCopy(ownerId = me),
+        )
     }
 
     /** Whether a book missing from the store is one I lack: see [BookAdditionRule.isInventoryRead]. */

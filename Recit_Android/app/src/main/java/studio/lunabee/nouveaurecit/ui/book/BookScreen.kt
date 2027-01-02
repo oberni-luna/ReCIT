@@ -51,6 +51,8 @@ import studio.lunabee.nouveaurecit.designsystem.EmptyState
 import studio.lunabee.nouveaurecit.designsystem.RecitTheme
 import studio.lunabee.nouveaurecit.designsystem.SectionHeader
 import studio.lunabee.nouveaurecit.designsystem.Spacing
+import studio.lunabee.nouveaurecit.ui.book.qrcode.BookQrCodeSheet
+import studio.lunabee.nouveaurecit.ui.book.qrcode.qrCodeMenuLine
 import studio.lunabee.nouveaurecit.ui.common.LocalMessenger
 import studio.lunabee.nouveaurecit.ui.common.Messenger
 import studio.lunabee.nouveaurecit.ui.common.RecitTopBar
@@ -68,15 +70,19 @@ import studio.lunabee.nouveaurecit.ui.transactions.TransactionRequestSheet
  */
 @Composable
 fun BookScreen(destination: Destination.Book, navigator: Navigator) {
-    BookDetail(anchor = destination.anchor, navigator = navigator)
+    BookDetail(anchor = destination.anchor, navigator = navigator, senderUsername = destination.senderUsername)
 }
 
-/** The whole book screen — top bar included — so the work gateway can show it inline. */
+/**
+ * The whole book screen — top bar included — so the work gateway can show it inline. [senderUsername] is who sent the
+ * link this opening comes from, `null` for any other way in.
+ */
 @Composable
-internal fun BookDetail(anchor: BookAnchor, navigator: Navigator) {
+internal fun BookDetail(anchor: BookAnchor, navigator: Navigator, senderUsername: String? = null) {
     val viewModel: BookViewModel = recitViewModel(key = "book:${anchor.stableId}") { BookViewModel(it, anchor) }
     val state: BookUiState by viewModel.state.collectAsStateWithLifecycle()
     val listState: LazyListState = rememberLazyListState()
+    var showsQrCode: Boolean by rememberSaveable { mutableStateOf(false) }
     // The bar is see-through over the header's blurred cover, and takes the page's colour, with the
     // title, once the header has scrolled away under it.
     val isScrolled: Boolean by remember {
@@ -103,7 +109,7 @@ internal fun BookDetail(anchor: BookAnchor, navigator: Navigator) {
                     title = stringResource(R.string.book_no_edition_title),
                     message = stringResource(R.string.book_no_edition_message),
                 )
-                is BookPhase.Loaded -> BookContent(state, viewModel, navigator, listState, headerTop)
+                is BookPhase.Loaded -> BookContent(state, viewModel, navigator, listState, headerTop, senderUsername)
             }
             RecitTopBar(
                 title = if (isScrolled) state.edition?.title.orEmpty() else "",
@@ -112,20 +118,27 @@ internal fun BookDetail(anchor: BookAnchor, navigator: Navigator) {
                 actions = {
                     val actionsState: BookActionsState? = state.actions
                     if (state.phase is BookPhase.Loaded && actionsState != null) {
-                        // The edition, whoever's copy this is: the link names a book, not a copy.
-                        val share: MenuLine? = state.edition?.let { shareMenuLine(DeepLink.Entity(it.uri), it.title) }
+                        // The edition, whoever's copy this is: the link names a book, and my copy to lend beside it.
+                        val link: DeepLink? = state.link
+                        val share: MenuLine? = link?.let { shareMenuLine(it, state.edition?.title.orEmpty()) }
+                        val qrCode: MenuLine? = link?.let { qrCodeMenuLine(it, onShow = { showsQrCode = true }) }
                         BookActionsHost(
                             actions = viewModel.actions,
                             state = actionsState,
                             onPush = navigator::push,
                             onRemoved = navigator::pop,
                         ) { lines ->
-                            MoreActionsMenu(listOfNotNull(share) + lines)
+                            MoreActionsMenu(listOfNotNull(share, qrCode) + lines)
                         }
                     }
                 },
             )
         }
+    }
+
+    val url: String? = state.link?.url
+    if (showsQrCode && url != null) {
+        BookQrCodeSheet(url = url, title = state.edition?.title.orEmpty(), onDismiss = { showsQrCode = false })
     }
 }
 
@@ -200,13 +213,23 @@ internal fun Absence(
 }
 
 @Composable
-private fun BookContent(state: BookUiState, viewModel: BookViewModel, navigator: Navigator, listState: LazyListState, headerTop: Dp) {
+private fun BookContent(
+    state: BookUiState,
+    viewModel: BookViewModel,
+    navigator: Navigator,
+    listState: LazyListState,
+    headerTop: Dp,
+    senderUsername: String?,
+) {
     val edition = state.edition ?: return
     val messenger: Messenger = LocalMessenger.current
     val resources: Resources = LocalResources.current
     var requestsItem: String? by rememberSaveable { mutableStateOf(null) }
     LazyColumn(Modifier.fillMaxSize(), state = listState) {
         item(key = "header") { EntityHeader(title = edition.title, subtitle = edition.subtitle, imageUrl = edition.image, topInset = headerTop) }
+        if (senderUsername != null) {
+            item(key = "sender") { BookSenderSection(senderUsername) { navigator.push(Destination.User(it)) } }
+        }
         item(key = "summary") { SummaryRow(state.summary) }
         item(key = "authors") { AuthorsRow(state.authors) { navigator.push(Destination.Author(it)) } }
         addToInventory(state.addition) { viewModel.actions.addToInventory(edition.uri, messenger, resources) }

@@ -19,6 +19,7 @@ import studio.lunabee.nouveaurecit.data.db.EditionEntity
 import studio.lunabee.nouveaurecit.data.db.WorkEntity
 import studio.lunabee.nouveaurecit.data.db.WorkWithAuthors
 import studio.lunabee.nouveaurecit.data.model.EntityListType
+import studio.lunabee.nouveaurecit.ui.navigation.DeepLink
 
 /** `WorkEditionGatewayView.ViewState`, reduced to what decides the frame. */
 sealed interface WorkPhase {
@@ -42,7 +43,11 @@ data class WorkUiState(
     val languageOptions: List<EditionLanguageFilter.Option> = emptyList(),
     val summary: SummaryState = SummaryState.Loading,
     val myLists: List<MembershipEntry> = emptyList(),
+    val myUsername: String? = null,
 ) {
+    /** The work's link, which says it comes from me. */
+    val link: DeepLink? get() = work?.let { DeepLink.entity(it.uri, sender = myUsername) }
+
     val editionsSynced: Boolean get() = (phase as? WorkPhase.Loaded)?.editionsSynced == true
 
     /**
@@ -116,7 +121,7 @@ class WorkViewModel(
         }
     }
 
-    val state: StateFlow<WorkUiState> = combine(
+    private val content: Flow<WorkUiState> = combine(
         phase,
         container.entities.entities.observeWorkWithAuthors(workUri),
         listing,
@@ -134,6 +139,10 @@ class WorkViewModel(
             summary = summaryState,
             myLists = listEntries,
         )
+    }
+
+    val state: StateFlow<WorkUiState> = combine(content, container.users.myUsername) { current, username ->
+        current.copy(myUsername = username)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), WorkUiState())
 
     init {

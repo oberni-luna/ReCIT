@@ -36,6 +36,7 @@ import studio.lunabee.nouveaurecit.network.NetworkError
 import studio.lunabee.nouveaurecit.ui.lists.ListRowFeed
 import studio.lunabee.nouveaurecit.ui.lists.ListsPresentation
 import studio.lunabee.nouveaurecit.ui.navigation.BookAnchor
+import studio.lunabee.nouveaurecit.ui.navigation.DeepLink
 
 /** What the book screen shows: the [BookPhase] decides the frame, the rest fills it. */
 data class BookUiState(
@@ -53,7 +54,13 @@ data class BookUiState(
     val myLists: List<MembershipEntry> = emptyList(),
     /** « Dans les listes »: mine and my friends' lists of works holding the book, the most recently changed first. */
     val inLists: List<BookListRow> = emptyList(),
+    val myUsername: String? = null,
+    /** My copy to lend, which the book's link names. */
+    val borrowableItemId: String? = null,
 ) {
+    /** The edition's link, for « Partager » and its QR code alike: it says it comes from me. */
+    val link: DeepLink? get() = edition?.let { DeepLink.entity(it.uri, sender = myUsername, copyId = borrowableItemId) }
+
     /** Listes hold works: an edition behind several works offers no list menu at all. */
     val singleWorkUri: String? get() = works.singleOrNull()?.uri
 
@@ -183,6 +190,7 @@ class BookViewModel(
             authors = authorList,
             myItem = owned.mine,
             othersItems = owned.others,
+            borrowableItemId = owned.borrowable?.id,
             addition = BookAdditionRule(
                 areCopiesRead = edition != null && owned.editionUri == edition.edition.uri,
                 isInventoryRead = isInventoryRead,
@@ -196,11 +204,18 @@ class BookViewModel(
         )
     }
 
-    val state: StateFlow<BookUiState> = combine(phase, content, worksWithOtherEditionUris, inLists) { currentPhase, current, otherUris, lists ->
+    val state: StateFlow<BookUiState> = combine(
+        phase,
+        content,
+        worksWithOtherEditionUris,
+        inLists,
+        container.users.myUsername,
+    ) { currentPhase, current, otherUris, lists, username ->
         current.copy(
             phase = currentPhase,
             worksWithOtherEditions = current.works.filter { it.uri in otherUris }.sortedBy { it.title },
             inLists = lists,
+            myUsername = username,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), BookUiState())
 

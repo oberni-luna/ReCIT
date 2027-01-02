@@ -91,7 +91,7 @@ import studio.lunabee.nouveaurecit.ui.transactions.TransactionRequestSheet
 fun EntityListScreen(destination: Destination.EntityList, navigator: Navigator) {
     val reducesMotion: Boolean = rememberReducesMotion()
     val viewModel: EntityListViewModel = recitViewModel(key = destination.id) {
-        EntityListViewModel(destination.id, destination.focusUri, reducesMotion, it.lists, it.entities, it.inventory, it.users.myUserId)
+        EntityListViewModel(destination.id, destination.focusUri, reducesMotion, it.lists, it.entities, it.inventory, it.users.myUserId, it.users.myUsername)
     }
     val state: EntityListViewModel.State by viewModel.state.collectAsStateWithLifecycle()
     val arrival: ListArrivalFocus by viewModel.arrival.collectAsStateWithLifecycle()
@@ -375,7 +375,7 @@ private fun ListCoverFlowContent(
             }
         }
         // Decided here rather than in the row: an absent item must not leave its spacing behind.
-        val elementUrl: String? = selected?.takeIf { list.isShareable(isMine = !state.isReadOnly) }?.let { DeepLink.EntityList(list.id, it.elementId).url }
+        val elementUrl: String? = state.elementLink?.url?.takeIf { list.isShareable(isMine = !state.isReadOnly) }
         if (selected != null && elementUrl != null) {
             item(key = "share") {
                 ListShareRow(url = elementUrl, subject = selected.title)

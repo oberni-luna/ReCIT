@@ -28,6 +28,7 @@ import studio.lunabee.nouveaurecit.data.lists.CoverFlowSelection
 import studio.lunabee.nouveaurecit.data.lists.ListArrivalFocus
 import studio.lunabee.nouveaurecit.data.lists.ListMoveDestination
 import studio.lunabee.nouveaurecit.data.model.EntityListType
+import studio.lunabee.nouveaurecit.ui.navigation.DeepLink
 
 /**
  * `EntityListDetail` and `ListCoverFlowScreen`'s state: the list from Room, its elements in `ordinal`
@@ -53,6 +54,7 @@ class EntityListViewModel(
     private val entities: EntityRepository,
     private val inventory: InventoryRepository,
     private val myUserId: StateFlow<String?>,
+    myUsername: Flow<String?>,
 ) : ViewModel() {
     /** [isLoaded] is false until Room has answered once, so "not read yet" is not "gone". */
     data class State(
@@ -72,6 +74,8 @@ class EntityListViewModel(
         val isReadOnly: Boolean = false,
         /** « Où trouver ce livre ? » for the selected work; `null` in a list of authors. */
         val whereToFind: WhereToFind? = null,
+        /** What « Partager » sends for the selected element. */
+        val elementLink: DeepLink? = null,
     ) {
         val selectedRow: ListElementRowModel? get() = rows.firstOrNull { it.uri == selectedUri }
     }
@@ -135,8 +139,11 @@ class EntityListViewModel(
         )
     }
 
-    val state: StateFlow<State> = combine(listState, selectedCopies) { current, copies ->
-        current.copy(whereToFind = WhereToFind.of(current.list?.type, current.selectedRow, copies))
+    val state: StateFlow<State> = combine(listState, selectedCopies, myUsername) { current, copies, username ->
+        current.copy(
+            whereToFind = WhereToFind.of(current.list?.type, current.selectedRow, copies),
+            elementLink = current.selectedRow?.let { current.list?.elementLink(it.elementId, it.uri, sender = username) },
+        )
     }.stateIn(viewModelScope, SharingStarted.Eagerly, State())
 
     init {

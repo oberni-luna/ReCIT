@@ -35,7 +35,6 @@ import studio.lunabee.nouveaurecit.ui.common.RecitTopBar
 import studio.lunabee.nouveaurecit.ui.common.recitViewModel
 import studio.lunabee.nouveaurecit.ui.lists.ListFormSheet
 import studio.lunabee.nouveaurecit.ui.navigation.BookAnchor
-import studio.lunabee.nouveaurecit.ui.navigation.DeepLink
 import studio.lunabee.nouveaurecit.ui.navigation.Destination
 import studio.lunabee.nouveaurecit.ui.navigation.Navigator
 
@@ -74,7 +73,7 @@ private fun EditionPicker(state: WorkUiState, viewModel: WorkViewModel, navigato
                     if (work != null) {
                         MoreActionsMenu(
                             listOfNotNull(
-                                shareMenuLine(DeepLink.Entity(work.uri), work.title),
+                                state.link?.let { shareMenuLine(it, work.title) },
                                 listMenuLine(
                                     resources = resources,
                                     entries = state.myLists,

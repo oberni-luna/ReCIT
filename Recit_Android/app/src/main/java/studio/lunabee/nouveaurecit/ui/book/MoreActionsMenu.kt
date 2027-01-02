@@ -42,6 +42,8 @@ internal sealed interface MenuLine {
         override val icon: ImageVector,
         val onClick: () -> Unit,
         val isDestructive: Boolean = false,
+        /** False for a line that only says why there is nothing to do: dimmed, and read whole rather than cut. */
+        val isEnabled: Boolean = true,
     ) : MenuLine
 
     data class Membership(
@@ -106,9 +108,15 @@ internal fun ActionsDropdown(expanded: Boolean, onDismiss: () -> Unit, lines: Li
 
     DropdownMenu(expanded = expanded && submenu == null, onDismissRequest = close, containerColor = RecitTheme.colors.backgroundRaised) {
         lines.forEach { line ->
-            val tint: Color = if ((line as? MenuLine.Action)?.isDestructive == true) RecitTheme.colors.foregroundError else iconTint
+            val action: MenuLine.Action? = line as? MenuLine.Action
+            val isEnabled: Boolean = action?.isEnabled ?: true
+            val tint: Color = when {
+                !isEnabled -> RecitTheme.colors.foregroundSecondary
+                action?.isDestructive == true -> RecitTheme.colors.foregroundError
+                else -> iconTint
+            }
             DropdownMenuItem(
-                text = { Text(line.label, style = RecitTheme.typography.content400, color = tint, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                text = { Text(line.label, style = RecitTheme.typography.content400, color = tint, maxLines = if (isEnabled) 1 else Int.MAX_VALUE, overflow = TextOverflow.Ellipsis) },
                 leadingIcon = { Icon(line.icon, contentDescription = null, tint = tint) },
                 trailingIcon = if (line is MenuLine.Membership) {
                     { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = iconTint) }
@@ -124,6 +132,7 @@ internal fun ActionsDropdown(expanded: Boolean, onDismiss: () -> Unit, lines: Li
                         is MenuLine.Membership -> submenu = line
                     }
                 },
+                enabled = isEnabled,
             )
         }
     }

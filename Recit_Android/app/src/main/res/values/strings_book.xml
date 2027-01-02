@@ -36,6 +36,9 @@
     <string name="author_unknown">Auteur·ice inconnu·e</string>
     <string name="book_other_editions_subtitle">Autres éditions</string>
     <string name="nav_community">Dans la communauté</string>
+    <!-- A friend's copy held down, when it cannot be asked for (iOS feature 0090) -->
+    <string name="community_owner_not_lending">%1$s ne prête pas ce livre pour le moment</string>
+    <string name="community_book_in_my_inventory">Ce livre est dans ton inventaire</string>
     <string name="inventory_item_since_date">Depuis le %1$s</string>
     <string name="edition_my_inventory">Dans mon inventaire</string>
     <string name="inventory_item_write_notes">Écrire un commentaire</string>

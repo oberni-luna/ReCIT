@@ -23,6 +23,9 @@ sealed interface RemoteSearchState {
             Failed -> Sign.Failure
         }
 
+    /** Whether inventaire.io answered, results or none: « Ajouter une édition » then closes its answer. */
+    val hasAnswered: Boolean get() = this is Loaded
+
     /** Empty in every state but a non-empty answer, so a stale list never sits under a new sign. */
     val results: List<SearchResult> get() = (this as? Loaded)?.all.orEmpty()
 }

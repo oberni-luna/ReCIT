@@ -23,10 +23,13 @@ data class ListsTabSections(
     /** Both sections' lists, mine first — the ones whose covers the tab needs. */
     val lists: List<ListWithElements> get() = mine + network.map { it.list }
 
-    fun matching(query: String): ListsTabSections = ListsTabSections(
-        mine = mine.filter { ListsPresentation.nameMatches(it.list.name, query) },
-        network = network.filter { ListsPresentation.nameMatches(it.list.list.name, query) },
-    )
+    fun matching(query: String): ListsTabSections {
+        val matches: (String) -> Boolean = ListsPresentation.nameMatcher(query)
+        return ListsTabSections(
+            mine = mine.filter { matches(it.list.name) },
+            network = network.filter { matches(it.list.list.name) },
+        )
+    }
 
     companion object {
         /** @param groups The groups I belong to (`MyGroups.mine`). */

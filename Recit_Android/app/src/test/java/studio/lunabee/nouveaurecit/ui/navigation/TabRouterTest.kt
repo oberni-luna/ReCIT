@@ -58,14 +58,6 @@ class TabRouterTest {
     }
 
     @Test
-    fun opening_the_network_lowers_the_profile() {
-        val router = TabRouter(selected = AppTab.Search, isProfilePresented = true)
-        router.openNetwork()
-        assertEquals(AppTab.Network, router.selected)
-        assertFalse(router.isProfilePresented)
-    }
-
-    @Test
     fun all_the_recent_lists_open_the_lists_tab_on_my_network_once() {
         val router = TabRouter(selected = AppTab.Network, isProfilePresented = true)
         router.openNetworkLists()

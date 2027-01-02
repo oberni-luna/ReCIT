@@ -26,6 +26,8 @@ import java.text.Normalizer
  */
 
 object Merges {
+    private val DIACRITICS: Regex = Regex("\\p{Mn}+")
+
     fun user(existing: UserEntity?, dto: UserDto, baseUrl: String): UserEntity {
         val position: List<Double>? = dto.position?.takeIf { it.size == 2 }
         val avatar: String? = dto.picture?.let { "$baseUrl$it" }
@@ -261,7 +263,7 @@ object Merges {
     /** Case- and diacritic-insensitive form, the `localizedStandardContains` of this app. */
     fun fold(text: String): String =
         Normalizer.normalize(text, Normalizer.Form.NFD)
-            .replace(Regex("\\p{Mn}+"), "")
+            .replace(DIACRITICS, "")
             .lowercase()
             .trim()
 }

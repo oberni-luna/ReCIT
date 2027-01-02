@@ -43,6 +43,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
@@ -427,6 +428,7 @@ fun FormActionBar(
     enabled: Boolean,
     isLoading: Boolean,
     modifier: Modifier = Modifier,
+    buttonTag: String? = null,
     below: @Composable ColumnScope.() -> Unit = {},
 ) {
     Column(
@@ -438,7 +440,13 @@ fun FormActionBar(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Spacing.xSmall),
     ) {
-        PrimaryButton(text = text, onClick = onClick, enabled = enabled, isLoading = isLoading)
+        PrimaryButton(
+            text = text,
+            onClick = onClick,
+            enabled = enabled,
+            isLoading = isLoading,
+            modifier = if (buttonTag != null) Modifier.testTag(buttonTag) else Modifier,
+        )
         below()
     }
 }

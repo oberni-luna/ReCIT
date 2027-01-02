@@ -1,6 +1,6 @@
 ---
 issue: 251
-status: todo
+status: to-test
 wiki: [[book-and-editions]], [[android]], [[0051-edition-duplicates]]
 note: Android catch-up with iOS, asked by Olivier on 2027-01-02, to run unattended. Spec written by Claude from the iOS feature docs, without a question round.
 created: 2027-01-02
@@ -31,8 +31,21 @@ Rules shared by the sprint:
 
 ## Implementation
 
+stacked on: wa/48-add-android-transactions @ aa53b97b
+
+- Detector and comparison: `data/duplicates/` (pure). Screens: `ui/book/duplicates/`, `EditionRow`. Room 4 → 5 by AutoMigration, compared by schema, not run on a device.
+- Merge: server first, in the application's scope, with the edition shown as checked. OkHttp can send a `PUT` again by itself, so `ApiService.sendOnce` forbids it; a test holds that.
+- As on iOS, the editions held are read again once a day, and those the work no longer lists are detached: the first visit after the update reads them all.
+- Divergences from iOS: the check mark is at the end of the row; « Suivant » and back are hidden during a merge; a refused « Ce ne sont pas les mêmes » takes the pair off the answered count.
+- Not tested: `EditionDuplicatesViewModel`, the Room fold. No merge was ever sent.
+- Doubt: copy counts arriving late can move the proposed check when two editions tie, as on iOS.
+- « Doublon » has no glossary entry.
+- Build: `:app:assembleDebug :app:testDebugUnitTest :e2e:assembleDebug` green, 925 tests.
+
 ## Review
 
 ## Verification
+
+Build and unit tests only. On screen: see the sprint test branch run.
 
 ## Feedback

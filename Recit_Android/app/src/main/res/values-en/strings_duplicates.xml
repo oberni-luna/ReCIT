@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The duplicates of « Éditions » (iOS feature 0051): rows, banner, review, merge. -->
+<resources>
+    <string name="duplicates_banner_compare">Compare them</string>
+    <plurals name="duplicates_banner_probable">
+        <item quantity="one">An edition without an ISBN looks like another one: same publisher, same year.</item>
+        <item quantity="other">%1$d editions without an ISBN look like another one: same publisher, same year.</item>
+    </plurals>
+    <plurals name="duplicates_banner_same_isbn">
+        <item quantity="one">Two editions share an ISBN.</item>
+        <item quantity="other">%1$d pairs of editions share an ISBN.</item>
+    </plurals>
+    <plurals name="duplicates_banner_title">
+        <item quantity="one">%1$d probable duplicate</item>
+        <item quantity="other">%1$d probable duplicates</item>
+    </plurals>
+
+    <plurals name="duplicates_copies">
+        <item quantity="one">%1$d copy</item>
+        <item quantity="other">%1$d copies</item>
+    </plurals>
+
+    <string name="duplicates_cover_no">No</string>
+    <string name="duplicates_cover_yes">Yes</string>
+
+    <string name="duplicates_merge_error_already_merged">This edition has already been merged into another one.</string>
+    <string name="duplicates_merge_error_conflicting_properties">inventaire.io refuses: their ISBNs contradict each other.</string>
+    <string name="duplicates_merge_error_different_isbns">inventaire.io refuses: these two editions do not have the same ISBN.</string>
+    <string name="duplicates_merge_error_refused">inventaire.io refused the merge.</string>
+    <string name="duplicates_merge_error_related">inventaire.io refuses: one of the two editions refers to the other.</string>
+
+    <string name="duplicates_property_cover">Cover</string>
+    <string name="duplicates_property_isbn">ISBN</string>
+    <string name="duplicates_property_language">Language</string>
+    <string name="duplicates_property_pages">Pages</string>
+    <string name="duplicates_property_publication_date">Publication date</string>
+    <string name="duplicates_property_publisher">Publisher</string>
+    <string name="duplicates_property_title">Title</string>
+    <string name="duplicates_property_work">Work</string>
+    <string name="duplicates_property_inline_cover">cover</string>
+    <string name="duplicates_property_inline_language">language</string>
+    <string name="duplicates_property_inline_pages">pages</string>
+    <string name="duplicates_property_inline_publication_date">publication date</string>
+    <string name="duplicates_property_inline_publisher">publisher</string>
+    <string name="duplicates_property_inline_title">title</string>
+    <string name="duplicates_property_inline_work">work</string>
+
+    <string name="duplicates_review_differences">What differs</string>
+    <string name="duplicates_review_header_probable">Probable duplicate · which one to keep?</string>
+    <string name="duplicates_review_header_same_isbn">Same ISBN · which one to keep?</string>
+    <string name="duplicates_review_keep_note">The app checked the most complete edition. The other will redirect to it, along with its copies.</string>
+    <string name="duplicates_review_keep_note_wikidata">The Wikidata edition is kept: inventaire.io only merges an edition into it. The other becomes a redirect to it, and its copies follow.</string>
+    <string name="duplicates_review_merge">Merge</string>
+    <string name="duplicates_review_next">Next</string>
+    <string name="duplicates_review_no_difference">Nothing the app compares differs.</string>
+    <string name="duplicates_review_not_the_same">They are not the same</string>
+    <string name="duplicates_review_public_note">Your answer applies to everyone on inventaire.io. A merge can’t be undone from the app.</string>
+    <string name="duplicates_review_quoted">“%1$s”</string>
+    <string name="duplicates_review_same">Same: %1$s.</string>
+    <string name="duplicates_review_title">Duplicate %1$d of %2$d</string>
+
+    <plurals name="duplicates_summary_merged">
+        <item quantity="one">The two editions are now one.</item>
+        <item quantity="other">%1$d pairs of editions are now one each.</item>
+    </plurals>
+    <plurals name="duplicates_summary_reported">
+        <item quantity="one">A duplicate was reported to the inventaire.io team.</item>
+        <item quantity="other">%1$d duplicates were reported to the inventaire.io team.</item>
+    </plurals>
+
+    <string name="duplicates_tag_probable">Probable duplicate</string>
+    <string name="duplicates_tag_reported">Duplicate reported</string>
+    <string name="duplicates_tag_same_isbn">Same ISBN</string>
+
+    <string name="edition_isbn">ISBN %1$s</string>
+    <string name="edition_no_isbn">No ISBN</string>
+</resources>

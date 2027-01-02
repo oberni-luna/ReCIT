@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The duplicates of « Éditions » (iOS feature 0051): rows, banner, review, merge. -->
+<resources>
+    <string name="duplicates_banner_compare">Les comparer</string>
+    <plurals name="duplicates_banner_probable">
+        <item quantity="one">Une édition sans ISBN ressemble à une autre\u202F: même maison d’édition, même année.</item>
+        <item quantity="other">%1$d éditions sans ISBN ressemblent à une autre\u202F: même maison d’édition, même année.</item>
+    </plurals>
+    <plurals name="duplicates_banner_same_isbn">
+        <item quantity="one">Deux éditions ont le même ISBN.</item>
+        <item quantity="other">%1$d paires d’éditions ont le même ISBN.</item>
+    </plurals>
+    <plurals name="duplicates_banner_title">
+        <item quantity="one">%1$d doublon probable</item>
+        <item quantity="other">%1$d doublons probables</item>
+    </plurals>
+
+    <plurals name="duplicates_copies">
+        <item quantity="one">%1$d exemplaire</item>
+        <item quantity="other">%1$d exemplaires</item>
+    </plurals>
+
+    <string name="duplicates_cover_no">Non</string>
+    <string name="duplicates_cover_yes">Oui</string>
+
+    <string name="duplicates_merge_error_already_merged">Cette édition a déjà été fusionnée dans une autre.</string>
+    <string name="duplicates_merge_error_conflicting_properties">inventaire.io refuse\u202F: leurs ISBN se contredisent.</string>
+    <string name="duplicates_merge_error_different_isbns">inventaire.io refuse\u202F: ces deux éditions n’ont pas le même ISBN.</string>
+    <string name="duplicates_merge_error_refused">inventaire.io a refusé la fusion.</string>
+    <string name="duplicates_merge_error_related">inventaire.io refuse\u202F: l’une des deux éditions cite l’autre.</string>
+
+    <string name="duplicates_property_cover">Couverture</string>
+    <string name="duplicates_property_isbn">ISBN</string>
+    <string name="duplicates_property_language">Langue</string>
+    <string name="duplicates_property_pages">Pages</string>
+    <string name="duplicates_property_publication_date">Date de parution</string>
+    <string name="duplicates_property_publisher">Maison d’édition</string>
+    <string name="duplicates_property_title">Titre</string>
+    <string name="duplicates_property_work">Œuvre</string>
+    <string name="duplicates_property_inline_cover">couverture</string>
+    <string name="duplicates_property_inline_language">langue</string>
+    <string name="duplicates_property_inline_pages">pages</string>
+    <string name="duplicates_property_inline_publication_date">date de parution</string>
+    <string name="duplicates_property_inline_publisher">maison d’édition</string>
+    <string name="duplicates_property_inline_title">titre</string>
+    <string name="duplicates_property_inline_work">œuvre</string>
+
+    <string name="duplicates_review_differences">Ce qui diffère</string>
+    <string name="duplicates_review_header_probable">Doublon probable · laquelle garder\u202F?</string>
+    <string name="duplicates_review_header_same_isbn">Même ISBN · laquelle garder\u202F?</string>
+    <string name="duplicates_review_keep_note">L’app a coché l’édition la plus complète. L’autre sera remplacée par celle-ci.</string>
+    <string name="duplicates_review_keep_note_wikidata">L’édition Wikidata est gardée\u202F: inventaire.io ne fusionne une édition que vers elle. L’autre devient un renvoi vers elle et ses exemplaires la suivent.</string>
+    <string name="duplicates_review_merge">Fusionner</string>
+    <string name="duplicates_review_next">Suivant</string>
+    <string name="duplicates_review_no_difference">Rien de ce que l’app compare ne diffère.</string>
+    <string name="duplicates_review_not_the_same">Ce ne sont pas les mêmes</string>
+    <string name="duplicates_review_public_note">Ta réponse vaut pour tout le monde sur inventaire.io. Une fusion ne peut pas être annulée depuis l’app.</string>
+    <string name="duplicates_review_quoted">«\u202F%1$s\u202F»</string>
+    <string name="duplicates_review_same">Pareil\u202F: %1$s.</string>
+    <string name="duplicates_review_title">Doublon %1$d sur %2$d</string>
+
+    <plurals name="duplicates_summary_merged">
+        <item quantity="one">Les deux éditions n’en font plus qu’une.</item>
+        <item quantity="other">%1$d paires d’éditions n’en font plus qu’une chacune.</item>
+    </plurals>
+    <plurals name="duplicates_summary_reported">
+        <item quantity="one">Un doublon est signalé à l’équipe d’inventaire.io.</item>
+        <item quantity="other">%1$d doublons sont signalés à l’équipe d’inventaire.io.</item>
+    </plurals>
+
+    <string name="duplicates_tag_probable">Doublon probable</string>
+    <string name="duplicates_tag_reported">Doublon signalé</string>
+    <string name="duplicates_tag_same_isbn">Même ISBN</string>
+
+    <string name="edition_isbn">ISBN %1$s</string>
+    <string name="edition_no_isbn">Sans ISBN</string>
+</resources>

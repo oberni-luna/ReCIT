@@ -44,6 +44,15 @@ class ApiService(
         return execute(buildRequest(path, query, method, payload), serializer())
     }
 
+    /**
+     * [send] for a request whose effect cannot be undone: it leaves once. OkHttp silently sends a `PUT` again when a
+     * pooled connection drops under it, or on a `503` with `Retry-After: 0`; a body it may write only once forbids both.
+     */
+    suspend inline fun <reified B, reified T> sendOnce(path: String, method: String, body: B): T {
+        val payload: RequestBody = OneShotRequestBody(json.encodeToString(serializer<B>(), body).toRequestBody(JsonMediaType))
+        return execute(buildRequest(path, emptyList(), method, payload), serializer())
+    }
+
     /** The no-body verb — `DELETE /api/user`. No `Content-Type` either: there is nothing to type. */
     suspend inline fun <reified T> sendEmpty(path: String, method: String): T =
         execute(buildRequest(path, emptyList(), method, ByteArray(0).toRequestBody(null)), serializer())

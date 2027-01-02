@@ -44,11 +44,12 @@ fun BookRow(
     trailing: (@Composable () -> Unit)? = null,
     onLongClick: (() -> Unit)? = null,
     onLongClickLabel: String? = null,
+    enabled: Boolean = true,
 ) {
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .combinedClickable(onLongClickLabel = onLongClickLabel, onLongClick = onLongClick, onClick = onClick)
+            .combinedClickable(enabled = enabled, onLongClickLabel = onLongClickLabel, onLongClick = onLongClick, onClick = onClick)
             .padding(horizontal = Spacing.medium, vertical = Spacing.sMedium),
         horizontalArrangement = Arrangement.spacedBy(Spacing.sMedium),
         verticalAlignment = if (isPerson) Alignment.CenterVertically else Alignment.Top,

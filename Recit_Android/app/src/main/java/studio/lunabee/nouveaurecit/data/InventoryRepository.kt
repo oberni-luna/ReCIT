@@ -2,6 +2,12 @@ package studio.lunabee.nouveaurecit.data
 
 import androidx.room.withTransaction
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.getAndUpdate
+import kotlinx.coroutines.flow.update
 import studio.lunabee.nouveaurecit.data.db.AppDatabase
 import studio.lunabee.nouveaurecit.data.db.EditionEntity
 import studio.lunabee.nouveaurecit.data.db.ItemRow
@@ -33,6 +39,11 @@ class InventoryRepository(
 ) {
     private val dao = db.inventoryDao()
     private val textWriter: InventoryItemTextWriter = InventoryItemTextWriter(api, RoomInventoryItemTextStore(dao), runner)
+
+    private val _editionsBeingAdded: MutableStateFlow<Set<String>> = MutableStateFlow(emptySet())
+
+    /** The editions [addBook] is adding right now, whichever screen asked. */
+    val editionsBeingAdded: StateFlow<Set<String>> = _editionsBeingAdded.asStateFlow()
 
     fun observeItemsOf(ownerId: String): Flow<List<ItemRow>> = dao.observeItemsOf(ownerId)
 
@@ -121,6 +132,21 @@ class InventoryRepository(
         dao.upsert(listOf(Merges.item(dao.get(dto.id), dto, ownerUsername)))
         val shelfIds: List<String> = db.shelfDao().existingIds(dto.shelves.orEmpty())
         db.shelfDao().replaceShelvesOfItem(dto.id, shelfIds)
+    }
+
+    /**
+     * `InventoryModel.addBook`: a copy of an edition into my inventory, seen by my friends. `false`, and
+     * nothing sent, when the edition is being added already or the store holds my copy.
+     */
+    suspend fun addBook(editionUri: String, me: UserEntity): Boolean {
+        if (editionUri in _editionsBeingAdded.getAndUpdate { it + editionUri }) return false
+        try {
+            if (observeItemsOfEdition(editionUri).first().any { it.item.ownerId == me.id }) return false
+            postNewItem(editionUri, me, TransactionType.Inventorying, listOf(Visibility.Friends))
+            return true
+        } finally {
+            _editionsBeingAdded.update { it - editionUri }
+        }
     }
 
     /** `POST /api/items` — server-first, like every create (ADR 0001). */

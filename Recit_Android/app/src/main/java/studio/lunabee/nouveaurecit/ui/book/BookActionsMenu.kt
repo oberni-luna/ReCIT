@@ -105,17 +105,7 @@ internal fun BookActionsHost(
             BookMenuLine.AddToInventory -> MenuLine.Action(
                 label = resources.getString(R.string.action_add_to_inventory),
                 icon = Icons.Filled.Add,
-                onClick = {
-                    state?.editionUri?.let { editionUri ->
-                        container.applicationScope.launch {
-                            when (actions.addToInventory(editionUri)) {
-                                BookActions.AddOutcome.Added -> messenger.show(resources.getString(R.string.edition_added_to_inventory))
-                                BookActions.AddOutcome.NoUser -> messenger.show(resources.getString(R.string.edition_error_no_user))
-                                BookActions.AddOutcome.Failed -> Unit
-                            }
-                        }
-                    }
-                },
+                onClick = { state?.editionUri?.let { actions.addToInventory(it, messenger, resources) } },
             )
             is BookMenuLine.Request -> MenuLine.Action(
                 label = resources.getString(line.target.wording.menu, line.target.ownerName),

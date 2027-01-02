@@ -1,6 +1,6 @@
 ---
 issue: 243
-status: todo
+status: to-test
 wiki: [[book-and-editions]], [[android]], [[0107-add-to-inventory-from-the-book-screen]]
 note: Android catch-up with iOS, asked by Olivier on 2027-01-02, to run unattended. Spec written by Claude from the iOS feature docs, without a question round.
 created: 2027-01-02
@@ -25,8 +25,17 @@ Rules shared by the sprint:
 
 ## Implementation
 
+- Rule: `data/inventory/BookAdditionRule.kt`. Section: `ui/book/BookAddToInventorySection.kt`, tag `e2e.book.addToInventory.cta`.
+- One add, `BookActions.addToInventory(editionUri, messenger, resources)`, for the « … » menu, a row's long press and the button. `InventoryRepository.addBook` ignores a second call while the first runs or when I already hold a copy.
+- No flash: `EditionOwnership` carries the edition it was read for, and the button waits for my inventory's first sync, or its failure.
+- e2e: `addToInventory()` waits for « Partager » before tapping the menu line, the button having the same text. Compiled, not run.
+- Divergences from iOS: the server is not asked first whether I already hold a copy (0114), so a copy missing from Room can be duplicated; the menu still offers the add during a first sync; a copy whose owner is not in the store does not hide the button.
+- Build: `:app:assembleDebug :app:testDebugUnitTest :e2e:assembleDebug` green, 829 tests.
+
 ## Review
 
 ## Verification
+
+Build and unit tests only. On screen: see the sprint test branch run.
 
 ## Feedback

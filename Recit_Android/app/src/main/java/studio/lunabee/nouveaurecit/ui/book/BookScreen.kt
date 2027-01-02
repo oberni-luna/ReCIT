@@ -37,6 +37,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
@@ -50,6 +51,7 @@ import studio.lunabee.nouveaurecit.designsystem.EmptyState
 import studio.lunabee.nouveaurecit.designsystem.RecitTheme
 import studio.lunabee.nouveaurecit.designsystem.SectionHeader
 import studio.lunabee.nouveaurecit.designsystem.Spacing
+import studio.lunabee.nouveaurecit.ui.common.LocalMessenger
 import studio.lunabee.nouveaurecit.ui.common.Messenger
 import studio.lunabee.nouveaurecit.ui.common.RecitTopBar
 import studio.lunabee.nouveaurecit.ui.common.recitViewModel
@@ -200,11 +202,14 @@ internal fun Absence(
 @Composable
 private fun BookContent(state: BookUiState, viewModel: BookViewModel, navigator: Navigator, listState: LazyListState, headerTop: Dp) {
     val edition = state.edition ?: return
+    val messenger: Messenger = LocalMessenger.current
+    val resources: Resources = LocalResources.current
     var requestsItem: String? by rememberSaveable { mutableStateOf(null) }
     LazyColumn(Modifier.fillMaxSize(), state = listState) {
         item(key = "header") { EntityHeader(title = edition.title, subtitle = edition.subtitle, imageUrl = edition.image, topInset = headerTop) }
         item(key = "summary") { SummaryRow(state.summary) }
         item(key = "authors") { AuthorsRow(state.authors) { navigator.push(Destination.Author(it)) } }
+        addToInventory(state.addition) { viewModel.actions.addToInventory(edition.uri, messenger, resources) }
         otherEditions(state, navigator)
         community(state, navigator, onRequest = { requestsItem = it })
         myCopy(state, viewModel)

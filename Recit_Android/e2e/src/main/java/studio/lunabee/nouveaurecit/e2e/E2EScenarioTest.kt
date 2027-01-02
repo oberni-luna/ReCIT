@@ -666,8 +666,9 @@ class E2EScenarioTest {
     /** « … » › « Ajouter à l'inventaire », or nothing if the menu offers the deletion instead. */
     private fun addToInventory(): String {
         driver.tap(By.desc(MORE), "le menu « … » du livre")
-        val landed: Int = driver.waitForAny("Le menu du livre", E2EDriver.DEFAULT_TIMEOUT, By.text(ADD_TO_INVENTORY), By.text(REMOVE_BOOK))
-        if (landed == 1) {
+        // A line only the menu has: the screen behind it may offer « Ajouter à l'inventaire » as a button too.
+        driver.waitFor(By.text(SHARE), "Le menu du livre")
+        if (driver.exists(By.text(REMOVE_BOOK))) {
             driver.back()
             return "déjà dans l'inventaire"
         }

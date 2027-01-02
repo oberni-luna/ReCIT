@@ -1,6 +1,6 @@
 ---
 issue: 246
-status: to-test
+status: to-close
 wiki: [[account-and-profile]], [[android]], [[0017-report-user-generated-content]]
 note: Android catch-up with iOS, asked by Olivier on 2027-01-02, to run unattended. Spec written by Claude from the iOS feature docs, without a question round.
 created: 2027-01-02
@@ -34,6 +34,8 @@ stacked on: wa/197-add-android-invite-link @ b50ca4ff
 - Build: `:app:assembleDebug :app:testDebugUnitTest` green, 837 tests.
 
 ## Review
+
+Round `validation`, 2027-01-02. Clean: no finding on any lens.
 
 ## Verification
 

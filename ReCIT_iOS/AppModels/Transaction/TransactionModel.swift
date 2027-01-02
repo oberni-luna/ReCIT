@@ -11,7 +11,7 @@ import AsyncAlgorithms
 @MainActor
 @Observable
 final class TransactionModel: OptimisticMutating {
-    private let apiService: APIServicing
+    let apiService: APIServicing
 
     private var userModel: UserModel?
     private var inventoryModel: InventoryModel?
@@ -33,11 +33,6 @@ final class TransactionModel: OptimisticMutating {
         self.userModel = userModel
         self.inventoryModel = inventoryModel
         self.errorReporter = errorReporter
-    }
-
-    // TODO: set a message as read
-    func readMessage(messageId: String) async throws {
-
     }
 
     // fetch transactions and associated messages
@@ -153,48 +148,6 @@ final class TransactionModel: OptimisticMutating {
         let transactionMessagesDTO: TransactionMessagesDTO? = try await apiService.fetchData(fromEndpoint: "/api/transactions/messages?id=\(transactionId)")
         guard let transactionMessagesDTO else { return [] }
         return transactionMessagesDTO.messages
-    }
-
-    func postRequest(itemId: String, message: String?) async throws {
-        guard message?.isEmpty == false else { throw TransactionError.emptyMessage }
-
-        let payload = [
-            "action": "request",
-            "item": itemId,
-            "message": message ?? ""
-        ]
-
-        guard let _: PostTransactionResponseDTO = try await apiService.send(toEndpoint: "/api/transactions", payload: payload) else {
-            throw NetworkError.badResponse
-        }
-    }
-
-    func updateRequest(transaction: UserTransaction, newState: UserTransaction.TransactionState, message: String?) async throws {
-        let payload = [
-            "state": newState.rawValue,
-            "id": transaction._id
-        ]
-
-        guard let _: OkStatusDTO = try await apiService.send(toEndpoint: "/api/transactions/update-state", method: "PUT", payload: payload) else {
-            throw NetworkError.badResponse
-        }
-
-        if let message, !message.isEmpty {
-            try await postMessage(transactionId: transaction._id, message: message)
-        }
-    }
-
-    func postMessage(transactionId: String, message: String) async throws {
-        guard !message.isEmpty else { throw TransactionError.emptyMessage }
-
-        let messagePayload = [
-            "message": message,
-            "id": transactionId
-        ]
-
-        guard let _: OkStatusDTO = try await apiService.send(toEndpoint: "/api/transactions/messages", payload: messagePayload) else {
-            throw NetworkError.badResponse
-        }
     }
 
     // MARK: - State machine entry point
